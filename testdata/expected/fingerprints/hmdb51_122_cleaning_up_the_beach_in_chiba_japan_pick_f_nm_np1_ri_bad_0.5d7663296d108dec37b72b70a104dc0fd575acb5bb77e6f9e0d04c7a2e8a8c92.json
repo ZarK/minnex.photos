@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:43Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/hmdb51/pick/122_Cleaning_Up_The_Beach_In_Chiba__Japan_pick_f_nm_np1_ri_bad_0.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 284672,
+    "content_hash_hex": "5d7663296d108dec37b72b70a104dc0fd575acb5bb77e6f9e0d04c7a2e8a8c92",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "9b95181086a61d88",
+    "fast_hash_xxh64_signed": -7235850767043256952,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "0800",
+        "index": 0,
+        "value": 2048
+      },
+      {
+        "hex": "0000",
+        "index": 1,
+        "value": 0
+      },
+      {
+        "hex": "8ca0",
+        "index": 2,
+        "value": 36000
+      },
+      {
+        "hex": "20bc",
+        "index": 3,
+        "value": 8380
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "080000008ca020bc",
+    "perceptual_hash_phash": "8080ef7f7fc1c0ca",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 284672,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 284672
+    },
+    "source": {
+      "byte_size": 284672,
+      "item_id": "hmdb51_122_cleaning_up_the_beach_in_chiba_japan_pick_f_nm_np1_ri_bad_0",
+      "relative_path": "videos/hmdb51/pick/122_Cleaning_Up_The_Beach_In_Chiba__Japan_pick_f_nm_np1_ri_bad_0.avi",
+      "sha256": "5d7663296d108dec37b72b70a104dc0fd575acb5bb77e6f9e0d04c7a2e8a8c92"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 284672,
+    "item_id": "hmdb51_122_cleaning_up_the_beach_in_chiba_japan_pick_f_nm_np1_ri_bad_0",
+    "relative_path": "videos/hmdb51/pick/122_Cleaning_Up_The_Beach_In_Chiba__Japan_pick_f_nm_np1_ri_bad_0.avi",
+    "sha256": "5d7663296d108dec37b72b70a104dc0fd575acb5bb77e6f9e0d04c7a2e8a8c92"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 284672,\n  \"content_hash_hex\": \"5d7663296d108dec37b72b70a104dc0fd575acb5bb77e6f9e0d04c7a2e8a8c92\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"9b95181086a61d88\",\n  \"fast_hash_xxh64_signed\": -7235850767043256952,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"0800\",\n      \"index\": 0,\n      \"value\": 2048\n    },\n    {\n      \"hex\": \"0000\",\n      \"index\": 1,\n      \"value\": 0\n    },\n    {\n      \"hex\": \"8ca0\",\n      \"index\": 2,\n      \"value\": 36000\n    },\n    {\n      \"hex\": \"20bc\",\n      \"index\": 3,\n      \"value\": 8380\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"080000008ca020bc\",\n  \"perceptual_hash_phash\": \"8080ef7f7fc1c0ca\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 284672,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 284672\n  },\n  \"source\": {\n    \"byte_size\": 284672,\n    \"item_id\": \"hmdb51_122_cleaning_up_the_beach_in_chiba_japan_pick_f_nm_np1_ri_bad_0\",\n    \"relative_path\": \"videos/hmdb51/pick/122_Cleaning_Up_The_Beach_In_Chiba__Japan_pick_f_nm_np1_ri_bad_0.avi\",\n    \"sha256\": \"5d7663296d108dec37b72b70a104dc0fd575acb5bb77e6f9e0d04c7a2e8a8c92\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

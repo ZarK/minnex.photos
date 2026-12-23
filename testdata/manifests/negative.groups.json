@@ -1,0 +1,10 @@
+{
+	"$schema": "group-manifest.schema.json",
+	"corpus_id": "negative",
+	"description": "Negative corpus has no positive related-asset, duplicate, or similarity groups.",
+	"duplicate_groups": [],
+	"generated_at": "2026-06-22T00:00:00Z",
+	"related_asset_groups": [],
+	"schema_version": 1,
+	"similarity_groups": []
+}

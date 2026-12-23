@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:39Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/hmdb51/kick_ball/Amazing_Soccer_2_kick_ball_f_cm_np1_fr_bad_1.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 193536,
+    "content_hash_hex": "bc693946d924fc1dd8a0538d6e0c78551bdca31b49c7317cda26cb4dc7e231e0",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "aa90206be42e5c71",
+    "fast_hash_xxh64_signed": -6156385042853634959,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "0f0f",
+        "index": 0,
+        "value": 3855
+      },
+      {
+        "hex": "0f0b",
+        "index": 1,
+        "value": 3851
+      },
+      {
+        "hex": "0b03",
+        "index": 2,
+        "value": 2819
+      },
+      {
+        "hex": "0303",
+        "index": 3,
+        "value": 771
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "0f0f0f0b0b030303",
+    "perceptual_hash_phash": "944a4b95cdcbc98d",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 193536,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 193536
+    },
+    "source": {
+      "byte_size": 193536,
+      "item_id": "hmdb51_amazing_soccer_2_kick_ball_f_cm_np1_fr_bad_1",
+      "relative_path": "videos/hmdb51/kick_ball/Amazing_Soccer_2_kick_ball_f_cm_np1_fr_bad_1.avi",
+      "sha256": "bc693946d924fc1dd8a0538d6e0c78551bdca31b49c7317cda26cb4dc7e231e0"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 193536,
+    "item_id": "hmdb51_amazing_soccer_2_kick_ball_f_cm_np1_fr_bad_1",
+    "relative_path": "videos/hmdb51/kick_ball/Amazing_Soccer_2_kick_ball_f_cm_np1_fr_bad_1.avi",
+    "sha256": "bc693946d924fc1dd8a0538d6e0c78551bdca31b49c7317cda26cb4dc7e231e0"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 193536,\n  \"content_hash_hex\": \"bc693946d924fc1dd8a0538d6e0c78551bdca31b49c7317cda26cb4dc7e231e0\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"aa90206be42e5c71\",\n  \"fast_hash_xxh64_signed\": -6156385042853634959,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"0f0f\",\n      \"index\": 0,\n      \"value\": 3855\n    },\n    {\n      \"hex\": \"0f0b\",\n      \"index\": 1,\n      \"value\": 3851\n    },\n    {\n      \"hex\": \"0b03\",\n      \"index\": 2,\n      \"value\": 2819\n    },\n    {\n      \"hex\": \"0303\",\n      \"index\": 3,\n      \"value\": 771\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"0f0f0f0b0b030303\",\n  \"perceptual_hash_phash\": \"944a4b95cdcbc98d\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 193536,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 193536\n  },\n  \"source\": {\n    \"byte_size\": 193536,\n    \"item_id\": \"hmdb51_amazing_soccer_2_kick_ball_f_cm_np1_fr_bad_1\",\n    \"relative_path\": \"videos/hmdb51/kick_ball/Amazing_Soccer_2_kick_ball_f_cm_np1_fr_bad_1.avi\",\n    \"sha256\": \"bc693946d924fc1dd8a0538d6e0c78551bdca31b49c7317cda26cb4dc7e231e0\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

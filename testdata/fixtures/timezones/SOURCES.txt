@@ -1,0 +1,13 @@
+Reference points for the offline time-zone lookup checks (TimeZoneRealDataTests). Not shipped with the product.
+
+zone1970.tab
+  Source:  https://raw.githubusercontent.com/eggert/tz/2026d/zone1970.tab
+  Release: tzdb 2026d (tag 2026d = commit bac9223f4b125629da479852d2f4ef04b17491bb)
+  Licence: public domain
+  SHA-256: cf7a21adf7153794a684c03e499e882ee119f828ad77a579ed99db26ceeae87b (git blob 0c6a15c5be41e3cbeda77f153e13f6102ab3f88e)
+
+geo-tz-issues.json
+  Source:  https://raw.githubusercontent.com/evansiroky/node-geo-tz/841794d73f30aeab206fe7e631318fa00e02fb7d/tests/fixtures/issues.json
+  Project: node-geo-tz (tests/fixtures/issues.json), commit 841794d73f30aeab206fe7e631318fa00e02fb7d of 2026-09-16
+  Licence: MIT, Copyright (c) 2016 Evan Siroky
+  SHA-256: ab8bba6452d47223f3e2c83e8e6207a598c07fff555292d3cd2419d36178ce06

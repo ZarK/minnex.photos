@@ -1,0 +1,51 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/krita/plugins/impex/xcf/tests/data/sources/subtract-multiply-masks.xcf"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "50 50",
+      "Composite:Megapixels": 0.0025,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "XCF",
+      "File:FileTypeExtension": "XCF",
+      "File:MIMEType": "image/x-xcf",
+      "GIMP:ColorMode": 0,
+      "GIMP:Comment": "Created with GIMP",
+      "GIMP:Compression": 1,
+      "GIMP:ImageHeight": 50,
+      "GIMP:ImageWidth": 50,
+      "GIMP:Tattoo": 8,
+      "GIMP:Units": 1,
+      "GIMP:XCFVersion": "file",
+      "GIMP:XResolution": 72,
+      "GIMP:YResolution": 72,
+      "SourceFile": "photos/krita/plugins/impex/xcf/tests/data/sources/subtract-multiply-masks.xcf",
+      "System:Directory": "photos/krita/plugins/impex/xcf/tests/data/sources",
+      "System:FileName": "subtract-multiply-masks.xcf",
+      "System:FileSize": 12977
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 12977,
+    "item_id": "krita_xcf_subtract_multiply_masks",
+    "relative_path": "photos/krita/plugins/impex/xcf/tests/data/sources/subtract-multiply-masks.xcf",
+    "sha256": "cbe0fb81cc1226ba7a020605bdb4bbad5c02fbd990fccc2b453aba3dd4328207"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/krita/plugins/impex/xcf/tests/data/sources/subtract-multiply-masks.xcf\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"subtract-multiply-masks.xcf\",\n    \"System:Directory\": \"photos/krita/plugins/impex/xcf/tests/data/sources\",\n    \"System:FileSize\": 12977,\n    \"File:FileType\": \"XCF\",\n    \"File:FileTypeExtension\": \"XCF\",\n    \"File:MIMEType\": \"image/x-xcf\",\n    \"GIMP:XCFVersion\": \"file\",\n    \"GIMP:ImageWidth\": 50,\n    \"GIMP:ImageHeight\": 50,\n    \"GIMP:ColorMode\": 0,\n    \"GIMP:Compression\": 1,\n    \"GIMP:XResolution\": 72,\n    \"GIMP:YResolution\": 72,\n    \"GIMP:Tattoo\": 8,\n    \"GIMP:Units\": 1,\n    \"GIMP:Comment\": \"Created with GIMP\",\n    \"Composite:ImageSize\": \"50 50\",\n    \"Composite:Megapixels\": 0.0025\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

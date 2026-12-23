@@ -1,0 +1,51 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/fusion_sets/folders_sync_root_synology/Synology/Rome trip/IMG_6004.JPG"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "480 640",
+      "Composite:Megapixels": 0.3072,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:BitsPerSample": 8,
+      "File:ColorComponents": 3,
+      "File:EncodingProcess": 0,
+      "File:FileType": "JPEG",
+      "File:FileTypeExtension": "JPG",
+      "File:ImageHeight": 640,
+      "File:ImageWidth": 480,
+      "File:MIMEType": "image/jpeg",
+      "File:YCbCrSubSampling": "1 1",
+      "JFIF:JFIFVersion": "1 1",
+      "JFIF:ResolutionUnit": 1,
+      "JFIF:XResolution": 72,
+      "JFIF:YResolution": 72,
+      "SourceFile": "photos/fusion_sets/folders_sync_root_synology/Synology/Rome trip/IMG_6004.JPG",
+      "System:Directory": "photos/fusion_sets/folders_sync_root_synology/Synology/Rome trip",
+      "System:FileName": "IMG_6004.JPG",
+      "System:FileSize": 232993
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 232993,
+    "item_id": "fusion_folders_sync_root_synology_1",
+    "relative_path": "photos/fusion_sets/folders_sync_root_synology/Synology/Rome trip/IMG_6004.JPG",
+    "sha256": "a3115bd6b2d9e14b9805482da784c35eeca0a2dd628ac18c59b1a69a21d40277"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/fusion_sets/folders_sync_root_synology/Synology/Rome trip/IMG_6004.JPG\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"IMG_6004.JPG\",\n    \"System:Directory\": \"photos/fusion_sets/folders_sync_root_synology/Synology/Rome trip\",\n    \"System:FileSize\": 232993,\n    \"File:FileType\": \"JPEG\",\n    \"File:FileTypeExtension\": \"JPG\",\n    \"File:MIMEType\": \"image/jpeg\",\n    \"File:ImageWidth\": 480,\n    \"File:ImageHeight\": 640,\n    \"File:EncodingProcess\": 0,\n    \"File:BitsPerSample\": 8,\n    \"File:ColorComponents\": 3,\n    \"File:YCbCrSubSampling\": \"1 1\",\n    \"JFIF:JFIFVersion\": \"1 1\",\n    \"JFIF:ResolutionUnit\": 1,\n    \"JFIF:XResolution\": 72,\n    \"JFIF:YResolution\": 72,\n    \"Composite:ImageSize\": \"480 640\",\n    \"Composite:Megapixels\": 0.3072\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

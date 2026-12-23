@@ -1,0 +1,37 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/twelvemonkeys/imageio/imageio-icns/src/test/resources/icns/GenericJavaApp.icns"
+  ],
+  "exit_code": 1,
+  "parsed_json": [
+    {
+      "ExifTool:Error": "Unknown file type",
+      "ExifTool:ExifToolVersion": 13.59,
+      "SourceFile": "photos/twelvemonkeys/imageio/imageio-icns/src/test/resources/icns/GenericJavaApp.icns",
+      "System:Directory": "photos/twelvemonkeys/imageio/imageio-icns/src/test/resources/icns",
+      "System:FileName": "GenericJavaApp.icns",
+      "System:FileSize": 47580
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 47580,
+    "item_id": "twelvemonkeys_generic_java_app_icns",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-icns/src/test/resources/icns/GenericJavaApp.icns",
+    "sha256": "6312ac3c2fc2c86b1c302bcf6619b220e4e0e1eb5974b42771b3b18388c1325f"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/twelvemonkeys/imageio/imageio-icns/src/test/resources/icns/GenericJavaApp.icns\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Error\": \"Unknown file type\",\n    \"System:FileName\": \"GenericJavaApp.icns\",\n    \"System:Directory\": \"photos/twelvemonkeys/imageio/imageio-icns/src/test/resources/icns\",\n    \"System:FileSize\": 47580\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

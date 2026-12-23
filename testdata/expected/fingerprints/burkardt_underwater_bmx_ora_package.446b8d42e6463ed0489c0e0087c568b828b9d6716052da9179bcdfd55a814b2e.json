@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-12-23T19:11:04Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/burkardt_data/ora/underwater_bmx.ora"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 2912133,
+    "content_hash_hex": "446b8d42e6463ed0489c0e0087c568b828b9d6716052da9179bcdfd55a814b2e",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "libvips-still",
+    "decode_source": {
+      "fixture_backend": "openraster-merged-png",
+      "frame": "mergedimage.png"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "f9f1651de13bbe16",
+    "fast_hash_xxh64_signed": -436456509870981610,
+    "generator_dependencies": {
+      "ffmpeg": "9.1",
+      "imagemagick": "7.1.2-38"
+    },
+    "hash_segments": [
+      {
+        "hex": "3333",
+        "index": 0,
+        "value": 13107
+      },
+      {
+        "hex": "1e2c",
+        "index": 1,
+        "value": 7724
+      },
+      {
+        "hex": "0733",
+        "index": 2,
+        "value": 1843
+      },
+      {
+        "hex": "362f",
+        "index": 3,
+        "value": 13871
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "33331e2c0733362f",
+    "perceptual_hash_phash": "c144d7d595e83cd8",
+    "perceptual_input_artifact_class": "source_decode",
+    "read_evidence": {
+      "bytes_hashed": 2912133,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 2912133
+    },
+    "source": {
+      "byte_size": 2912133,
+      "item_id": "burkardt_underwater_bmx_ora_package",
+      "relative_path": "photos/burkardt_data/ora/underwater_bmx.ora",
+      "sha256": "446b8d42e6463ed0489c0e0087c568b828b9d6716052da9179bcdfd55a814b2e"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 2912133,
+    "item_id": "burkardt_underwater_bmx_ora_package",
+    "relative_path": "photos/burkardt_data/ora/underwater_bmx.ora",
+    "sha256": "446b8d42e6463ed0489c0e0087c568b828b9d6716052da9179bcdfd55a814b2e"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 2912133,\n  \"content_hash_hex\": \"446b8d42e6463ed0489c0e0087c568b828b9d6716052da9179bcdfd55a814b2e\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"libvips-still\",\n  \"decode_source\": {\n    \"fixture_backend\": \"openraster-merged-png\",\n    \"frame\": \"mergedimage.png\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"f9f1651de13bbe16\",\n  \"fast_hash_xxh64_signed\": -436456509870981610,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"9.1\",\n    \"imagemagick\": \"7.1.2-38\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"3333\",\n      \"index\": 0,\n      \"value\": 13107\n    },\n    {\n      \"hex\": \"1e2c\",\n      \"index\": 1,\n      \"value\": 7724\n    },\n    {\n      \"hex\": \"0733\",\n      \"index\": 2,\n      \"value\": 1843\n    },\n    {\n      \"hex\": \"362f\",\n      \"index\": 3,\n      \"value\": 13871\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"33331e2c0733362f\",\n  \"perceptual_hash_phash\": \"c144d7d595e83cd8\",\n  \"perceptual_input_artifact_class\": \"source_decode\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 2912133,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 2912133\n  },\n  \"source\": {\n    \"byte_size\": 2912133,\n    \"item_id\": \"burkardt_underwater_bmx_ora_package\",\n    \"relative_path\": \"photos/burkardt_data/ora/underwater_bmx.ora\",\n    \"sha256\": \"446b8d42e6463ed0489c0e0087c568b828b9d6716052da9179bcdfd55a814b2e\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=9.1; imagemagick=7.1.2-38"
+}

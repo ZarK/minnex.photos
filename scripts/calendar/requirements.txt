@@ -1,0 +1,10 @@
+# Build-time only: the calendar pack generator (build-calendar-pack.py). Nothing here ships.
+# Install in an isolated virtual environment, wheels only, hashes enforced:
+#   python -m venv <venv>
+#   <venv>/Scripts/python -m pip install --require-hashes --only-binary=:all: -r scripts/calendar/requirements.txt
+holidays==0.104 \
+    --hash=sha256:e0db9ff1d5588e3349bf2de6a597421e39cb7299b64a015170a0a0886940c384
+python-dateutil==2.9.0.post0 \
+    --hash=sha256:a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427
+six==1.17.0 \
+    --hash=sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274

@@ -1,0 +1,59 @@
+{
+  "captured_at": "2026-07-10T09:41:32Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/krita/plugins/impex/libkra/tests/data/single_layer_no_channel_flags_transp_def_pixel.kra"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 43171,
+    "content_hash_hex": "1450222c7af899696c851675f51fc9e6b8a5ad04dcea18cc3e0bbd9bfc77d089",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_error": "perceptual_hash capability is blocked for this format",
+    "decode_path": "none",
+    "expected_warnings": [
+      "decode_assertion_blocked"
+    ],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "0a075aa2ae32fcf2",
+    "fast_hash_xxh64_signed": 722645919970032882,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": null,
+    "hash_status": "content_only",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": null,
+    "perceptual_hash_phash": null,
+    "perceptual_input_artifact_class": "none",
+    "read_evidence": {
+      "bytes_hashed": 43171,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 43171
+    },
+    "source": {
+      "byte_size": 43171,
+      "item_id": "krita_kra_single_layer_transparent_pixel",
+      "relative_path": "photos/krita/plugins/impex/libkra/tests/data/single_layer_no_channel_flags_transp_def_pixel.kra",
+      "sha256": "1450222c7af899696c851675f51fc9e6b8a5ad04dcea18cc3e0bbd9bfc77d089"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 43171,
+    "item_id": "krita_kra_single_layer_transparent_pixel",
+    "relative_path": "photos/krita/plugins/impex/libkra/tests/data/single_layer_no_channel_flags_transp_def_pixel.kra",
+    "sha256": "1450222c7af899696c851675f51fc9e6b8a5ad04dcea18cc3e0bbd9bfc77d089"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 43171,\n  \"content_hash_hex\": \"1450222c7af899696c851675f51fc9e6b8a5ad04dcea18cc3e0bbd9bfc77d089\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_error\": \"perceptual_hash capability is blocked for this format\",\n  \"decode_path\": \"none\",\n  \"expected_warnings\": [\n    \"decode_assertion_blocked\"\n  ],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"0a075aa2ae32fcf2\",\n  \"fast_hash_xxh64_signed\": 722645919970032882,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": null,\n  \"hash_status\": \"content_only\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": null,\n  \"perceptual_hash_phash\": null,\n  \"perceptual_input_artifact_class\": \"none\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 43171,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 43171\n  },\n  \"source\": {\n    \"byte_size\": 43171,\n    \"item_id\": \"krita_kra_single_layer_transparent_pixel\",\n    \"relative_path\": \"photos/krita/plugins/impex/libkra/tests/data/single_layer_no_channel_flags_transp_def_pixel.kra\",\n    \"sha256\": \"1450222c7af899696c851675f51fc9e6b8a5ad04dcea18cc3e0bbd9bfc77d089\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

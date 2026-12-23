@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:08Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/ucf101/CliffDiving/v_CliffDiving_g01_c04.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 265652,
+    "content_hash_hex": "9533cb8914ba6fb62f5ce1cc4bb428cc5ec4863f782d71c27411404a53198720",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "2ba2ffc435b30ce3",
+    "fast_hash_xxh64_signed": 3144356708037627107,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "070f",
+        "index": 0,
+        "value": 1807
+      },
+      {
+        "hex": "1f1e",
+        "index": 1,
+        "value": 7966
+      },
+      {
+        "hex": "1f27",
+        "index": 2,
+        "value": 7975
+      },
+      {
+        "hex": "4747",
+        "index": 3,
+        "value": 18247
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "070f1f1e1f274747",
+    "perceptual_hash_phash": "da693592296d2ad3",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 265652,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 265652
+    },
+    "source": {
+      "byte_size": 265652,
+      "item_id": "ucf101_v_cliffdiving_g01_c04",
+      "relative_path": "videos/ucf101/CliffDiving/v_CliffDiving_g01_c04.avi",
+      "sha256": "9533cb8914ba6fb62f5ce1cc4bb428cc5ec4863f782d71c27411404a53198720"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 265652,
+    "item_id": "ucf101_v_cliffdiving_g01_c04",
+    "relative_path": "videos/ucf101/CliffDiving/v_CliffDiving_g01_c04.avi",
+    "sha256": "9533cb8914ba6fb62f5ce1cc4bb428cc5ec4863f782d71c27411404a53198720"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 265652,\n  \"content_hash_hex\": \"9533cb8914ba6fb62f5ce1cc4bb428cc5ec4863f782d71c27411404a53198720\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"2ba2ffc435b30ce3\",\n  \"fast_hash_xxh64_signed\": 3144356708037627107,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"070f\",\n      \"index\": 0,\n      \"value\": 1807\n    },\n    {\n      \"hex\": \"1f1e\",\n      \"index\": 1,\n      \"value\": 7966\n    },\n    {\n      \"hex\": \"1f27\",\n      \"index\": 2,\n      \"value\": 7975\n    },\n    {\n      \"hex\": \"4747\",\n      \"index\": 3,\n      \"value\": 18247\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"070f1f1e1f274747\",\n  \"perceptual_hash_phash\": \"da693592296d2ad3\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 265652,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 265652\n  },\n  \"source\": {\n    \"byte_size\": 265652,\n    \"item_id\": \"ucf101_v_cliffdiving_g01_c04\",\n    \"relative_path\": \"videos/ucf101/CliffDiving/v_CliffDiving_g01_c04.avi\",\n    \"sha256\": \"9533cb8914ba6fb62f5ce1cc4bb428cc5ec4863f782d71c27411404a53198720\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

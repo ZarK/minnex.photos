@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:27Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/hmdb51/eat/310ToYuma_eat_u_nm_np1_fr_med_4.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 205312,
+    "content_hash_hex": "723fdb0b2140a53c7caa691548acc09b57efb97d09da606cf0624a29bb81060e",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "fbb2e6fd8f5c7516",
+    "fast_hash_xxh64_signed": -309931447628827370,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "5e5f",
+        "index": 0,
+        "value": 24159
+      },
+      {
+        "hex": "4b53",
+        "index": 1,
+        "value": 19283
+      },
+      {
+        "hex": "f4e4",
+        "index": 2,
+        "value": 62692
+      },
+      {
+        "hex": "6461",
+        "index": 3,
+        "value": 25697
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "5e5f4b53f4e46461",
+    "perceptual_hash_phash": "f8ca916bb54aa558",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 205312,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 205312
+    },
+    "source": {
+      "byte_size": 205312,
+      "item_id": "hmdb51_310toyuma_eat_u_nm_np1_fr_med_4",
+      "relative_path": "videos/hmdb51/eat/310ToYuma_eat_u_nm_np1_fr_med_4.avi",
+      "sha256": "723fdb0b2140a53c7caa691548acc09b57efb97d09da606cf0624a29bb81060e"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 205312,
+    "item_id": "hmdb51_310toyuma_eat_u_nm_np1_fr_med_4",
+    "relative_path": "videos/hmdb51/eat/310ToYuma_eat_u_nm_np1_fr_med_4.avi",
+    "sha256": "723fdb0b2140a53c7caa691548acc09b57efb97d09da606cf0624a29bb81060e"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 205312,\n  \"content_hash_hex\": \"723fdb0b2140a53c7caa691548acc09b57efb97d09da606cf0624a29bb81060e\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"fbb2e6fd8f5c7516\",\n  \"fast_hash_xxh64_signed\": -309931447628827370,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"5e5f\",\n      \"index\": 0,\n      \"value\": 24159\n    },\n    {\n      \"hex\": \"4b53\",\n      \"index\": 1,\n      \"value\": 19283\n    },\n    {\n      \"hex\": \"f4e4\",\n      \"index\": 2,\n      \"value\": 62692\n    },\n    {\n      \"hex\": \"6461\",\n      \"index\": 3,\n      \"value\": 25697\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"5e5f4b53f4e46461\",\n  \"perceptual_hash_phash\": \"f8ca916bb54aa558\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 205312,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 205312\n  },\n  \"source\": {\n    \"byte_size\": 205312,\n    \"item_id\": \"hmdb51_310toyuma_eat_u_nm_np1_fr_med_4\",\n    \"relative_path\": \"videos/hmdb51/eat/310ToYuma_eat_u_nm_np1_fr_med_4.avi\",\n    \"sha256\": \"723fdb0b2140a53c7caa691548acc09b57efb97d09da606cf0624a29bb81060e\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

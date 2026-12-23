@@ -1,0 +1,76 @@
+{
+  "captured_at": "2026-04-25T23:26:57Z",
+  "command": [
+    "minnex-thumbnail-artifacts",
+    "photos/wikimedia_commons/video/ryugu_touchdown_cam_h.webm"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-thumbnail-expected-v1",
+    "aspect_ratio": 1.428571,
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "generator_dependencies": {
+      "ffmpeg": "8.0.1",
+      "imagemagick": "7.1.2-11"
+    },
+    "orientation_applied": "auto-orient-first-frame-or-keyframe",
+    "source": {
+      "byte_size": 6010736,
+      "item_id": "commons_ryugu_touchdown_webm",
+      "relative_path": "photos/wikimedia_commons/video/ryugu_touchdown_cam_h.webm",
+      "sha256": "849a7688d5bbf8038431e52ab8c3f270717a17bc2d8f4f411e4b76a65d59d146"
+    },
+    "source_dimensions": {
+      "height": 490,
+      "width": 700
+    },
+    "thumbnail_path_template": "thumbnails/co/commons_ryugu_touchdown_webm_{size}.jpg",
+    "tiers": [
+      {
+        "format": "jpeg",
+        "height": 179,
+        "max_dimension": 256,
+        "name": "small",
+        "path": "thumbnails/co/commons_ryugu_touchdown_webm_small.jpg",
+        "quality": 82,
+        "size": "small",
+        "width": 256
+      },
+      {
+        "format": "jpeg",
+        "height": 358,
+        "max_dimension": 512,
+        "name": "medium",
+        "path": "thumbnails/co/commons_ryugu_touchdown_webm_medium.jpg",
+        "quality": 85,
+        "size": "medium",
+        "width": 512
+      },
+      {
+        "format": "jpeg",
+        "height": 490,
+        "max_dimension": 1024,
+        "name": "large",
+        "path": "thumbnails/co/commons_ryugu_touchdown_webm_large.jpg",
+        "quality": 88,
+        "size": "large",
+        "width": 700
+      }
+    ]
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 6010736,
+    "item_id": "commons_ryugu_touchdown_webm",
+    "relative_path": "photos/wikimedia_commons/video/ryugu_touchdown_cam_h.webm",
+    "sha256": "849a7688d5bbf8038431e52ab8c3f270717a17bc2d8f4f411e4b76a65d59d146"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-thumbnail-expected-v1\",\n  \"aspect_ratio\": 1.428571,\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.0.1\",\n    \"imagemagick\": \"7.1.2-11\"\n  },\n  \"orientation_applied\": \"auto-orient-first-frame-or-keyframe\",\n  \"source\": {\n    \"byte_size\": 6010736,\n    \"item_id\": \"commons_ryugu_touchdown_webm\",\n    \"relative_path\": \"photos/wikimedia_commons/video/ryugu_touchdown_cam_h.webm\",\n    \"sha256\": \"849a7688d5bbf8038431e52ab8c3f270717a17bc2d8f4f411e4b76a65d59d146\"\n  },\n  \"source_dimensions\": {\n    \"height\": 490,\n    \"width\": 700\n  },\n  \"thumbnail_path_template\": \"thumbnails/co/commons_ryugu_touchdown_webm_{size}.jpg\",\n  \"tiers\": [\n    {\n      \"format\": \"jpeg\",\n      \"height\": 179,\n      \"max_dimension\": 256,\n      \"name\": \"small\",\n      \"path\": \"thumbnails/co/commons_ryugu_touchdown_webm_small.jpg\",\n      \"quality\": 82,\n      \"size\": \"small\",\n      \"width\": 256\n    },\n    {\n      \"format\": \"jpeg\",\n      \"height\": 358,\n      \"max_dimension\": 512,\n      \"name\": \"medium\",\n      \"path\": \"thumbnails/co/commons_ryugu_touchdown_webm_medium.jpg\",\n      \"quality\": 85,\n      \"size\": \"medium\",\n      \"width\": 512\n    },\n    {\n      \"format\": \"jpeg\",\n      \"height\": 490,\n      \"max_dimension\": 1024,\n      \"name\": \"large\",\n      \"path\": \"thumbnails/co/commons_ryugu_touchdown_webm_large.jpg\",\n      \"quality\": 88,\n      \"size\": \"large\",\n      \"width\": 700\n    }\n  ]\n}\n",
+  "tool": "thumbnails",
+  "tool_version": "minnex-thumbnail-expected-v1; ffmpeg=8.0.1; imagemagick=7.1.2-11"
+}

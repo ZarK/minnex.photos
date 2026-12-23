@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:25Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/hmdb51/dribble/10YearOldYouthBasketballStarBaller_dribble_f_cm_np1_fr_med_2.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 373760,
+    "content_hash_hex": "16dc309adb4cd10e888eddd61ebb075c25f31fa7623430d2e791f8c1b1ed1a00",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "661a1b55fad2b3cc",
+    "fast_hash_xxh64_signed": 7357222997357409228,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "2763",
+        "index": 0,
+        "value": 10083
+      },
+      {
+        "hex": "7777",
+        "index": 1,
+        "value": 30583
+      },
+      {
+        "hex": "6773",
+        "index": 2,
+        "value": 26483
+      },
+      {
+        "hex": "63e7",
+        "index": 3,
+        "value": 25575
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "27637777677363e7",
+    "perceptual_hash_phash": "d0079db2c396c6cd",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 373760,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 373760
+    },
+    "source": {
+      "byte_size": 373760,
+      "item_id": "hmdb51_10yearoldyouthbasketballstarballer_dribble_f_cm_np1_fr_med_2",
+      "relative_path": "videos/hmdb51/dribble/10YearOldYouthBasketballStarBaller_dribble_f_cm_np1_fr_med_2.avi",
+      "sha256": "16dc309adb4cd10e888eddd61ebb075c25f31fa7623430d2e791f8c1b1ed1a00"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 373760,
+    "item_id": "hmdb51_10yearoldyouthbasketballstarballer_dribble_f_cm_np1_fr_med_2",
+    "relative_path": "videos/hmdb51/dribble/10YearOldYouthBasketballStarBaller_dribble_f_cm_np1_fr_med_2.avi",
+    "sha256": "16dc309adb4cd10e888eddd61ebb075c25f31fa7623430d2e791f8c1b1ed1a00"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 373760,\n  \"content_hash_hex\": \"16dc309adb4cd10e888eddd61ebb075c25f31fa7623430d2e791f8c1b1ed1a00\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"661a1b55fad2b3cc\",\n  \"fast_hash_xxh64_signed\": 7357222997357409228,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"2763\",\n      \"index\": 0,\n      \"value\": 10083\n    },\n    {\n      \"hex\": \"7777\",\n      \"index\": 1,\n      \"value\": 30583\n    },\n    {\n      \"hex\": \"6773\",\n      \"index\": 2,\n      \"value\": 26483\n    },\n    {\n      \"hex\": \"63e7\",\n      \"index\": 3,\n      \"value\": 25575\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"27637777677363e7\",\n  \"perceptual_hash_phash\": \"d0079db2c396c6cd\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 373760,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 373760\n  },\n  \"source\": {\n    \"byte_size\": 373760,\n    \"item_id\": \"hmdb51_10yearoldyouthbasketballstarballer_dribble_f_cm_np1_fr_med_2\",\n    \"relative_path\": \"videos/hmdb51/dribble/10YearOldYouthBasketballStarBaller_dribble_f_cm_np1_fr_med_2.avi\",\n    \"sha256\": \"16dc309adb4cd10e888eddd61ebb075c25f31fa7623430d2e791f8c1b1ed1a00\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

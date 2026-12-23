@@ -1,0 +1,59 @@
+{
+  "captured_at": "2026-12-13T02:54:45Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/aperture/referenced/Referenced.aplibrary/Masters/2020/01/01/imp/inside_camera.jpg"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 79446,
+    "content_hash_hex": "8ff0028190b36a6c4af79989b248dd5e949d289d32c5f0e005be2db45d363c98",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_error": "perceptual_hash capability is not_applicable for this format",
+    "decode_path": "none",
+    "expected_warnings": [
+      "decode_assertion_blocked"
+    ],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "e07cfd5df06d1469",
+    "fast_hash_xxh64_signed": -2270661532194106263,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.2-full_build-www.gyan.dev",
+      "imagemagick": "7.1.2-30"
+    },
+    "hash_segments": null,
+    "hash_status": "content_only",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": null,
+    "perceptual_hash_phash": null,
+    "perceptual_input_artifact_class": "none",
+    "read_evidence": {
+      "bytes_hashed": 79446,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 79446
+    },
+    "source": {
+      "byte_size": 79446,
+      "item_id": "aperture_referenced_master_inside_camera_jpg",
+      "relative_path": "photos/aperture/referenced/Referenced.aplibrary/Masters/2020/01/01/imp/inside_camera.jpg",
+      "sha256": "8ff0028190b36a6c4af79989b248dd5e949d289d32c5f0e005be2db45d363c98"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 79446,
+    "item_id": "aperture_referenced_master_inside_camera_jpg",
+    "relative_path": "photos/aperture/referenced/Referenced.aplibrary/Masters/2020/01/01/imp/inside_camera.jpg",
+    "sha256": "8ff0028190b36a6c4af79989b248dd5e949d289d32c5f0e005be2db45d363c98"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 79446,\n  \"content_hash_hex\": \"8ff0028190b36a6c4af79989b248dd5e949d289d32c5f0e005be2db45d363c98\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_error\": \"perceptual_hash capability is not_applicable for this format\",\n  \"decode_path\": \"none\",\n  \"expected_warnings\": [\n    \"decode_assertion_blocked\"\n  ],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"e07cfd5df06d1469\",\n  \"fast_hash_xxh64_signed\": -2270661532194106263,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.2-full_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-30\"\n  },\n  \"hash_segments\": null,\n  \"hash_status\": \"content_only\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": null,\n  \"perceptual_hash_phash\": null,\n  \"perceptual_input_artifact_class\": \"none\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 79446,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 79446\n  },\n  \"source\": {\n    \"byte_size\": 79446,\n    \"item_id\": \"aperture_referenced_master_inside_camera_jpg\",\n    \"relative_path\": \"photos/aperture/referenced/Referenced.aplibrary/Masters/2020/01/01/imp/inside_camera.jpg\",\n    \"sha256\": \"8ff0028190b36a6c4af79989b248dd5e949d289d32c5f0e005be2db45d363c98\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.2-full_build-www.gyan.dev; imagemagick=7.1.2-30"
+}

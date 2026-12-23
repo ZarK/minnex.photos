@@ -1,0 +1,37 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/libreoffice/emfio/qa/cppunit/emf/data/TestLinearGradient.emf"
+  ],
+  "exit_code": 1,
+  "parsed_json": [
+    {
+      "ExifTool:Error": "Unknown file type",
+      "ExifTool:ExifToolVersion": 13.59,
+      "SourceFile": "photos/libreoffice/emfio/qa/cppunit/emf/data/TestLinearGradient.emf",
+      "System:Directory": "photos/libreoffice/emfio/qa/cppunit/emf/data",
+      "System:FileName": "TestLinearGradient.emf",
+      "System:FileSize": 132852
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 132852,
+    "item_id": "libreoffice_test_linear_gradient_emf",
+    "relative_path": "photos/libreoffice/emfio/qa/cppunit/emf/data/TestLinearGradient.emf",
+    "sha256": "ae56d2d7626be5c3d539f78113808f7e2fbfd2dcef2a64da0d8e0b146f3897ba"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/libreoffice/emfio/qa/cppunit/emf/data/TestLinearGradient.emf\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Error\": \"Unknown file type\",\n    \"System:FileName\": \"TestLinearGradient.emf\",\n    \"System:Directory\": \"photos/libreoffice/emfio/qa/cppunit/emf/data\",\n    \"System:FileSize\": 132852\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

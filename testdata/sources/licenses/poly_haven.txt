@@ -1,0 +1,15 @@
+Source: Poly Haven
+Homepage: https://polyhaven.com/
+License model id: poly-haven-cc0
+
+Poly Haven states that all HDRIs, textures, and 3D models on the site are
+licensed under Creative Commons Zero (CC0), effectively public domain. The
+license page permits use for any purpose and redistribution without required
+credit, though attribution is appreciated.
+
+Corpus entries download pinned official Poly Haven asset URLs and retain
+asset-level author, license, landing-page, and source URL metadata.
+
+Redistribution policy: download_by_script.
+Attribution required: no.
+License acceptance flag: none.

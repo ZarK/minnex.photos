@@ -1,0 +1,63 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/wikimedia_commons/video/moon_close_up.webm"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "1280 720",
+      "Composite:Megapixels": 0.9216,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "WEBM",
+      "File:FileTypeExtension": "WEBM",
+      "File:MIMEType": "video/webm",
+      "Info:Duration": 33.033,
+      "Info:MuxingApp": "Lavf58.76.100",
+      "Info:TimecodeScale": 0.001,
+      "Info:WritingApp": "Lavf58.76.100",
+      "Matroska:DocType": "webm",
+      "Matroska:DocTypeReadVersion": 2,
+      "Matroska:DocTypeVersion": 2,
+      "Matroska:EBMLReadVersion": 1,
+      "Matroska:EBMLVersion": 1,
+      "Matroska:Encoder": "Lavf58.76.100",
+      "SourceFile": "photos/wikimedia_commons/video/moon_close_up.webm",
+      "System:Directory": "photos/wikimedia_commons/video",
+      "System:FileName": "moon_close_up.webm",
+      "System:FileSize": 1926630,
+      "Track1:CodecID": "V_VP9",
+      "Track1:Copy1:Duration": "00:00:33.033000000",
+      "Track1:Copy1:Encoder": "Lavc58.134.100 libvpx-vp9",
+      "Track1:ImageHeight": 720,
+      "Track1:ImageWidth": 1280,
+      "Track1:TagTrackUID": "523f7fa668edd5ba",
+      "Track1:TrackLanguage": "und",
+      "Track1:TrackNumber": 1,
+      "Track1:TrackType": 1,
+      "Track1:TrackUID": "523f7fa668edd5ba",
+      "Track1:VideoFrameRate": 23.9760241676406,
+      "Track1:VideoScanType": 2
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 1926630,
+    "item_id": "commons_moon_close_up_webm",
+    "relative_path": "photos/wikimedia_commons/video/moon_close_up.webm",
+    "sha256": "268a68d0d4aedcd562fc1b6cc55e5f89c34955bffaf61b47932dec52da1721c9"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/wikimedia_commons/video/moon_close_up.webm\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"moon_close_up.webm\",\n    \"System:Directory\": \"photos/wikimedia_commons/video\",\n    \"System:FileSize\": 1926630,\n    \"File:FileType\": \"WEBM\",\n    \"File:FileTypeExtension\": \"WEBM\",\n    \"File:MIMEType\": \"video/webm\",\n    \"Matroska:EBMLVersion\": 1,\n    \"Matroska:EBMLReadVersion\": 1,\n    \"Matroska:DocType\": \"webm\",\n    \"Matroska:DocTypeVersion\": 2,\n    \"Matroska:DocTypeReadVersion\": 2,\n    \"Matroska:Encoder\": \"Lavf58.76.100\",\n    \"Info:TimecodeScale\": 0.001,\n    \"Info:MuxingApp\": \"Lavf58.76.100\",\n    \"Info:WritingApp\": \"Lavf58.76.100\",\n    \"Info:Duration\": 33.033,\n    \"Track1:TrackNumber\": 1,\n    \"Track1:TrackUID\": \"523f7fa668edd5ba\",\n    \"Track1:TrackLanguage\": \"und\",\n    \"Track1:CodecID\": \"V_VP9\",\n    \"Track1:TrackType\": 1,\n    \"Track1:VideoFrameRate\": 23.9760241676406,\n    \"Track1:ImageWidth\": 1280,\n    \"Track1:ImageHeight\": 720,\n    \"Track1:VideoScanType\": 2,\n    \"Track1:TagTrackUID\": \"523f7fa668edd5ba\",\n    \"Track1:Copy1:Encoder\": \"Lavc58.134.100 libvpx-vp9\",\n    \"Track1:Copy1:Duration\": \"00:00:33.033000000\",\n    \"Composite:ImageSize\": \"1280 720\",\n    \"Composite:Megapixels\": 0.9216\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

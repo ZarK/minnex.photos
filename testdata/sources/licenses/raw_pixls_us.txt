@@ -1,0 +1,23 @@
+Source: raw.pixls.us
+Homepage: https://raw.pixls.us/
+License model id: raw-pixls-us-cc0
+
+raw.pixls.us records uploader declarations that files are released under
+CC0/public-domain terms where available. Corpus selections must retain the
+selected file landing URL, file-level license declaration, camera model,
+and source attribution.
+
+Per-file license exception:
+- Extension: .mef
+- Item id: raw_pixls_mef_zd
+- Filelist path: Mamiya/ZD/RAW_MAMIYA_ZD.MEF
+- SHA-256: bcd63507c3c4cc3ea1bad2945e3f88cb4677a1a3c762e1acc38df4445714eb7c
+- License id: CC-BY-NC-SA-4.0
+- License name: Creative Commons - Attribution, Non-Commercial, ShareAlike 4.0
+- License URL: https://creativecommons.org/licenses/by-nc-sa/4.0/
+- Origin: Import from rawsamples.ch hosted on raw.pixls.us
+- Redistribution policy: download_by_script only (downloaded locally into disposable cache, never redistributed in git).
+
+Redistribution policy: download_by_script.
+Attribution required: yes.
+License acceptance flag: none.

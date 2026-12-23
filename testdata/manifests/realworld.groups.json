@@ -1,0 +1,1011 @@
+{
+  "$schema": "group-manifest.schema.json",
+  "corpus_id": "realworld",
+  "description": "Generated realworld source-backed corpus groups.",
+  "duplicate_groups": [],
+  "generated_at": "2026-07-10T13:59:20Z",
+  "related_asset_groups": [
+    {
+      "id": "realworld_sidecar_000",
+      "members": [
+        "coco_2017_000000000139",
+        "realworld_coco_sidecar_000"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000000139",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_001",
+      "members": [
+        "coco_2017_000000000285",
+        "realworld_coco_sidecar_001"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000000285",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_002",
+      "members": [
+        "coco_2017_000000000632",
+        "realworld_coco_sidecar_002"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000000632",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_003",
+      "members": [
+        "coco_2017_000000000724",
+        "realworld_coco_sidecar_003"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000000724",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_004",
+      "members": [
+        "coco_2017_000000000776",
+        "realworld_coco_sidecar_004"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000000776",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_005",
+      "members": [
+        "coco_2017_000000000785",
+        "realworld_coco_sidecar_005"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000000785",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_006",
+      "members": [
+        "coco_2017_000000000802",
+        "realworld_coco_sidecar_006"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000000802",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_007",
+      "members": [
+        "coco_2017_000000000872",
+        "realworld_coco_sidecar_007"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000000872",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_008",
+      "members": [
+        "coco_2017_000000000885",
+        "realworld_coco_sidecar_008"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000000885",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_009",
+      "members": [
+        "coco_2017_000000001000",
+        "realworld_coco_sidecar_009"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000001000",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_010",
+      "members": [
+        "coco_2017_000000001268",
+        "realworld_coco_sidecar_010"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000001268",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_011",
+      "members": [
+        "coco_2017_000000001296",
+        "realworld_coco_sidecar_011"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000001296",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_012",
+      "members": [
+        "coco_2017_000000001353",
+        "realworld_coco_sidecar_012"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000001353",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_013",
+      "members": [
+        "coco_2017_000000001425",
+        "realworld_coco_sidecar_013"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000001425",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_014",
+      "members": [
+        "coco_2017_000000001490",
+        "realworld_coco_sidecar_014"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000001490",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_015",
+      "members": [
+        "coco_2017_000000001503",
+        "realworld_coco_sidecar_015"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000001503",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_016",
+      "members": [
+        "coco_2017_000000001532",
+        "realworld_coco_sidecar_016"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000001532",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_017",
+      "members": [
+        "coco_2017_000000001584",
+        "realworld_coco_sidecar_017"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000001584",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_018",
+      "members": [
+        "coco_2017_000000001675",
+        "realworld_coco_sidecar_018"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000001675",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_019",
+      "members": [
+        "coco_2017_000000001761",
+        "realworld_coco_sidecar_019"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000001761",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_020",
+      "members": [
+        "coco_2017_000000001818",
+        "realworld_coco_sidecar_020"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000001818",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_021",
+      "members": [
+        "coco_2017_000000001993",
+        "realworld_coco_sidecar_021"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000001993",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_022",
+      "members": [
+        "coco_2017_000000002006",
+        "realworld_coco_sidecar_022"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000002006",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_023",
+      "members": [
+        "coco_2017_000000002149",
+        "realworld_coco_sidecar_023"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000002149",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_024",
+      "members": [
+        "coco_2017_000000002153",
+        "realworld_coco_sidecar_024"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000002153",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_025",
+      "members": [
+        "coco_2017_000000002157",
+        "realworld_coco_sidecar_025"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000002157",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_026",
+      "members": [
+        "coco_2017_000000002261",
+        "realworld_coco_sidecar_026"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000002261",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_027",
+      "members": [
+        "coco_2017_000000002299",
+        "realworld_coco_sidecar_027"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000002299",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_028",
+      "members": [
+        "coco_2017_000000002431",
+        "realworld_coco_sidecar_028"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000002431",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_029",
+      "members": [
+        "coco_2017_000000002473",
+        "realworld_coco_sidecar_029"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000002473",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_030",
+      "members": [
+        "coco_2017_000000002532",
+        "realworld_coco_sidecar_030"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000002532",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_031",
+      "members": [
+        "coco_2017_000000002587",
+        "realworld_coco_sidecar_031"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000002587",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_032",
+      "members": [
+        "coco_2017_000000002592",
+        "realworld_coco_sidecar_032"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000002592",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_033",
+      "members": [
+        "coco_2017_000000002685",
+        "realworld_coco_sidecar_033"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000002685",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_034",
+      "members": [
+        "coco_2017_000000002923",
+        "realworld_coco_sidecar_034"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000002923",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_035",
+      "members": [
+        "coco_2017_000000003156",
+        "realworld_coco_sidecar_035"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000003156",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_036",
+      "members": [
+        "coco_2017_000000003255",
+        "realworld_coco_sidecar_036"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000003255",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_037",
+      "members": [
+        "coco_2017_000000003501",
+        "realworld_coco_sidecar_037"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000003501",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_038",
+      "members": [
+        "coco_2017_000000003553",
+        "realworld_coco_sidecar_038"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000003553",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_039",
+      "members": [
+        "coco_2017_000000003661",
+        "realworld_coco_sidecar_039"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000003661",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_040",
+      "members": [
+        "coco_2017_000000003845",
+        "realworld_coco_sidecar_040"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000003845",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_041",
+      "members": [
+        "coco_2017_000000003934",
+        "realworld_coco_sidecar_041"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000003934",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_042",
+      "members": [
+        "coco_2017_000000004134",
+        "realworld_coco_sidecar_042"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000004134",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_043",
+      "members": [
+        "coco_2017_000000004395",
+        "realworld_coco_sidecar_043"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000004395",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_044",
+      "members": [
+        "coco_2017_000000004495",
+        "realworld_coco_sidecar_044"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000004495",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_045",
+      "members": [
+        "coco_2017_000000004765",
+        "realworld_coco_sidecar_045"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000004765",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_046",
+      "members": [
+        "coco_2017_000000004795",
+        "realworld_coco_sidecar_046"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000004795",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_047",
+      "members": [
+        "coco_2017_000000005001",
+        "realworld_coco_sidecar_047"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000005001",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_048",
+      "members": [
+        "coco_2017_000000005037",
+        "realworld_coco_sidecar_048"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000005037",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_049",
+      "members": [
+        "coco_2017_000000005060",
+        "realworld_coco_sidecar_049"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000005060",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_050",
+      "members": [
+        "coco_2017_000000005193",
+        "realworld_coco_sidecar_050"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000005193",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_051",
+      "members": [
+        "coco_2017_000000005477",
+        "realworld_coco_sidecar_051"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000005477",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_052",
+      "members": [
+        "coco_2017_000000005503",
+        "realworld_coco_sidecar_052"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000005503",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_053",
+      "members": [
+        "coco_2017_000000005529",
+        "realworld_coco_sidecar_053"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000005529",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_054",
+      "members": [
+        "coco_2017_000000005586",
+        "realworld_coco_sidecar_054"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000005586",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_055",
+      "members": [
+        "coco_2017_000000005600",
+        "realworld_coco_sidecar_055"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000005600",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_056",
+      "members": [
+        "coco_2017_000000005992",
+        "realworld_coco_sidecar_056"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000005992",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_057",
+      "members": [
+        "coco_2017_000000006012",
+        "realworld_coco_sidecar_057"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000006012",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_058",
+      "members": [
+        "coco_2017_000000006040",
+        "realworld_coco_sidecar_058"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000006040",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_059",
+      "members": [
+        "coco_2017_000000006213",
+        "realworld_coco_sidecar_059"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000006213",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_060",
+      "members": [
+        "coco_2017_000000006460",
+        "realworld_coco_sidecar_060"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000006460",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_061",
+      "members": [
+        "coco_2017_000000006471",
+        "realworld_coco_sidecar_061"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000006471",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_062",
+      "members": [
+        "coco_2017_000000006614",
+        "realworld_coco_sidecar_062"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000006614",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_063",
+      "members": [
+        "coco_2017_000000006723",
+        "realworld_coco_sidecar_063"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000006723",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_064",
+      "members": [
+        "coco_2017_000000006763",
+        "realworld_coco_sidecar_064"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000006763",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_065",
+      "members": [
+        "coco_2017_000000006771",
+        "realworld_coco_sidecar_065"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000006771",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_066",
+      "members": [
+        "coco_2017_000000006818",
+        "realworld_coco_sidecar_066"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000006818",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_067",
+      "members": [
+        "coco_2017_000000006894",
+        "realworld_coco_sidecar_067"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000006894",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_068",
+      "members": [
+        "coco_2017_000000006954",
+        "realworld_coco_sidecar_068"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000006954",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_069",
+      "members": [
+        "coco_2017_000000007088",
+        "realworld_coco_sidecar_069"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000007088",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_070",
+      "members": [
+        "coco_2017_000000007108",
+        "realworld_coco_sidecar_070"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000007108",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_071",
+      "members": [
+        "coco_2017_000000007278",
+        "realworld_coco_sidecar_071"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000007278",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_072",
+      "members": [
+        "coco_2017_000000007281",
+        "realworld_coco_sidecar_072"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000007281",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_073",
+      "members": [
+        "coco_2017_000000007386",
+        "realworld_coco_sidecar_073"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000007386",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_074",
+      "members": [
+        "coco_2017_000000007511",
+        "realworld_coco_sidecar_074"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000007511",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_075",
+      "members": [
+        "coco_2017_000000007574",
+        "realworld_coco_sidecar_075"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000007574",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_076",
+      "members": [
+        "coco_2017_000000007784",
+        "realworld_coco_sidecar_076"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000007784",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_077",
+      "members": [
+        "coco_2017_000000007795",
+        "realworld_coco_sidecar_077"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000007795",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_078",
+      "members": [
+        "coco_2017_000000007816",
+        "realworld_coco_sidecar_078"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000007816",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_079",
+      "members": [
+        "coco_2017_000000007818",
+        "realworld_coco_sidecar_079"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000007818",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_080",
+      "members": [
+        "coco_2017_000000007888",
+        "realworld_coco_sidecar_080"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000007888",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_081",
+      "members": [
+        "coco_2017_000000007977",
+        "realworld_coco_sidecar_081"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000007977",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_082",
+      "members": [
+        "coco_2017_000000007991",
+        "realworld_coco_sidecar_082"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000007991",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_083",
+      "members": [
+        "coco_2017_000000008021",
+        "realworld_coco_sidecar_083"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000008021",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_084",
+      "members": [
+        "coco_2017_000000008211",
+        "realworld_coco_sidecar_084"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000008211",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_085",
+      "members": [
+        "coco_2017_000000008277",
+        "realworld_coco_sidecar_085"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000008277",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_086",
+      "members": [
+        "coco_2017_000000008532",
+        "realworld_coco_sidecar_086"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000008532",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_087",
+      "members": [
+        "coco_2017_000000008629",
+        "realworld_coco_sidecar_087"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000008629",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_088",
+      "members": [
+        "coco_2017_000000008690",
+        "realworld_coco_sidecar_088"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000008690",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_089",
+      "members": [
+        "coco_2017_000000008762",
+        "realworld_coco_sidecar_089"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000008762",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_090",
+      "members": [
+        "coco_2017_000000008844",
+        "realworld_coco_sidecar_090"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000008844",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_091",
+      "members": [
+        "coco_2017_000000008899",
+        "realworld_coco_sidecar_091"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000008899",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_092",
+      "members": [
+        "coco_2017_000000009378",
+        "realworld_coco_sidecar_092"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000009378",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_093",
+      "members": [
+        "coco_2017_000000009400",
+        "realworld_coco_sidecar_093"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000009400",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_094",
+      "members": [
+        "coco_2017_000000009448",
+        "realworld_coco_sidecar_094"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000009448",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_095",
+      "members": [
+        "coco_2017_000000009483",
+        "realworld_coco_sidecar_095"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000009483",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_096",
+      "members": [
+        "coco_2017_000000009590",
+        "realworld_coco_sidecar_096"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000009590",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_097",
+      "members": [
+        "coco_2017_000000009769",
+        "realworld_coco_sidecar_097"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000009769",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_098",
+      "members": [
+        "coco_2017_000000009772",
+        "realworld_coco_sidecar_098"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000009772",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "realworld_sidecar_099",
+      "members": [
+        "coco_2017_000000009891",
+        "realworld_coco_sidecar_099"
+      ],
+      "reason": "Deterministic public-source sidecar paired with a real COCO media item.",
+      "representative": "coco_2017_000000009891",
+      "type": "sidecar_pair"
+    }
+  ],
+  "schema_version": 1,
+  "similarity_groups": []
+}

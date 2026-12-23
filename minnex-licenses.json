@@ -1,0 +1,9 @@
+{
+  "format": "minnex.licenses/1",
+  "product": "Minnex.Photos",
+  "dotnet": ["sidecar/Minnex.Photos.Sidecar"],
+  "fonts": ["apps/web/src/ui/fonts"],
+  "vendor": ["apps/web/src/vendor"],
+  "thirdParty": ["third-party.json"],
+  "ignore": ["testdata", "docs", "scripts", "build", "dist", "release", "out"]
+}

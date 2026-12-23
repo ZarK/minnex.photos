@@ -1,0 +1,37 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/krita/libs/brush/tests/data/brushes_by_mar_ka_d338ela.abr"
+  ],
+  "exit_code": 1,
+  "parsed_json": [
+    {
+      "ExifTool:Error": "Unknown file type",
+      "ExifTool:ExifToolVersion": 13.59,
+      "SourceFile": "photos/krita/libs/brush/tests/data/brushes_by_mar_ka_d338ela.abr",
+      "System:Directory": "photos/krita/libs/brush/tests/data",
+      "System:FileName": "brushes_by_mar_ka_d338ela.abr",
+      "System:FileSize": 3676071
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 3676071,
+    "item_id": "krita_abr_brushes_by_mar_ka",
+    "relative_path": "photos/krita/libs/brush/tests/data/brushes_by_mar_ka_d338ela.abr",
+    "sha256": "19f96c5bcbf81b277a67e0f13fce740153181f89df426c24e415caff41a93dec"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/krita/libs/brush/tests/data/brushes_by_mar_ka_d338ela.abr\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Error\": \"Unknown file type\",\n    \"System:FileName\": \"brushes_by_mar_ka_d338ela.abr\",\n    \"System:Directory\": \"photos/krita/libs/brush/tests/data\",\n    \"System:FileSize\": 3676071\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

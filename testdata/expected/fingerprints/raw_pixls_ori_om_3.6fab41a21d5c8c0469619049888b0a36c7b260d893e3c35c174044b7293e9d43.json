@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-12-23T19:10:58Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/raw_pixls_us/OM Digital Solutions/OM-3/P5048183.ORI"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 22095359,
+    "content_hash_hex": "6fab41a21d5c8c0469619049888b0a36c7b260d893e3c35c174044b7293e9d43",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "raw-preview",
+    "decode_source": {
+      "fixture_backend": "exiftool-preview",
+      "frame": "PreviewImage"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "ebcb374230324f09",
+    "fast_hash_xxh64_signed": -1456009297108250871,
+    "generator_dependencies": {
+      "ffmpeg": "9.1",
+      "imagemagick": "7.1.2-38"
+    },
+    "hash_segments": [
+      {
+        "hex": "e4f4",
+        "index": 0,
+        "value": 58612
+      },
+      {
+        "hex": "c595",
+        "index": 1,
+        "value": 50581
+      },
+      {
+        "hex": "a763",
+        "index": 2,
+        "value": 42851
+      },
+      {
+        "hex": "0b0f",
+        "index": 3,
+        "value": 2831
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "e4f4c595a7630b0f",
+    "perceptual_hash_phash": "d16ba4f64f2450b9",
+    "perceptual_input_artifact_class": "embedded_preview",
+    "read_evidence": {
+      "bytes_hashed": 22095359,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 22095359
+    },
+    "source": {
+      "byte_size": 22095359,
+      "item_id": "raw_pixls_ori_om_3",
+      "relative_path": "photos/raw_pixls_us/OM Digital Solutions/OM-3/P5048183.ORI",
+      "sha256": "6fab41a21d5c8c0469619049888b0a36c7b260d893e3c35c174044b7293e9d43"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 22095359,
+    "item_id": "raw_pixls_ori_om_3",
+    "relative_path": "photos/raw_pixls_us/OM Digital Solutions/OM-3/P5048183.ORI",
+    "sha256": "6fab41a21d5c8c0469619049888b0a36c7b260d893e3c35c174044b7293e9d43"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 22095359,\n  \"content_hash_hex\": \"6fab41a21d5c8c0469619049888b0a36c7b260d893e3c35c174044b7293e9d43\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"raw-preview\",\n  \"decode_source\": {\n    \"fixture_backend\": \"exiftool-preview\",\n    \"frame\": \"PreviewImage\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"ebcb374230324f09\",\n  \"fast_hash_xxh64_signed\": -1456009297108250871,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"9.1\",\n    \"imagemagick\": \"7.1.2-38\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"e4f4\",\n      \"index\": 0,\n      \"value\": 58612\n    },\n    {\n      \"hex\": \"c595\",\n      \"index\": 1,\n      \"value\": 50581\n    },\n    {\n      \"hex\": \"a763\",\n      \"index\": 2,\n      \"value\": 42851\n    },\n    {\n      \"hex\": \"0b0f\",\n      \"index\": 3,\n      \"value\": 2831\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"e4f4c595a7630b0f\",\n  \"perceptual_hash_phash\": \"d16ba4f64f2450b9\",\n  \"perceptual_input_artifact_class\": \"embedded_preview\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 22095359,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 22095359\n  },\n  \"source\": {\n    \"byte_size\": 22095359,\n    \"item_id\": \"raw_pixls_ori_om_3\",\n    \"relative_path\": \"photos/raw_pixls_us/OM Digital Solutions/OM-3/P5048183.ORI\",\n    \"sha256\": \"6fab41a21d5c8c0469619049888b0a36c7b260d893e3c35c174044b7293e9d43\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=9.1; imagemagick=7.1.2-38"
+}

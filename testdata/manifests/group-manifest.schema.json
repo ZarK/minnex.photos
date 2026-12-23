@@ -1,0 +1,396 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://minnex.app/schemas/testdata/group-manifest.schema.json",
+  "title": "Minnex.Photos group manifest",
+  "description": "Schema for testdata/manifests/*.groups.json files. It defines expected duplicate groups, visual-similarity groups, and related-asset groups for corpus items. Cross-file checks such as member item existence, item-to-group backlinks, and group ID uniqueness across all group families are enforced by runtime validators.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "schema_version",
+    "corpus_id",
+    "duplicate_groups",
+    "similarity_groups",
+    "related_asset_groups"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "group-manifest.schema.json"
+    },
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "corpus_id": {
+      "$ref": "#/$defs/corpusProfile"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "duplicate_groups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/duplicateGroup"
+      }
+    },
+    "similarity_groups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/similarityGroup"
+      }
+    },
+    "related_asset_groups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relatedAssetGroup"
+      }
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "corpusProfile": {
+      "type": "string",
+      "enum": [
+        "smoke",
+        "standard",
+        "extended-formats",
+        "realworld",
+        "retrieval",
+        "faces",
+        "video",
+        "import-10k",
+        "scale",
+        "negative"
+      ]
+    },
+    "itemId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+    },
+    "groupId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+    },
+    "memberIds": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/itemId"
+      }
+    },
+    "duplicateType": {
+      "type": "string",
+      "enum": [
+        "exact_content",
+        "near_perceptual"
+      ]
+    },
+    "similarityType": {
+      "type": "string",
+      "enum": [
+        "same_scene",
+        "same_subject",
+        "burst_like"
+      ]
+    },
+    "relatedAssetType": {
+      "type": "string",
+      "enum": [
+        "burst",
+        "live_photo",
+        "raw_jpeg_pair",
+        "sidecar_pair",
+        "apple_adjustment",
+        "sidecar_conflict",
+        "edited_original",
+        "video_proxy_thumbnail",
+        "spatial_pair"
+      ]
+    },
+    "safeRelativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*\\\\)(?!.*(?:^|/)\\.\\.?(?:/|$))(?!.*//)(?!.*/$)[^\\u0000]+$"
+    },
+    "duplicateGroup": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "members",
+        "expected_canonical",
+        "reason"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/groupId"
+        },
+        "type": {
+          "$ref": "#/$defs/duplicateType"
+        },
+        "members": {
+          "$ref": "#/$defs/memberIds"
+        },
+        "expected_canonical": {
+          "$ref": "#/$defs/itemId"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_ground_truth": {
+          "$ref": "#/$defs/safeRelativePath"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "similarityGroup": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "members",
+        "not_duplicates"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/groupId"
+        },
+        "type": {
+          "$ref": "#/$defs/similarityType"
+        },
+        "members": {
+          "$ref": "#/$defs/memberIds"
+        },
+        "not_duplicates": {
+          "type": "boolean",
+          "const": true
+        },
+        "expected_representative": {
+          "$ref": "#/$defs/itemId"
+        },
+        "source_ground_truth": {
+          "$ref": "#/$defs/safeRelativePath"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "relatedAssetGroup": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "members",
+        "representative"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/groupId"
+        },
+        "type": {
+          "$ref": "#/$defs/relatedAssetType"
+        },
+        "members": {
+          "$ref": "#/$defs/memberIds"
+        },
+        "representative": {
+          "$ref": "#/$defs/itemId"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_ground_truth": {
+          "$ref": "#/$defs/safeRelativePath"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "burst"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "members": {
+                "minItems": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "live_photo"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "members": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "raw_jpeg_pair"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "members": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "sidecar_pair"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "members": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "apple_adjustment"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "members": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "sidecar_conflict"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "members": {
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "edited_original"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "members": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "video_proxy_thumbnail"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "members": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "spatial_pair"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "members": {
+                "minItems": 2
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

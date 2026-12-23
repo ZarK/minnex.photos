@@ -1,0 +1,81 @@
+/* The design tokens and fonts (AM20 Part 4), from the prototype's light theme. A dark theme redefines only
+   these tokens. Cascade layers keep the order of everything after: ported prototype styles first, then the
+   app's own module styles. */
+@layer tokens, prototype, app;
+
+@font-face {
+  font-family: 'Literata';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url(./fonts/literata-latin-opsz-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Literata';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url(./fonts/literata-latin-ext-opsz-normal.woff2) format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Literata';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url(./fonts/literata-latin-opsz-italic.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Literata';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url(./fonts/literata-latin-ext-opsz-italic.woff2) format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(./fonts/inter-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(./fonts/inter-latin-ext-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#faf8f3, #161310);
+    --bg-2: light-dark(#f4f1e9, #1e1915);
+    --card: light-dark(#fffdf8, #221d18);
+    --ink: light-dark(#2a2118, #f3ece0);
+    --ink-2: light-dark(#6b5e4c, #c7bba7);
+    --ink-3: light-dark(#9a8d78, #958874);
+    --line: light-dark(rgba(42, 33, 24, 0.11), rgba(243, 236, 224, 0.12));
+    --line-2: light-dark(rgba(42, 33, 24, 0.2), rgba(243, 236, 224, 0.23));
+    --bar: light-dark(rgba(42, 33, 24, 0.055), rgba(243, 236, 224, 0.065));
+    --accent: light-dark(#a9761b, #d49a35);
+    --accent-ink: light-dark(#7d5610, #f0be67);
+    --accent-soft: light-dark(rgba(169, 118, 27, 0.13), rgba(212, 154, 53, 0.17));
+    --accent-bar: light-dark(rgba(169, 118, 27, 0.2), rgba(212, 154, 53, 0.25));
+    --focus-ring: light-dark(rgba(169, 118, 27, 0.55), rgba(212, 154, 53, 0.55));
+    --focus: 0 0 0 2px var(--bg), 0 0 0 0.25rem var(--focus-ring);
+    --serif: 'Literata', Georgia, serif;
+    --sans: 'Inter', system-ui, sans-serif;
+    --rail: 17rem;
+    --scrub: 8.5rem;
+  }
+
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+}

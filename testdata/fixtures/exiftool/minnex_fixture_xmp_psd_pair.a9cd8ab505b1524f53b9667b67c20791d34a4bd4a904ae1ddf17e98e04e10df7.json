@@ -1,0 +1,46 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/minnex_fixtures/sidecars/group_layers_psd.xmp"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "XMP",
+      "File:FileTypeExtension": "XMP",
+      "File:MIMEType": "application/rdf+xml",
+      "SourceFile": "photos/minnex_fixtures/sidecars/group_layers_psd.xmp",
+      "System:Directory": "photos/minnex_fixtures/sidecars",
+      "System:FileName": "group_layers_psd.xmp",
+      "System:FileSize": 626,
+      "XMP-dc:Subject": [
+        "minnex-sidecar-fixture",
+        "krita_psd_group_layers"
+      ],
+      "XMP-dc:Title": "PSD companion metadata",
+      "XMP-x:XMPToolkit": "XMP Core 4.4.0",
+      "XMP-xmp:CreateDate": "2024:01:15 10:30:00"
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 626,
+    "item_id": "minnex_fixture_xmp_psd_pair",
+    "relative_path": "photos/minnex_fixtures/sidecars/group_layers_psd.xmp",
+    "sha256": "a9cd8ab505b1524f53b9667b67c20791d34a4bd4a904ae1ddf17e98e04e10df7"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/minnex_fixtures/sidecars/group_layers_psd.xmp\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"group_layers_psd.xmp\",\n    \"System:Directory\": \"photos/minnex_fixtures/sidecars\",\n    \"System:FileSize\": 626,\n    \"File:FileType\": \"XMP\",\n    \"File:FileTypeExtension\": \"XMP\",\n    \"File:MIMEType\": \"application/rdf+xml\",\n    \"XMP-x:XMPToolkit\": \"XMP Core 4.4.0\",\n    \"XMP-dc:Title\": \"PSD companion metadata\",\n    \"XMP-dc:Subject\": [\n      \"minnex-sidecar-fixture\",\n      \"krita_psd_group_layers\"\n    ],\n    \"XMP-xmp:CreateDate\": \"2024:01:15 10:30:00\"\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

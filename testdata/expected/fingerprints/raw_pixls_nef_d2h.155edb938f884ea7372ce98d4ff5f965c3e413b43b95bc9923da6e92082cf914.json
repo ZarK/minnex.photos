@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:40:59Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/raw_pixls_us/Nikon/D2H/D2H_3957.NEF"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 3236017,
+    "content_hash_hex": "155edb938f884ea7372ce98d4ff5f965c3e413b43b95bc9923da6e92082cf914",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "raw-preview",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "d672c1af8e90f0ca",
+    "fast_hash_xxh64_signed": -2994117842492657462,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "aead",
+        "index": 0,
+        "value": 44717
+      },
+      {
+        "hex": "f3f1",
+        "index": 1,
+        "value": 62449
+      },
+      {
+        "hex": "6c7c",
+        "index": 2,
+        "value": 27772
+      },
+      {
+        "hex": "6d6f",
+        "index": 3,
+        "value": 28015
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "aeadf3f16c7c6d6f",
+    "perceptual_hash_phash": "f9468b6998926eb8",
+    "perceptual_input_artifact_class": "embedded_preview",
+    "read_evidence": {
+      "bytes_hashed": 3236017,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 3236017
+    },
+    "source": {
+      "byte_size": 3236017,
+      "item_id": "raw_pixls_nef_d2h",
+      "relative_path": "photos/raw_pixls_us/Nikon/D2H/D2H_3957.NEF",
+      "sha256": "155edb938f884ea7372ce98d4ff5f965c3e413b43b95bc9923da6e92082cf914"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 3236017,
+    "item_id": "raw_pixls_nef_d2h",
+    "relative_path": "photos/raw_pixls_us/Nikon/D2H/D2H_3957.NEF",
+    "sha256": "155edb938f884ea7372ce98d4ff5f965c3e413b43b95bc9923da6e92082cf914"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 3236017,\n  \"content_hash_hex\": \"155edb938f884ea7372ce98d4ff5f965c3e413b43b95bc9923da6e92082cf914\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"raw-preview\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"d672c1af8e90f0ca\",\n  \"fast_hash_xxh64_signed\": -2994117842492657462,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"aead\",\n      \"index\": 0,\n      \"value\": 44717\n    },\n    {\n      \"hex\": \"f3f1\",\n      \"index\": 1,\n      \"value\": 62449\n    },\n    {\n      \"hex\": \"6c7c\",\n      \"index\": 2,\n      \"value\": 27772\n    },\n    {\n      \"hex\": \"6d6f\",\n      \"index\": 3,\n      \"value\": 28015\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"aeadf3f16c7c6d6f\",\n  \"perceptual_hash_phash\": \"f9468b6998926eb8\",\n  \"perceptual_input_artifact_class\": \"embedded_preview\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 3236017,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 3236017\n  },\n  \"source\": {\n    \"byte_size\": 3236017,\n    \"item_id\": \"raw_pixls_nef_d2h\",\n    \"relative_path\": \"photos/raw_pixls_us/Nikon/D2H/D2H_3957.NEF\",\n    \"sha256\": \"155edb938f884ea7372ce98d4ff5f965c3e413b43b95bc9923da6e92082cf914\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

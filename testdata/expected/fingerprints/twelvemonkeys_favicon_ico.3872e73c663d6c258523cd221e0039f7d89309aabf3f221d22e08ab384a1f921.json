@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:41:15Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/ico/favicon.ico"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 766,
+    "content_hash_hex": "3872e73c663d6c258523cd221e0039f7d89309aabf3f221d22e08ab384a1f921",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "image-prep",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "5e10bde71d373c67",
+    "fast_hash_xxh64_signed": 6778126239517850727,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "e0d0",
+        "index": 0,
+        "value": 57552
+      },
+      {
+        "hex": "4c66",
+        "index": 1,
+        "value": 19558
+      },
+      {
+        "hex": "330f",
+        "index": 2,
+        "value": 13071
+      },
+      {
+        "hex": "0706",
+        "index": 3,
+        "value": 1798
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "e0d04c66330f0706",
+    "perceptual_hash_phash": "daec7cbe4f090c06",
+    "perceptual_input_artifact_class": "rendered_proxy",
+    "read_evidence": {
+      "bytes_hashed": 766,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 766
+    },
+    "source": {
+      "byte_size": 766,
+      "item_id": "twelvemonkeys_favicon_ico",
+      "relative_path": "photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/ico/favicon.ico",
+      "sha256": "3872e73c663d6c258523cd221e0039f7d89309aabf3f221d22e08ab384a1f921"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 766,
+    "item_id": "twelvemonkeys_favicon_ico",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/ico/favicon.ico",
+    "sha256": "3872e73c663d6c258523cd221e0039f7d89309aabf3f221d22e08ab384a1f921"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 766,\n  \"content_hash_hex\": \"3872e73c663d6c258523cd221e0039f7d89309aabf3f221d22e08ab384a1f921\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"image-prep\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"5e10bde71d373c67\",\n  \"fast_hash_xxh64_signed\": 6778126239517850727,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"e0d0\",\n      \"index\": 0,\n      \"value\": 57552\n    },\n    {\n      \"hex\": \"4c66\",\n      \"index\": 1,\n      \"value\": 19558\n    },\n    {\n      \"hex\": \"330f\",\n      \"index\": 2,\n      \"value\": 13071\n    },\n    {\n      \"hex\": \"0706\",\n      \"index\": 3,\n      \"value\": 1798\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"e0d04c66330f0706\",\n  \"perceptual_hash_phash\": \"daec7cbe4f090c06\",\n  \"perceptual_input_artifact_class\": \"rendered_proxy\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 766,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 766\n  },\n  \"source\": {\n    \"byte_size\": 766,\n    \"item_id\": \"twelvemonkeys_favicon_ico\",\n    \"relative_path\": \"photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/ico/favicon.ico\",\n    \"sha256\": \"3872e73c663d6c258523cd221e0039f7d89309aabf3f221d22e08ab384a1f921\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

@@ -1,0 +1,54 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/twelvemonkeys/imageio/imageio-jpeg/src/test/resources/jpeg/cmyk-sample.jpg"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Adobe:APP14Flags0": 0,
+      "Adobe:APP14Flags1": 0,
+      "Adobe:ColorTransform": 0,
+      "Adobe:DCTEncodeVersion": 100,
+      "Composite:ImageSize": "160 227",
+      "Composite:Megapixels": 0.03632,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:BitsPerSample": 8,
+      "File:ColorComponents": 4,
+      "File:EncodingProcess": 0,
+      "File:FileType": "JPEG",
+      "File:FileTypeExtension": "JPG",
+      "File:ImageHeight": 227,
+      "File:ImageWidth": 160,
+      "File:MIMEType": "image/jpeg",
+      "JFIF:JFIFVersion": "1 1",
+      "JFIF:ResolutionUnit": 1,
+      "JFIF:XResolution": 96,
+      "JFIF:YResolution": 96,
+      "SourceFile": "photos/twelvemonkeys/imageio/imageio-jpeg/src/test/resources/jpeg/cmyk-sample.jpg",
+      "System:Directory": "photos/twelvemonkeys/imageio/imageio-jpeg/src/test/resources/jpeg",
+      "System:FileName": "cmyk-sample.jpg",
+      "System:FileSize": 42895
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 42895,
+    "item_id": "twelvemonkeys_jpeg_cmyk_sample",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-jpeg/src/test/resources/jpeg/cmyk-sample.jpg",
+    "sha256": "5e861d22b674d44626c1a6d0c62e05a0537e0e1cc805e55bad543197c1788054"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/twelvemonkeys/imageio/imageio-jpeg/src/test/resources/jpeg/cmyk-sample.jpg\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"cmyk-sample.jpg\",\n    \"System:Directory\": \"photos/twelvemonkeys/imageio/imageio-jpeg/src/test/resources/jpeg\",\n    \"System:FileSize\": 42895,\n    \"File:FileType\": \"JPEG\",\n    \"File:FileTypeExtension\": \"JPG\",\n    \"File:MIMEType\": \"image/jpeg\",\n    \"File:ImageWidth\": 160,\n    \"File:ImageHeight\": 227,\n    \"File:EncodingProcess\": 0,\n    \"File:BitsPerSample\": 8,\n    \"File:ColorComponents\": 4,\n    \"JFIF:JFIFVersion\": \"1 1\",\n    \"JFIF:ResolutionUnit\": 1,\n    \"JFIF:XResolution\": 96,\n    \"JFIF:YResolution\": 96,\n    \"Adobe:DCTEncodeVersion\": 100,\n    \"Adobe:APP14Flags0\": 0,\n    \"Adobe:APP14Flags1\": 0,\n    \"Adobe:ColorTransform\": 0,\n    \"Composite:ImageSize\": \"160 227\",\n    \"Composite:Megapixels\": 0.03632\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

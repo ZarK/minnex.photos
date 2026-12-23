@@ -1,0 +1,275 @@
+{
+  "$schema": "expected-output-manifest.schema.json",
+  "corpus_id": "import-10k",
+  "description": "Compact thumbnail expectations for generated high-count import records.",
+  "excluded_profiles": {
+    "faces": "Face and biometric profiles do not require thumbnail expectations without visual-thumbnail coverage."
+  },
+  "family": "thumbnails",
+  "generated_at": "2026-08-13T00:00:00Z",
+  "schema_version": 1,
+  "source_manifest": "testdata/manifests/import-10k.manifest.json",
+  "summary": {
+    "artifact_count": 36633,
+    "cache_miss_uses_same_generator": true,
+    "failed_count": 29,
+    "generated_count": 12211,
+    "high_count_summary_bounded": true,
+    "item_count": 12351,
+    "not_applicable_count": 111,
+    "separate_artifacts_per_source_file": true,
+    "shard_prefix_count": 21,
+    "template_fixture_strategy": "scale_template_expectation_ref",
+    "template_reference_count": 18
+  },
+  "template_expectations": [
+    {
+      "artifact_class": "derived_thumbnail",
+      "decode_path": "libvips-still",
+      "encode_path": "libvips-jpeg",
+      "failure_reason": null,
+      "item_id": "template_face_jpg",
+      "relative_path": "photos/templates/template_face_jpg.jpg",
+      "size_tiers": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "thumbnail_status": "generated"
+    },
+    {
+      "artifact_class": "derived_thumbnail",
+      "decode_path": "libvips-still",
+      "encode_path": "libvips-jpeg",
+      "failure_reason": null,
+      "item_id": "template_geotagged_jpeg",
+      "relative_path": "photos/templates/template_geotagged_jpeg.jpeg",
+      "size_tiers": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "thumbnail_status": "generated"
+    },
+    {
+      "artifact_class": "derived_thumbnail",
+      "decode_path": "libvips-still",
+      "encode_path": "libvips-jpeg",
+      "failure_reason": null,
+      "item_id": "template_geotagged_jpg",
+      "relative_path": "photos/templates/template_geotagged_jpg.jpg",
+      "size_tiers": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "thumbnail_status": "generated"
+    },
+    {
+      "artifact_class": "derived_thumbnail",
+      "decode_path": "libvips-still",
+      "encode_path": "libvips-jpeg",
+      "failure_reason": null,
+      "item_id": "template_geotagged_png",
+      "relative_path": "photos/templates/template_geotagged_png.png",
+      "size_tiers": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "thumbnail_status": "generated"
+    },
+    {
+      "artifact_class": "derived_thumbnail",
+      "decode_path": "raw-preview",
+      "encode_path": "libvips-jpeg",
+      "failure_reason": null,
+      "item_id": "template_image_gpr",
+      "relative_path": "photos/templates/template_image_gpr.gpr",
+      "size_tiers": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "thumbnail_status": "generated"
+    },
+    {
+      "artifact_class": "derived_thumbnail",
+      "decode_path": "libvips-still",
+      "encode_path": "libvips-jpeg",
+      "failure_reason": null,
+      "item_id": "template_image_hdr",
+      "relative_path": "photos/templates/template_image_hdr.hdr",
+      "size_tiers": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "thumbnail_status": "generated"
+    },
+    {
+      "artifact_class": "derived_thumbnail",
+      "decode_path": "libvips-still",
+      "encode_path": "libvips-jpeg",
+      "failure_reason": null,
+      "item_id": "template_image_jpg",
+      "relative_path": "photos/templates/template_image_jpg.jpg",
+      "size_tiers": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "thumbnail_status": "generated"
+    },
+    {
+      "artifact_class": "derived_thumbnail",
+      "decode_path": "raw-preview",
+      "encode_path": "libvips-jpeg",
+      "failure_reason": null,
+      "item_id": "template_raw_arw",
+      "relative_path": "photos/templates/template_raw_arw.arw",
+      "size_tiers": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "thumbnail_status": "generated"
+    },
+    {
+      "artifact_class": "derived_thumbnail",
+      "decode_path": "raw-preview",
+      "encode_path": "libvips-jpeg",
+      "failure_reason": null,
+      "item_id": "template_raw_cr2",
+      "relative_path": "photos/templates/template_raw_cr2.cr2",
+      "size_tiers": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "thumbnail_status": "generated"
+    },
+    {
+      "artifact_class": "derived_thumbnail",
+      "decode_path": "raw-preview",
+      "encode_path": "libvips-jpeg",
+      "failure_reason": null,
+      "item_id": "template_raw_cr3",
+      "relative_path": "photos/templates/template_raw_cr3.cr3",
+      "size_tiers": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "thumbnail_status": "generated"
+    },
+    {
+      "artifact_class": "derived_thumbnail",
+      "decode_path": "raw-preview",
+      "encode_path": "libvips-jpeg",
+      "failure_reason": null,
+      "item_id": "template_raw_crw",
+      "relative_path": "photos/templates/template_raw_crw.crw",
+      "size_tiers": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "thumbnail_status": "generated"
+    },
+    {
+      "artifact_class": "derived_thumbnail",
+      "decode_path": "raw-preview",
+      "encode_path": "libvips-jpeg",
+      "failure_reason": null,
+      "item_id": "template_raw_dng",
+      "relative_path": "photos/templates/template_raw_dng.dng",
+      "size_tiers": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "thumbnail_status": "generated"
+    },
+    {
+      "artifact_class": "derived_thumbnail",
+      "decode_path": "raw-preview",
+      "encode_path": "libvips-jpeg",
+      "failure_reason": null,
+      "item_id": "template_raw_mrw",
+      "relative_path": "photos/templates/template_raw_mrw.mrw",
+      "size_tiers": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "thumbnail_status": "generated"
+    },
+    {
+      "artifact_class": "derived_thumbnail",
+      "decode_path": "raw-preview",
+      "encode_path": "libvips-jpeg",
+      "failure_reason": null,
+      "item_id": "template_raw_nef",
+      "relative_path": "photos/templates/template_raw_nef.nef",
+      "size_tiers": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "thumbnail_status": "generated"
+    },
+    {
+      "artifact_class": "derived_thumbnail",
+      "decode_path": "raw-preview",
+      "encode_path": "libvips-jpeg",
+      "failure_reason": null,
+      "item_id": "template_raw_raw",
+      "relative_path": "photos/templates/template_raw_raw.raw",
+      "size_tiers": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "thumbnail_status": "generated"
+    },
+    {
+      "artifact_class": "derived_thumbnail",
+      "decode_path": "raw-preview",
+      "encode_path": "libvips-jpeg",
+      "failure_reason": null,
+      "item_id": "template_raw_rw2",
+      "relative_path": "photos/templates/template_raw_rw2.rw2",
+      "size_tiers": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "thumbnail_status": "generated"
+    },
+    {
+      "artifact_class": null,
+      "decode_path": null,
+      "encode_path": null,
+      "failure_reason": null,
+      "item_id": "template_sidecar_json",
+      "relative_path": "photos/templates/template_sidecar_json.json",
+      "size_tiers": [],
+      "thumbnail_status": "not_applicable"
+    },
+    {
+      "artifact_class": "derived_thumbnail",
+      "decode_path": "ffmpeg-keyframe",
+      "encode_path": "libvips-jpeg",
+      "failure_reason": null,
+      "item_id": "template_video_avi",
+      "relative_path": "photos/templates/template_video_avi.avi",
+      "size_tiers": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "thumbnail_status": "generated"
+    }
+  ]
+}

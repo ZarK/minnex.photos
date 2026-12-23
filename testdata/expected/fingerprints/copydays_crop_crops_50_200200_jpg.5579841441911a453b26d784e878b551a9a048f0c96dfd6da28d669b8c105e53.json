@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:44:03Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/inria_holidays/copydays/crop/crops/50/200200.jpg"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 1126257,
+    "content_hash_hex": "5579841441911a453b26d784e878b551a9a048f0c96dfd6da28d669b8c105e53",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "libvips-still",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "f9ac55f8a838c9cb",
+    "fast_hash_xxh64_signed": -455894935808718389,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "c381",
+        "index": 0,
+        "value": 50049
+      },
+      {
+        "hex": "5319",
+        "index": 1,
+        "value": 21273
+      },
+      {
+        "hex": "1898",
+        "index": 2,
+        "value": 6296
+      },
+      {
+        "hex": "4921",
+        "index": 3,
+        "value": 18721
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "c381531918984921",
+    "perceptual_hash_phash": "b5b6996ba35472c0",
+    "perceptual_input_artifact_class": "source_decode",
+    "read_evidence": {
+      "bytes_hashed": 1126257,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 1126257
+    },
+    "source": {
+      "byte_size": 1126257,
+      "item_id": "copydays_crop_crops_50_200200_jpg",
+      "relative_path": "photos/inria_holidays/copydays/crop/crops/50/200200.jpg",
+      "sha256": "5579841441911a453b26d784e878b551a9a048f0c96dfd6da28d669b8c105e53"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 1126257,
+    "item_id": "copydays_crop_crops_50_200200_jpg",
+    "relative_path": "photos/inria_holidays/copydays/crop/crops/50/200200.jpg",
+    "sha256": "5579841441911a453b26d784e878b551a9a048f0c96dfd6da28d669b8c105e53"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 1126257,\n  \"content_hash_hex\": \"5579841441911a453b26d784e878b551a9a048f0c96dfd6da28d669b8c105e53\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"libvips-still\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"f9ac55f8a838c9cb\",\n  \"fast_hash_xxh64_signed\": -455894935808718389,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"c381\",\n      \"index\": 0,\n      \"value\": 50049\n    },\n    {\n      \"hex\": \"5319\",\n      \"index\": 1,\n      \"value\": 21273\n    },\n    {\n      \"hex\": \"1898\",\n      \"index\": 2,\n      \"value\": 6296\n    },\n    {\n      \"hex\": \"4921\",\n      \"index\": 3,\n      \"value\": 18721\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"c381531918984921\",\n  \"perceptual_hash_phash\": \"b5b6996ba35472c0\",\n  \"perceptual_input_artifact_class\": \"source_decode\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 1126257,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 1126257\n  },\n  \"source\": {\n    \"byte_size\": 1126257,\n    \"item_id\": \"copydays_crop_crops_50_200200_jpg\",\n    \"relative_path\": \"photos/inria_holidays/copydays/crop/crops/50/200200.jpg\",\n    \"sha256\": \"5579841441911a453b26d784e878b551a9a048f0c96dfd6da28d669b8c105e53\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

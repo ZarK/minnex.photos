@@ -1,0 +1,40 @@
+# gitleaks settings for Minnex Photos: the default rules, plus allow rules for
+# the citation keys of the public test corpora (such as "jegou2008hamming").
+# gitleaks reads them as generic API keys: an author, a year and a word.
+title = "minnex.photos"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Citation keys where the scripts and documents name them"
+regexTarget = "line"
+regexes = ['''(?i)citation_key"?\s*[:=]\s*"[a-z]+[0-9]{4}[a-z]+"''']
+
+[[allowlists]]
+description = "Citation keys in the corpus manifests and selections (gitleaks can cut a long file's line short)"
+condition = "AND"
+paths = ['''(^|[\\/])testdata[\\/](manifests|selections)[\\/][^\\/]+\.json$''']
+regexTarget = "secret"
+regexes = ['''^[a-z]+[0-9]{4}[a-z]+$''']
+
+[[allowlists]]
+description = "The catalogue id at the end of a Commons file name in the public test selections"
+condition = "AND"
+paths = ['''(^|[\\/])testdata[\\/]selections[\\/][^\\/]+\.json$''']
+regexTarget = "secret"
+regexes = ['''DPLA_-_[0-9a-f]{32}\.jpe?g$''']
+
+[[allowlists]]
+description = "SHA-256 of the copied files in the pin of a shared library, which gitleaks reads as keys next to a file name with Api or Token in it"
+condition = "AND"
+paths = ['''(^|[\/])sidecar[\/][^\/]+[\/]PIN\.json$''']
+regexTarget = "secret"
+regexes = ['''^[0-9a-f]{64}$''']
+
+[[allowlists]]
+description = "The Apple Photos id of a person's key photo in the osxphotos test records (a uuid, which gitleaks reads as a key because of the word key in the name)"
+condition = "AND"
+paths = ['''(^|[\/])Fixtures[\/]osxphotos[\/].+\.osxphotos\.json$''']
+regexTarget = "line"
+regexes = ['''"keyphoto": "[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}"''']

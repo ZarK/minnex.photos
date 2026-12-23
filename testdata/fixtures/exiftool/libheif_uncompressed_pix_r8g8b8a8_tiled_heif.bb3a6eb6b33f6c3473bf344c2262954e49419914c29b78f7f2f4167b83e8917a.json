@@ -1,0 +1,56 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/libheif/tests/data/uncompressed_pix_R8G8B8A8_bsz0_psz5_tiled.heif"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "30 20",
+      "Composite:Megapixels": 0.0006,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "HEIF",
+      "File:FileTypeExtension": "HEIF",
+      "File:ImageHeight": 20,
+      "File:ImageWidth": 30,
+      "File:MIMEType": "image/heif",
+      "Meta:PrimaryItemReference": 1,
+      "QuickTime:CompatibleBrands": [
+        "mif1",
+        "heif"
+      ],
+      "QuickTime:HandlerDescription": "GPAC pict Handler",
+      "QuickTime:HandlerType": "pict",
+      "QuickTime:ImageSpatialExtent": "30 20",
+      "QuickTime:MajorBrand": "mif1",
+      "QuickTime:MediaDataOffset": 337,
+      "QuickTime:MediaDataSize": 3000,
+      "QuickTime:MinorVersion": "0.0.0",
+      "QuickTime:PixelAspectRatio": "1 1",
+      "SourceFile": "photos/libheif/tests/data/uncompressed_pix_R8G8B8A8_bsz0_psz5_tiled.heif",
+      "System:Directory": "photos/libheif/tests/data",
+      "System:FileName": "uncompressed_pix_R8G8B8A8_bsz0_psz5_tiled.heif",
+      "System:FileSize": 3411
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 3411,
+    "item_id": "libheif_uncompressed_pix_r8g8b8a8_tiled_heif",
+    "relative_path": "photos/libheif/tests/data/uncompressed_pix_R8G8B8A8_bsz0_psz5_tiled.heif",
+    "sha256": "bb3a6eb6b33f6c3473bf344c2262954e49419914c29b78f7f2f4167b83e8917a"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/libheif/tests/data/uncompressed_pix_R8G8B8A8_bsz0_psz5_tiled.heif\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"uncompressed_pix_R8G8B8A8_bsz0_psz5_tiled.heif\",\n    \"System:Directory\": \"photos/libheif/tests/data\",\n    \"System:FileSize\": 3411,\n    \"File:FileType\": \"HEIF\",\n    \"File:FileTypeExtension\": \"HEIF\",\n    \"File:MIMEType\": \"image/heif\",\n    \"File:ImageWidth\": 30,\n    \"File:ImageHeight\": 20,\n    \"QuickTime:MajorBrand\": \"mif1\",\n    \"QuickTime:MinorVersion\": \"0.0.0\",\n    \"QuickTime:CompatibleBrands\": [\n      \"mif1\",\n      \"heif\"\n    ],\n    \"QuickTime:HandlerType\": \"pict\",\n    \"QuickTime:HandlerDescription\": \"GPAC pict Handler\",\n    \"QuickTime:ImageSpatialExtent\": \"30 20\",\n    \"QuickTime:PixelAspectRatio\": \"1 1\",\n    \"QuickTime:MediaDataSize\": 3000,\n    \"QuickTime:MediaDataOffset\": 337,\n    \"Meta:PrimaryItemReference\": 1,\n    \"Composite:ImageSize\": \"30 20\",\n    \"Composite:Megapixels\": 0.0006\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

@@ -1,0 +1,59 @@
+{
+  "captured_at": "2026-07-10T09:41:32Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/twelvemonkeys/imageio/imageio-psd/src/test/resources/psd/32bit5x5.psd"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 20012,
+    "content_hash_hex": "66a4260e6bb8a60deff94031a66fa502c74870d75a723b4180aef02c35a97d0e",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_error": "perceptual_hash capability is blocked for this format",
+    "decode_path": "none",
+    "expected_warnings": [
+      "decode_assertion_blocked"
+    ],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "cdf73b6a81c8ca1b",
+    "fast_hash_xxh64_signed": -3605347648056800741,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": null,
+    "hash_status": "content_only",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": null,
+    "perceptual_hash_phash": null,
+    "perceptual_input_artifact_class": "none",
+    "read_evidence": {
+      "bytes_hashed": 20012,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 20012
+    },
+    "source": {
+      "byte_size": 20012,
+      "item_id": "twelvemonkeys_psd_32bit_5x5",
+      "relative_path": "photos/twelvemonkeys/imageio/imageio-psd/src/test/resources/psd/32bit5x5.psd",
+      "sha256": "66a4260e6bb8a60deff94031a66fa502c74870d75a723b4180aef02c35a97d0e"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 20012,
+    "item_id": "twelvemonkeys_psd_32bit_5x5",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-psd/src/test/resources/psd/32bit5x5.psd",
+    "sha256": "66a4260e6bb8a60deff94031a66fa502c74870d75a723b4180aef02c35a97d0e"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 20012,\n  \"content_hash_hex\": \"66a4260e6bb8a60deff94031a66fa502c74870d75a723b4180aef02c35a97d0e\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_error\": \"perceptual_hash capability is blocked for this format\",\n  \"decode_path\": \"none\",\n  \"expected_warnings\": [\n    \"decode_assertion_blocked\"\n  ],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"cdf73b6a81c8ca1b\",\n  \"fast_hash_xxh64_signed\": -3605347648056800741,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": null,\n  \"hash_status\": \"content_only\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": null,\n  \"perceptual_hash_phash\": null,\n  \"perceptual_input_artifact_class\": \"none\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 20012,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 20012\n  },\n  \"source\": {\n    \"byte_size\": 20012,\n    \"item_id\": \"twelvemonkeys_psd_32bit_5x5\",\n    \"relative_path\": \"photos/twelvemonkeys/imageio/imageio-psd/src/test/resources/psd/32bit5x5.psd\",\n    \"sha256\": \"66a4260e6bb8a60deff94031a66fa502c74870d75a723b4180aef02c35a97d0e\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

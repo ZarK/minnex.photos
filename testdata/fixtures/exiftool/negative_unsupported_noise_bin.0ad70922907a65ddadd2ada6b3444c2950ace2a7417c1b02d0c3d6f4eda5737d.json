@@ -1,0 +1,37 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/minnex_fixtures/negative/noise.bin"
+  ],
+  "exit_code": 1,
+  "parsed_json": [
+    {
+      "ExifTool:Error": "Unknown file type",
+      "ExifTool:ExifToolVersion": 13.59,
+      "SourceFile": "photos/minnex_fixtures/negative/noise.bin",
+      "System:Directory": "photos/minnex_fixtures/negative",
+      "System:FileName": "noise.bin",
+      "System:FileSize": 14
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 14,
+    "item_id": "negative_unsupported_noise_bin",
+    "relative_path": "photos/minnex_fixtures/negative/noise.bin",
+    "sha256": "0ad70922907a65ddadd2ada6b3444c2950ace2a7417c1b02d0c3d6f4eda5737d"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/minnex_fixtures/negative/noise.bin\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Error\": \"Unknown file type\",\n    \"System:FileName\": \"noise.bin\",\n    \"System:Directory\": \"photos/minnex_fixtures/negative\",\n    \"System:FileSize\": 14\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

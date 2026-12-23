@@ -1,0 +1,63 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/libheif/examples/example.avif"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "800 533",
+      "Composite:Megapixels": 0.4264,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "AVIF",
+      "File:FileTypeExtension": "AVIF",
+      "File:ImageHeight": 533,
+      "File:ImageWidth": 800,
+      "File:MIMEType": "image/avif",
+      "Meta:PrimaryItemReference": 1,
+      "QuickTime:AV1ConfigurationVersion": 1,
+      "QuickTime:ChromaFormat": 3,
+      "QuickTime:ChromaSamplePosition": 0,
+      "QuickTime:ColorPrimaries": 2,
+      "QuickTime:ColorProfiles": "nclx",
+      "QuickTime:CompatibleBrands": [
+        "avif",
+        "mif1"
+      ],
+      "QuickTime:HandlerDescription": "libheif (1.9.1) / Rav1e encoder",
+      "QuickTime:HandlerType": "pict",
+      "QuickTime:ImageSpatialExtent": "800 533",
+      "QuickTime:MajorBrand": "avif",
+      "QuickTime:MatrixCoefficients": 6,
+      "QuickTime:MediaDataOffset": 280,
+      "QuickTime:MediaDataSize": 113324,
+      "QuickTime:MinorVersion": "0.0.0",
+      "QuickTime:TransferCharacteristics": 2,
+      "QuickTime:VideoFullRangeFlag": 1,
+      "SourceFile": "photos/libheif/examples/example.avif",
+      "System:Directory": "photos/libheif/examples",
+      "System:FileName": "example.avif",
+      "System:FileSize": 113604
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 113604,
+    "item_id": "libheif_example_avif",
+    "relative_path": "photos/libheif/examples/example.avif",
+    "sha256": "54a0dc31d02b6f5d9d4b66027d4787861b7af15ffd8fab8eab963d10c5411469"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/libheif/examples/example.avif\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"example.avif\",\n    \"System:Directory\": \"photos/libheif/examples\",\n    \"System:FileSize\": 113604,\n    \"File:FileType\": \"AVIF\",\n    \"File:FileTypeExtension\": \"AVIF\",\n    \"File:MIMEType\": \"image/avif\",\n    \"File:ImageWidth\": 800,\n    \"File:ImageHeight\": 533,\n    \"QuickTime:MajorBrand\": \"avif\",\n    \"QuickTime:MinorVersion\": \"0.0.0\",\n    \"QuickTime:CompatibleBrands\": [\n      \"avif\",\n      \"mif1\"\n    ],\n    \"QuickTime:HandlerType\": \"pict\",\n    \"QuickTime:HandlerDescription\": \"libheif (1.9.1) / Rav1e encoder\",\n    \"QuickTime:ColorProfiles\": \"nclx\",\n    \"QuickTime:ColorPrimaries\": 2,\n    \"QuickTime:TransferCharacteristics\": 2,\n    \"QuickTime:MatrixCoefficients\": 6,\n    \"QuickTime:VideoFullRangeFlag\": 1,\n    \"QuickTime:AV1ConfigurationVersion\": 1,\n    \"QuickTime:ChromaFormat\": 3,\n    \"QuickTime:ChromaSamplePosition\": 0,\n    \"QuickTime:ImageSpatialExtent\": \"800 533\",\n    \"QuickTime:MediaDataSize\": 113324,\n    \"QuickTime:MediaDataOffset\": 280,\n    \"Meta:PrimaryItemReference\": 1,\n    \"Composite:ImageSize\": \"800 533\",\n    \"Composite:Megapixels\": 0.4264\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

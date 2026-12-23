@@ -1,0 +1,104 @@
+{
+  "$schema": "expected-output-manifest.schema.json",
+  "corpus_id": "standard",
+  "description": "Expected search facet counts for deterministic fields available in the checked-in Standard corpus.",
+  "facets": [
+    {
+      "counts": {
+        "gif": 5,
+        "jpg": 24,
+        "webm": 3
+      },
+      "field": "format",
+      "id": "format",
+      "type": "enum"
+    },
+    {
+      "counts": {
+        "animated_image": 5,
+        "image": 24,
+        "video": 3
+      },
+      "field": "kind",
+      "id": "media_kind",
+      "type": "enum"
+    },
+    {
+      "counts": {
+        "native_real": 32
+      },
+      "field": "media_class",
+      "id": "media_class",
+      "type": "enum"
+    },
+    {
+      "counts": {
+        "coco_2017": 24,
+        "wikimedia_commons": 8
+      },
+      "field": "source.dataset",
+      "id": "source_dataset",
+      "type": "enum"
+    }
+  ],
+  "family": "facets",
+  "generated_at": "2026-07-10T00:00:00Z",
+  "schema_version": 1,
+  "source_manifest": "testdata/manifests/standard.manifest.json",
+  "summary": {
+    "default_scope_item_count": 32,
+    "facet_count": 4
+  },
+  "views": [
+    {
+      "expected_item_ids": [
+        "coco_val_0002",
+        "coco_val_0001",
+        "fusion_folders_own_or_date_1",
+        "fusion_folders_own_or_date_2",
+        "fusion_folders_own_or_nested_date_1",
+        "fusion_folders_own_or_nested_date_2",
+        "fusion_folders_own_or_tool_1",
+        "fusion_folders_own_or_tool_2",
+        "fusion_folders_source_root_2",
+        "fusion_folders_source_root_1",
+        "fusion_folders_sync_root_dropbox_2",
+        "fusion_folders_sync_root_dropbox_1",
+        "fusion_folders_sync_root_jottacloud_2",
+        "fusion_folders_sync_root_jottacloud_1",
+        "fusion_folders_sync_root_synology_2",
+        "fusion_folders_sync_root_synology_1",
+        "fusion_folders_sync_root_takeout_2",
+        "fusion_folders_sync_root_takeout_1",
+        "fusion_names_copy_prefix_1",
+        "fusion_names_copy_prefix_2",
+        "fusion_names_numbered_suffix_1",
+        "fusion_names_numbered_suffix_2",
+        "fusion_names_sync_service_1",
+        "fusion_names_sync_service_2",
+        "commons_loading_16px_gif",
+        "commons_muybridge_race_horse_gif",
+        "commons_smile_animation_gif",
+        "commons_triple_spiral_labyrinth_gif",
+        "commons_wikipedia20_cake_gif",
+        "commons_moon_close_up_webm",
+        "commons_ryugu_touchdown_webm",
+        "commons_sintel_extract_webm"
+      ],
+      "id": "all_standard_items",
+      "query": {
+        "filters": [],
+        "scope": {
+          "duplicateScope": "canonical_only",
+          "includeHidden": false,
+          "similarityScope": "representative_only"
+        },
+        "sort": {
+          "direction": "asc",
+          "field": "relative_path",
+          "nulls": "last"
+        }
+      }
+    }
+  ]
+}

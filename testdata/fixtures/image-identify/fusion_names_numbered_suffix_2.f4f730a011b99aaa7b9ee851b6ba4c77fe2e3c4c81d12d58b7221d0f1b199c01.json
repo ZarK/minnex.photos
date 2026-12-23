@@ -1,0 +1,21 @@
+{
+  "command": [
+    "magick",
+    "identify",
+    "-verbose",
+    "photos/fusion_sets/names_numbered_suffix/Trip/IMG_1234.JPG"
+  ],
+  "exit_code": 0,
+  "parsed_json": null,
+  "schema_version": 1,
+  "source": {
+    "byte_size": 247670,
+    "item_id": "fusion_names_numbered_suffix_2",
+    "relative_path": "photos/fusion_sets/names_numbered_suffix/Trip/IMG_1234.JPG",
+    "sha256": "f4f730a011b99aaa7b9ee851b6ba4c77fe2e3c4c81d12d58b7221d0f1b199c01"
+  },
+  "stderr": "",
+  "stdout": "Image:\n  Filename: photos/fusion_sets/names_numbered_suffix/Trip/IMG_1234.JPG\n  Permissions: <normalized>\n  Format: JPEG (Joint Photographic Experts Group JFIF format)\n  Mime type: image/jpeg\n  Class: DirectClass\n  Geometry: 640x480+0+0\n  Resolution: 300x300\n  Print size: 2.13333x1.6\n  Units: PixelsPerInch\n  Colorspace: sRGB\n  Type: TrueColor\n  Base type: Undefined\n  Endianness: Undefined\n  Depth: 8-bit\n  Channels: 3.0\n  Channel depth:\n    Red: 8-bit\n    Green: 8-bit\n    Blue: 8-bit\n  Channel statistics:\n    Pixels: 307200\n    Red:\n      min: 0  (0)\n      max: 255 (1)\n      mean: 95.27945638020833 (0.3736449269812092)\n      median: 78 (0.3058823529411765)\n      standard deviation: 68.02313171913775 (0.2667573792907363)\n      kurtosis: -0.08726716020920167\n      skewness: 0.9192955661493281\n      entropy: 0.9591001559113281\n    Green:\n      min: 0  (0)\n      max: 255 (1)\n      mean: 92.63870768229167 (0.3632890497344771)\n      median: 73 (0.2862745098039216)\n      standard deviation: 69.56608942165114 (0.2728081938103967)\n      kurtosis: -0.008414191347271949\n      skewness: 0.9920433111818163\n      entropy: 0.9511211394375382\n    Blue:\n      min: 0  (0)\n      max: 255 (1)\n      mean: 92.98210937500001 (0.3646357230392157)\n      median: 74 (0.2901960784313726)\n      standard deviation: 70.58575513654617 (0.2768068828884163)\n      kurtosis: -0.06868011283901998\n      skewness: 0.9794578617816126\n      entropy: 0.9540912085227341\n  Image statistics:\n    Overall:\n      min: 0  (0)\n      max: 255 (1)\n      mean: 93.63342447916666 (0.3671898999183006)\n      median: 75 (0.2941176470588235)\n      standard deviation: 69.39165875911168 (0.2721241519965164)\n      kurtosis: -0.05478715479849786\n      skewness: 0.9635989130375857\n      entropy: 0.9547708346238668\n  Rendering intent: Perceptual\n  Gamma: 0.454545\n  Chromaticity:\n    red primary: (0.64,0.33,0.03)\n    green primary: (0.3,0.6,0.1)\n    blue primary: (0.15,0.06,0.79)\n    white point: (0.3127,0.329,0.3583)\n  Matte color: grey74\n  Background color: white\n  Border color: srgb(223,223,223)\n  Transparent color: black\n  Interlace: None\n  Intensity: Undefined\n  Compose: Over\n  Page geometry: 640x480+0+0\n  Dispose: Undefined\n  Iterations: 0\n  Compression: JPEG\n  Quality: 96\n  Orientation: Undefined\n  Profiles:\n    Profile-icc: 3144 bytes\n  Properties:\n    date:create: <normalized>\n    date:modify: <normalized>\n    date:timestamp: <normalized>\n    icc:copyright: Copyright (c) 1998 Hewlett-Packard Company\n    icc:description: sRGB IEC61966-2.1\n    icc:manufacturer: IEC http://www.iec.ch\n    icc:model: IEC 61966-2.1 Default RGB colour space - sRGB\n    jpeg:colorspace: 2\n    jpeg:sampling-factor: 1x1,1x1,1x1\n    signature: 381f511b14c3700eab9d56ed5d576b8d9ee96d2978114e3c9aab1f1d3cef7140\n  Artifacts:\n    verbose: true\n  Tainted: False\n  Filesize: 247670B\n  Number pixels: 307200\n  Pixel cache type: Memory\n  Pixels per second: <normalized>\n  User time: <normalized>\n  Elapsed time: <normalized>\n  Version: ImageMagick <normalized>\n",
+  "tool": "image-identify",
+  "tool_version": "7.1.2-30"
+}

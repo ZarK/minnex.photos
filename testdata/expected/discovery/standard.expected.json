@@ -1,0 +1,413 @@
+{
+  "$schema": "expected-output-manifest.schema.json",
+  "corpus_id": "standard",
+  "description": "Expected AM3 discovery outputs for the checked-in Standard corpus.",
+  "family": "discovery",
+  "generated_at": "2026-07-10T00:00:00Z",
+  "items": [
+    {
+      "expected_discovered": true,
+      "format": "gif",
+      "kind": "animated_image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 673,
+        "item_id": "commons_loading_16px_gif",
+        "relative_path": "photos/wikimedia_commons/animated/loading_16px.gif",
+        "sha256": "43a526a07a078d736e5c9d67d8479dd54072b7e5c6ddd2cd466f86a086e49ef5"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "gif",
+      "kind": "animated_image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 15685,
+        "item_id": "commons_triple_spiral_labyrinth_gif",
+        "relative_path": "photos/wikimedia_commons/animated/triple_spiral_labyrinth.gif",
+        "sha256": "1e8b709b586a0457a2ce4431d332e1db7b4583e542245ee8140f65e30b3a6596"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "gif",
+      "kind": "animated_image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 16393,
+        "item_id": "commons_smile_animation_gif",
+        "relative_path": "photos/wikimedia_commons/animated/smile_animation.gif",
+        "sha256": "40614d19306d8a817dad06f0e55b71d6ff899f7b225f9074f8b5ba01027f32a1"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "gif",
+      "kind": "animated_image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 48128,
+        "item_id": "commons_muybridge_race_horse_gif",
+        "relative_path": "photos/wikimedia_commons/animated/muybridge_race_horse_small_red.gif",
+        "sha256": "1589f992b14fae5289169b22fea41590fbde4a4fc9203d13f1f2dfe264b98db1"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "gif",
+      "kind": "animated_image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 948025,
+        "item_id": "commons_wikipedia20_cake_gif",
+        "relative_path": "photos/wikimedia_commons/animated/wikipedia20_animated_cake_1mb.gif",
+        "sha256": "0ea896f7ddb316616cbd1109cd38060e3c1dbab517577f1f0b68e735bfa0dc37"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "webm",
+      "kind": "video",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 1926630,
+        "item_id": "commons_moon_close_up_webm",
+        "relative_path": "photos/wikimedia_commons/video/moon_close_up.webm",
+        "sha256": "268a68d0d4aedcd562fc1b6cc55e5f89c34955bffaf61b47932dec52da1721c9"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "webm",
+      "kind": "video",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 6010736,
+        "item_id": "commons_ryugu_touchdown_webm",
+        "relative_path": "photos/wikimedia_commons/video/ryugu_touchdown_cam_h.webm",
+        "sha256": "849a7688d5bbf8038431e52ab8c3f270717a17bc2d8f4f411e4b76a65d59d146"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "webm",
+      "kind": "video",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 7756199,
+        "item_id": "commons_sintel_extract_webm",
+        "relative_path": "photos/wikimedia_commons/video/sintel_webm_extract.webm",
+        "sha256": "da6d5de07cbc08c42fdbcc2b8b0c07b34c494c7d4ddcc3497d40cd1be8f4a0da"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 185772,
+        "item_id": "coco_val_0001",
+        "relative_path": "photos/coco_2017/val2017/000000540502.jpg",
+        "sha256": "7ef4ffab3b5669c369836d31d5e6443b59ce41a3506fbc2de448ca573d95775c"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 147236,
+        "item_id": "coco_val_0002",
+        "relative_path": "photos/coco_2017/val2017/000000350148.jpg",
+        "sha256": "887b3caf92b74588d54005ebdf8dfbf925af064c64fb0c6ca64549b121684b46"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 247670,
+        "item_id": "fusion_names_numbered_suffix_1",
+        "relative_path": "photos/fusion_sets/names_numbered_suffix/Trip/IMG_1234 (1).JPG",
+        "sha256": "f4f730a011b99aaa7b9ee851b6ba4c77fe2e3c4c81d12d58b7221d0f1b199c01"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 247670,
+        "item_id": "fusion_names_numbered_suffix_2",
+        "relative_path": "photos/fusion_sets/names_numbered_suffix/Trip/IMG_1234.JPG",
+        "sha256": "f4f730a011b99aaa7b9ee851b6ba4c77fe2e3c4c81d12d58b7221d0f1b199c01"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 97378,
+        "item_id": "fusion_names_copy_prefix_1",
+        "relative_path": "photos/fusion_sets/names_copy_prefix/Trip/Copy of IMG_2001.JPG",
+        "sha256": "7d41c97dc524e33c5005651a44c75e6629d9f7b05b48b9b430b76db77765e0a8"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 97378,
+        "item_id": "fusion_names_copy_prefix_2",
+        "relative_path": "photos/fusion_sets/names_copy_prefix/Trip/IMG_2001.JPG",
+        "sha256": "7d41c97dc524e33c5005651a44c75e6629d9f7b05b48b9b430b76db77765e0a8"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 119521,
+        "item_id": "fusion_names_sync_service_1",
+        "relative_path": "photos/fusion_sets/names_sync_service/Trip/2019-06-15 14.32.10.JPG",
+        "sha256": "5bfec85c40197744fc7fa8262a0a0e14ad1a6fc0e11cee4b7b0c5df97a146107"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 119521,
+        "item_id": "fusion_names_sync_service_2",
+        "relative_path": "photos/fusion_sets/names_sync_service/Trip/IMG_3001.JPG",
+        "sha256": "5bfec85c40197744fc7fa8262a0a0e14ad1a6fc0e11cee4b7b0c5df97a146107"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 344177,
+        "item_id": "fusion_folders_own_or_date_1",
+        "relative_path": "photos/fusion_sets/folders_own_or_date/2019-06-15/IMG_4001.JPG",
+        "sha256": "78166d1775deaa41e93780921bccec43c99a293626f44eb19c41fe56bd12925e"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 344177,
+        "item_id": "fusion_folders_own_or_date_2",
+        "relative_path": "photos/fusion_sets/folders_own_or_date/Rome trip/IMG_4001.JPG",
+        "sha256": "78166d1775deaa41e93780921bccec43c99a293626f44eb19c41fe56bd12925e"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 82481,
+        "item_id": "fusion_folders_own_or_nested_date_1",
+        "relative_path": "photos/fusion_sets/folders_own_or_nested_date/2019/06/15/IMG_4101.JPG",
+        "sha256": "a68205cde5ae859ac50c6cb563a0a3e5f7d780f28625afddeb8db153c7dcbb71"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 82481,
+        "item_id": "fusion_folders_own_or_nested_date_2",
+        "relative_path": "photos/fusion_sets/folders_own_or_nested_date/Trips/Rome/IMG_4101.JPG",
+        "sha256": "a68205cde5ae859ac50c6cb563a0a3e5f7d780f28625afddeb8db153c7dcbb71"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 212725,
+        "item_id": "fusion_folders_own_or_tool_1",
+        "relative_path": "photos/fusion_sets/folders_own_or_tool/DCIM/100CANON/IMG_5001.JPG",
+        "sha256": "96bcf0e82d56c029bbb5f440727dbd0daf156a14327a5a83d6fd68ba67f62712"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 212725,
+        "item_id": "fusion_folders_own_or_tool_2",
+        "relative_path": "photos/fusion_sets/folders_own_or_tool/Rome trip/IMG_5001.JPG",
+        "sha256": "96bcf0e82d56c029bbb5f440727dbd0daf156a14327a5a83d6fd68ba67f62712"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 201966,
+        "item_id": "fusion_folders_sync_root_takeout_1",
+        "relative_path": "photos/fusion_sets/folders_sync_root_takeout/Takeout/Rome trip/IMG_6001.JPG",
+        "sha256": "0b9315fe0e6c212f070a1bd4e5589bacf038a4791c4882472609b2351339bbe5"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 201966,
+        "item_id": "fusion_folders_sync_root_takeout_2",
+        "relative_path": "photos/fusion_sets/folders_sync_root_takeout/Takeout/Rome trip/IMG_6001 (1).JPG",
+        "sha256": "0b9315fe0e6c212f070a1bd4e5589bacf038a4791c4882472609b2351339bbe5"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 102865,
+        "item_id": "fusion_folders_sync_root_dropbox_1",
+        "relative_path": "photos/fusion_sets/folders_sync_root_dropbox/Dropbox/Camera Uploads/Rome trip/IMG_6002.JPG",
+        "sha256": "87cfe902780e460e352a5de8b0ced6a8372dc7317aba136279edf3ff4e0527dc"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 102865,
+        "item_id": "fusion_folders_sync_root_dropbox_2",
+        "relative_path": "photos/fusion_sets/folders_sync_root_dropbox/Dropbox/Camera Uploads/Rome trip/IMG_6002 (1).JPG",
+        "sha256": "87cfe902780e460e352a5de8b0ced6a8372dc7317aba136279edf3ff4e0527dc"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 180965,
+        "item_id": "fusion_folders_sync_root_jottacloud_1",
+        "relative_path": "photos/fusion_sets/folders_sync_root_jottacloud/Jottacloud/Rome trip/IMG_6003.JPG",
+        "sha256": "0384b4bff79f53a0f2bcc54c99c0f7dc24660dd33f37c9b6dfa6adaa1e4a88ce"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 180965,
+        "item_id": "fusion_folders_sync_root_jottacloud_2",
+        "relative_path": "photos/fusion_sets/folders_sync_root_jottacloud/Jottacloud/Rome trip/IMG_6003 (1).JPG",
+        "sha256": "0384b4bff79f53a0f2bcc54c99c0f7dc24660dd33f37c9b6dfa6adaa1e4a88ce"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 232993,
+        "item_id": "fusion_folders_sync_root_synology_1",
+        "relative_path": "photos/fusion_sets/folders_sync_root_synology/Synology/Rome trip/IMG_6004.JPG",
+        "sha256": "a3115bd6b2d9e14b9805482da784c35eeca0a2dd628ac18c59b1a69a21d40277"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 232993,
+        "item_id": "fusion_folders_sync_root_synology_2",
+        "relative_path": "photos/fusion_sets/folders_sync_root_synology/Synology/Rome trip/IMG_6004 (1).JPG",
+        "sha256": "a3115bd6b2d9e14b9805482da784c35eeca0a2dd628ac18c59b1a69a21d40277"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 217088,
+        "item_id": "fusion_folders_source_root_1",
+        "relative_path": "photos/fusion_sets/folders_source_root/IMG_7001.JPG",
+        "sha256": "3e641c01b7abb3ce7f00c844cea36d71431c54fce70a23c1940e3a7bd07ce0a2"
+      }
+    },
+    {
+      "expected_discovered": true,
+      "format": "jpg",
+      "kind": "image",
+      "media_class": "native_real",
+      "source": {
+        "byte_size": 217088,
+        "item_id": "fusion_folders_source_root_2",
+        "relative_path": "photos/fusion_sets/folders_source_root/IMG_7001 (1).JPG",
+        "sha256": "3e641c01b7abb3ce7f00c844cea36d71431c54fce70a23c1940e3a7bd07ce0a2"
+      }
+    }
+  ],
+  "schema_version": 1,
+  "source_manifest": "testdata/manifests/standard.manifest.json",
+  "summary": {
+    "by_format": {
+      "gif": 5,
+      "jpg": 24,
+      "webm": 3
+    },
+    "by_kind": {
+      "animated_image": 5,
+      "image": 24,
+      "video": 3
+    },
+    "by_media_class": {
+      "native_real": 32
+    },
+    "discovered_count": 32,
+    "skipped_count": 0,
+    "total_items": 32
+  }
+}

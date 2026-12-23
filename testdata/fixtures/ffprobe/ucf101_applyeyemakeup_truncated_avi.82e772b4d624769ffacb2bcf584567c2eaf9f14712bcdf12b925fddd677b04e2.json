@@ -1,0 +1,25 @@
+{
+  "command": [
+    "ffprobe",
+    "-v",
+    "quiet",
+    "-print_format",
+    "json",
+    "-show_format",
+    "-show_streams",
+    "videos/ucf101/negative/v_ApplyEyeMakeup_g01_c01_truncated.avi"
+  ],
+  "exit_code": 1,
+  "parsed_json": {},
+  "schema_version": 1,
+  "source": {
+    "byte_size": 256,
+    "item_id": "ucf101_applyeyemakeup_truncated_avi",
+    "relative_path": "videos/ucf101/negative/v_ApplyEyeMakeup_g01_c01_truncated.avi",
+    "sha256": "82e772b4d624769ffacb2bcf584567c2eaf9f14712bcdf12b925fddd677b04e2"
+  },
+  "stderr": "",
+  "stdout": "{}\n",
+  "tool": "ffprobe",
+  "tool_version": "8.1.1-essentials_build-www.gyan.dev"
+}

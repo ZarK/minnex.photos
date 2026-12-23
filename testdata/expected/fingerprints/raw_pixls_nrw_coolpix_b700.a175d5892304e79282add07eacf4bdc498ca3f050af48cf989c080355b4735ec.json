@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-12-23T19:10:56Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/raw_pixls_us/Nikon/COOLPIX B700/DSCN2079.NRW"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 33056896,
+    "content_hash_hex": "a175d5892304e79282add07eacf4bdc498ca3f050af48cf989c080355b4735ec",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "raw-preview",
+    "decode_source": {
+      "fixture_backend": "exiftool-preview",
+      "frame": "PreviewImage"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "8408c997b584be83",
+    "fast_hash_xxh64_signed": -8932668207466758525,
+    "generator_dependencies": {
+      "ffmpeg": "9.1",
+      "imagemagick": "7.1.2-38"
+    },
+    "hash_segments": [
+      {
+        "hex": "0707",
+        "index": 0,
+        "value": 1799
+      },
+      {
+        "hex": "077f",
+        "index": 1,
+        "value": 1919
+      },
+      {
+        "hex": "7f7f",
+        "index": 2,
+        "value": 32639
+      },
+      {
+        "hex": "ff7f",
+        "index": 3,
+        "value": 65407
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "0707077f7f7fff7f",
+    "perceptual_hash_phash": "d2daf6252534cd31",
+    "perceptual_input_artifact_class": "embedded_preview",
+    "read_evidence": {
+      "bytes_hashed": 33056896,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 33056896
+    },
+    "source": {
+      "byte_size": 33056896,
+      "item_id": "raw_pixls_nrw_coolpix_b700",
+      "relative_path": "photos/raw_pixls_us/Nikon/COOLPIX B700/DSCN2079.NRW",
+      "sha256": "a175d5892304e79282add07eacf4bdc498ca3f050af48cf989c080355b4735ec"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 33056896,
+    "item_id": "raw_pixls_nrw_coolpix_b700",
+    "relative_path": "photos/raw_pixls_us/Nikon/COOLPIX B700/DSCN2079.NRW",
+    "sha256": "a175d5892304e79282add07eacf4bdc498ca3f050af48cf989c080355b4735ec"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 33056896,\n  \"content_hash_hex\": \"a175d5892304e79282add07eacf4bdc498ca3f050af48cf989c080355b4735ec\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"raw-preview\",\n  \"decode_source\": {\n    \"fixture_backend\": \"exiftool-preview\",\n    \"frame\": \"PreviewImage\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"8408c997b584be83\",\n  \"fast_hash_xxh64_signed\": -8932668207466758525,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"9.1\",\n    \"imagemagick\": \"7.1.2-38\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"0707\",\n      \"index\": 0,\n      \"value\": 1799\n    },\n    {\n      \"hex\": \"077f\",\n      \"index\": 1,\n      \"value\": 1919\n    },\n    {\n      \"hex\": \"7f7f\",\n      \"index\": 2,\n      \"value\": 32639\n    },\n    {\n      \"hex\": \"ff7f\",\n      \"index\": 3,\n      \"value\": 65407\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"0707077f7f7fff7f\",\n  \"perceptual_hash_phash\": \"d2daf6252534cd31\",\n  \"perceptual_input_artifact_class\": \"embedded_preview\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 33056896,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 33056896\n  },\n  \"source\": {\n    \"byte_size\": 33056896,\n    \"item_id\": \"raw_pixls_nrw_coolpix_b700\",\n    \"relative_path\": \"photos/raw_pixls_us/Nikon/COOLPIX B700/DSCN2079.NRW\",\n    \"sha256\": \"a175d5892304e79282add07eacf4bdc498ca3f050af48cf989c080355b4735ec\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=9.1; imagemagick=7.1.2-38"
+}

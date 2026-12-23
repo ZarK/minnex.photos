@@ -1,0 +1,45 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict/MARBLES.PCT"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "1421 1000",
+      "Composite:Megapixels": 1.421,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "PICT",
+      "File:FileTypeExtension": "PICT",
+      "File:ImageHeight": 1000,
+      "File:ImageWidth": 1421,
+      "File:MIMEType": "image/pict",
+      "File:XResolution": 300,
+      "File:YResolution": 300,
+      "SourceFile": "photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict/MARBLES.PCT",
+      "System:Directory": "photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict",
+      "System:FileName": "MARBLES.PCT",
+      "System:FileSize": 3743422
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 3743422,
+    "item_id": "twelvemonkeys_pct_marbles",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict/MARBLES.PCT",
+    "sha256": "6683d66c57b105c02830b22ffe7d2394744d4f1df9bbe84fe56cc542773a8042"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict/MARBLES.PCT\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"MARBLES.PCT\",\n    \"System:Directory\": \"photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict\",\n    \"System:FileSize\": 3743422,\n    \"File:FileType\": \"PICT\",\n    \"File:FileTypeExtension\": \"PICT\",\n    \"File:MIMEType\": \"image/pict\",\n    \"File:ImageWidth\": 1421,\n    \"File:ImageHeight\": 1000,\n    \"File:XResolution\": 300,\n    \"File:YResolution\": 300,\n    \"Composite:ImageSize\": \"1421 1000\",\n    \"Composite:Megapixels\": 1.421\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

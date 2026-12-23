@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tjalve.Minnex.User.Client from ZarK/minnex.node (src/Minnex.User.Client), MIT, copied at the commit in PIN.json until the
+    package is on NuGet; then this project becomes a PackageReference. Do not edit the copied files here: change them in
+    minnex.node and copy them again (scripts/sidecar/storage-library.mjs).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Minnex.User.Client</AssemblyName>
+    <RootNamespace>Minnex.User.Client</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tjalve.Minnex.Node.Client\Tjalve.Minnex.Node.Client.csproj" />
+  </ItemGroup>
+
+</Project>

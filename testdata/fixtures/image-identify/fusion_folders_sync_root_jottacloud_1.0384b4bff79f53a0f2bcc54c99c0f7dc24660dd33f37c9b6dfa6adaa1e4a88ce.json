@@ -1,0 +1,21 @@
+{
+  "command": [
+    "magick",
+    "identify",
+    "-verbose",
+    "photos/fusion_sets/folders_sync_root_jottacloud/Jottacloud/Rome trip/IMG_6003.JPG"
+  ],
+  "exit_code": 0,
+  "parsed_json": null,
+  "schema_version": 1,
+  "source": {
+    "byte_size": 180965,
+    "item_id": "fusion_folders_sync_root_jottacloud_1",
+    "relative_path": "photos/fusion_sets/folders_sync_root_jottacloud/Jottacloud/Rome trip/IMG_6003.JPG",
+    "sha256": "0384b4bff79f53a0f2bcc54c99c0f7dc24660dd33f37c9b6dfa6adaa1e4a88ce"
+  },
+  "stderr": "",
+  "stdout": "Image:\n  Filename: photos/fusion_sets/folders_sync_root_jottacloud/Jottacloud/Rome trip/IMG_6003.JPG\n  Permissions: <normalized>\n  Format: JPEG (Joint Photographic Experts Group JFIF format)\n  Mime type: image/jpeg\n  Class: DirectClass\n  Geometry: 640x480+0+0\n  Resolution: 72x72\n  Print size: 8.88889x6.66667\n  Units: PixelsPerInch\n  Colorspace: sRGB\n  Type: TrueColor\n  Base type: Undefined\n  Endianness: Undefined\n  Depth: 8-bit\n  Channels: 3.0\n  Channel depth:\n    Red: 8-bit\n    Green: 8-bit\n    Blue: 8-bit\n  Channel statistics:\n    Pixels: 307200\n    Red:\n      min: 0  (0)\n      max: 255 (1)\n      mean: 120.2084147135417 (0.4714055478962418)\n      median: 125 (0.4901960784313725)\n      standard deviation: 66.95829685541763 (0.2625815562957554)\n      kurtosis: -1.16580852829383\n      skewness: -0.09187979791314409\n      entropy: 0.9874584101820216\n    Green:\n      min: 0  (0)\n      max: 255 (1)\n      mean: 101.42505859375 (0.3977453278186275)\n      median: 92 (0.3607843137254902)\n      standard deviation: 67.90234446285685 (0.2662837037759092)\n      kurtosis: -1.139771970170669\n      skewness: 0.3153885128000427\n      entropy: 0.9801718347155934\n    Blue:\n      min: 0  (0)\n      max: 255 (1)\n      mean: 100.7862858072917 (0.395240336499183)\n      median: 90 (0.3529411764705883)\n      standard deviation: 65.13118847790879 (0.2554164254035639)\n      kurtosis: -0.9748886796879361\n      skewness: 0.3715645698668978\n      entropy: 0.9803992094697429\n  Image statistics:\n    Overall:\n      min: 0  (0)\n      max: 255 (1)\n      mean: 107.4732530381944 (0.4214637374046841)\n      median: 102.3333333333333 (0.4013071895424837)\n      standard deviation: 66.66394326539442 (0.2614272284917428)\n      kurtosis: -1.093489726050812\n      skewness: 0.1983577615845988\n      entropy: 0.9826764847891193\n  Rendering intent: Perceptual\n  Gamma: 0.454545\n  Chromaticity:\n    red primary: (0.64,0.33,0.03)\n    green primary: (0.3,0.6,0.1)\n    blue primary: (0.15,0.06,0.79)\n    white point: (0.3127,0.329,0.3583)\n  Matte color: grey74\n  Background color: white\n  Border color: srgb(223,223,223)\n  Transparent color: black\n  Interlace: None\n  Intensity: Undefined\n  Compose: Over\n  Page geometry: 640x480+0+0\n  Dispose: Undefined\n  Iterations: 0\n  Compression: JPEG\n  Quality: 96\n  Orientation: Undefined\n  Properties:\n    date:create: <normalized>\n    date:modify: <normalized>\n    date:timestamp: <normalized>\n    jpeg:colorspace: 2\n    jpeg:sampling-factor: 1x1,1x1,1x1\n    signature: 0f6d783f810a523d7f6553f693c5d8a6de46b4811efdb60895ce517d840e3748\n  Artifacts:\n    verbose: true\n  Tainted: False\n  Filesize: 180965B\n  Number pixels: 307200\n  Pixel cache type: Memory\n  Pixels per second: <normalized>\n  User time: <normalized>\n  Elapsed time: <normalized>\n  Version: ImageMagick <normalized>\n",
+  "tool": "image-identify",
+  "tool_version": "7.1.2-30"
+}

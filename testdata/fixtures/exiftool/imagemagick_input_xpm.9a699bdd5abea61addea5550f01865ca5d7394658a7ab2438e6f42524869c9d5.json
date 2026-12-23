@@ -1,0 +1,43 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/PerlMagick/t/input.xpm"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "TXT",
+      "File:FileTypeExtension": "TXT",
+      "File:LineCount": 308,
+      "File:MIMEEncoding": "us-ascii",
+      "File:MIMEType": "text/plain",
+      "File:Newlines": "\n",
+      "File:WordCount": 2334,
+      "SourceFile": "photos/imagemagick/PerlMagick/t/input.xpm",
+      "System:Directory": "photos/imagemagick/PerlMagick/t",
+      "System:FileName": "input.xpm",
+      "System:FileSize": 10828
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 10828,
+    "item_id": "imagemagick_input_xpm",
+    "relative_path": "photos/imagemagick/PerlMagick/t/input.xpm",
+    "sha256": "9a699bdd5abea61addea5550f01865ca5d7394658a7ab2438e6f42524869c9d5"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/PerlMagick/t/input.xpm\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"input.xpm\",\n    \"System:Directory\": \"photos/imagemagick/PerlMagick/t\",\n    \"System:FileSize\": 10828,\n    \"File:FileType\": \"TXT\",\n    \"File:FileTypeExtension\": \"TXT\",\n    \"File:MIMEType\": \"text/plain\",\n    \"File:MIMEEncoding\": \"us-ascii\",\n    \"File:Newlines\": \"\\n\",\n    \"File:LineCount\": 308,\n    \"File:WordCount\": 2334\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

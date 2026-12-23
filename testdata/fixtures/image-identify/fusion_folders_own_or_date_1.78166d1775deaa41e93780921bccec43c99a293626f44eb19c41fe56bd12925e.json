@@ -1,0 +1,21 @@
+{
+  "command": [
+    "magick",
+    "identify",
+    "-verbose",
+    "photos/fusion_sets/folders_own_or_date/2019-06-15/IMG_4001.JPG"
+  ],
+  "exit_code": 0,
+  "parsed_json": null,
+  "schema_version": 1,
+  "source": {
+    "byte_size": 344177,
+    "item_id": "fusion_folders_own_or_date_1",
+    "relative_path": "photos/fusion_sets/folders_own_or_date/2019-06-15/IMG_4001.JPG",
+    "sha256": "78166d1775deaa41e93780921bccec43c99a293626f44eb19c41fe56bd12925e"
+  },
+  "stderr": "",
+  "stdout": "Image:\n  Filename: photos/fusion_sets/folders_own_or_date/2019-06-15/IMG_4001.JPG\n  Permissions: <normalized>\n  Format: JPEG (Joint Photographic Experts Group JFIF format)\n  Mime type: image/jpeg\n  Class: DirectClass\n  Geometry: 640x433+0+0\n  Resolution: 72x72\n  Print size: 8.88889x6.01389\n  Units: PixelsPerInch\n  Colorspace: sRGB\n  Type: TrueColor\n  Base type: Undefined\n  Endianness: Undefined\n  Depth: 8-bit\n  Channels: 3.0\n  Channel depth:\n    Red: 8-bit\n    Green: 8-bit\n    Blue: 8-bit\n  Channel statistics:\n    Pixels: 277120\n    Red:\n      min: 0  (0)\n      max: 255 (1)\n      mean: 146.4602554849885 (0.5743539430783861)\n      median: 157 (0.615686274509804)\n      standard deviation: 68.28815614899978 (0.2677966907803913)\n      kurtosis: -0.7028563738446318\n      skewness: -0.5028287417109265\n      entropy: 0.9804692902265655\n    Green:\n      min: 0  (0)\n      max: 255 (1)\n      mean: 147.9529842667437 (0.5802077814382104)\n      median: 167 (0.6549019607843137)\n      standard deviation: 64.6644948111216 (0.2535862541612612)\n      kurtosis: -0.5639828230277404\n      skewness: -0.7144788211755654\n      entropy: 0.9629405039961164\n    Blue:\n      min: 0  (0)\n      max: 255 (1)\n      mean: 126.3927720842956 (0.4956579297423357)\n      median: 129 (0.5058823529411764)\n      standard deviation: 60.7960943690441 (0.2384160563491925)\n      kurtosis: -0.8257545952284033\n      skewness: -0.2446389157450933\n      entropy: 0.9762764665284547\n  Image statistics:\n    Overall:\n      min: 0  (0)\n      max: 255 (1)\n      mean: 140.2686706120093 (0.5500732180863108)\n      median: 151 (0.592156862745098)\n      standard deviation: 64.58291510972182 (0.253266333763615)\n      kurtosis: -0.6975312640335919\n      skewness: -0.4873154928771951\n      entropy: 0.9732287535837122\n  Rendering intent: Perceptual\n  Gamma: 0.454545\n  Chromaticity:\n    red primary: (0.64,0.33,0.03)\n    green primary: (0.3,0.6,0.1)\n    blue primary: (0.15,0.06,0.79)\n    white point: (0.3127,0.329,0.3583)\n  Matte color: grey74\n  Background color: white\n  Border color: srgb(223,223,223)\n  Transparent color: black\n  Interlace: None\n  Intensity: Undefined\n  Compose: Over\n  Page geometry: 640x433+0+0\n  Dispose: Undefined\n  Iterations: 0\n  Compression: JPEG\n  Quality: 96\n  Orientation: Undefined\n  Profiles:\n    Profile-app1: 470 bytes\n    Profile-icc: 1352 bytes\n  Properties:\n    date:create: <normalized>\n    date:modify: <normalized>\n    date:timestamp: <normalized>\n    icc:copyright: Copyright 2003 Apple Computer Inc., all rights reserved.\n    icc:description: Camera RGB Profile\n    jpeg:colorspace: 2\n    jpeg:sampling-factor: 1x1,1x1,1x1\n    signature: ca37de83dcf1ac442f29c879e34e7725ad28885321c30db6fac9d85baeb34d53\n  Artifacts:\n    verbose: true\n  Tainted: False\n  Filesize: 344177B\n  Number pixels: 277120\n  Pixel cache type: Memory\n  Pixels per second: <normalized>\n  User time: <normalized>\n  Elapsed time: <normalized>\n  Version: ImageMagick <normalized>\n",
+  "tool": "image-identify",
+  "tool_version": "7.1.2-30"
+}

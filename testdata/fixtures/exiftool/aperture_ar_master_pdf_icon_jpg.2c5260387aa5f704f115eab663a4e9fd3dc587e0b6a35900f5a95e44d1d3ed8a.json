@@ -1,0 +1,51 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105517/pdf_icon.jpg"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "91 91",
+      "Composite:Megapixels": 0.008281,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:BitsPerSample": 8,
+      "File:ColorComponents": 3,
+      "File:EncodingProcess": 0,
+      "File:FileType": "JPEG",
+      "File:FileTypeExtension": "JPG",
+      "File:ImageHeight": 91,
+      "File:ImageWidth": 91,
+      "File:MIMEType": "image/jpeg",
+      "File:YCbCrSubSampling": "2 2",
+      "JFIF:JFIFVersion": "1 1",
+      "JFIF:ResolutionUnit": 0,
+      "JFIF:XResolution": 1,
+      "JFIF:YResolution": 1,
+      "SourceFile": "photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105517/pdf_icon.jpg",
+      "System:Directory": "photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105517",
+      "System:FileName": "pdf_icon.jpg",
+      "System:FileSize": 2527
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 2527,
+    "item_id": "aperture_ar_master_pdf_icon_jpg",
+    "relative_path": "photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105517/pdf_icon.jpg",
+    "sha256": "2c5260387aa5f704f115eab663a4e9fd3dc587e0b6a35900f5a95e44d1d3ed8a"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105517/pdf_icon.jpg\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"pdf_icon.jpg\",\n    \"System:Directory\": \"photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105517\",\n    \"System:FileSize\": 2527,\n    \"File:FileType\": \"JPEG\",\n    \"File:FileTypeExtension\": \"JPG\",\n    \"File:MIMEType\": \"image/jpeg\",\n    \"File:ImageWidth\": 91,\n    \"File:ImageHeight\": 91,\n    \"File:EncodingProcess\": 0,\n    \"File:BitsPerSample\": 8,\n    \"File:ColorComponents\": 3,\n    \"File:YCbCrSubSampling\": \"2 2\",\n    \"JFIF:JFIFVersion\": \"1 1\",\n    \"JFIF:ResolutionUnit\": 0,\n    \"JFIF:XResolution\": 1,\n    \"JFIF:YResolution\": 1,\n    \"Composite:ImageSize\": \"91 91\",\n    \"Composite:Megapixels\": 0.008281\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

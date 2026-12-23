@@ -1,0 +1,3314 @@
+{
+  "$schema": "expected-output-manifest.schema.json",
+  "corpus_id": "import-10k",
+  "description": "Compact canonical metadata-resolution expectations for generated corpus items.",
+  "excluded_profiles": {
+    "faces": "Face and biometric profiles do not require metadata-resolution expectations without metadata-specific coverage."
+  },
+  "family": "resolution",
+  "generated_at": "2026-08-12T00:00:00Z",
+  "schema_version": 1,
+  "source_manifest": "testdata/manifests/import-10k.manifest.json",
+  "summary": {
+    "asset_count": 12351,
+    "resolution_mode": "per_file",
+    "template_fixture_strategy": "scale_template_expectation_ref",
+    "virtual_media_count": 12351
+  },
+  "template_expectations": [
+    {
+      "canonical_fields": {
+        "altitude": null,
+        "camera_make": null,
+        "camera_model": null,
+        "captured_at": null,
+        "captured_at_precision": null,
+        "captured_at_timezone": null,
+        "description": null,
+        "dimensions": null,
+        "display_name": "template_face_jpg",
+        "duration_seconds": null,
+        "height": null,
+        "keywords": null,
+        "latitude": null,
+        "lens_model": null,
+        "longitude": null,
+        "mime_type": null,
+        "orientation": null,
+        "title": null,
+        "width": null
+      },
+      "item_id": "template_face_jpg",
+      "relative_path": "photos/templates/template_face_jpg.jpg",
+      "resolution_expectations": {
+        "altitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_make": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_precision": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_timezone": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "description": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "dimensions": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "display_name": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "derived:filename_cleanup",
+          "selected_source": {
+            "source": "filename:cleanup",
+            "source_category": "filename",
+            "source_file": "photos/templates/template_face_jpg.jpg"
+          },
+          "value": "template_face_jpg",
+          "warning_expectations": []
+        },
+        "duration_seconds": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "height": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "keywords": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "latitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "lens_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "longitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "mime_type": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "orientation": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "title": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "width": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        }
+      }
+    },
+    {
+      "canonical_fields": {
+        "altitude": null,
+        "camera_make": null,
+        "camera_model": null,
+        "captured_at": null,
+        "captured_at_precision": null,
+        "captured_at_timezone": null,
+        "description": null,
+        "dimensions": null,
+        "display_name": "template_geotagged_jpeg",
+        "duration_seconds": null,
+        "height": null,
+        "keywords": null,
+        "latitude": null,
+        "lens_model": null,
+        "longitude": null,
+        "mime_type": null,
+        "orientation": null,
+        "title": null,
+        "width": null
+      },
+      "item_id": "template_geotagged_jpeg",
+      "relative_path": "photos/templates/template_geotagged_jpeg.jpeg",
+      "resolution_expectations": {
+        "altitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_make": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_precision": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_timezone": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "description": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "dimensions": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "display_name": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "derived:filename_cleanup",
+          "selected_source": {
+            "source": "filename:cleanup",
+            "source_category": "filename",
+            "source_file": "photos/templates/template_geotagged_jpeg.jpeg"
+          },
+          "value": "template_geotagged_jpeg",
+          "warning_expectations": []
+        },
+        "duration_seconds": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "height": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "keywords": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "latitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "lens_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "longitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "mime_type": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "orientation": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "title": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "width": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        }
+      }
+    },
+    {
+      "canonical_fields": {
+        "altitude": null,
+        "camera_make": null,
+        "camera_model": null,
+        "captured_at": null,
+        "captured_at_precision": null,
+        "captured_at_timezone": null,
+        "description": null,
+        "dimensions": null,
+        "display_name": "template_geotagged_jpg",
+        "duration_seconds": null,
+        "height": null,
+        "keywords": null,
+        "latitude": null,
+        "lens_model": null,
+        "longitude": null,
+        "mime_type": null,
+        "orientation": null,
+        "title": null,
+        "width": null
+      },
+      "item_id": "template_geotagged_jpg",
+      "relative_path": "photos/templates/template_geotagged_jpg.jpg",
+      "resolution_expectations": {
+        "altitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_make": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_precision": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_timezone": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "description": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "dimensions": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "display_name": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "derived:filename_cleanup",
+          "selected_source": {
+            "source": "filename:cleanup",
+            "source_category": "filename",
+            "source_file": "photos/templates/template_geotagged_jpg.jpg"
+          },
+          "value": "template_geotagged_jpg",
+          "warning_expectations": []
+        },
+        "duration_seconds": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "height": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "keywords": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "latitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "lens_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "longitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "mime_type": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "orientation": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "title": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "width": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        }
+      }
+    },
+    {
+      "canonical_fields": {
+        "altitude": null,
+        "camera_make": null,
+        "camera_model": null,
+        "captured_at": null,
+        "captured_at_precision": null,
+        "captured_at_timezone": null,
+        "description": null,
+        "dimensions": null,
+        "display_name": "template_geotagged_png",
+        "duration_seconds": null,
+        "height": null,
+        "keywords": null,
+        "latitude": null,
+        "lens_model": null,
+        "longitude": null,
+        "mime_type": null,
+        "orientation": null,
+        "title": null,
+        "width": null
+      },
+      "item_id": "template_geotagged_png",
+      "relative_path": "photos/templates/template_geotagged_png.png",
+      "resolution_expectations": {
+        "altitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_make": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_precision": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_timezone": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "description": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "dimensions": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "display_name": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "derived:filename_cleanup",
+          "selected_source": {
+            "source": "filename:cleanup",
+            "source_category": "filename",
+            "source_file": "photos/templates/template_geotagged_png.png"
+          },
+          "value": "template_geotagged_png",
+          "warning_expectations": []
+        },
+        "duration_seconds": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "height": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "keywords": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "latitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "lens_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "longitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "mime_type": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "orientation": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "title": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "width": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        }
+      }
+    },
+    {
+      "canonical_fields": {
+        "altitude": null,
+        "camera_make": null,
+        "camera_model": null,
+        "captured_at": null,
+        "captured_at_precision": null,
+        "captured_at_timezone": null,
+        "description": null,
+        "dimensions": null,
+        "display_name": "template_image_gpr",
+        "duration_seconds": null,
+        "height": null,
+        "keywords": null,
+        "latitude": null,
+        "lens_model": null,
+        "longitude": null,
+        "mime_type": null,
+        "orientation": null,
+        "title": null,
+        "width": null
+      },
+      "item_id": "template_image_gpr",
+      "relative_path": "photos/templates/template_image_gpr.gpr",
+      "resolution_expectations": {
+        "altitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_make": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_precision": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_timezone": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "description": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "dimensions": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "display_name": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "derived:filename_cleanup",
+          "selected_source": {
+            "source": "filename:cleanup",
+            "source_category": "filename",
+            "source_file": "photos/templates/template_image_gpr.gpr"
+          },
+          "value": "template_image_gpr",
+          "warning_expectations": []
+        },
+        "duration_seconds": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "height": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "keywords": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "latitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "lens_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "longitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "mime_type": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "orientation": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "title": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "width": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        }
+      }
+    },
+    {
+      "canonical_fields": {
+        "altitude": null,
+        "camera_make": null,
+        "camera_model": null,
+        "captured_at": null,
+        "captured_at_precision": null,
+        "captured_at_timezone": null,
+        "description": null,
+        "dimensions": null,
+        "display_name": "template_image_hdr",
+        "duration_seconds": null,
+        "height": null,
+        "keywords": null,
+        "latitude": null,
+        "lens_model": null,
+        "longitude": null,
+        "mime_type": null,
+        "orientation": null,
+        "title": null,
+        "width": null
+      },
+      "item_id": "template_image_hdr",
+      "relative_path": "photos/templates/template_image_hdr.hdr",
+      "resolution_expectations": {
+        "altitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_make": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_precision": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_timezone": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "description": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "dimensions": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "display_name": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "derived:filename_cleanup",
+          "selected_source": {
+            "source": "filename:cleanup",
+            "source_category": "filename",
+            "source_file": "photos/templates/template_image_hdr.hdr"
+          },
+          "value": "template_image_hdr",
+          "warning_expectations": []
+        },
+        "duration_seconds": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "height": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "keywords": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "latitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "lens_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "longitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "mime_type": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "orientation": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "title": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "width": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        }
+      }
+    },
+    {
+      "canonical_fields": {
+        "altitude": null,
+        "camera_make": null,
+        "camera_model": null,
+        "captured_at": null,
+        "captured_at_precision": null,
+        "captured_at_timezone": null,
+        "description": null,
+        "dimensions": null,
+        "display_name": "template_image_jpg",
+        "duration_seconds": null,
+        "height": null,
+        "keywords": null,
+        "latitude": null,
+        "lens_model": null,
+        "longitude": null,
+        "mime_type": null,
+        "orientation": null,
+        "title": null,
+        "width": null
+      },
+      "item_id": "template_image_jpg",
+      "relative_path": "photos/templates/template_image_jpg.jpg",
+      "resolution_expectations": {
+        "altitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_make": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_precision": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_timezone": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "description": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "dimensions": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "display_name": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "derived:filename_cleanup",
+          "selected_source": {
+            "source": "filename:cleanup",
+            "source_category": "filename",
+            "source_file": "photos/templates/template_image_jpg.jpg"
+          },
+          "value": "template_image_jpg",
+          "warning_expectations": []
+        },
+        "duration_seconds": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "height": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "keywords": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "latitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "lens_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "longitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "mime_type": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "orientation": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "title": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "width": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        }
+      }
+    },
+    {
+      "canonical_fields": {
+        "altitude": null,
+        "camera_make": null,
+        "camera_model": null,
+        "captured_at": null,
+        "captured_at_precision": null,
+        "captured_at_timezone": null,
+        "description": null,
+        "dimensions": null,
+        "display_name": "template_raw_arw",
+        "duration_seconds": null,
+        "height": null,
+        "keywords": null,
+        "latitude": null,
+        "lens_model": null,
+        "longitude": null,
+        "mime_type": null,
+        "orientation": null,
+        "title": null,
+        "width": null
+      },
+      "item_id": "template_raw_arw",
+      "relative_path": "photos/templates/template_raw_arw.arw",
+      "resolution_expectations": {
+        "altitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_make": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_precision": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_timezone": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "description": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "dimensions": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "display_name": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "derived:filename_cleanup",
+          "selected_source": {
+            "source": "filename:cleanup",
+            "source_category": "filename",
+            "source_file": "photos/templates/template_raw_arw.arw"
+          },
+          "value": "template_raw_arw",
+          "warning_expectations": []
+        },
+        "duration_seconds": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "height": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "keywords": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "latitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "lens_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "longitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "mime_type": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "orientation": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "title": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "width": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        }
+      }
+    },
+    {
+      "canonical_fields": {
+        "altitude": null,
+        "camera_make": null,
+        "camera_model": null,
+        "captured_at": null,
+        "captured_at_precision": null,
+        "captured_at_timezone": null,
+        "description": null,
+        "dimensions": null,
+        "display_name": "template_raw_cr2",
+        "duration_seconds": null,
+        "height": null,
+        "keywords": null,
+        "latitude": null,
+        "lens_model": null,
+        "longitude": null,
+        "mime_type": null,
+        "orientation": null,
+        "title": null,
+        "width": null
+      },
+      "item_id": "template_raw_cr2",
+      "relative_path": "photos/templates/template_raw_cr2.cr2",
+      "resolution_expectations": {
+        "altitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_make": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_precision": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_timezone": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "description": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "dimensions": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "display_name": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "derived:filename_cleanup",
+          "selected_source": {
+            "source": "filename:cleanup",
+            "source_category": "filename",
+            "source_file": "photos/templates/template_raw_cr2.cr2"
+          },
+          "value": "template_raw_cr2",
+          "warning_expectations": []
+        },
+        "duration_seconds": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "height": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "keywords": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "latitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "lens_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "longitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "mime_type": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "orientation": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "title": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "width": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        }
+      }
+    },
+    {
+      "canonical_fields": {
+        "altitude": null,
+        "camera_make": null,
+        "camera_model": null,
+        "captured_at": null,
+        "captured_at_precision": null,
+        "captured_at_timezone": null,
+        "description": null,
+        "dimensions": null,
+        "display_name": "template_raw_cr3",
+        "duration_seconds": null,
+        "height": null,
+        "keywords": null,
+        "latitude": null,
+        "lens_model": null,
+        "longitude": null,
+        "mime_type": null,
+        "orientation": null,
+        "title": null,
+        "width": null
+      },
+      "item_id": "template_raw_cr3",
+      "relative_path": "photos/templates/template_raw_cr3.cr3",
+      "resolution_expectations": {
+        "altitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_make": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_precision": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_timezone": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "description": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "dimensions": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "display_name": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "derived:filename_cleanup",
+          "selected_source": {
+            "source": "filename:cleanup",
+            "source_category": "filename",
+            "source_file": "photos/templates/template_raw_cr3.cr3"
+          },
+          "value": "template_raw_cr3",
+          "warning_expectations": []
+        },
+        "duration_seconds": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "height": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "keywords": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "latitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "lens_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "longitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "mime_type": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "orientation": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "title": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "width": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        }
+      }
+    },
+    {
+      "canonical_fields": {
+        "altitude": null,
+        "camera_make": null,
+        "camera_model": null,
+        "captured_at": null,
+        "captured_at_precision": null,
+        "captured_at_timezone": null,
+        "description": null,
+        "dimensions": null,
+        "display_name": "template_raw_crw",
+        "duration_seconds": null,
+        "height": null,
+        "keywords": null,
+        "latitude": null,
+        "lens_model": null,
+        "longitude": null,
+        "mime_type": null,
+        "orientation": null,
+        "title": null,
+        "width": null
+      },
+      "item_id": "template_raw_crw",
+      "relative_path": "photos/templates/template_raw_crw.crw",
+      "resolution_expectations": {
+        "altitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_make": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_precision": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_timezone": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "description": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "dimensions": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "display_name": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "derived:filename_cleanup",
+          "selected_source": {
+            "source": "filename:cleanup",
+            "source_category": "filename",
+            "source_file": "photos/templates/template_raw_crw.crw"
+          },
+          "value": "template_raw_crw",
+          "warning_expectations": []
+        },
+        "duration_seconds": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "height": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "keywords": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "latitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "lens_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "longitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "mime_type": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "orientation": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "title": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "width": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        }
+      }
+    },
+    {
+      "canonical_fields": {
+        "altitude": null,
+        "camera_make": null,
+        "camera_model": null,
+        "captured_at": null,
+        "captured_at_precision": null,
+        "captured_at_timezone": null,
+        "description": null,
+        "dimensions": null,
+        "display_name": "template_raw_dng",
+        "duration_seconds": null,
+        "height": null,
+        "keywords": null,
+        "latitude": null,
+        "lens_model": null,
+        "longitude": null,
+        "mime_type": null,
+        "orientation": null,
+        "title": null,
+        "width": null
+      },
+      "item_id": "template_raw_dng",
+      "relative_path": "photos/templates/template_raw_dng.dng",
+      "resolution_expectations": {
+        "altitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_make": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_precision": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_timezone": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "description": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "dimensions": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "display_name": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "derived:filename_cleanup",
+          "selected_source": {
+            "source": "filename:cleanup",
+            "source_category": "filename",
+            "source_file": "photos/templates/template_raw_dng.dng"
+          },
+          "value": "template_raw_dng",
+          "warning_expectations": []
+        },
+        "duration_seconds": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "height": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "keywords": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "latitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "lens_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "longitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "mime_type": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "orientation": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "title": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "width": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        }
+      }
+    },
+    {
+      "canonical_fields": {
+        "altitude": null,
+        "camera_make": null,
+        "camera_model": null,
+        "captured_at": null,
+        "captured_at_precision": null,
+        "captured_at_timezone": null,
+        "description": null,
+        "dimensions": null,
+        "display_name": "template_raw_mrw",
+        "duration_seconds": null,
+        "height": null,
+        "keywords": null,
+        "latitude": null,
+        "lens_model": null,
+        "longitude": null,
+        "mime_type": null,
+        "orientation": null,
+        "title": null,
+        "width": null
+      },
+      "item_id": "template_raw_mrw",
+      "relative_path": "photos/templates/template_raw_mrw.mrw",
+      "resolution_expectations": {
+        "altitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_make": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_precision": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_timezone": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "description": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "dimensions": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "display_name": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "derived:filename_cleanup",
+          "selected_source": {
+            "source": "filename:cleanup",
+            "source_category": "filename",
+            "source_file": "photos/templates/template_raw_mrw.mrw"
+          },
+          "value": "template_raw_mrw",
+          "warning_expectations": []
+        },
+        "duration_seconds": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "height": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "keywords": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "latitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "lens_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "longitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "mime_type": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "orientation": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "title": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "width": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        }
+      }
+    },
+    {
+      "canonical_fields": {
+        "altitude": null,
+        "camera_make": null,
+        "camera_model": null,
+        "captured_at": null,
+        "captured_at_precision": null,
+        "captured_at_timezone": null,
+        "description": null,
+        "dimensions": null,
+        "display_name": "template_raw_nef",
+        "duration_seconds": null,
+        "height": null,
+        "keywords": null,
+        "latitude": null,
+        "lens_model": null,
+        "longitude": null,
+        "mime_type": null,
+        "orientation": null,
+        "title": null,
+        "width": null
+      },
+      "item_id": "template_raw_nef",
+      "relative_path": "photos/templates/template_raw_nef.nef",
+      "resolution_expectations": {
+        "altitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_make": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_precision": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_timezone": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "description": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "dimensions": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "display_name": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "derived:filename_cleanup",
+          "selected_source": {
+            "source": "filename:cleanup",
+            "source_category": "filename",
+            "source_file": "photos/templates/template_raw_nef.nef"
+          },
+          "value": "template_raw_nef",
+          "warning_expectations": []
+        },
+        "duration_seconds": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "height": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "keywords": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "latitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "lens_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "longitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "mime_type": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "orientation": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "title": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "width": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        }
+      }
+    },
+    {
+      "canonical_fields": {
+        "altitude": null,
+        "camera_make": null,
+        "camera_model": null,
+        "captured_at": null,
+        "captured_at_precision": null,
+        "captured_at_timezone": null,
+        "description": null,
+        "dimensions": null,
+        "display_name": "template_raw_raw",
+        "duration_seconds": null,
+        "height": null,
+        "keywords": null,
+        "latitude": null,
+        "lens_model": null,
+        "longitude": null,
+        "mime_type": null,
+        "orientation": null,
+        "title": null,
+        "width": null
+      },
+      "item_id": "template_raw_raw",
+      "relative_path": "photos/templates/template_raw_raw.raw",
+      "resolution_expectations": {
+        "altitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_make": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_precision": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_timezone": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "description": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "dimensions": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "display_name": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "derived:filename_cleanup",
+          "selected_source": {
+            "source": "filename:cleanup",
+            "source_category": "filename",
+            "source_file": "photos/templates/template_raw_raw.raw"
+          },
+          "value": "template_raw_raw",
+          "warning_expectations": []
+        },
+        "duration_seconds": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "height": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "keywords": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "latitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "lens_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "longitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "mime_type": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "orientation": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "title": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "width": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        }
+      }
+    },
+    {
+      "canonical_fields": {
+        "altitude": null,
+        "camera_make": null,
+        "camera_model": null,
+        "captured_at": null,
+        "captured_at_precision": null,
+        "captured_at_timezone": null,
+        "description": null,
+        "dimensions": null,
+        "display_name": "template_raw_rw2",
+        "duration_seconds": null,
+        "height": null,
+        "keywords": null,
+        "latitude": null,
+        "lens_model": null,
+        "longitude": null,
+        "mime_type": null,
+        "orientation": null,
+        "title": null,
+        "width": null
+      },
+      "item_id": "template_raw_rw2",
+      "relative_path": "photos/templates/template_raw_rw2.rw2",
+      "resolution_expectations": {
+        "altitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_make": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_precision": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_timezone": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "description": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "dimensions": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "display_name": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "derived:filename_cleanup",
+          "selected_source": {
+            "source": "filename:cleanup",
+            "source_category": "filename",
+            "source_file": "photos/templates/template_raw_rw2.rw2"
+          },
+          "value": "template_raw_rw2",
+          "warning_expectations": []
+        },
+        "duration_seconds": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "height": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "keywords": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "latitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "lens_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "longitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "mime_type": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "orientation": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "title": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "width": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        }
+      }
+    },
+    {
+      "canonical_fields": {
+        "altitude": null,
+        "camera_make": null,
+        "camera_model": null,
+        "captured_at": null,
+        "captured_at_precision": null,
+        "captured_at_timezone": null,
+        "description": null,
+        "dimensions": null,
+        "display_name": "template_sidecar_json",
+        "duration_seconds": null,
+        "height": null,
+        "keywords": null,
+        "latitude": null,
+        "lens_model": null,
+        "longitude": null,
+        "mime_type": null,
+        "orientation": null,
+        "title": null,
+        "width": null
+      },
+      "item_id": "template_sidecar_json",
+      "relative_path": "photos/templates/template_sidecar_json.json",
+      "resolution_expectations": {
+        "altitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_make": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_precision": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_timezone": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "description": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "dimensions": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "display_name": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "derived:filename_cleanup",
+          "selected_source": {
+            "source": "filename:cleanup",
+            "source_category": "filename",
+            "source_file": "photos/templates/template_sidecar_json.json"
+          },
+          "value": "template_sidecar_json",
+          "warning_expectations": []
+        },
+        "duration_seconds": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "height": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "keywords": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "latitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "lens_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "longitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "mime_type": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "orientation": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "title": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "width": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        }
+      }
+    },
+    {
+      "canonical_fields": {
+        "altitude": null,
+        "camera_make": null,
+        "camera_model": null,
+        "captured_at": null,
+        "captured_at_precision": null,
+        "captured_at_timezone": null,
+        "description": null,
+        "dimensions": null,
+        "display_name": "template_video_avi",
+        "duration_seconds": null,
+        "height": null,
+        "keywords": null,
+        "latitude": null,
+        "lens_model": null,
+        "longitude": null,
+        "mime_type": null,
+        "orientation": null,
+        "title": null,
+        "width": null
+      },
+      "item_id": "template_video_avi",
+      "relative_path": "photos/templates/template_video_avi.avi",
+      "resolution_expectations": {
+        "altitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_make": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "camera_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_precision": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "captured_at_timezone": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "description": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "dimensions": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "display_name": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "derived:filename_cleanup",
+          "selected_source": {
+            "source": "filename:cleanup",
+            "source_category": "filename",
+            "source_file": "photos/templates/template_video_avi.avi"
+          },
+          "value": "template_video_avi",
+          "warning_expectations": []
+        },
+        "duration_seconds": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "height": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "keywords": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "latitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "lens_model": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "longitude": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "mime_type": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "orientation": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "title": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        },
+        "width": {
+          "conflict_status": "none",
+          "rejected_candidates": [],
+          "selected_by": "no_valid_candidates",
+          "selected_source": null,
+          "value": null,
+          "warning_expectations": []
+        }
+      }
+    }
+  ]
+}

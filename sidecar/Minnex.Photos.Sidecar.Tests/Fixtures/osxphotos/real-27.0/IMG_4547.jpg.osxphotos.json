@@ -1,0 +1,529 @@
+{
+ "adjustment_type": 0,
+ "adjustments": {},
+ "ai_caption": "",
+ "album_info": [
+  {
+   "creation_date": "2025-06-11T23:46:22.415392-04:00",
+   "end_date": "2017-06-20T03:48:56-04:00",
+   "folder_list": [],
+   "folder_names": [],
+   "owner": null,
+   "parent": null,
+   "sort_order": null,
+   "start_date": "2017-06-20T03:48:56-04:00",
+   "title": "2018-10 - Sponsion, Museum, Frühstück, Römermuseum",
+   "uuid": "73DA335B-8901-4BDB-BB3B-212AD711DF4D"
+  },
+  {
+   "creation_date": "2025-06-11T23:46:24.253071-04:00",
+   "end_date": "2017-06-20T03:48:56-04:00",
+   "folder_list": [],
+   "folder_names": [],
+   "owner": null,
+   "parent": null,
+   "sort_order": null,
+   "start_date": "2017-06-20T03:48:56-04:00",
+   "title": "2019-10/11 Paris Clermont",
+   "uuid": "593B3B0E-D83F-4100-8521-123A814E53D4"
+  },
+  {
+   "creation_date": "2025-06-11T23:46:08.881625-04:00",
+   "end_date": "2019-04-15T14:40:24-04:00",
+   "folder_list": [
+    "5B4ADC99-FEAA-4FF7-B535-B9CF3F38BC27",
+    "B7199A00-9070-468D-BBFE-F55746D94C69"
+   ],
+   "folder_names": [
+    "Folder1",
+    "SubFolder2"
+   ],
+   "owner": null,
+   "parent": "B7199A00-9070-468D-BBFE-F55746D94C69",
+   "sort_order": null,
+   "start_date": "2017-06-20T03:48:56-04:00",
+   "title": "AlbumInFolder",
+   "uuid": "6BCCC2FE-FB38-4B68-AD8B-4C7A4E002256"
+  }
+ ],
+ "albums": [
+  "2018-10 - Sponsion, Museum, Frühstück, Römermuseum",
+  "2019-10/11 Paris Clermont",
+  "AlbumInFolder"
+ ],
+ "burst": false,
+ "burst_album_info": [
+  {
+   "creation_date": "2025-06-11T23:46:22.415392-04:00",
+   "end_date": "2017-06-20T03:48:56-04:00",
+   "folder_list": [],
+   "folder_names": [],
+   "owner": null,
+   "parent": null,
+   "sort_order": null,
+   "start_date": "2017-06-20T03:48:56-04:00",
+   "title": "2018-10 - Sponsion, Museum, Frühstück, Römermuseum",
+   "uuid": "73DA335B-8901-4BDB-BB3B-212AD711DF4D"
+  },
+  {
+   "creation_date": "2025-06-11T23:46:24.253071-04:00",
+   "end_date": "2017-06-20T03:48:56-04:00",
+   "folder_list": [],
+   "folder_names": [],
+   "owner": null,
+   "parent": null,
+   "sort_order": null,
+   "start_date": "2017-06-20T03:48:56-04:00",
+   "title": "2019-10/11 Paris Clermont",
+   "uuid": "593B3B0E-D83F-4100-8521-123A814E53D4"
+  },
+  {
+   "creation_date": "2025-06-11T23:46:08.881625-04:00",
+   "end_date": "2019-04-15T14:40:24-04:00",
+   "folder_list": [
+    "5B4ADC99-FEAA-4FF7-B535-B9CF3F38BC27",
+    "B7199A00-9070-468D-BBFE-F55746D94C69"
+   ],
+   "folder_names": [
+    "Folder1",
+    "SubFolder2"
+   ],
+   "owner": null,
+   "parent": "B7199A00-9070-468D-BBFE-F55746D94C69",
+   "sort_order": null,
+   "start_date": "2017-06-20T03:48:56-04:00",
+   "title": "AlbumInFolder",
+   "uuid": "6BCCC2FE-FB38-4B68-AD8B-4C7A4E002256"
+  }
+ ],
+ "burst_albums": [
+  "2018-10 - Sponsion, Museum, Frühstück, Römermuseum",
+  "2019-10/11 Paris Clermont",
+  "AlbumInFolder"
+ ],
+ "burst_default_pick": false,
+ "burst_key": false,
+ "burst_photos": [],
+ "burst_selected": false,
+ "cloud_guid": null,
+ "cloud_metadata": {},
+ "cloud_owner_hashed_id": null,
+ "comments": [],
+ "date": "2017-06-20T17:18:56+09:30",
+ "date_added": "2025-06-11T23:46:20.419962-04:00",
+ "date_modified": null,
+ "date_original": "2017-06-20T17:18:56.518000+09:30",
+ "date_trashed": null,
+ "description": "⁨Elder Park⁩, ⁨Adelaide⁩, ⁨Australia⁩",
+ "exif_info": {
+  "aperture": 2.2,
+  "bit_rate": null,
+  "camera_make": "Apple",
+  "camera_model": "iPhone 6s",
+  "codec": null,
+  "date": "2017-06-20T17:18:56.518000+09:30",
+  "duration": null,
+  "exposure_bias": 0.0,
+  "flash_fired": false,
+  "focal_length": 4.15,
+  "fps": null,
+  "iso": 320,
+  "latitude": -34.91889166666667,
+  "lens_model": "iPhone 6s back camera 4.15mm f/2.2",
+  "longitude": 138.59686166666665,
+  "metering_mode": 3,
+  "sample_rate": null,
+  "shutter_speed": 0.05882353,
+  "track_format": null,
+  "tzname": "Australia/Adelaide",
+  "tzoffset": 34200,
+  "white_balance": 0
+ },
+ "external_edit": false,
+ "face_info": [
+  {
+   "_person_pk": 7,
+   "_pk": 5,
+   "age_type": 0,
+   "asset_uuid": "6F570409-7B94-4D89-AFC6-D04BF11E5EA8",
+   "center": [
+    0,
+    2754
+   ],
+   "center_x": 0.0,
+   "center_y": 0.0,
+   "eye_makeup_type": 0,
+   "eye_state": 0,
+   "face_rect": [
+    [
+     0.0,
+     2754.0
+    ],
+    [
+     0.0,
+     2754.0
+    ]
+   ],
+   "face_type": null,
+   "facial_hair_type": 0,
+   "gender_type": 0,
+   "glasses_type": 0,
+   "hair_color_type": 0,
+   "has_smile": 0,
+   "intrash": 0,
+   "lip_makeup_type": 0,
+   "manual": 0,
+   "mpri_reg_rect": {
+    "h": 0.0,
+    "w": 0.0,
+    "x": 0.0,
+    "y": 1.0
+   },
+   "mwg_rs_area": {
+    "h": 0.0,
+    "w": 0.0,
+    "x": 0.0,
+    "y": 1.0
+   },
+   "name": "",
+   "pitch": 0,
+   "quality": -1.0,
+   "roll": 0.0,
+   "size": 0.0,
+   "smile_type": 0,
+   "source_height": 2754,
+   "source_width": 2754,
+   "uuid": "B59CEA38-3B96-4BB2-9271-632FD3AFDF9A",
+   "yaw": 0,
+   "detection_type": 1,
+   "is_pet": false,
+   "body_center_x": 0.4510638415813446,
+   "body_center_y": 0.7551593035459518,
+   "body_width": 0.19244608779748282,
+   "body_height": 0.39169231057167053
+  }
+ ],
+ "favorite": false,
+ "filename": "6F570409-7B94-4D89-AFC6-D04BF11E5EA8.jpeg",
+ "fingerprint": "AcrntWs8LmFJvDyxMB5XCKyKFMEN",
+ "folders": {
+  "2018-10 - Sponsion, Museum, Frühstück, Römermuseum": [],
+  "2019-10/11 Paris Clermont": [],
+  "AlbumInFolder": [
+   "Folder1",
+   "SubFolder2"
+  ]
+ },
+ "has_raw": false,
+ "hasadjustments": false,
+ "hdr": false,
+ "height": 2754,
+ "hidden": false,
+ "import_info": {
+  "creation_date": "2025-06-11T23:46:20.420659-04:00",
+  "end_date": "2025-06-11T23:46:20.419962-04:00",
+  "start_date": "2025-06-11T23:46:20.419962-04:00",
+  "title": null,
+  "uuid": "19EEF0BF-4236-444F-AF12-4529650534BC"
+ },
+ "imported_by": [
+  "Photos",
+  "com.apple.Photos"
+ ],
+ "incloud": null,
+ "intrash": false,
+ "iscloudasset": false,
+ "ismissing": false,
+ "ismovie": false,
+ "isphoto": true,
+ "israw": false,
+ "isreference": false,
+ "keywords": [],
+ "labels": [
+  "Art",
+  "Clothing",
+  "Plant",
+  "Sculpture",
+  "Statue"
+ ],
+ "labels_normalized": [
+  "art",
+  "clothing",
+  "plant",
+  "sculpture",
+  "statue"
+ ],
+ "latitude": -34.91889167000001,
+ "likes": [],
+ "live_photo": false,
+ "location": [
+  -34.91889167000001,
+  138.59686167
+ ],
+ "longitude": 138.59686167,
+ "media_analysis": {
+  "date_analyzed": null,
+  "filename": "IMG_4547.jpg",
+  "uuid": "6F570409-7B94-4D89-AFC6-D04BF11E5EA8"
+ },
+ "orientation": 1,
+ "original_adjustments": {},
+ "original_filename": "IMG_4547.jpg",
+ "original_filesize": 1477654,
+ "original_height": 2754,
+ "original_orientation": 1,
+ "original_width": 2754,
+ "owner": null,
+ "panorama": false,
+ "person_info": [
+  {
+   "displayname": null,
+   "facecount": 0,
+   "favorite": false,
+   "feature_less": false,
+   "keyface": null,
+   "keyphoto": null,
+   "name": "_UNKNOWN_",
+   "sort_order": -1,
+   "uuid": "21E94328-88DF-4C80-9867-BB217F4315DB"
+  }
+ ],
+ "persons": [
+  "_UNKNOWN_"
+ ],
+ "place": {
+  "address": {
+   "city": "Adelaide",
+   "country": "Australia",
+   "iso_country_code": "AU",
+   "postal_code": "5000",
+   "state_province": "SA",
+   "street": "River Torrens Linear Park Trail",
+   "sub_administrative_area": "Adelaide",
+   "sub_locality": "Central Ward"
+  },
+  "address_str": "River Torrens Linear Park Trail, SA 5000, Australia",
+  "country_code": "AU",
+  "ishome": false,
+  "name": "Adelaide, Adelaide, Australia, Karrawirra Parri / River Torrens",
+  "names": {
+   "additional_city_info": [
+    "Central Ward"
+   ],
+   "area_of_interest": [],
+   "body_of_water": [
+    "Karrawirra Parri / River Torrens"
+   ],
+   "city": [
+    "Adelaide",
+    "South Australia"
+   ],
+   "country": [
+    "Australia"
+   ],
+   "field0": [],
+   "field10": [],
+   "field13": [],
+   "field15": [],
+   "field16": [],
+   "field5": [],
+   "inland_water": [
+    "Karrawirra Parri / River Torrens"
+   ],
+   "ocean": [],
+   "postal_code": [],
+   "region": [],
+   "state_province": [
+    "Adelaide"
+   ],
+   "street_address": [],
+   "sub_administrative_area": [
+    "Adelaide"
+   ],
+   "sub_throughfare": [
+    "River Torrens Linear Park Trail"
+   ]
+  }
+ },
+ "portrait": false,
+ "project_info": [],
+ "rating": 0,
+ "raw_original": false,
+ "saved_to_library": false,
+ "score": {
+  "behavioral": null,
+  "curation": 0.5,
+  "failure": -0.002058744430541992,
+  "harmonious_color": 0.02746748924255371,
+  "highlight_visibility": 0.038461538461538464,
+  "immersiveness": 0.0019341123988851905,
+  "interaction": null,
+  "interesting_subject": 0.1964660882949829,
+  "intrusive_object_presence": -0.025660455226898193,
+  "lively_color": -0.19594526290893555,
+  "low_light": 0.6599405407905579,
+  "noise": -0.025220870971679688,
+  "overall": 0.5513633489608765,
+  "pleasant_camera_tilt": -0.004182219505310059,
+  "pleasant_composition": 0.01700305938720703,
+  "pleasant_lighting": -0.01501542329788208,
+  "pleasant_pattern": 0.06081852316856384,
+  "pleasant_perspective": 0.22906315326690674,
+  "pleasant_post_processing": 0.07217419147491455,
+  "pleasant_reflection": 0.034287095069885254,
+  "pleasant_symmetry": 0.0059592872858047485,
+  "promotion": 0.0,
+  "sharply_focused_subject": 0.028979774564504623,
+  "tastefully_blurred": 0.08249306678771973,
+  "well_chosen_subject": 0.1198040246963501,
+  "well_framed_subject": 0.6711667776107788,
+  "well_timed_shot": 0.13584792613983154
+ },
+ "screen_recording": false,
+ "screenshot": false,
+ "search_info": {
+  "activities": [],
+  "bodies_of_water": [],
+  "camera": "Apple iPhone 6s",
+  "city": "Adelaide",
+  "country": "Australia",
+  "detected_text": [],
+  "holidays": [],
+  "labels": [
+   "Art",
+   "Clothing",
+   "Plant",
+   "Sculpture",
+   "Statue"
+  ],
+  "locality_names": [
+   "Adelaide"
+  ],
+  "media_types": [],
+  "month": "June",
+  "neighborhoods": [
+   "Central Ward"
+  ],
+  "place_names": [
+   "Karrawirra Parri / River Torrens"
+  ],
+  "season": "Summer",
+  "source": "",
+  "state": "Adelaide",
+  "state_abbreviation": "SA",
+  "streets": [
+   "River Torrens Linear Park Trail"
+  ],
+  "venue_types": [],
+  "venues": [],
+  "year": "2017",
+  "times_of_day": [
+   "Afternoon"
+  ],
+  "week_part": "Weekday",
+  "day_of_week": "Tuesday",
+  "home": "",
+  "areas_of_interest": [],
+  "country_code": "AU",
+  "region": "Australasia",
+  "continent": "Oceania",
+  "events": [],
+  "event_performers": [],
+  "event_types": [],
+  "pets": [],
+  "age_groups": [],
+  "landmarks": [],
+  "sounds": [],
+  "human_actions": [],
+  "document_types": [],
+  "trip": "",
+  "photographic_style": "Original Style",
+  "file_type": "JPEG image",
+  "captured_by_me": "",
+  "id_document_types": [],
+  "id_document_names": []
+ },
+ "search_info_normalized": {
+  "activities": [],
+  "bodies_of_water": [],
+  "camera": "apple iphone 6s",
+  "city": "adelaide",
+  "country": "australia",
+  "detected_text": [],
+  "holidays": [],
+  "labels": [
+   "art",
+   "clothing",
+   "plant",
+   "sculpture",
+   "statue"
+  ],
+  "locality_names": [
+   "adelaide"
+  ],
+  "media_types": [],
+  "month": "june",
+  "neighborhoods": [
+   "central ward"
+  ],
+  "place_names": [
+   "karrawirra parri / river torrens"
+  ],
+  "season": "summer",
+  "source": "",
+  "state": "adelaide",
+  "state_abbreviation": "sa",
+  "streets": [
+   "river torrens linear park trail"
+  ],
+  "venue_types": [],
+  "venues": [],
+  "year": "2017",
+  "times_of_day": [
+   "afternoon"
+  ],
+  "week_part": "weekday",
+  "day_of_week": "tuesday",
+  "home": "",
+  "areas_of_interest": [],
+  "country_code": "au",
+  "region": "australasia",
+  "continent": "oceania",
+  "events": [],
+  "event_performers": [],
+  "event_types": [],
+  "pets": [],
+  "age_groups": [],
+  "landmarks": [],
+  "sounds": [],
+  "human_actions": [],
+  "document_types": [],
+  "trip": "",
+  "photographic_style": "original style",
+  "file_type": "jpeg image",
+  "captured_by_me": "",
+  "id_document_types": [],
+  "id_document_names": []
+ },
+ "selfie": false,
+ "shared": false,
+ "shared_library": false,
+ "shared_moment": false,
+ "slow_mo": false,
+ "spatial": 0,
+ "syndicated": false,
+ "time_lapse": false,
+ "title": "Elder Park",
+ "tzname": "Australia/Adelaide",
+ "tzoffset": 34200,
+ "uti": "public.jpeg",
+ "uti_edited": null,
+ "uti_original": "public.jpeg",
+ "uti_raw": null,
+ "uuid": "6F570409-7B94-4D89-AFC6-D04BF11E5EA8",
+ "visible": true,
+ "width": 2754,
+ "schema": "osxphotos-runner/full-sidecar/v1",
+ "exported_file": "IMG_4547.jpg",
+ "exported_variant": "original"
+}

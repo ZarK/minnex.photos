@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-12-13T02:53:22Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105754/flickr-yahoo-logo.png.v3.png"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 1558,
+    "content_hash_hex": "48144638e828305a642b152ec12a03f6aeb2a60bb5663dfe67da1aa738f23c10",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "libvips-still",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "62fd4ae56bf53fa2",
+    "fast_hash_xxh64_signed": 7132939734043934626,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.2-full_build-www.gyan.dev",
+      "imagemagick": "7.1.2-30"
+    },
+    "hash_segments": [
+      {
+        "hex": "2028",
+        "index": 0,
+        "value": 8232
+      },
+      {
+        "hex": "2050",
+        "index": 1,
+        "value": 8272
+      },
+      {
+        "hex": "a1a5",
+        "index": 2,
+        "value": 41381
+      },
+      {
+        "hex": "e6c6",
+        "index": 3,
+        "value": 59078
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "20282050a1a5e6c6",
+    "perceptual_hash_phash": "9384c9dfa672a1d8",
+    "perceptual_input_artifact_class": "source_decode",
+    "read_evidence": {
+      "bytes_hashed": 1558,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 1558
+    },
+    "source": {
+      "byte_size": 1558,
+      "item_id": "aperture_ar_master_flickr_logo_png",
+      "relative_path": "photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105754/flickr-yahoo-logo.png.v3.png",
+      "sha256": "48144638e828305a642b152ec12a03f6aeb2a60bb5663dfe67da1aa738f23c10"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 1558,
+    "item_id": "aperture_ar_master_flickr_logo_png",
+    "relative_path": "photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105754/flickr-yahoo-logo.png.v3.png",
+    "sha256": "48144638e828305a642b152ec12a03f6aeb2a60bb5663dfe67da1aa738f23c10"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 1558,\n  \"content_hash_hex\": \"48144638e828305a642b152ec12a03f6aeb2a60bb5663dfe67da1aa738f23c10\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"libvips-still\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"62fd4ae56bf53fa2\",\n  \"fast_hash_xxh64_signed\": 7132939734043934626,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.2-full_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-30\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"2028\",\n      \"index\": 0,\n      \"value\": 8232\n    },\n    {\n      \"hex\": \"2050\",\n      \"index\": 1,\n      \"value\": 8272\n    },\n    {\n      \"hex\": \"a1a5\",\n      \"index\": 2,\n      \"value\": 41381\n    },\n    {\n      \"hex\": \"e6c6\",\n      \"index\": 3,\n      \"value\": 59078\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"20282050a1a5e6c6\",\n  \"perceptual_hash_phash\": \"9384c9dfa672a1d8\",\n  \"perceptual_input_artifact_class\": \"source_decode\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 1558,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 1558\n  },\n  \"source\": {\n    \"byte_size\": 1558,\n    \"item_id\": \"aperture_ar_master_flickr_logo_png\",\n    \"relative_path\": \"photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105754/flickr-yahoo-logo.png.v3.png\",\n    \"sha256\": \"48144638e828305a642b152ec12a03f6aeb2a60bb5663dfe67da1aa738f23c10\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.2-full_build-www.gyan.dev; imagemagick=7.1.2-30"
+}

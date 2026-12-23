@@ -1,0 +1,43 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/minnex_fixtures/negative/plain_text.jpg"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "TXT",
+      "File:FileTypeExtension": "TXT",
+      "File:LineCount": 1,
+      "File:MIMEEncoding": "us-ascii",
+      "File:MIMEType": "text/plain",
+      "File:Newlines": "\n",
+      "File:WordCount": 8,
+      "SourceFile": "photos/minnex_fixtures/negative/plain_text.jpg",
+      "System:Directory": "photos/minnex_fixtures/negative",
+      "System:FileName": "plain_text.jpg",
+      "System:FileSize": 42
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 42,
+    "item_id": "negative_wrong_extension_jpg",
+    "relative_path": "photos/minnex_fixtures/negative/plain_text.jpg",
+    "sha256": "49e35544319ff2e3699bdcd36fa12a76d10c5f363ff363e3315918d66b6a9cdc"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/minnex_fixtures/negative/plain_text.jpg\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"plain_text.jpg\",\n    \"System:Directory\": \"photos/minnex_fixtures/negative\",\n    \"System:FileSize\": 42,\n    \"File:FileType\": \"TXT\",\n    \"File:FileTypeExtension\": \"TXT\",\n    \"File:MIMEType\": \"text/plain\",\n    \"File:MIMEEncoding\": \"us-ascii\",\n    \"File:Newlines\": \"\\n\",\n    \"File:LineCount\": 1,\n    \"File:WordCount\": 8\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

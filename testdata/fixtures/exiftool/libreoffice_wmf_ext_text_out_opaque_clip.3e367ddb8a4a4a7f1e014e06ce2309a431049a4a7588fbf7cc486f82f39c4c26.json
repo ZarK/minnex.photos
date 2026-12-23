@@ -1,0 +1,40 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/libreoffice/emfio/qa/cppunit/wmf/data/TestExtTextOutOpaqueAndClip.wmf"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ExifTool:ExifToolVersion": 13.59,
+      "ExifTool:Warning": "Unsupported file type",
+      "File:FileType": "WMF",
+      "File:FileTypeExtension": "WMF",
+      "File:MIMEType": "application/x-wmf",
+      "SourceFile": "photos/libreoffice/emfio/qa/cppunit/wmf/data/TestExtTextOutOpaqueAndClip.wmf",
+      "System:Directory": "photos/libreoffice/emfio/qa/cppunit/wmf/data",
+      "System:FileName": "TestExtTextOutOpaqueAndClip.wmf",
+      "System:FileSize": 328
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 328,
+    "item_id": "libreoffice_wmf_ext_text_out_opaque_clip",
+    "relative_path": "photos/libreoffice/emfio/qa/cppunit/wmf/data/TestExtTextOutOpaqueAndClip.wmf",
+    "sha256": "3e367ddb8a4a4a7f1e014e06ce2309a431049a4a7588fbf7cc486f82f39c4c26"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/libreoffice/emfio/qa/cppunit/wmf/data/TestExtTextOutOpaqueAndClip.wmf\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Warning\": \"Unsupported file type\",\n    \"System:FileName\": \"TestExtTextOutOpaqueAndClip.wmf\",\n    \"System:Directory\": \"photos/libreoffice/emfio/qa/cppunit/wmf/data\",\n    \"System:FileSize\": 328,\n    \"File:FileType\": \"WMF\",\n    \"File:FileTypeExtension\": \"WMF\",\n    \"File:MIMEType\": \"application/x-wmf\"\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

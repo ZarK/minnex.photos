@@ -1,0 +1,479 @@
+{
+ "adjustment_type": 2,
+ "adjustments": {
+  "adjustment_format_version": 1,
+  "adjustments": [
+   {
+    "auto": {
+     "auto": {
+      "height": 1195,
+      "straightenAngle": 0,
+      "width": 1791,
+      "xOrigin": 0,
+      "yOrigin": 90
+     }
+    },
+    "enabled": true,
+    "formatVersion": 1,
+    "identifier": "Crop",
+    "settings": {
+     "constraintHeight": 0,
+     "constraintWidth": 0,
+     "height": 1325,
+     "straightenAngle": 0,
+     "width": 1526,
+     "xOrigin": 0,
+     "yOrigin": 1
+    }
+   }
+  ],
+  "base_version": 0,
+  "data": null,
+  "editor": "com.apple.photos",
+  "format_id": "com.apple.photo",
+  "format_version": "1.4",
+  "metadata": {
+   "masterHeight": 1367,
+   "masterWidth": 2048,
+   "orientation": 1,
+   "pipelineVersion": "OSX.4"
+  },
+  "orientation": 1,
+  "timestamp": "2019-04-15T19:40:24+00:00",
+  "version_info": {
+   "appVersion": "3451.7.120",
+   "buildNumber": "18F132",
+   "platform": "OSX",
+   "schemaRevision": 1
+  }
+ },
+ "ai_caption": "",
+ "album_info": [
+  {
+   "creation_date": "2025-06-11T23:46:08.881625-04:00",
+   "end_date": "2019-04-15T14:40:24-04:00",
+   "folder_list": [
+    "5B4ADC99-FEAA-4FF7-B535-B9CF3F38BC27",
+    "B7199A00-9070-468D-BBFE-F55746D94C69"
+   ],
+   "folder_names": [
+    "Folder1",
+    "SubFolder2"
+   ],
+   "owner": null,
+   "parent": "B7199A00-9070-468D-BBFE-F55746D94C69",
+   "sort_order": null,
+   "start_date": "2017-06-20T03:48:56-04:00",
+   "title": "AlbumInFolder",
+   "uuid": "6BCCC2FE-FB38-4B68-AD8B-4C7A4E002256"
+  },
+  {
+   "creation_date": "2025-06-11T23:46:09.421717-04:00",
+   "end_date": "2019-04-15T14:40:24-04:00",
+   "folder_list": [],
+   "folder_names": [],
+   "owner": null,
+   "parent": null,
+   "sort_order": null,
+   "start_date": "2019-04-15T14:40:24-04:00",
+   "title": "I have a deleted twin",
+   "uuid": "02BA1F68-2D0F-4588-AE70-FD6FCA35A6E2"
+  }
+ ],
+ "albums": [
+  "AlbumInFolder",
+  "I have a deleted twin"
+ ],
+ "burst": false,
+ "burst_album_info": [
+  {
+   "creation_date": "2025-06-11T23:46:08.881625-04:00",
+   "end_date": "2019-04-15T14:40:24-04:00",
+   "folder_list": [
+    "5B4ADC99-FEAA-4FF7-B535-B9CF3F38BC27",
+    "B7199A00-9070-468D-BBFE-F55746D94C69"
+   ],
+   "folder_names": [
+    "Folder1",
+    "SubFolder2"
+   ],
+   "owner": null,
+   "parent": "B7199A00-9070-468D-BBFE-F55746D94C69",
+   "sort_order": null,
+   "start_date": "2017-06-20T03:48:56-04:00",
+   "title": "AlbumInFolder",
+   "uuid": "6BCCC2FE-FB38-4B68-AD8B-4C7A4E002256"
+  },
+  {
+   "creation_date": "2025-06-11T23:46:09.421717-04:00",
+   "end_date": "2019-04-15T14:40:24-04:00",
+   "folder_list": [],
+   "folder_names": [],
+   "owner": null,
+   "parent": null,
+   "sort_order": null,
+   "start_date": "2019-04-15T14:40:24-04:00",
+   "title": "I have a deleted twin",
+   "uuid": "02BA1F68-2D0F-4588-AE70-FD6FCA35A6E2"
+  }
+ ],
+ "burst_albums": [
+  "AlbumInFolder",
+  "I have a deleted twin"
+ ],
+ "burst_default_pick": false,
+ "burst_key": false,
+ "burst_photos": [],
+ "burst_selected": false,
+ "cloud_guid": null,
+ "cloud_metadata": {},
+ "cloud_owner_hashed_id": null,
+ "comments": [],
+ "date": "2019-04-15T13:40:24-05:00",
+ "date_added": "2025-06-11T23:46:07.608253-04:00",
+ "date_modified": "2019-04-15T15:40:24.860000-04:00",
+ "date_original": "2019-04-15T14:40:24.860000-05:00",
+ "date_trashed": null,
+ "description": "Bride Wedding day",
+ "exif_info": {
+  "aperture": 2.2,
+  "bit_rate": null,
+  "camera_make": "NIKON CORPORATION",
+  "camera_model": "NIKON D810",
+  "codec": null,
+  "date": "2019-04-15T14:40:24.860000-05:00",
+  "duration": null,
+  "exposure_bias": null,
+  "flash_fired": true,
+  "focal_length": 100.0,
+  "fps": null,
+  "iso": 160,
+  "latitude": null,
+  "lens_model": "100.0 mm f/2.0",
+  "longitude": null,
+  "metering_mode": 3,
+  "sample_rate": null,
+  "shutter_speed": 0.001,
+  "track_format": null,
+  "tzname": "America/Chicago",
+  "tzoffset": -18000,
+  "white_balance": 0
+ },
+ "external_edit": false,
+ "face_info": [
+  {
+   "_person_pk": 8,
+   "_pk": 1,
+   "age_type": 3,
+   "asset_uuid": "DE2FCB28-0078-4A78-BDF6-2B53F8ACF9B7",
+   "center": [
+    674,
+    529
+   ],
+   "center_x": 0.4422954882402447,
+   "center_y": 0.6001512419040499,
+   "eye_makeup_type": 0,
+   "eye_state": 2,
+   "face_rect": [
+    [
+     461.1533932027827,
+     316.1533932027827
+    ],
+    [
+     886.8466067972173,
+     741.8466067972173
+    ]
+   ],
+   "face_type": null,
+   "facial_hair_type": 1,
+   "gender_type": 2,
+   "glasses_type": 3,
+   "hair_color_type": 3,
+   "has_smile": 0,
+   "intrash": 0,
+   "lip_makeup_type": 0,
+   "manual": 0,
+   "mpri_reg_rect": {
+    "h": 0.27896016618246045,
+    "w": 0.3212778970524035,
+    "x": 0.3028154051490145,
+    "y": 0.23920980956974836
+   },
+   "mwg_rs_area": {
+    "h": 0.3212778970524035,
+    "w": 0.27896016618246045,
+    "x": 0.4422954882402447,
+    "y": 0.3998487580959501
+   },
+   "name": "",
+   "pitch": 0,
+   "quality": 0.6727525591850281,
+   "roll": 0.1510862559080124,
+   "size": 0.27896016618246045,
+   "smile_type": 2,
+   "source_height": 1325,
+   "source_width": 1526,
+   "uuid": "A35FF3EA-51C8-4F44-A1FF-F6FB0E6E574D",
+   "yaw": 0,
+   "detection_type": 1,
+   "is_pet": false,
+   "body_center_x": 0.5779476131411081,
+   "body_center_y": 0.4862580885873753,
+   "body_width": 0.5730008020129284,
+   "body_height": 0.9687757473826658
+  }
+ ],
+ "favorite": true,
+ "filename": "DE2FCB28-0078-4A78-BDF6-2B53F8ACF9B7.jpeg",
+ "fingerprint": "ASs96bJvsunOg9Vxo5hK7VU3HegE",
+ "folders": {
+  "AlbumInFolder": [
+   "Folder1",
+   "SubFolder2"
+  ],
+  "I have a deleted twin": []
+ },
+ "has_raw": false,
+ "hasadjustments": true,
+ "hdr": false,
+ "height": 1325,
+ "hidden": false,
+ "import_info": {
+  "creation_date": "2025-06-11T23:46:07.608829-04:00",
+  "end_date": "2025-06-11T23:46:07.608253-04:00",
+  "start_date": "2025-06-11T23:46:07.608253-04:00",
+  "title": null,
+  "uuid": "076E3DE2-F7F5-4A8A-99C3-F8C4E08F29E9"
+ },
+ "imported_by": [
+  "Photos",
+  "com.apple.Photos"
+ ],
+ "incloud": null,
+ "intrash": false,
+ "iscloudasset": false,
+ "ismissing": false,
+ "ismovie": false,
+ "isphoto": true,
+ "israw": false,
+ "isreference": false,
+ "keywords": [
+  "wedding"
+ ],
+ "labels": [
+  "Art",
+  "People"
+ ],
+ "labels_normalized": [
+  "art",
+  "people"
+ ],
+ "latitude": null,
+ "likes": [],
+ "live_photo": false,
+ "location": [
+  null,
+  null
+ ],
+ "longitude": null,
+ "media_analysis": {
+  "date_analyzed": null,
+  "filename": "IMG_0001_wedding.jpg",
+  "uuid": "DE2FCB28-0078-4A78-BDF6-2B53F8ACF9B7"
+ },
+ "orientation": 1,
+ "original_adjustments": {},
+ "original_filename": "IMG_0001_wedding.jpg",
+ "original_filesize": 460483,
+ "original_height": 1367,
+ "original_orientation": 1,
+ "original_width": 2048,
+ "owner": null,
+ "panorama": false,
+ "person_info": [
+  {
+   "displayname": null,
+   "facecount": 1,
+   "favorite": false,
+   "feature_less": false,
+   "keyface": 1,
+   "keyphoto": "DE2FCB28-0078-4A78-BDF6-2B53F8ACF9B7",
+   "name": "_UNKNOWN_",
+   "sort_order": -1,
+   "uuid": "1982BAD1-CEFC-4541-BCF8-1A4AAEC87DCF"
+  }
+ ],
+ "persons": [
+  "_UNKNOWN_"
+ ],
+ "place": {},
+ "portrait": false,
+ "project_info": [],
+ "rating": 0,
+ "raw_original": false,
+ "saved_to_library": false,
+ "score": {
+  "behavioral": null,
+  "curation": 0.75,
+  "failure": -0.000456392765045166,
+  "harmonious_color": 0.18600976467132568,
+  "highlight_visibility": 0.057692307692307696,
+  "immersiveness": 0.006519575137645006,
+  "interaction": null,
+  "interesting_subject": 0.7148585319519043,
+  "intrusive_object_presence": -0.07505464553833008,
+  "lively_color": 0.11018061637878418,
+  "low_light": 0.10276905447244644,
+  "noise": -0.005716264247894287,
+  "overall": 0.8581268787384033,
+  "pleasant_camera_tilt": 0.027127981185913086,
+  "pleasant_composition": 0.21241044998168945,
+  "pleasant_lighting": 0.4876347780227661,
+  "pleasant_pattern": 0.02973148599267006,
+  "pleasant_perspective": 0.18292450904846191,
+  "pleasant_post_processing": 0.37847673892974854,
+  "pleasant_reflection": -0.03399580717086792,
+  "pleasant_symmetry": 0.0039431373588740826,
+  "promotion": 0.0,
+  "sharply_focused_subject": 0.5108453631401062,
+  "tastefully_blurred": 0.810556173324585,
+  "well_chosen_subject": 0.6832542419433594,
+  "well_framed_subject": 0.70502769947052,
+  "well_timed_shot": 0.18134450912475586
+ },
+ "screen_recording": false,
+ "screenshot": false,
+ "search_info": {
+  "activities": [],
+  "bodies_of_water": [],
+  "camera": "NIKON D810",
+  "city": "",
+  "country": "",
+  "detected_text": [],
+  "holidays": [],
+  "labels": [
+   "Art",
+   "People"
+  ],
+  "locality_names": [],
+  "media_types": [
+   "Favorites"
+  ],
+  "month": "April",
+  "neighborhoods": [],
+  "place_names": [],
+  "season": "Spring",
+  "source": "",
+  "state": "",
+  "state_abbreviation": "",
+  "streets": [],
+  "venue_types": [],
+  "venues": [],
+  "year": "2019",
+  "times_of_day": [
+   "Afternoon",
+   "Noon"
+  ],
+  "week_part": "Weekday",
+  "day_of_week": "Monday",
+  "home": "",
+  "areas_of_interest": [],
+  "country_code": "",
+  "region": "",
+  "continent": "",
+  "events": [],
+  "event_performers": [],
+  "event_types": [],
+  "pets": [],
+  "age_groups": [
+   "Young Adult"
+  ],
+  "landmarks": [],
+  "sounds": [],
+  "human_actions": [],
+  "document_types": [],
+  "trip": "",
+  "photographic_style": "Original Style",
+  "file_type": "JPEG image",
+  "captured_by_me": "",
+  "id_document_types": [],
+  "id_document_names": []
+ },
+ "search_info_normalized": {
+  "activities": [],
+  "bodies_of_water": [],
+  "camera": "nikon d810",
+  "city": "",
+  "country": "",
+  "detected_text": [],
+  "holidays": [],
+  "labels": [
+   "art",
+   "people"
+  ],
+  "locality_names": [],
+  "media_types": [
+   "favorites"
+  ],
+  "month": "april",
+  "neighborhoods": [],
+  "place_names": [],
+  "season": "spring",
+  "source": "",
+  "state": "",
+  "state_abbreviation": "",
+  "streets": [],
+  "venue_types": [],
+  "venues": [],
+  "year": "2019",
+  "times_of_day": [
+   "afternoon",
+   "noon"
+  ],
+  "week_part": "weekday",
+  "day_of_week": "monday",
+  "home": "",
+  "areas_of_interest": [],
+  "country_code": "",
+  "region": "",
+  "continent": "",
+  "events": [],
+  "event_performers": [],
+  "event_types": [],
+  "pets": [],
+  "age_groups": [
+   "young adult"
+  ],
+  "landmarks": [],
+  "sounds": [],
+  "human_actions": [],
+  "document_types": [],
+  "trip": "",
+  "photographic_style": "original style",
+  "file_type": "jpeg image",
+  "captured_by_me": "",
+  "id_document_types": [],
+  "id_document_names": []
+ },
+ "selfie": false,
+ "shared": false,
+ "shared_library": false,
+ "shared_moment": false,
+ "slow_mo": false,
+ "spatial": 0,
+ "syndicated": false,
+ "time_lapse": false,
+ "title": null,
+ "tzname": "America/Chicago",
+ "tzoffset": -18000,
+ "uti": "public.jpeg",
+ "uti_edited": "public.jpeg",
+ "uti_original": "public.jpeg",
+ "uti_raw": null,
+ "uuid": "DE2FCB28-0078-4A78-BDF6-2B53F8ACF9B7",
+ "visible": true,
+ "width": 1526,
+ "schema": "osxphotos-runner/full-sidecar/v1",
+ "exported_file": "IMG_0001_wedding.jpg",
+ "exported_variant": "original"
+}

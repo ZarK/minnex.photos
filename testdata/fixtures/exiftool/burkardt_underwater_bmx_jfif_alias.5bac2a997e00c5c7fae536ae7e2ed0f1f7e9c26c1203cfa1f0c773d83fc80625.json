@@ -1,0 +1,51 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/burkardt_data/jpg/underwater_bmx.jfif"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "1076 773",
+      "Composite:Megapixels": 0.831748,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:BitsPerSample": 8,
+      "File:ColorComponents": 3,
+      "File:EncodingProcess": 0,
+      "File:FileType": "JPEG",
+      "File:FileTypeExtension": "JPG",
+      "File:ImageHeight": 773,
+      "File:ImageWidth": 1076,
+      "File:MIMEType": "image/jpeg",
+      "File:YCbCrSubSampling": "2 2",
+      "JFIF:JFIFVersion": "1 1",
+      "JFIF:ResolutionUnit": 2,
+      "JFIF:XResolution": 78,
+      "JFIF:YResolution": 78,
+      "SourceFile": "photos/burkardt_data/jpg/underwater_bmx.jfif",
+      "System:Directory": "photos/burkardt_data/jpg",
+      "System:FileName": "underwater_bmx.jfif",
+      "System:FileSize": 124751
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 124751,
+    "item_id": "burkardt_underwater_bmx_jfif_alias",
+    "relative_path": "photos/burkardt_data/jpg/underwater_bmx.jfif",
+    "sha256": "5bac2a997e00c5c7fae536ae7e2ed0f1f7e9c26c1203cfa1f0c773d83fc80625"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/burkardt_data/jpg/underwater_bmx.jfif\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"underwater_bmx.jfif\",\n    \"System:Directory\": \"photos/burkardt_data/jpg\",\n    \"System:FileSize\": 124751,\n    \"File:FileType\": \"JPEG\",\n    \"File:FileTypeExtension\": \"JPG\",\n    \"File:MIMEType\": \"image/jpeg\",\n    \"File:ImageWidth\": 1076,\n    \"File:ImageHeight\": 773,\n    \"File:EncodingProcess\": 0,\n    \"File:BitsPerSample\": 8,\n    \"File:ColorComponents\": 3,\n    \"File:YCbCrSubSampling\": \"2 2\",\n    \"JFIF:JFIFVersion\": \"1 1\",\n    \"JFIF:ResolutionUnit\": 2,\n    \"JFIF:XResolution\": 78,\n    \"JFIF:YResolution\": 78,\n    \"Composite:ImageSize\": \"1076 773\",\n    \"Composite:Megapixels\": 0.831748\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

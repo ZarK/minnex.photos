@@ -1,0 +1,44 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/PerlMagick/t/input_p5.pgm"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "70 46",
+      "Composite:Megapixels": 0.00322,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "PGM",
+      "File:FileTypeExtension": "PGM",
+      "File:ImageHeight": 46,
+      "File:ImageWidth": 70,
+      "File:MIMEType": "image/x-portable-graymap",
+      "File:MaxVal": 255,
+      "SourceFile": "photos/imagemagick/PerlMagick/t/input_p5.pgm",
+      "System:Directory": "photos/imagemagick/PerlMagick/t",
+      "System:FileName": "input_p5.pgm",
+      "System:FileSize": 3233
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 3233,
+    "item_id": "imagemagick_input_pgm",
+    "relative_path": "photos/imagemagick/PerlMagick/t/input_p5.pgm",
+    "sha256": "58cd76113e7830b83c65cb24daa0d86cbabb64c5bd08c01de44e34b5c08be4b3"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/PerlMagick/t/input_p5.pgm\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"input_p5.pgm\",\n    \"System:Directory\": \"photos/imagemagick/PerlMagick/t\",\n    \"System:FileSize\": 3233,\n    \"File:FileType\": \"PGM\",\n    \"File:FileTypeExtension\": \"PGM\",\n    \"File:MIMEType\": \"image/x-portable-graymap\",\n    \"File:ImageWidth\": 70,\n    \"File:ImageHeight\": 46,\n    \"File:MaxVal\": 255,\n    \"Composite:ImageSize\": \"70 46\",\n    \"Composite:Megapixels\": 0.00322\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

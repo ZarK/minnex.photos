@@ -1,0 +1,103 @@
+{
+  "command": [
+    "ffprobe",
+    "-v",
+    "quiet",
+    "-print_format",
+    "json",
+    "-show_format",
+    "-show_streams",
+    "photos/wikimedia_commons/video/sintel_webm_extract.mpg"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "format": {
+      "bit_rate": "656632",
+      "duration": "81.541667",
+      "filename": "photos/wikimedia_commons/video/sintel_webm_extract.mpg",
+      "format_long_name": "MPEG-PS (MPEG-2 Program Stream)",
+      "format_name": "mpeg",
+      "nb_programs": 0,
+      "nb_stream_groups": 0,
+      "nb_streams": 1,
+      "probe_score": 26,
+      "size": "6692864",
+      "start_time": "0.541667"
+    },
+    "streams": [
+      {
+        "avg_frame_rate": "24/1",
+        "chroma_location": "left",
+        "codec_long_name": "MPEG-2 video",
+        "codec_name": "mpeg2video",
+        "codec_tag": "0x0000",
+        "codec_tag_string": "[0][0][0][0]",
+        "codec_type": "video",
+        "coded_height": 0,
+        "coded_width": 0,
+        "color_range": "tv",
+        "color_space": "bt470bg",
+        "display_aspect_ratio": "16:9",
+        "disposition": {
+          "attached_pic": 0,
+          "captions": 0,
+          "clean_effects": 0,
+          "comment": 0,
+          "default": 0,
+          "dependent": 0,
+          "descriptions": 0,
+          "dub": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "karaoke": 0,
+          "lyrics": 0,
+          "metadata": 0,
+          "multilayer": 0,
+          "non_diegetic": 0,
+          "original": 0,
+          "still_image": 0,
+          "timed_thumbnails": 0,
+          "visual_impaired": 0
+        },
+        "duration": "81.541667",
+        "duration_ts": 7338750,
+        "extradata_size": 34,
+        "field_order": "progressive",
+        "has_b_frames": 1,
+        "height": 360,
+        "id": "0x1e0",
+        "index": 0,
+        "level": 8,
+        "pix_fmt": "yuv420p",
+        "profile": "Main",
+        "r_frame_rate": "24/1",
+        "sample_aspect_ratio": "1:1",
+        "side_data_list": [
+          {
+            "avg_bitrate": 0,
+            "buffer_size": 49152,
+            "max_bitrate": 0,
+            "min_bitrate": 0,
+            "side_data_type": "CPB properties",
+            "vbv_delay": -1
+          }
+        ],
+        "start_pts": 48750,
+        "start_time": "0.541667",
+        "time_base": "1/90000",
+        "width": 640
+      }
+    ]
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 6692864,
+    "item_id": "commons_sintel_extract_mpg_transcode",
+    "relative_path": "photos/wikimedia_commons/video/sintel_webm_extract.mpg",
+    "sha256": "2a0d03138a11484feda650168decfab6ff7bd5812e0c9b3801054d2c39e8257c"
+  },
+  "stderr": "",
+  "stdout": "{\n    \"streams\": [\n        {\n            \"index\": 0,\n            \"codec_name\": \"mpeg2video\",\n            \"codec_long_name\": \"MPEG-2 video\",\n            \"profile\": \"Main\",\n            \"codec_type\": \"video\",\n            \"codec_tag_string\": \"[0][0][0][0]\",\n            \"codec_tag\": \"0x0000\",\n            \"width\": 640,\n            \"height\": 360,\n            \"coded_width\": 0,\n            \"coded_height\": 0,\n            \"has_b_frames\": 1,\n            \"sample_aspect_ratio\": \"1:1\",\n            \"display_aspect_ratio\": \"16:9\",\n            \"pix_fmt\": \"yuv420p\",\n            \"level\": 8,\n            \"color_range\": \"tv\",\n            \"color_space\": \"bt470bg\",\n            \"chroma_location\": \"left\",\n            \"field_order\": \"progressive\",\n            \"id\": \"0x1e0\",\n            \"r_frame_rate\": \"24/1\",\n            \"avg_frame_rate\": \"24/1\",\n            \"time_base\": \"1/90000\",\n            \"start_pts\": 48750,\n            \"start_time\": \"0.541667\",\n            \"duration_ts\": 7338750,\n            \"duration\": \"81.541667\",\n            \"extradata_size\": 34,\n            \"disposition\": {\n                \"default\": 0,\n                \"dub\": 0,\n                \"original\": 0,\n                \"comment\": 0,\n                \"lyrics\": 0,\n                \"karaoke\": 0,\n                \"forced\": 0,\n                \"hearing_impaired\": 0,\n                \"visual_impaired\": 0,\n                \"clean_effects\": 0,\n                \"attached_pic\": 0,\n                \"timed_thumbnails\": 0,\n                \"non_diegetic\": 0,\n                \"captions\": 0,\n                \"descriptions\": 0,\n                \"metadata\": 0,\n                \"dependent\": 0,\n                \"still_image\": 0,\n                \"multilayer\": 0\n            },\n            \"side_data_list\": [\n                {\n                    \"side_data_type\": \"CPB properties\",\n                    \"max_bitrate\": 0,\n                    \"min_bitrate\": 0,\n                    \"avg_bitrate\": 0,\n                    \"buffer_size\": 49152,\n                    \"vbv_delay\": -1\n                }\n            ]\n        }\n    ],\n    \"format\": {\n        \"filename\": \"photos/wikimedia_commons/video/sintel_webm_extract.mpg\",\n        \"nb_streams\": 1,\n        \"nb_programs\": 0,\n        \"nb_stream_groups\": 0,\n        \"format_name\": \"mpeg\",\n        \"format_long_name\": \"MPEG-PS (MPEG-2 Program Stream)\",\n        \"start_time\": \"0.541667\",\n        \"duration\": \"81.541667\",\n        \"size\": \"6692864\",\n        \"bit_rate\": \"656632\",\n        \"probe_score\": 26\n    }\n}\n",
+  "tool": "ffprobe",
+  "tool_version": "8.1.1-essentials_build-www.gyan.dev"
+}

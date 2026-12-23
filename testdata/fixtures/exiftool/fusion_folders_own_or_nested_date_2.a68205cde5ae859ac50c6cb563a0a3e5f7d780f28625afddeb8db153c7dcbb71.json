@@ -1,0 +1,51 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/fusion_sets/folders_own_or_nested_date/Trips/Rome/IMG_4101.JPG"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "640 427",
+      "Composite:Megapixels": 0.27328,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:BitsPerSample": 8,
+      "File:ColorComponents": 3,
+      "File:EncodingProcess": 0,
+      "File:FileType": "JPEG",
+      "File:FileTypeExtension": "JPG",
+      "File:ImageHeight": 427,
+      "File:ImageWidth": 640,
+      "File:MIMEType": "image/jpeg",
+      "File:YCbCrSubSampling": "1 1",
+      "JFIF:JFIFVersion": "1 1",
+      "JFIF:ResolutionUnit": 1,
+      "JFIF:XResolution": 72,
+      "JFIF:YResolution": 72,
+      "SourceFile": "photos/fusion_sets/folders_own_or_nested_date/Trips/Rome/IMG_4101.JPG",
+      "System:Directory": "photos/fusion_sets/folders_own_or_nested_date/Trips/Rome",
+      "System:FileName": "IMG_4101.JPG",
+      "System:FileSize": 82481
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 82481,
+    "item_id": "fusion_folders_own_or_nested_date_2",
+    "relative_path": "photos/fusion_sets/folders_own_or_nested_date/Trips/Rome/IMG_4101.JPG",
+    "sha256": "a68205cde5ae859ac50c6cb563a0a3e5f7d780f28625afddeb8db153c7dcbb71"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/fusion_sets/folders_own_or_nested_date/Trips/Rome/IMG_4101.JPG\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"IMG_4101.JPG\",\n    \"System:Directory\": \"photos/fusion_sets/folders_own_or_nested_date/Trips/Rome\",\n    \"System:FileSize\": 82481,\n    \"File:FileType\": \"JPEG\",\n    \"File:FileTypeExtension\": \"JPG\",\n    \"File:MIMEType\": \"image/jpeg\",\n    \"File:ImageWidth\": 640,\n    \"File:ImageHeight\": 427,\n    \"File:EncodingProcess\": 0,\n    \"File:BitsPerSample\": 8,\n    \"File:ColorComponents\": 3,\n    \"File:YCbCrSubSampling\": \"1 1\",\n    \"JFIF:JFIFVersion\": \"1 1\",\n    \"JFIF:ResolutionUnit\": 1,\n    \"JFIF:XResolution\": 72,\n    \"JFIF:YResolution\": 72,\n    \"Composite:ImageSize\": \"640 427\",\n    \"Composite:Megapixels\": 0.27328\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

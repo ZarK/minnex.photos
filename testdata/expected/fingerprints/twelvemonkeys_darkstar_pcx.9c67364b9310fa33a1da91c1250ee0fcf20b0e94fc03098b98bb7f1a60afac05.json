@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:41:15Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/twelvemonkeys/imageio/imageio-pcx/src/test/resources/pcx/DARKSTAR.PCX"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 591,
+    "content_hash_hex": "9c67364b9310fa33a1da91c1250ee0fcf20b0e94fc03098b98bb7f1a60afac05",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "image-prep",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "3dfed4f39d3fb5fd",
+    "fast_hash_xxh64_signed": 4467242023178450429,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "0c0c",
+        "index": 0,
+        "value": 3084
+      },
+      {
+        "hex": "0d33",
+        "index": 1,
+        "value": 3379
+      },
+      {
+        "hex": "0717",
+        "index": 2,
+        "value": 1815
+      },
+      {
+        "hex": "3371",
+        "index": 3,
+        "value": 13169
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "0c0c0d3307173371",
+    "perceptual_hash_phash": "c00c3c4b34f3fd33",
+    "perceptual_input_artifact_class": "rendered_proxy",
+    "read_evidence": {
+      "bytes_hashed": 591,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 591
+    },
+    "source": {
+      "byte_size": 591,
+      "item_id": "twelvemonkeys_darkstar_pcx",
+      "relative_path": "photos/twelvemonkeys/imageio/imageio-pcx/src/test/resources/pcx/DARKSTAR.PCX",
+      "sha256": "9c67364b9310fa33a1da91c1250ee0fcf20b0e94fc03098b98bb7f1a60afac05"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 591,
+    "item_id": "twelvemonkeys_darkstar_pcx",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-pcx/src/test/resources/pcx/DARKSTAR.PCX",
+    "sha256": "9c67364b9310fa33a1da91c1250ee0fcf20b0e94fc03098b98bb7f1a60afac05"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 591,\n  \"content_hash_hex\": \"9c67364b9310fa33a1da91c1250ee0fcf20b0e94fc03098b98bb7f1a60afac05\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"image-prep\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"3dfed4f39d3fb5fd\",\n  \"fast_hash_xxh64_signed\": 4467242023178450429,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"0c0c\",\n      \"index\": 0,\n      \"value\": 3084\n    },\n    {\n      \"hex\": \"0d33\",\n      \"index\": 1,\n      \"value\": 3379\n    },\n    {\n      \"hex\": \"0717\",\n      \"index\": 2,\n      \"value\": 1815\n    },\n    {\n      \"hex\": \"3371\",\n      \"index\": 3,\n      \"value\": 13169\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"0c0c0d3307173371\",\n  \"perceptual_hash_phash\": \"c00c3c4b34f3fd33\",\n  \"perceptual_input_artifact_class\": \"rendered_proxy\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 591,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 591\n  },\n  \"source\": {\n    \"byte_size\": 591,\n    \"item_id\": \"twelvemonkeys_darkstar_pcx\",\n    \"relative_path\": \"photos/twelvemonkeys/imageio/imageio-pcx/src/test/resources/pcx/DARKSTAR.PCX\",\n    \"sha256\": \"9c67364b9310fa33a1da91c1250ee0fcf20b0e94fc03098b98bb7f1a60afac05\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

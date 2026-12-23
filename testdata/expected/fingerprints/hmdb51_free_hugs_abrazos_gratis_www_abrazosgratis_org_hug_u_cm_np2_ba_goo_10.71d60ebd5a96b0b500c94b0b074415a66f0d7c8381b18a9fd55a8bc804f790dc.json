@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:35Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/hmdb51/hug/-_FREE_HUGS_-_Abrazos_Gratis_www_abrazosgratis_org_hug_u_cm_np2_ba_goo_10.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 383488,
+    "content_hash_hex": "71d60ebd5a96b0b500c94b0b074415a66f0d7c8381b18a9fd55a8bc804f790dc",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "dc25711a4546458b",
+    "fast_hash_xxh64_signed": -2583534453581789813,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "4f0d",
+        "index": 0,
+        "value": 20237
+      },
+      {
+        "hex": "0f47",
+        "index": 1,
+        "value": 3911
+      },
+      {
+        "hex": "4fc3",
+        "index": 2,
+        "value": 20419
+      },
+      {
+        "hex": "c7c3",
+        "index": 3,
+        "value": 51139
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "4f0d0f474fc3c7c3",
+    "perceptual_hash_phash": "95c1623e3a3b0dc7",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 383488,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 383488
+    },
+    "source": {
+      "byte_size": 383488,
+      "item_id": "hmdb51_free_hugs_abrazos_gratis_www_abrazosgratis_org_hug_u_cm_np2_ba_goo_10",
+      "relative_path": "videos/hmdb51/hug/-_FREE_HUGS_-_Abrazos_Gratis_www_abrazosgratis_org_hug_u_cm_np2_ba_goo_10.avi",
+      "sha256": "71d60ebd5a96b0b500c94b0b074415a66f0d7c8381b18a9fd55a8bc804f790dc"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 383488,
+    "item_id": "hmdb51_free_hugs_abrazos_gratis_www_abrazosgratis_org_hug_u_cm_np2_ba_goo_10",
+    "relative_path": "videos/hmdb51/hug/-_FREE_HUGS_-_Abrazos_Gratis_www_abrazosgratis_org_hug_u_cm_np2_ba_goo_10.avi",
+    "sha256": "71d60ebd5a96b0b500c94b0b074415a66f0d7c8381b18a9fd55a8bc804f790dc"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 383488,\n  \"content_hash_hex\": \"71d60ebd5a96b0b500c94b0b074415a66f0d7c8381b18a9fd55a8bc804f790dc\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"dc25711a4546458b\",\n  \"fast_hash_xxh64_signed\": -2583534453581789813,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"4f0d\",\n      \"index\": 0,\n      \"value\": 20237\n    },\n    {\n      \"hex\": \"0f47\",\n      \"index\": 1,\n      \"value\": 3911\n    },\n    {\n      \"hex\": \"4fc3\",\n      \"index\": 2,\n      \"value\": 20419\n    },\n    {\n      \"hex\": \"c7c3\",\n      \"index\": 3,\n      \"value\": 51139\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"4f0d0f474fc3c7c3\",\n  \"perceptual_hash_phash\": \"95c1623e3a3b0dc7\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 383488,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 383488\n  },\n  \"source\": {\n    \"byte_size\": 383488,\n    \"item_id\": \"hmdb51_free_hugs_abrazos_gratis_www_abrazosgratis_org_hug_u_cm_np2_ba_goo_10\",\n    \"relative_path\": \"videos/hmdb51/hug/-_FREE_HUGS_-_Abrazos_Gratis_www_abrazosgratis_org_hug_u_cm_np2_ba_goo_10.avi\",\n    \"sha256\": \"71d60ebd5a96b0b500c94b0b074415a66f0d7c8381b18a9fd55a8bc804f790dc\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

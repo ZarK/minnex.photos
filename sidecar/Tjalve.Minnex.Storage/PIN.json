@@ -1,0 +1,29 @@
+{
+	"package": "Tjalve.Minnex.Storage",
+	"source": "https://github.com/ZarK/minnex.node",
+	"path": "src/Minnex.Storage",
+	"commit": "d3b305d9862ba3dfcf727bb1fc906e23e6dc8456",
+	"license": "MIT",
+	"files": {
+		"AppFolders.cs": "5985c878ee47b9c843927c2a14b7483fec58342de227220cb280333233244e7d",
+		"Folders/FixtureListingBackend.cs": "6920993c6acb605593cc8afdb76f9d19dec0ad7e4d4cfdb56a402738ddd3ef82",
+		"Folders/FolderJournal.cs": "d44ea661e57dac959234ab8247841e0cad105f8945e93f68791a87cdd920e184",
+		"Folders/FolderLister.cs": "f865c8378ab2f3b35fe64b4c373a2dd559ee1622311eea4193e7dad18775eaa0",
+		"Folders/FolderScanner.cs": "bdc440a700f23da1c6bf1203ab1fd2463a304beac58f809525119df9e173712b",
+		"Folders/FolderTypes.cs": "6b0d66686d21d2318231b759ba0bf34e758e67a2c26c8fc607bb1c174b79605c",
+		"Folders/ImportPlanner.cs": "a918bee7653929c29ccb0335f7e6a086f1ae06136ef013291b9686b1f426228c",
+		"Folders/PosixListingBackend.cs": "41391c39e31a95cd5a8ed3aaa6ba23ba42dbb570f02015d4266a84cd7f15912b",
+		"Folders/WindowsListingBackend.cs": "66f630cbacde6247266c36318247e70f2bc5a4e20f3e5072d0c9b6616a9e428c",
+		"LICENSE": "832ede77118058d3815b3621936f9c10be4804aafde3653d6c242fffd4497f70",
+		"Location.cs": "bdd0942bb135152bb8f95c601e871c1392d7b4bac785763c8f92ae12bf5bbad4",
+		"Locations.cs": "bb4330b2a069be69edd0ed2de64e50b4b487f3ef082d8284e8ca587fc93a4879",
+		"MinnexPaths.cs": "d048aa609e1d32fb4469548b038cc47839c69046d1145d218d7e9cc276271e78",
+		"PlatformPath.cs": "6c0b7306bd6787204fba991c73478abf8664f0790cc7264dc3d25c06b11ed1b5",
+		"README.md": "8f3f46f91adeec88c2b9a53e20d0de49852c2fb1ed7607c31376c589bd446ce0",
+		"RealPaths.cs": "83c500bb8de4f76db0be6674afbc5d3a19f5f0b3e2e54c97d2f0b59e89b4a4f5",
+		"StorageFiles.cs": "51e54dba0ffe9553bd38b6ecefcfb58edf729319b8f82b8882d1b0258c6bd079",
+		"Surfaces/AppRecord.cs": "e06aadf5338e4671e8b35741ba404b3ebcf8e50ce680f1da1413e5547115abeb",
+		"Surfaces/MinnexAppClient.cs": "621d0a7de28a2587be146f6cf032e4ab053ec5827b8b6017aa6d18df182c2b88",
+		"Warnings.cs": "f2bb0184eb9f1ba1d92982ae4d24f625659d44353e2f1cf442651df1b114a512"
+	}
+}

@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:41:56Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/ucf101/BlowDryHair/v_BlowDryHair_g01_c01.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 630830,
+    "content_hash_hex": "22f3520777e20308a656c05796e35ac13c8c396cd31fc6a78515d2685c7c5e6d",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "f6c245e7f331ef76",
+    "fast_hash_xxh64_signed": -665892932377514122,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "19f1",
+        "index": 0,
+        "value": 6641
+      },
+      {
+        "hex": "f1f1",
+        "index": 1,
+        "value": 61937
+      },
+      {
+        "hex": "3070",
+        "index": 2,
+        "value": 12400
+      },
+      {
+        "hex": "f0f4",
+        "index": 3,
+        "value": 61684
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "19f1f1f13070f0f4",
+    "perceptual_hash_phash": "e6c4ce84cf3cd819",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 630830,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 630830
+    },
+    "source": {
+      "byte_size": 630830,
+      "item_id": "ucf101_v_blowdryhair_g01_c01",
+      "relative_path": "videos/ucf101/BlowDryHair/v_BlowDryHair_g01_c01.avi",
+      "sha256": "22f3520777e20308a656c05796e35ac13c8c396cd31fc6a78515d2685c7c5e6d"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 630830,
+    "item_id": "ucf101_v_blowdryhair_g01_c01",
+    "relative_path": "videos/ucf101/BlowDryHair/v_BlowDryHair_g01_c01.avi",
+    "sha256": "22f3520777e20308a656c05796e35ac13c8c396cd31fc6a78515d2685c7c5e6d"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 630830,\n  \"content_hash_hex\": \"22f3520777e20308a656c05796e35ac13c8c396cd31fc6a78515d2685c7c5e6d\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"f6c245e7f331ef76\",\n  \"fast_hash_xxh64_signed\": -665892932377514122,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"19f1\",\n      \"index\": 0,\n      \"value\": 6641\n    },\n    {\n      \"hex\": \"f1f1\",\n      \"index\": 1,\n      \"value\": 61937\n    },\n    {\n      \"hex\": \"3070\",\n      \"index\": 2,\n      \"value\": 12400\n    },\n    {\n      \"hex\": \"f0f4\",\n      \"index\": 3,\n      \"value\": 61684\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"19f1f1f13070f0f4\",\n  \"perceptual_hash_phash\": \"e6c4ce84cf3cd819\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 630830,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 630830\n  },\n  \"source\": {\n    \"byte_size\": 630830,\n    \"item_id\": \"ucf101_v_blowdryhair_g01_c01\",\n    \"relative_path\": \"videos/ucf101/BlowDryHair/v_BlowDryHair_g01_c01.avi\",\n    \"sha256\": \"22f3520777e20308a656c05796e35ac13c8c396cd31fc6a78515d2685c7c5e6d\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

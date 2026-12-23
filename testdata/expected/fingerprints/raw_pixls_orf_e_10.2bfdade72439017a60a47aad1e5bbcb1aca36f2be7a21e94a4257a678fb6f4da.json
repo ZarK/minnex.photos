@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:41:00Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/raw_pixls_us/Olympus/E-10/P7198607.ORF"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 7614592,
+    "content_hash_hex": "2bfdade72439017a60a47aad1e5bbcb1aca36f2be7a21e94a4257a678fb6f4da",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "raw-preview",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "828cec67aa4a1670",
+    "fast_hash_xxh64_signed": -9039590422056659344,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "35af",
+        "index": 0,
+        "value": 13743
+      },
+      {
+        "hex": "0b93",
+        "index": 1,
+        "value": 2963
+      },
+      {
+        "hex": "bb67",
+        "index": 2,
+        "value": 47975
+      },
+      {
+        "hex": "43cd",
+        "index": 3,
+        "value": 17357
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "35af0b93bb6743cd",
+    "perceptual_hash_phash": "97437973673060ec",
+    "perceptual_input_artifact_class": "embedded_preview",
+    "read_evidence": {
+      "bytes_hashed": 7614592,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 7614592
+    },
+    "source": {
+      "byte_size": 7614592,
+      "item_id": "raw_pixls_orf_e_10",
+      "relative_path": "photos/raw_pixls_us/Olympus/E-10/P7198607.ORF",
+      "sha256": "2bfdade72439017a60a47aad1e5bbcb1aca36f2be7a21e94a4257a678fb6f4da"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 7614592,
+    "item_id": "raw_pixls_orf_e_10",
+    "relative_path": "photos/raw_pixls_us/Olympus/E-10/P7198607.ORF",
+    "sha256": "2bfdade72439017a60a47aad1e5bbcb1aca36f2be7a21e94a4257a678fb6f4da"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 7614592,\n  \"content_hash_hex\": \"2bfdade72439017a60a47aad1e5bbcb1aca36f2be7a21e94a4257a678fb6f4da\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"raw-preview\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"828cec67aa4a1670\",\n  \"fast_hash_xxh64_signed\": -9039590422056659344,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"35af\",\n      \"index\": 0,\n      \"value\": 13743\n    },\n    {\n      \"hex\": \"0b93\",\n      \"index\": 1,\n      \"value\": 2963\n    },\n    {\n      \"hex\": \"bb67\",\n      \"index\": 2,\n      \"value\": 47975\n    },\n    {\n      \"hex\": \"43cd\",\n      \"index\": 3,\n      \"value\": 17357\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"35af0b93bb6743cd\",\n  \"perceptual_hash_phash\": \"97437973673060ec\",\n  \"perceptual_input_artifact_class\": \"embedded_preview\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 7614592,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 7614592\n  },\n  \"source\": {\n    \"byte_size\": 7614592,\n    \"item_id\": \"raw_pixls_orf_e_10\",\n    \"relative_path\": \"photos/raw_pixls_us/Olympus/E-10/P7198607.ORF\",\n    \"sha256\": \"2bfdade72439017a60a47aad1e5bbcb1aca36f2be7a21e94a4257a678fb6f4da\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-12-23T20:32:00Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/raw_pixls_us/Phase One AS/P40+/CF100585.eip"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 11172872,
+    "content_hash_hex": "5434d1397341f5086c8664cdf7828dbb46f3805dc78bdb0fb82b4b39e3f27934",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "raw-full",
+    "decode_source": {
+      "fixture_backend": "libraw-dcraw-emu",
+      "frame": "full"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "19413333809584eb",
+    "fast_hash_xxh64_signed": 1819792020728022251,
+    "generator_dependencies": {
+      "ffmpeg": "9.1",
+      "imagemagick": "7.1.2-38"
+    },
+    "hash_segments": [
+      {
+        "hex": "7676",
+        "index": 0,
+        "value": 30326
+      },
+      {
+        "hex": "f6f3",
+        "index": 1,
+        "value": 63219
+      },
+      {
+        "hex": "b331",
+        "index": 2,
+        "value": 45873
+      },
+      {
+        "hex": "3c3a",
+        "index": 3,
+        "value": 15418
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "7676f6f3b3313c3a",
+    "perceptual_hash_phash": "f278e8871629f4c6",
+    "perceptual_input_artifact_class": "rendered_proxy",
+    "read_evidence": {
+      "bytes_hashed": 11172872,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 11172872
+    },
+    "source": {
+      "byte_size": 11172872,
+      "item_id": "raw_pixls_iiq_p40_plus_eip_package",
+      "relative_path": "photos/raw_pixls_us/Phase One AS/P40+/CF100585.eip",
+      "sha256": "5434d1397341f5086c8664cdf7828dbb46f3805dc78bdb0fb82b4b39e3f27934"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 11172872,
+    "item_id": "raw_pixls_iiq_p40_plus_eip_package",
+    "relative_path": "photos/raw_pixls_us/Phase One AS/P40+/CF100585.eip",
+    "sha256": "5434d1397341f5086c8664cdf7828dbb46f3805dc78bdb0fb82b4b39e3f27934"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 11172872,\n  \"content_hash_hex\": \"5434d1397341f5086c8664cdf7828dbb46f3805dc78bdb0fb82b4b39e3f27934\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"raw-full\",\n  \"decode_source\": {\n    \"fixture_backend\": \"libraw-dcraw-emu\",\n    \"frame\": \"full\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"19413333809584eb\",\n  \"fast_hash_xxh64_signed\": 1819792020728022251,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"9.1\",\n    \"imagemagick\": \"7.1.2-38\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"7676\",\n      \"index\": 0,\n      \"value\": 30326\n    },\n    {\n      \"hex\": \"f6f3\",\n      \"index\": 1,\n      \"value\": 63219\n    },\n    {\n      \"hex\": \"b331\",\n      \"index\": 2,\n      \"value\": 45873\n    },\n    {\n      \"hex\": \"3c3a\",\n      \"index\": 3,\n      \"value\": 15418\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"7676f6f3b3313c3a\",\n  \"perceptual_hash_phash\": \"f278e8871629f4c6\",\n  \"perceptual_input_artifact_class\": \"rendered_proxy\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 11172872,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 11172872\n  },\n  \"source\": {\n    \"byte_size\": 11172872,\n    \"item_id\": \"raw_pixls_iiq_p40_plus_eip_package\",\n    \"relative_path\": \"photos/raw_pixls_us/Phase One AS/P40+/CF100585.eip\",\n    \"sha256\": \"5434d1397341f5086c8664cdf7828dbb46f3805dc78bdb0fb82b4b39e3f27934\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=9.1; imagemagick=7.1.2-38"
+}

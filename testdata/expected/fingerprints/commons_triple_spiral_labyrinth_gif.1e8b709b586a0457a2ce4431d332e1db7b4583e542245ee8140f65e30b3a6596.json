@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:40:04Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/wikimedia_commons/animated/triple_spiral_labyrinth.gif"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 15685,
+    "content_hash_hex": "1e8b709b586a0457a2ce4431d332e1db7b4583e542245ee8140f65e30b3a6596",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "libvips-still",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "d8e19b92668ba89b",
+    "fast_hash_xxh64_signed": -2818800838669260645,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "0e0f",
+        "index": 0,
+        "value": 3599
+      },
+      {
+        "hex": "0f0f",
+        "index": 1,
+        "value": 3855
+      },
+      {
+        "hex": "2b33",
+        "index": 2,
+        "value": 11059
+      },
+      {
+        "hex": "2b2b",
+        "index": 3,
+        "value": 11051
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "0e0f0f0f2b332b2b",
+    "perceptual_hash_phash": "c54b78bc341d6af0",
+    "perceptual_input_artifact_class": "source_decode",
+    "read_evidence": {
+      "bytes_hashed": 15685,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 15685
+    },
+    "source": {
+      "byte_size": 15685,
+      "item_id": "commons_triple_spiral_labyrinth_gif",
+      "relative_path": "photos/wikimedia_commons/animated/triple_spiral_labyrinth.gif",
+      "sha256": "1e8b709b586a0457a2ce4431d332e1db7b4583e542245ee8140f65e30b3a6596"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 15685,
+    "item_id": "commons_triple_spiral_labyrinth_gif",
+    "relative_path": "photos/wikimedia_commons/animated/triple_spiral_labyrinth.gif",
+    "sha256": "1e8b709b586a0457a2ce4431d332e1db7b4583e542245ee8140f65e30b3a6596"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 15685,\n  \"content_hash_hex\": \"1e8b709b586a0457a2ce4431d332e1db7b4583e542245ee8140f65e30b3a6596\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"libvips-still\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"d8e19b92668ba89b\",\n  \"fast_hash_xxh64_signed\": -2818800838669260645,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"0e0f\",\n      \"index\": 0,\n      \"value\": 3599\n    },\n    {\n      \"hex\": \"0f0f\",\n      \"index\": 1,\n      \"value\": 3855\n    },\n    {\n      \"hex\": \"2b33\",\n      \"index\": 2,\n      \"value\": 11059\n    },\n    {\n      \"hex\": \"2b2b\",\n      \"index\": 3,\n      \"value\": 11051\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"0e0f0f0f2b332b2b\",\n  \"perceptual_hash_phash\": \"c54b78bc341d6af0\",\n  \"perceptual_input_artifact_class\": \"source_decode\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 15685,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 15685\n  },\n  \"source\": {\n    \"byte_size\": 15685,\n    \"item_id\": \"commons_triple_spiral_labyrinth_gif\",\n    \"relative_path\": \"photos/wikimedia_commons/animated/triple_spiral_labyrinth.gif\",\n    \"sha256\": \"1e8b709b586a0457a2ce4431d332e1db7b4583e542245ee8140f65e30b3a6596\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

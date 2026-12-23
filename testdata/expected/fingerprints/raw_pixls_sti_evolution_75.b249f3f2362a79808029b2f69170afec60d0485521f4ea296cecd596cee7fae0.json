@@ -1,0 +1,83 @@
+{
+  "captured_at": "2026-12-23T20:32:06Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/raw_pixls_us/Sinarback/Sinarback eVolution 75, Sinar p3  f3/Tomatio_03.sti"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 71632961,
+    "content_hash_hex": "b249f3f2362a79808029b2f69170afec60d0485521f4ea296cecd596cee7fae0",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "raw-full",
+    "decode_source": {
+      "fixture_backend": "libraw-dcraw-emu",
+      "frame": "full"
+    },
+    "expected_warnings": [
+      "decode_fallback"
+    ],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "51b976a78b4d8196",
+    "fast_hash_xxh64_signed": 5888868449732362646,
+    "generator_dependencies": {
+      "ffmpeg": "9.1",
+      "imagemagick": "7.1.2-38"
+    },
+    "hash_segments": [
+      {
+        "hex": "0f0f",
+        "index": 0,
+        "value": 3855
+      },
+      {
+        "hex": "2330",
+        "index": 1,
+        "value": 9008
+      },
+      {
+        "hex": "0e0e",
+        "index": 2,
+        "value": 3598
+      },
+      {
+        "hex": "2721",
+        "index": 3,
+        "value": 10017
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "0f0f23300e0e2721",
+    "perceptual_hash_phash": "99cadcc925237672",
+    "perceptual_input_artifact_class": "rendered_proxy",
+    "read_evidence": {
+      "bytes_hashed": 71632961,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 71632961
+    },
+    "source": {
+      "byte_size": 71632961,
+      "item_id": "raw_pixls_sti_evolution_75",
+      "relative_path": "photos/raw_pixls_us/Sinarback/Sinarback eVolution 75, Sinar p3  f3/Tomatio_03.sti",
+      "sha256": "b249f3f2362a79808029b2f69170afec60d0485521f4ea296cecd596cee7fae0"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 71632961,
+    "item_id": "raw_pixls_sti_evolution_75",
+    "relative_path": "photos/raw_pixls_us/Sinarback/Sinarback eVolution 75, Sinar p3  f3/Tomatio_03.sti",
+    "sha256": "b249f3f2362a79808029b2f69170afec60d0485521f4ea296cecd596cee7fae0"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 71632961,\n  \"content_hash_hex\": \"b249f3f2362a79808029b2f69170afec60d0485521f4ea296cecd596cee7fae0\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"raw-full\",\n  \"decode_source\": {\n    \"fixture_backend\": \"libraw-dcraw-emu\",\n    \"frame\": \"full\"\n  },\n  \"expected_warnings\": [\n    \"decode_fallback\"\n  ],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"51b976a78b4d8196\",\n  \"fast_hash_xxh64_signed\": 5888868449732362646,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"9.1\",\n    \"imagemagick\": \"7.1.2-38\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"0f0f\",\n      \"index\": 0,\n      \"value\": 3855\n    },\n    {\n      \"hex\": \"2330\",\n      \"index\": 1,\n      \"value\": 9008\n    },\n    {\n      \"hex\": \"0e0e\",\n      \"index\": 2,\n      \"value\": 3598\n    },\n    {\n      \"hex\": \"2721\",\n      \"index\": 3,\n      \"value\": 10017\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"0f0f23300e0e2721\",\n  \"perceptual_hash_phash\": \"99cadcc925237672\",\n  \"perceptual_input_artifact_class\": \"rendered_proxy\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 71632961,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 71632961\n  },\n  \"source\": {\n    \"byte_size\": 71632961,\n    \"item_id\": \"raw_pixls_sti_evolution_75\",\n    \"relative_path\": \"photos/raw_pixls_us/Sinarback/Sinarback eVolution 75, Sinar p3  f3/Tomatio_03.sti\",\n    \"sha256\": \"b249f3f2362a79808029b2f69170afec60d0485521f4ea296cecd596cee7fae0\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=9.1; imagemagick=7.1.2-38"
+}

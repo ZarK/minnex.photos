@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-12-13T16:54:05Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/fusion_sets/folders_own_or_nested_date/Trips/Rome/IMG_4101.JPG"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 82481,
+    "content_hash_hex": "a68205cde5ae859ac50c6cb563a0a3e5f7d780f28625afddeb8db153c7dcbb71",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "libvips-still",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "b82fb992bd27e6c6",
+    "fast_hash_xxh64_signed": -5174713406935537978,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.2-full_build-www.gyan.dev",
+      "imagemagick": "7.1.2-30"
+    },
+    "hash_segments": [
+      {
+        "hex": "8389",
+        "index": 0,
+        "value": 33673
+      },
+      {
+        "hex": "9382",
+        "index": 1,
+        "value": 37762
+      },
+      {
+        "hex": "b993",
+        "index": 2,
+        "value": 47507
+      },
+      {
+        "hex": "d94a",
+        "index": 3,
+        "value": 55626
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "83899382b993d94a",
+    "perceptual_hash_phash": "be9f18c4196ad22d",
+    "perceptual_input_artifact_class": "source_decode",
+    "read_evidence": {
+      "bytes_hashed": 82481,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 82481
+    },
+    "source": {
+      "byte_size": 82481,
+      "item_id": "fusion_folders_own_or_nested_date_2",
+      "relative_path": "photos/fusion_sets/folders_own_or_nested_date/Trips/Rome/IMG_4101.JPG",
+      "sha256": "a68205cde5ae859ac50c6cb563a0a3e5f7d780f28625afddeb8db153c7dcbb71"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 82481,
+    "item_id": "fusion_folders_own_or_nested_date_2",
+    "relative_path": "photos/fusion_sets/folders_own_or_nested_date/Trips/Rome/IMG_4101.JPG",
+    "sha256": "a68205cde5ae859ac50c6cb563a0a3e5f7d780f28625afddeb8db153c7dcbb71"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 82481,\n  \"content_hash_hex\": \"a68205cde5ae859ac50c6cb563a0a3e5f7d780f28625afddeb8db153c7dcbb71\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"libvips-still\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"b82fb992bd27e6c6\",\n  \"fast_hash_xxh64_signed\": -5174713406935537978,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.2-full_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-30\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"8389\",\n      \"index\": 0,\n      \"value\": 33673\n    },\n    {\n      \"hex\": \"9382\",\n      \"index\": 1,\n      \"value\": 37762\n    },\n    {\n      \"hex\": \"b993\",\n      \"index\": 2,\n      \"value\": 47507\n    },\n    {\n      \"hex\": \"d94a\",\n      \"index\": 3,\n      \"value\": 55626\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"83899382b993d94a\",\n  \"perceptual_hash_phash\": \"be9f18c4196ad22d\",\n  \"perceptual_input_artifact_class\": \"source_decode\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 82481,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 82481\n  },\n  \"source\": {\n    \"byte_size\": 82481,\n    \"item_id\": \"fusion_folders_own_or_nested_date_2\",\n    \"relative_path\": \"photos/fusion_sets/folders_own_or_nested_date/Trips/Rome/IMG_4101.JPG\",\n    \"sha256\": \"a68205cde5ae859ac50c6cb563a0a3e5f7d780f28625afddeb8db153c7dcbb71\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.2-full_build-www.gyan.dev; imagemagick=7.1.2-30"
+}

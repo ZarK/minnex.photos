@@ -1,0 +1,95 @@
+{
+  "$schema": "expected-output-manifest.schema.json",
+  "corpus_id": "standard",
+  "description": "Expected duplicate detection output for the Standard corpus: 11 exact-content duplicate fusion sets and 10 singleton items.",
+  "family": "duplicates",
+  "generated_at": "2026-07-10T00:00:00Z",
+  "groups": [
+    {
+      "id": "names_numbered_suffix",
+      "members": [
+        "fusion_names_numbered_suffix_1",
+        "fusion_names_numbered_suffix_2"
+      ]
+    },
+    {
+      "id": "names_copy_prefix",
+      "members": [
+        "fusion_names_copy_prefix_1",
+        "fusion_names_copy_prefix_2"
+      ]
+    },
+    {
+      "id": "names_sync_service",
+      "members": [
+        "fusion_names_sync_service_1",
+        "fusion_names_sync_service_2"
+      ]
+    },
+    {
+      "id": "folders_own_or_date",
+      "members": [
+        "fusion_folders_own_or_date_1",
+        "fusion_folders_own_or_date_2"
+      ]
+    },
+    {
+      "id": "folders_own_or_nested_date",
+      "members": [
+        "fusion_folders_own_or_nested_date_1",
+        "fusion_folders_own_or_nested_date_2"
+      ]
+    },
+    {
+      "id": "folders_own_or_tool",
+      "members": [
+        "fusion_folders_own_or_tool_1",
+        "fusion_folders_own_or_tool_2"
+      ]
+    },
+    {
+      "id": "folders_sync_root_takeout",
+      "members": [
+        "fusion_folders_sync_root_takeout_1",
+        "fusion_folders_sync_root_takeout_2"
+      ]
+    },
+    {
+      "id": "folders_sync_root_dropbox",
+      "members": [
+        "fusion_folders_sync_root_dropbox_1",
+        "fusion_folders_sync_root_dropbox_2"
+      ]
+    },
+    {
+      "id": "folders_sync_root_jottacloud",
+      "members": [
+        "fusion_folders_sync_root_jottacloud_1",
+        "fusion_folders_sync_root_jottacloud_2"
+      ]
+    },
+    {
+      "id": "folders_sync_root_synology",
+      "members": [
+        "fusion_folders_sync_root_synology_1",
+        "fusion_folders_sync_root_synology_2"
+      ]
+    },
+    {
+      "id": "folders_source_root",
+      "members": [
+        "fusion_folders_source_root_1",
+        "fusion_folders_source_root_2"
+      ]
+    }
+  ],
+  "schema_version": 1,
+  "source_group_manifest": "testdata/manifests/standard.groups.json",
+  "source_manifest": "testdata/manifests/standard.manifest.json",
+  "summary": {
+    "duplicate_group_count": 11,
+    "exact_content_group_count": 11,
+    "near_perceptual_group_count": 0,
+    "singleton_count": 10
+  }
+}

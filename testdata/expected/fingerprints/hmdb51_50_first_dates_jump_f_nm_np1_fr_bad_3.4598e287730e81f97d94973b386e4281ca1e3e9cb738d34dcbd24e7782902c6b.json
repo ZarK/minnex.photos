@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:36Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/hmdb51/jump/50_FIRST_DATES_jump_f_nm_np1_fr_bad_3.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 242688,
+    "content_hash_hex": "4598e287730e81f97d94973b386e4281ca1e3e9cb738d34dcbd24e7782902c6b",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "7de1d1f1dd6d11fd",
+    "fast_hash_xxh64_signed": 9070761961233125885,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "d0d4",
+        "index": 0,
+        "value": 53460
+      },
+      {
+        "hex": "1f47",
+        "index": 1,
+        "value": 8007
+      },
+      {
+        "hex": "637c",
+        "index": 2,
+        "value": 25468
+      },
+      {
+        "hex": "3901",
+        "index": 3,
+        "value": 14593
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "d0d41f47637c3901",
+    "perceptual_hash_phash": "c07e2f7999006f87",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 242688,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 242688
+    },
+    "source": {
+      "byte_size": 242688,
+      "item_id": "hmdb51_50_first_dates_jump_f_nm_np1_fr_bad_3",
+      "relative_path": "videos/hmdb51/jump/50_FIRST_DATES_jump_f_nm_np1_fr_bad_3.avi",
+      "sha256": "4598e287730e81f97d94973b386e4281ca1e3e9cb738d34dcbd24e7782902c6b"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 242688,
+    "item_id": "hmdb51_50_first_dates_jump_f_nm_np1_fr_bad_3",
+    "relative_path": "videos/hmdb51/jump/50_FIRST_DATES_jump_f_nm_np1_fr_bad_3.avi",
+    "sha256": "4598e287730e81f97d94973b386e4281ca1e3e9cb738d34dcbd24e7782902c6b"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 242688,\n  \"content_hash_hex\": \"4598e287730e81f97d94973b386e4281ca1e3e9cb738d34dcbd24e7782902c6b\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"7de1d1f1dd6d11fd\",\n  \"fast_hash_xxh64_signed\": 9070761961233125885,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"d0d4\",\n      \"index\": 0,\n      \"value\": 53460\n    },\n    {\n      \"hex\": \"1f47\",\n      \"index\": 1,\n      \"value\": 8007\n    },\n    {\n      \"hex\": \"637c\",\n      \"index\": 2,\n      \"value\": 25468\n    },\n    {\n      \"hex\": \"3901\",\n      \"index\": 3,\n      \"value\": 14593\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"d0d41f47637c3901\",\n  \"perceptual_hash_phash\": \"c07e2f7999006f87\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 242688,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 242688\n  },\n  \"source\": {\n    \"byte_size\": 242688,\n    \"item_id\": \"hmdb51_50_first_dates_jump_f_nm_np1_fr_bad_3\",\n    \"relative_path\": \"videos/hmdb51/jump/50_FIRST_DATES_jump_f_nm_np1_fr_bad_3.avi\",\n    \"sha256\": \"4598e287730e81f97d94973b386e4281ca1e3e9cb738d34dcbd24e7782902c6b\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

@@ -1,0 +1,13 @@
+Source: Wikimedia Commons
+Homepage: https://commons.wikimedia.org/wiki/Commons:Project_scope
+License model id: wikimedia-commons-per-file-free-license
+
+Wikimedia Commons media is selected per file. Each selected item must
+record the file page, revision metadata where available, author,
+attribution string, and exact license or public-domain declaration from
+the file metadata.
+
+Redistribution policy: download_by_script.
+Attribution required: yes, unless the selected file is public domain or
+the per-file license waives attribution.
+License acceptance flag: none.

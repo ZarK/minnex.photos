@@ -1,0 +1,59 @@
+/* The Incoming section. The shared styles hold its parts; this fits them to the section's own element and
+   to the steps the engine tallies. */
+@layer app {
+  .area-incoming { height: 100%; }
+  .area-incoming .in-page { height: 100%; }
+  .area-incoming .stages { grid-template-columns: repeat(var(--in-stages, 6), 1fr); }
+  .area-incoming .inc-head { flex-wrap: wrap; row-gap: 0.75rem; }
+  .area-incoming .in-pick { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: var(--ink-2); }
+  .area-incoming .in-pick[hidden] { display: none; }
+  .area-incoming .in-pick select { font: inherit; font-size: 0.8125rem; color: var(--ink); max-width: 22rem; padding: 0.35rem 0.5rem; border: 1px solid var(--line-2); border-radius: 0.4rem; background: var(--bg); }
+  .area-incoming .in-pick select:focus-visible { outline: none; box-shadow: var(--focus); }
+  .area-incoming .in-face { object-fit: cover; }
+  .area-incoming .incoming { grid-template-rows: auto auto auto 1fr; grid-template-columns: minmax(0, 1fr); }
+  /* An import undone, or being undone: one line of what became of it, in place of its steps and photos. */
+  .area-incoming .in-undone { margin: 0; padding: 0.375rem 1.75rem 1rem; border-bottom: 1px solid var(--line); font-size: 0.9375rem; color: var(--ink); }
+  .area-incoming .in-loading-body { padding: 1.25rem 1.75rem; }
+  .area-incoming .in-loading-stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .area-incoming .in-sk-stage { height: 4rem; border-radius: 0.625rem; }
+  .area-incoming .in-undone[hidden], .area-incoming .stages[hidden], .area-incoming .inc-body[hidden], .area-incoming .tally[hidden] { display: none; }
+  .area-incoming .in-band { display: flex; align-items: center; gap: 1.5rem; padding: 0.625rem 1.75rem; border-bottom: 1px solid var(--line); min-width: 0; overflow: hidden; }
+  .area-incoming .in-band[hidden] { display: none; }
+  .area-incoming .in-band h4 { margin: 0; font: 500 0.875rem var(--serif); }
+  .area-incoming .in-bw, .area-incoming .in-locs { flex: none; max-width: 16rem; }
+  .area-incoming .in-locs { margin-left: auto; text-align: right; }
+  .area-incoming .in-tline { margin: 0.15rem 0 0.3rem; font-size: 0.75rem; color: var(--ink-2); }
+  .area-incoming .in-sports { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; margin: 0; font-size: 0.75rem; color: var(--ink-2); }
+  .area-incoming .in-sports span { display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
+  .area-incoming .in-sports i { width: 0.5rem; height: 0.5rem; border-radius: 50%; }
+  .area-incoming .in-sports b { font-weight: 600; color: var(--ink); }
+  .area-incoming .in-routes { display: flex; flex-wrap: nowrap; gap: 0.3125rem; min-width: 0; }
+  .area-incoming .in-route { flex: none; width: 3.25rem; height: 3.25rem; border-radius: 0.375rem; background: var(--card); box-shadow: 0 0 0 1px var(--line); display: grid; place-items: center; }
+  .area-incoming .in-route svg { width: 100%; height: 100%; }
+  .area-incoming .in-route path { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .area-incoming .in-route.fresh path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: in-draw 1.1s ease-out forwards; }
+  .area-incoming .in-route.fresh { animation: settle 420ms ease-out; }
+  @keyframes in-draw { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .area-incoming .in-route.fresh path { animation: none; stroke-dashoffset: 0; } }
+  .area-incoming .yrow .y small { display: block; margin-top: 0.3rem; font: 400 0.6875rem/1.2 var(--sans); color: var(--ink-3); white-space: nowrap; }
+  .area-incoming .in-names { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 0.375rem; }
+  .area-incoming a.btn { text-decoration: none; }
+  body.narrow .area-incoming .stages { grid-template-columns: repeat(3, 1fr); }
+  body.narrow .area-incoming .inc-body { grid-template-columns: 1fr 16rem; }
+  body.narrow .area-incoming .sources { display: none; }
+  body.mobile .area-incoming .stages { grid-template-columns: repeat(2, 1fr); padding-left: 0.875rem; padding-right: 0.875rem; }
+  body.mobile .area-incoming .inc-head { padding-left: 0.875rem; padding-right: 0.875rem; gap: 1rem; }
+  body.mobile .area-incoming .in-undone { padding-left: 0.875rem; padding-right: 0.875rem; }
+  /* On a phone the list of imports takes the width left beside All activity, however long its words. */
+  body.mobile .area-incoming .inc-ctl { flex: 1 1 100%; min-width: 0; margin-left: 0; }
+  body.mobile .area-incoming .in-pick { flex: 1 1 0; min-width: 0; }
+  body.mobile .area-incoming .in-pick select { flex: 1 1 0; min-width: 0; max-width: none; }
+  body.mobile .area-incoming .inc-body { grid-template-columns: 1fr; }
+  body.mobile .area-incoming .years { grid-template-columns: 1fr; grid-auto-flow: row; grid-template-rows: none; padding: 0.5rem 0.875rem 5rem; }
+  body.mobile .area-incoming .in-page { height: auto; }
+  body.mobile .area-incoming .in-band { flex-wrap: wrap; padding: 0.625rem 0.875rem; }
+  body.mobile .area-incoming .in-locs { margin-left: 0; text-align: left; }
+}
+
+/* What a step still has to do, beside its count. */
+.stagebox .lbl .left { margin-left: auto; margin-right: 0.5rem; color: var(--ink-3); font-size: 0.6875rem; font-variant-numeric: tabular-nums; }

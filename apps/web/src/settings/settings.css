@@ -1,0 +1,279 @@
+/* Settings: the library's own choices, one section each, then this computer's. */
+@layer app {
+  .area-settings { padding: 1.5rem 1.75rem 3rem; }
+  body.mobile .area-settings { padding: 1rem 0.875rem 5rem; }
+  .area-settings .st-page { max-width: 48rem; }
+  .area-settings .st-head h1 { font: 500 2.125rem/1.1 var(--serif); letter-spacing: -0.015em; margin: 0; }
+  .area-settings .st-sub { margin: 0.375rem 0 1.25rem; color: var(--ink-3); font-size: 0.875rem; }
+  /* Direction A horizontal pill tab bar under Settings matching the shared Minnex suite pill styling. */
+  .area-settings .st-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.2rem; margin: 0 0 1rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); width: fit-content; max-width: 100%; }
+  .area-settings .st-tab { padding: 0.4rem 0.9rem; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font: 500 0.8125rem/1.25 var(--sans); cursor: pointer; white-space: nowrap; transition: background 140ms ease, color 140ms ease; }
+  .area-settings .st-tab:hover { color: var(--ink); }
+  .area-settings .st-tab:focus-visible { outline: none; box-shadow: var(--focus); }
+  .area-settings .st-tab.on,
+  .area-settings .st-tab[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+  .area-settings .st-tabpanel[hidden] { display: none; }
+  .area-settings .st-tabpanel > .st-sec:first-child { border-top: 0; padding-top: 0.5rem; }
+  body.mobile .area-settings .st-tabs { width: 100%; border-radius: 0.75rem; }
+  body.mobile .area-settings .st-tab { min-height: 2.5rem; flex: 1 1 auto; text-align: center; }
+  .area-settings .st-sec { padding: 1.25rem 0 1.5rem; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+  .area-settings .st-sec h2 { font: 500 1.375rem/1.2 var(--serif); margin: 0 0 0.5rem; }
+  .area-settings .st-sec-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.875rem; margin-bottom: 0.5rem; }
+  .area-settings .st-sec-head h2 { margin: 0; }
+  .area-settings .st-sec h3 { font-size: 0.8125rem; font-weight: 600; color: var(--ink-2); margin: 1rem 0 0.5rem; }
+  .area-settings .st-note { margin: 0.25rem 0 0.75rem; color: var(--ink-3); font-size: 0.8125rem; max-width: 40rem; }
+  .area-settings .st-hw-note { line-height: 1.45; max-width: 44rem; }
+  .area-settings .st-card-info .st-hw-note { margin: 0.25rem 0 0; font-size: 0.7813rem; }
+  /* A folder of the library in a place that a sync client copies, or on a network share: the app keeps working. */
+  .area-settings .st-warn { margin: 0.5rem 0 0.75rem; padding: 0.5rem 0.75rem; max-width: 40rem; border-radius: 0.5rem; border: 1px solid var(--line); border-left: 3px solid var(--ink); background: var(--card); color: var(--ink); font-size: 0.8125rem; line-height: 1.45; }
+
+  /* Compact service status pill beside People heading when Minnex Contacts runs. */
+  .area-settings .st-pill { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 0.75rem; font-weight: 500; color: var(--ink-2); }
+  .area-settings .st-pill-ok { border-color: color-mix(in srgb, #2e7d52 35%, var(--line)); color: #246340; background: color-mix(in srgb, #2e7d52 8%, var(--card)); }
+  .area-settings .st-dot { width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: #2e7d52; flex: none; }
+
+  /* Unified Library & storage card: three cleanly separated rows with live sizes and direct actions. */
+  .area-settings .st-card { border: 1px solid var(--line); border-radius: 0.75rem; background: var(--card); overflow: hidden; margin: 0.5rem 0 0.875rem; }
+  .area-settings .st-card-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.25rem; padding: 0.875rem 1rem; }
+  .area-settings .st-card-row + .st-card-row { border-top: 1px solid var(--line); }
+  .area-settings .st-card-info { flex: 1 1 20rem; min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+  .area-settings .st-card-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.45rem; font-size: 0.9375rem; color: var(--ink); }
+  .area-settings .st-size { font-size: 0.7813rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink-3); }
+  .area-settings .st-card-sub { margin: 0.125rem 0 0; color: var(--ink-3); font-size: 0.7813rem; line-height: 1.4; max-width: 34rem; }
+  .area-settings .st-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; flex: none; }
+  .area-settings .st-ai-row { flex-direction: column; align-items: stretch; gap: 0.625rem; }
+  .area-settings .st-ai-main { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.25rem; width: 100%; }
+  .area-settings .st-ai-warn-wrap { padding: 0 1rem 0.9375rem; }
+  .area-settings .st-ai-progress { width: min(16rem, 100%); height: 0.375rem; margin-top: 0.45rem; accent-color: var(--accent); }
+  .area-settings .st-ai-regions { margin-top: 0; padding-top: 0.625rem; border-top: 1px solid var(--line); }
+  .area-settings .st-ai-subrows { margin-top: 0; margin-left: 0.375rem; padding: 0.625rem 0 0 1rem; border-top: 1px solid var(--line); border-left: 2px solid var(--line-2); display: flex; flex-direction: column; gap: 0.5rem; }
+  .area-settings .st-ai-subrow { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem 1.25rem; flex-wrap: wrap; }
+  .area-settings .st-ai-subinfo { min-width: 0; flex: 1 1 16rem; }
+  .area-settings .st-ai-subtitle { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.35rem 0.5rem; font-size: 0.8125rem; color: var(--ink); }
+  .area-settings .st-ai-subtitle b { font-weight: 600; }
+  .area-settings .st-ai-gran { margin: 0 0 0.5rem; font-size: 0.75rem; line-height: 1.45; color: var(--ink-2); max-width: 38rem; }
+  .area-settings .st-ai-gran b { color: var(--ink); font-weight: 600; }
+  .area-settings .st-ai-chips { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+  .area-settings .st-ai-foot { margin-top: 0.5rem; }
+  /* External inference engines card inside Settings -> AI & models. */
+  .area-settings .st-ie-offline { background: var(--bg); }
+  .area-settings .st-ie-discovered { padding: 0.75rem 1rem; border-top: 1px solid var(--line); background: var(--bg); display: flex; flex-direction: column; gap: 0.625rem; }
+  .area-settings .st-ie-disc-head { font-size: 0.75rem; font-weight: 600; color: var(--ink-2); letter-spacing: 0.01em; }
+  .area-settings .st-ie-disc-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.55rem 0.75rem; border-radius: 0.5rem; border: 1px solid var(--line); background: var(--card); }
+  .area-settings .st-ie-route-control { min-width: min(22rem, 100%); max-width: 100%; }
+  .area-settings .st-ie-select { box-sizing: border-box; width: 100%; max-width: 24rem; text-overflow: ellipsis; padding: 0.45rem 0.65rem; border-radius: 0.5rem; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: 0.8438rem/1.35 var(--sans); }
+  .area-settings .st-ie-select:focus-visible { outline: none; box-shadow: var(--focus); }
+  .area-settings .st-ie-select:disabled,
+  .area-settings .st-card-actions .btn:disabled { opacity: 0.45; cursor: default; }
+  .area-settings .net-node-hint { color: var(--accent-ink); font-size: 0.765rem; margin-top: 0.25rem; }
+  .area-settings .net-fallback-note { margin: 0 0 0.625rem; padding: 0.55rem 0.875rem; border-radius: 0.625rem; border: 1px solid var(--line); border-left: 3px solid var(--accent); background: var(--card); color: var(--ink-2); font-size: 0.8125rem; line-height: 1.45; }
+  body.mobile .area-settings .st-ie-select { min-height: 2.75rem; }
+  .su-warn { padding: 0.75rem 0.875rem; border-radius: 0.625rem; border: 1px solid rgba(169, 118, 27, 0.35); border-left: 3px solid var(--accent); background: rgba(169, 118, 27, 0.06); color: var(--ink); font-size: 0.8125rem; line-height: 1.45; }
+  .su-warn b { display: block; margin-bottom: 0.25rem; font-weight: 600; }
+  .su-warn p { margin: 0.25rem 0 0; color: var(--ink-2); }
+  .su-warn-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.625rem; }
+  .area-settings .st-danger, .st-confirm .st-danger { color: #a93b2a; border-color: color-mix(in srgb, #a93b2a 38%, var(--line)); }
+  .area-settings .st-danger:hover:not(:disabled) { border-color: #a93b2a; background: color-mix(in srgb, #a93b2a 7%, var(--card)); }
+  .st-confirm .st-danger-solid { background: #a93b2a; border-color: #a93b2a; color: #fff; }
+  .st-confirm .st-danger-solid:hover:not(:disabled) { background: #8f2f21; border-color: #8f2f21; }
+  .st-confirm .st-modal-text { margin: 0 0 0.75rem; font-size: 0.875rem; line-height: 1.5; color: var(--ink-2); }
+  .st-confirm .st-modal-text:last-of-type { margin-bottom: 0; }
+  .st-confirm .st-modal-err { margin: 0.75rem 0 0; font-size: 0.8125rem; color: #a93b2a; }
+
+  /* Live flagged summary bar inside Sensitive photos. */
+  .area-settings .st-sens-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin: 0.75rem 0 0.5rem; padding: 0.75rem 1rem; border-radius: 0.75rem; border: 1px solid var(--line); background: var(--card); }
+  .area-settings .st-sens-copy { display: flex; flex-direction: column; gap: 0.15rem; margin: 0; font-size: 0.8125rem; color: var(--ink-2); }
+  .area-settings .st-sens-copy b { font-weight: 600; color: var(--ink); }
+  .area-settings .st-sens-copy span { color: var(--ink-3); font-size: 0.7813rem; }
+
+  /* A choice of a few: each says what it does under its name. */
+  .area-settings .st-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.5rem; }
+  .area-settings .st-choice { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; padding: 0.625rem 0.875rem; border-radius: 0.75rem; border: 1px solid var(--line); background: var(--card); color: var(--ink); text-align: left; cursor: pointer; }
+  .area-settings .st-choice:hover { border-color: var(--ink-2); }
+  .area-settings .st-choice small { color: var(--ink-3); font-size: 0.75rem; line-height: 1.35; }
+  .area-settings .st-choice.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+
+  /* An on or off setting: a switch with what it does beside it. */
+  .area-settings .st-toggle { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.625rem 0; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+  .area-settings .st-toggle span:last-child { display: flex; flex-direction: column; gap: 0.25rem; }
+  .area-settings .st-toggle small { color: var(--ink-3); font-size: 0.75rem; line-height: 1.35; max-width: 34rem; }
+  .area-settings .st-knob { position: relative; flex: none; width: 2.25rem; height: 1.25rem; margin-top: 0.125rem; border-radius: 999px; background: var(--line); transition: background 160ms ease; }
+  .area-settings .st-knob::after { content: ""; position: absolute; top: 0.125rem; left: 0.125rem; width: 1rem; height: 1rem; border-radius: 50%; background: var(--bg); box-shadow: 0 1px 2px rgba(42, 33, 24, 0.25); transition: transform 160ms ease; }
+  .area-settings .st-toggle.on .st-knob { background: var(--ink); }
+  .area-settings .st-toggle.on .st-knob::after { transform: translateX(1rem); }
+
+  /* This computer's lists: two columns, down the first and then the second; a grip, the name and a small switch each. */
+  .area-settings .st-order {
+    list-style: none; margin: 0.25rem 0 0.5rem; padding: 0; max-width: 44rem;
+    display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem;
+  }
+  .area-settings .st-order li { position: relative; display: flex; align-items: center; gap: 0.625rem; min-height: 2.125rem; border-top: 1px solid var(--line); background: var(--bg); font-size: 0.875rem; }
+  .area-settings .st-order li.off .st-name { color: var(--ink-2); }
+  .area-settings .st-grip { display: grid; place-items: center; flex: none; width: 1.25rem; height: 1.75rem; padding: 0; border: 0; border-radius: 0.25rem; background: none; color: var(--ink-3); cursor: grab; touch-action: none; }
+  .area-settings .st-grip:hover { color: var(--ink); }
+  .area-settings .st-grip svg { width: 0.45rem; height: 0.7rem; }
+  .area-settings .st-name { flex: 1; min-width: 0; }
+  .area-settings .st-mini { display: grid; padding: 0.25rem 0; border: 0; background: none; cursor: pointer; }
+  .area-settings .st-mini .st-knob { margin-top: 0; }
+  .area-settings .st-mini.on .st-knob { background: var(--ink); }
+  .area-settings .st-mini.on .st-knob::after { transform: translateX(1rem); }
+  .area-settings .dragging { cursor: grabbing; user-select: none; }
+  .area-settings .st-order li.lifted { z-index: 5; border-radius: 0.5rem; border-top-color: transparent; box-shadow: 0 0.5rem 1.5rem rgba(42, 33, 24, 0.18), 0 0 0 1px var(--line); opacity: 0.96; }
+  .area-settings .st-order li.drop-before { box-shadow: inset 0 2px 0 var(--accent); }
+  .area-settings .st-order li.drop-after { box-shadow: inset 0 -2px 0 var(--accent); }
+
+  .area-settings .st-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1rem; margin: 0.25rem 0 0.75rem; font-size: 0.875rem; }
+  .area-settings .st-row label, .area-settings .st-label { color: var(--ink-2); min-width: 7rem; }
+  .area-settings .st-path { font: 0.8125rem/1.45 ui-monospace, Consolas, monospace; color: var(--ink); overflow-wrap: anywhere; user-select: text; }
+  .area-settings .st-file { flex: 1 1 18rem; min-width: 0; padding: 0.375rem 0.5rem; border-radius: 0.5rem; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: 0.8125rem/1.45 ui-monospace, Consolas, monospace; }
+  .area-settings .st-row select { padding: 0.375rem 0.5rem; border-radius: 0.5rem; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; }
+
+  /* The calendars, drawn as Events drew them. */
+  .area-settings .ev-note { margin: 0 0 0.5rem; color: var(--ink-2); font-size: 0.8125rem; max-width: 40rem; }
+  .area-settings .ev-source { margin: 0.5rem 0 0; color: var(--ink-3); font-size: 0.6875rem; max-width: 46rem; }
+  .area-settings .ev-chips { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0.25rem 0 0.875rem; }
+  .area-settings .ev-chip { padding: 0.3125rem 0.75rem; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); font-size: 0.7813rem; cursor: pointer; }
+  .area-settings .ev-chip:hover { border-color: var(--ink); }
+  .area-settings .ev-chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .area-settings .ev-breaks { list-style: none; margin: 0 0 0.75rem; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; max-width: 34rem; }
+  .area-settings .ev-breaks li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; font-size: 0.8125rem; }
+  .area-settings .ev-breaks span { color: var(--ink-2); }
+  .area-settings .ev-breaks em { font-style: normal; font-size: 0.6875rem; color: var(--accent); }
+
+  body.mobile .area-settings .st-choice, body.mobile .area-settings .ev-chip, body.mobile .area-settings .st-toggle, body.mobile .area-settings .st-card-actions .btn { min-height: 2.75rem; }
+  /* Network & devices section and embedded multi-Node compute monitor. */
+  .area-settings .net-computer-name { font: 500 1.0625rem/1.3 var(--serif); color: var(--ink); margin: 0.1rem 0 0.35rem; }
+  .area-settings .net-addr-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.2rem; }
+  .area-settings .net-addr-chip { display: inline-flex; align-items: baseline; gap: 0.4rem; padding: 0.2rem 0.55rem; border-radius: 0.45rem; border: 1px solid var(--line); background: var(--bg); font-size: 0.7813rem; }
+  .area-settings .net-addr-chip b { font: 500 0.7813rem ui-monospace, Consolas, monospace; color: var(--ink); }
+  .area-settings .net-addr-chip small { color: var(--ink-3); font-size: 0.72rem; }
+  .area-settings .net-advanced { padding: 0.875rem 1rem 1rem; border-top: 1px solid var(--line); background: var(--bg); display: flex; flex-direction: column; gap: 0.65rem; }
+  .area-settings .net-advanced-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.75rem; }
+  .area-settings .net-field, .st-confirm .net-field { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.7813rem; color: var(--ink-2); }
+  .area-settings .net-field input, .st-confirm .net-field input { padding: 0.45rem 0.625rem; border-radius: 0.5rem; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: 0.875rem/1.35 var(--sans); }
+  .area-settings .net-field input:focus-visible, .st-confirm .net-field input:focus-visible { outline: none; box-shadow: var(--focus); }
+  .st-confirm .net-modal-form { display: flex; flex-direction: column; gap: 0.75rem; }
+  .area-settings .net-pair-body { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; padding: 1rem; }
+  .area-settings .net-addr-pills { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: 0.25rem 0 0.15rem; }
+  .area-settings .net-qr-box { flex: none; box-sizing: border-box; width: 10.5rem; height: 10.5rem; padding: 0.5rem; border-radius: 0.625rem; border: 1px solid var(--line); background: #ffffff; display: grid; place-items: center; overflow: hidden; }
+  .area-settings .net-qr-box svg, .area-settings .net-qr-svg { width: 100%; height: 100%; max-width: 100%; max-height: 100%; display: block; }
+  .area-settings .net-pair-meta { flex: 1 1 16rem; min-width: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+  .area-settings .net-pair-label { font-size: 0.7813rem; color: var(--ink-3); }
+  .area-settings .net-pair-code { font: 600 1.5rem/1.2 ui-monospace, Consolas, monospace; letter-spacing: 0.12em; color: var(--ink); user-select: all; }
+  .area-settings .net-pair-timer { font-size: 0.8125rem; font-weight: 500; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+  .area-settings .net-pair-url { font: 0.75rem/1.4 ui-monospace, Consolas, monospace; color: var(--ink-3); overflow-wrap: anywhere; user-select: all; }
+  .area-settings .net-pair-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
+  .area-settings .net-cli-hint { padding: 0.625rem 1rem; border-top: 1px solid var(--line); background: var(--bg); font-size: 0.7813rem; color: var(--ink-3); }
+  .area-settings .net-cli-hint code { font: 0.7813rem ui-monospace, Consolas, monospace; color: var(--ink); }
+  .area-settings .net-compute-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 0.75rem; align-items: start; }
+  .area-settings .net-compute-split > .st-card { margin: 0; }
+  .area-settings .net-monitor { margin-top: 1.25rem; }
+  .area-settings .net-monitor-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 0.5rem; }
+  .area-settings .net-monitor-head h3 { margin: 0 0 0.2rem; font: 500 1.0625rem/1.2 var(--serif); color: var(--ink); }
+  .area-settings .net-pill-ok { border-color: color-mix(in srgb, #2e7d52 35%, var(--line)); color: #246340; background: color-mix(in srgb, #2e7d52 8%, var(--card)); }
+  .area-settings .net-pill-warn { border-color: rgba(169, 118, 27, 0.4); color: #8b5c10; background: rgba(169, 118, 27, 0.08); }
+  .area-settings .net-pill-muted { color: var(--ink-3); }
+  .area-settings .net-pause-banner { margin: 0 0 0.625rem; padding: 0.625rem 0.875rem; border-radius: 0.625rem; border: 1px solid rgba(169, 118, 27, 0.35); background: rgba(169, 118, 27, 0.07); color: var(--ink); font-size: 0.8125rem; }
+  .area-settings .net-pause-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; margin: 0.625rem 0 0.875rem; }
+  .area-settings .net-pause-label { font-size: 0.8125rem; font-weight: 600; color: var(--ink-2); }
+  .area-settings .net-pause-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .area-settings .net-backend-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.35rem; }
+  .area-settings .net-backend-chip { padding: 0.18rem 0.55rem; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); font-size: 0.75rem; color: var(--ink-2); }
+  .area-settings .net-backend-chip b { color: var(--ink); font-weight: 600; }
+  .area-settings .net-device-name-btn {
+    border: 0;
+    background: none;
+    padding: 0.1rem 0.25rem;
+    margin: -0.1rem -0.25rem;
+    border-radius: 0.35rem;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .area-settings .net-device-name-btn:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .area-settings .net-device-name-btn:focus-visible { outline: none; box-shadow: var(--focus); }
+  .area-settings .net-device-rename-btn { color: var(--ink-2); }
+  .area-settings .net-device-rename-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.2rem;
+  }
+  .area-settings .net-device-rename-input {
+    flex: 1 1 12rem;
+    min-width: 9rem;
+    max-width: 18rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: 0.45rem;
+    border: 1px solid var(--line-2);
+    background: var(--bg);
+    color: var(--ink);
+    font: 0.875rem/1.35 var(--sans);
+  }
+  .area-settings .net-device-rename-input:focus-visible { outline: none; box-shadow: var(--focus); }
+  .area-settings .net-inline-btn { min-height: 2rem; padding: 0.25rem 0.65rem; }
+  .area-settings .net-device-rename-err { margin: 0.2rem 0 0.25rem; font-size: 0.7813rem; color: light-dark(#a93b2a, #eb8461); }
+  body.mobile .area-settings .net-qr-box { width: 9.5rem; height: 9.5rem; }
+  body.mobile .area-settings .net-device-rename-input { flex: 1 1 100%; max-width: none; }
+  body.mobile .area-settings .net-pause-actions .btn, body.mobile .area-settings .net-pair-actions .btn, body.mobile .area-settings .net-inline-btn, body.mobile .area-settings .net-device-rename-input { min-height: 2.75rem; }
+  /* Settings -> Developers & assistants permission groups and MCP snippet. */
+  .area-settings .st-card-sub code { font: 0.75rem ui-monospace, Consolas, monospace; color: var(--ink); }
+  .area-settings .dev-perm-list { border-top: 1px solid var(--line); display: flex; flex-direction: column; }
+  .area-settings .dev-perm-row { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.65rem 1rem; cursor: pointer; }
+  .area-settings .dev-perm-row + .dev-perm-row { border-top: 1px solid var(--line); }
+  .area-settings .dev-perm-row:hover { background: color-mix(in srgb, var(--ink) 3%, var(--card)); }
+  .area-settings .dev-perm-row input[type="checkbox"] { flex: none; width: 1rem; height: 1rem; margin: 0.2rem 0 0; accent-color: var(--ink); cursor: pointer; }
+  .area-settings .dev-perm-row input[type="checkbox"]:focus-visible { outline: none; box-shadow: var(--focus); }
+  .area-settings .dev-perm-copy { display: flex; flex-direction: column; gap: 0.18rem; min-width: 0; }
+  .area-settings .dev-perm-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.45rem; font-size: 0.875rem; color: var(--ink); }
+  .area-settings .dev-perm-tag { padding: 0.08rem 0.4rem; border-radius: 0.3rem; border: 1px solid var(--line); background: var(--bg); font: 500 0.72rem ui-monospace, Consolas, monospace; color: var(--ink-2); }
+  .area-settings .dev-perm-copy small { color: var(--ink-3); font-size: 0.765rem; line-height: 1.4; max-width: 38rem; }
+  .area-settings .dev-snippet-wrap { padding: 0.75rem 1rem; border-top: 1px solid var(--line); background: var(--bg); }
+  .area-settings .dev-snippet { margin: 0; font: 0.765rem/1.5 ui-monospace, Consolas, monospace; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+  body.mobile .area-settings .dev-perm-row { min-height: 2.75rem; padding: 0.75rem 1rem; }
+  /* Settings -> About table and formatted third-party notices viewer. */
+  .area-settings .ab-versions { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0.2rem 0 0.35rem; font-size: 0.8125rem; color: var(--ink-2); }
+  .area-settings .ab-versions b { color: var(--ink); font-weight: 600; }
+  .area-settings .ab-chips { margin: 0.625rem 0; }
+  .ab-notices-modal .st-card { border: 1px solid var(--line); border-radius: 0.75rem; background: var(--card); overflow: hidden; margin: 0.625rem 0 1rem; }
+  :is(.area-settings, .ab-notices-modal) .ab-table-wrap,
+  :is(.area-settings, .ab-notices-modal) .st-card.ab-table-wrap { overflow-x: auto; overflow-y: hidden; }
+  .ab-notices-modal .st-card-sub { margin: 0; color: var(--ink-3); font-size: 0.8125rem; line-height: 1.45; }
+  .ab-notices-modal .st-modal-err { margin: 0.5rem 0 0; font-size: 0.8125rem; color: #a93b2a; }
+  :is(.area-settings, .ab-notices-modal) .ab-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; text-align: left; }
+  :is(.area-settings, .ab-notices-modal) .ab-table th { padding: 0.6rem 0.875rem; font-size: 0.75rem; font-weight: 600; color: var(--ink-3); border-bottom: 1px solid var(--line); background: var(--bg); }
+  :is(.area-settings, .ab-notices-modal) .ab-table td { padding: 0.65rem 0.875rem; border-top: 1px solid var(--line); vertical-align: top; color: var(--ink-2); }
+  :is(.area-settings, .ab-notices-modal) .ab-table :is(th, td).ab-col-num { text-align: right; font-variant-numeric: tabular-nums; }
+  :is(.area-settings, .ab-notices-modal) .ab-table :is(th, td).ab-col-center { text-align: center; }
+  .area-settings .ab-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; color: var(--ink); }
+  .area-settings .ab-ver { font: 500 0.72rem ui-monospace, Consolas, monospace; color: var(--ink-3); }
+  .area-settings .ab-meta { font-size: 0.72rem; color: var(--ink-3); margin-top: 0.12rem; }
+  :is(.area-settings, .ab-notices-modal) .ab-spdx { display: inline-block; padding: 0.12rem 0.45rem; border-radius: 0.35rem; border: 1px solid var(--line); background: var(--bg); font: 500 0.72rem ui-monospace, Consolas, monospace; color: var(--ink); white-space: nowrap; }
+  :is(.area-settings, .ab-notices-modal) .ab-link { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 0.18em; overflow-wrap: anywhere; }
+  .area-settings a.btn, .ab-notices-modal a.btn { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; }
+  .ab-notices-modal .ab-notices-doc { color: var(--ink); font-size: 0.875rem; line-height: 1.55; }
+  .ab-notices-modal .ab-notices-h1 { font: 500 1.45rem/1.22 var(--serif); color: var(--ink); margin: 0 0 0.65rem; letter-spacing: -0.01em; }
+  .ab-notices-modal .ab-notices-h2 { font: 500 1.15rem/1.28 var(--serif); color: var(--ink); margin: 1.5rem 0 0.55rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  .ab-notices-modal .ab-notices-h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+  .ab-notices-modal .ab-notices-h3 { font: 600 0.9rem/1.35 var(--sans); color: var(--ink); margin: 1.125rem 0 0.45rem; }
+  .ab-notices-modal :is(.ab-notices-h4, .ab-notices-h5, .ab-notices-h6) { font: 600 0.8125rem/1.35 var(--sans); color: var(--ink-2); margin: 0.875rem 0 0.35rem; }
+  .ab-notices-modal .ab-notices-p { margin: 0 0 0.75rem; color: var(--ink-2); max-width: 68ch; }
+  .ab-notices-modal .ab-notices-quote { margin: 0.25rem 0 0.85rem; padding: 0.35rem 0.875rem; border-left: 2px solid var(--line-2); color: var(--ink-2); }
+  .ab-notices-modal .ab-notices-list { margin: 0.25rem 0 0.9rem; padding-left: 1.25rem; color: var(--ink-2); display: flex; flex-direction: column; gap: 0.35rem; }
+  .ab-notices-modal .ab-notices-list li strong { color: var(--ink); font-weight: 600; }
+  .ab-notices-modal .ab-notices-code { padding: 0.1rem 0.35rem; border-radius: 0.3rem; border: 1px solid var(--line); background: var(--card); font: 0.7813rem ui-monospace, Consolas, monospace; color: var(--ink); }
+  .ab-notices-modal .ab-notices-hr { border: 0; border-top: 1px solid var(--line); margin: 1.25rem 0; }
+  .ab-notices-modal .ab-notices-license-wrap { margin: 0.4rem 0 1.125rem; border-radius: 0.625rem; border: 1px solid var(--line); background: var(--card); overflow: hidden; }
+  .ab-notices-modal :is(.ab-notices-license-wrap, .ab-table-wrap):focus-visible { outline: none; box-shadow: var(--focus); }
+  .ab-notices-modal .ab-notices-license { margin: 0; padding: 0.875rem 1rem; max-height: 22rem; overflow: auto; color: var(--ink-2); font: 0.75rem/1.55 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  body.mobile .ab-notices-modal .app-modal-foot .btn { min-height: 2.75rem; }
+  /* A phone: one column, rows a finger can take, the grip held to drag. */
+  body.mobile .area-settings .st-order { max-width: none; grid-auto-flow: row; grid-template-rows: none; grid-template-columns: minmax(0, 1fr); border-bottom: 1px solid var(--line); }
+  body.mobile .area-settings .st-order li { min-height: 2.75rem; }
+  body.mobile .area-settings .st-grip { width: 2.75rem; height: 2.75rem; margin-left: -0.75rem; }
+  body.mobile .area-settings #details .st-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.mobile .area-settings #details h3 { margin-top: 0.75rem; }
+  @media (prefers-reduced-motion: reduce) { .area-settings .st-knob, .area-settings .st-knob::after { transition: none; } }
+}

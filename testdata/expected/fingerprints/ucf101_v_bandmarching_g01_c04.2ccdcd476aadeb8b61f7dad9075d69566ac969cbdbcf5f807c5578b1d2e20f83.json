@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:41:49Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/ucf101/BandMarching/v_BandMarching_g01_c04.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 673890,
+    "content_hash_hex": "2ccdcd476aadeb8b61f7dad9075d69566ac969cbdbcf5f807c5578b1d2e20f83",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "6e2b3cb88cf10532",
+    "fast_hash_xxh64_signed": 7938505531506885938,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "7bff",
+        "index": 0,
+        "value": 31743
+      },
+      {
+        "hex": "b684",
+        "index": 1,
+        "value": 46724
+      },
+      {
+        "hex": "1ca0",
+        "index": 2,
+        "value": 7328
+      },
+      {
+        "hex": "e70e",
+        "index": 3,
+        "value": 59150
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "7bffb6841ca0e70e",
+    "perceptual_hash_phash": "e366f0740c9b0b5d",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 673890,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 673890
+    },
+    "source": {
+      "byte_size": 673890,
+      "item_id": "ucf101_v_bandmarching_g01_c04",
+      "relative_path": "videos/ucf101/BandMarching/v_BandMarching_g01_c04.avi",
+      "sha256": "2ccdcd476aadeb8b61f7dad9075d69566ac969cbdbcf5f807c5578b1d2e20f83"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 673890,
+    "item_id": "ucf101_v_bandmarching_g01_c04",
+    "relative_path": "videos/ucf101/BandMarching/v_BandMarching_g01_c04.avi",
+    "sha256": "2ccdcd476aadeb8b61f7dad9075d69566ac969cbdbcf5f807c5578b1d2e20f83"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 673890,\n  \"content_hash_hex\": \"2ccdcd476aadeb8b61f7dad9075d69566ac969cbdbcf5f807c5578b1d2e20f83\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"6e2b3cb88cf10532\",\n  \"fast_hash_xxh64_signed\": 7938505531506885938,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"7bff\",\n      \"index\": 0,\n      \"value\": 31743\n    },\n    {\n      \"hex\": \"b684\",\n      \"index\": 1,\n      \"value\": 46724\n    },\n    {\n      \"hex\": \"1ca0\",\n      \"index\": 2,\n      \"value\": 7328\n    },\n    {\n      \"hex\": \"e70e\",\n      \"index\": 3,\n      \"value\": 59150\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"7bffb6841ca0e70e\",\n  \"perceptual_hash_phash\": \"e366f0740c9b0b5d\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 673890,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 673890\n  },\n  \"source\": {\n    \"byte_size\": 673890,\n    \"item_id\": \"ucf101_v_bandmarching_g01_c04\",\n    \"relative_path\": \"videos/ucf101/BandMarching/v_BandMarching_g01_c04.avi\",\n    \"sha256\": \"2ccdcd476aadeb8b61f7dad9075d69566ac969cbdbcf5f807c5578b1d2e20f83\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

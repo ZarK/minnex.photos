@@ -1,0 +1,52 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/PerlMagick/t/input.bmp"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "70 46",
+      "Composite:Megapixels": 0.00322,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:BMPVersion": 40,
+      "File:BitDepth": 8,
+      "File:Compression": 1,
+      "File:FileType": "BMP",
+      "File:FileTypeExtension": "BMP",
+      "File:ImageHeight": 46,
+      "File:ImageLength": 5336,
+      "File:ImageWidth": 70,
+      "File:MIMEType": "image/bmp",
+      "File:NumColors": 256,
+      "File:NumImportantColors": 256,
+      "File:PixelsPerMeterX": 2925,
+      "File:PixelsPerMeterY": 2925,
+      "File:Planes": 1,
+      "SourceFile": "photos/imagemagick/PerlMagick/t/input.bmp",
+      "System:Directory": "photos/imagemagick/PerlMagick/t",
+      "System:FileName": "input.bmp",
+      "System:FileSize": 6414
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 6414,
+    "item_id": "imagemagick_input_bmp",
+    "relative_path": "photos/imagemagick/PerlMagick/t/input.bmp",
+    "sha256": "e3288e29e7f2cb86e32fd7a9fa27fd986c61125f8dc198942fcd2a2d3fcdd044"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/PerlMagick/t/input.bmp\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"input.bmp\",\n    \"System:Directory\": \"photos/imagemagick/PerlMagick/t\",\n    \"System:FileSize\": 6414,\n    \"File:FileType\": \"BMP\",\n    \"File:FileTypeExtension\": \"BMP\",\n    \"File:MIMEType\": \"image/bmp\",\n    \"File:BMPVersion\": 40,\n    \"File:ImageWidth\": 70,\n    \"File:ImageHeight\": 46,\n    \"File:Planes\": 1,\n    \"File:BitDepth\": 8,\n    \"File:Compression\": 1,\n    \"File:ImageLength\": 5336,\n    \"File:PixelsPerMeterX\": 2925,\n    \"File:PixelsPerMeterY\": 2925,\n    \"File:NumColors\": 256,\n    \"File:NumImportantColors\": 256,\n    \"Composite:ImageSize\": \"70 46\",\n    \"Composite:Megapixels\": 0.00322\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

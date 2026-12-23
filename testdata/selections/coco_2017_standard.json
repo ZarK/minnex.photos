@@ -1,0 +1,6150 @@
+{
+  "schema_version": 1,
+  "source_id": "coco_2017",
+  "selection_id": "coco_2017_standard_v1",
+  "profile": "standard",
+  "description": "Pinned COCO 2017 val2017 subset selected for object category diversity, caption coverage, and image-level CC BY license metadata.",
+  "generated_from": {
+    "instances": "http://images.cocodataset.org/annotations/annotations_trainval2017.zip#annotations/instances_val2017.json",
+    "captions": "http://images.cocodataset.org/annotations/annotations_trainval2017.zip#annotations/captions_val2017.json",
+    "image_archive": "http://images.cocodataset.org/zips/val2017.zip"
+  },
+  "selection_requirements": {
+    "min_items": 20,
+    "min_distinct_categories": 25,
+    "min_total_captions": 100,
+    "min_captions_per_image": 5,
+    "require_cc_by_license": true
+  },
+  "selection_stats": {
+    "item_count": 20,
+    "distinct_categories": 68,
+    "total_object_annotations": 353,
+    "total_captions": 100,
+    "cc_by_licensed": 20
+  },
+  "items": [
+    {
+      "id": "coco_val_0001",
+      "coco_image_id": 540502,
+      "split": "val2017",
+      "file_name": "000000540502.jpg",
+      "relative_path": "photos/coco_2017/val2017/000000540502.jpg",
+      "download": {
+        "url": "http://images.cocodataset.org/val2017/000000540502.jpg",
+        "sha256": "7ef4ffab3b5669c369836d31d5e6443b59ce41a3506fbc2de448ca573d95775c",
+        "byte_size": 185772
+      },
+      "source": {
+        "dataset": "coco_2017",
+        "source_url": "http://images.cocodataset.org/val2017/000000540502.jpg",
+        "landing_url": "https://www.flickr.com/photo.gne?id=7947351576",
+        "coco_url": "http://images.cocodataset.org/val2017/000000540502.jpg",
+        "flickr_url": "http://farm9.staticflickr.com/8319/7947351576_5f05ff91f1_z.jpg",
+        "license_id": 4,
+        "license_name": "Attribution License",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "COCO Consortium; original Flickr contributor for photo 7947351576",
+        "citation_key": "lin2014microsoftcoco"
+      },
+      "coco": {
+        "width": 640,
+        "height": 427,
+        "date_captured": "2013-11-14 20:41:25",
+        "annotations": [
+          {
+            "id": 1527277,
+            "category_id": 50,
+            "category": "spoon",
+            "supercategory": "kitchen",
+            "bbox": [
+              254.33,
+              165.7,
+              5.76,
+              15.12
+            ],
+            "area": 51.062,
+            "iscrowd": 0
+          },
+          {
+            "id": 709864,
+            "category_id": 51,
+            "category": "bowl",
+            "supercategory": "kitchen",
+            "bbox": [
+              340.96,
+              219.72,
+              40.96,
+              9.76
+            ],
+            "area": 241.065,
+            "iscrowd": 0
+          },
+          {
+            "id": 1531922,
+            "category_id": 51,
+            "category": "bowl",
+            "supercategory": "kitchen",
+            "bbox": [
+              433.55,
+              211.52,
+              21.45,
+              13.83
+            ],
+            "area": 161.26,
+            "iscrowd": 0
+          },
+          {
+            "id": 1047445,
+            "category_id": 53,
+            "category": "apple",
+            "supercategory": "food",
+            "bbox": [
+              355.41,
+              205.08,
+              14.41,
+              8.77
+            ],
+            "area": 105.231,
+            "iscrowd": 0
+          },
+          {
+            "id": 1048626,
+            "category_id": 53,
+            "category": "apple",
+            "supercategory": "food",
+            "bbox": [
+              345.77,
+              217.14,
+              6.51,
+              5.52
+            ],
+            "area": 27.977,
+            "iscrowd": 0
+          },
+          {
+            "id": 1050682,
+            "category_id": 55,
+            "category": "orange",
+            "supercategory": "food",
+            "bbox": [
+              368.07,
+              212.14,
+              12.15,
+              10.62
+            ],
+            "area": 91.089,
+            "iscrowd": 0
+          },
+          {
+            "id": 1555727,
+            "category_id": 55,
+            "category": "orange",
+            "supercategory": "food",
+            "bbox": [
+              354.69,
+              217.64,
+              11.14,
+              5.61
+            ],
+            "area": 44.092,
+            "iscrowd": 0
+          },
+          {
+            "id": 2113874,
+            "category_id": 55,
+            "category": "orange",
+            "supercategory": "food",
+            "bbox": [
+              360.4,
+              206.68,
+              9.13,
+              6.73
+            ],
+            "area": 48.566,
+            "iscrowd": 0
+          },
+          {
+            "id": 1585071,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              2.89,
+              205.33,
+              24.04,
+              85.59
+            ],
+            "area": 1430.486,
+            "iscrowd": 0
+          },
+          {
+            "id": 2121342,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              24.18,
+              233.97,
+              27.93,
+              82.67
+            ],
+            "area": 1429.97,
+            "iscrowd": 0
+          },
+          {
+            "id": 18979,
+            "category_id": 64,
+            "category": "potted plant",
+            "supercategory": "furniture",
+            "bbox": [
+              6.59,
+              93.28,
+              34.3,
+              34.66
+            ],
+            "area": 316.966,
+            "iscrowd": 0
+          },
+          {
+            "id": 1961413,
+            "category_id": 67,
+            "category": "dining table",
+            "supercategory": "furniture",
+            "bbox": [
+              320.7,
+              203.6,
+              161.26,
+              57.0
+            ],
+            "area": 6041.903,
+            "iscrowd": 0
+          },
+          {
+            "id": 1962974,
+            "category_id": 67,
+            "category": "dining table",
+            "supercategory": "furniture",
+            "bbox": [
+              22.87,
+              210.81,
+              12.3,
+              14.34
+            ],
+            "area": 135.392,
+            "iscrowd": 0
+          },
+          {
+            "id": 1119458,
+            "category_id": 78,
+            "category": "microwave",
+            "supercategory": "appliance",
+            "bbox": [
+              327.14,
+              129.99,
+              67.75,
+              29.64
+            ],
+            "area": 1973.14,
+            "iscrowd": 0
+          },
+          {
+            "id": 1123344,
+            "category_id": 79,
+            "category": "oven",
+            "supercategory": "appliance",
+            "bbox": [
+              318.49,
+              203.72,
+              73.02,
+              25.9
+            ],
+            "area": 719.406,
+            "iscrowd": 0
+          },
+          {
+            "id": 1128490,
+            "category_id": 80,
+            "category": "toaster",
+            "supercategory": "appliance",
+            "bbox": [
+              287.37,
+              177.33,
+              39.45,
+              22.0
+            ],
+            "area": 791.534,
+            "iscrowd": 0
+          },
+          {
+            "id": 1643580,
+            "category_id": 81,
+            "category": "sink",
+            "supercategory": "appliance",
+            "bbox": [
+              216.25,
+              202.36,
+              22.81,
+              6.46
+            ],
+            "area": 87.727,
+            "iscrowd": 0
+          },
+          {
+            "id": 331113,
+            "category_id": 82,
+            "category": "refrigerator",
+            "supercategory": "appliance",
+            "bbox": [
+              69.24,
+              111.08,
+              148.11,
+              248.12
+            ],
+            "area": 27561.719,
+            "iscrowd": 0
+          },
+          {
+            "id": 1667658,
+            "category_id": 86,
+            "category": "vase",
+            "supercategory": "indoor",
+            "bbox": [
+              257.51,
+              180.86,
+              8.51,
+              17.27
+            ],
+            "area": 135.348,
+            "iscrowd": 0
+          },
+          {
+            "id": 1667822,
+            "category_id": 86,
+            "category": "vase",
+            "supercategory": "indoor",
+            "bbox": [
+              271.88,
+              178.49,
+              11.1,
+              20.13
+            ],
+            "area": 215.795,
+            "iscrowd": 0
+          }
+        ],
+        "captions": [
+          {
+            "id": 471847,
+            "text": "A white refrigerator and a counter in a room."
+          },
+          {
+            "id": 477898,
+            "text": "A kitchen with all the appliances such as a fridge, microwave and stove. "
+          },
+          {
+            "id": 484336,
+            "text": "a kitchen with a refrigerator a counter and a sink"
+          },
+          {
+            "id": 492961,
+            "text": "A kitchen that has a large fridge and other appliances."
+          },
+          {
+            "id": 819821,
+            "text": "a kitchen that has a bunch of cabinets in it"
+          }
+        ]
+      },
+      "selection_reasons": [
+        "val2017_split",
+        "object_categories",
+        "captions",
+        "cc_by_license"
+      ]
+    },
+    {
+      "id": "coco_val_0002",
+      "coco_image_id": 350148,
+      "split": "val2017",
+      "file_name": "000000350148.jpg",
+      "relative_path": "photos/coco_2017/val2017/000000350148.jpg",
+      "download": {
+        "url": "http://images.cocodataset.org/val2017/000000350148.jpg",
+        "sha256": "887b3caf92b74588d54005ebdf8dfbf925af064c64fb0c6ca64549b121684b46",
+        "byte_size": 147236
+      },
+      "source": {
+        "dataset": "coco_2017",
+        "source_url": "http://images.cocodataset.org/val2017/000000350148.jpg",
+        "landing_url": "https://www.flickr.com/photo.gne?id=3275441569",
+        "coco_url": "http://images.cocodataset.org/val2017/000000350148.jpg",
+        "flickr_url": "http://farm4.staticflickr.com/3434/3275441569_eee9434daf_z.jpg",
+        "license_id": 4,
+        "license_name": "Attribution License",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "COCO Consortium; original Flickr contributor for photo 3275441569",
+        "citation_key": "lin2014microsoftcoco"
+      },
+      "coco": {
+        "width": 480,
+        "height": 640,
+        "date_captured": "2013-11-20 01:38:20",
+        "annotations": [
+          {
+            "id": 431359,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              123.69,
+              5.51,
+              286.2,
+              366.74
+            ],
+            "area": 69710.321,
+            "iscrowd": 0
+          },
+          {
+            "id": 556007,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              90.61,
+              116.49,
+              94.92,
+              228.68
+            ],
+            "area": 6810.742,
+            "iscrowd": 0
+          },
+          {
+            "id": 1749917,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              433.24,
+              222.32,
+              46.76,
+              162.96
+            ],
+            "area": 5302.115,
+            "iscrowd": 0
+          },
+          {
+            "id": 1758046,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              390.7,
+              115.12,
+              89.3,
+              124.83
+            ],
+            "area": 7915.193,
+            "iscrowd": 0
+          },
+          {
+            "id": 346895,
+            "category_id": 3,
+            "category": "car",
+            "supercategory": "vehicle",
+            "bbox": [
+              338.8,
+              131.31,
+              103.62,
+              52.13
+            ],
+            "area": 2517.087,
+            "iscrowd": 0
+          },
+          {
+            "id": 1775620,
+            "category_id": 3,
+            "category": "car",
+            "supercategory": "vehicle",
+            "bbox": [
+              0.0,
+              112.94,
+              83.31,
+              111.58
+            ],
+            "area": 6880.931,
+            "iscrowd": 0
+          },
+          {
+            "id": 2099141,
+            "category_id": 47,
+            "category": "cup",
+            "supercategory": "kitchen",
+            "bbox": [
+              464.36,
+              349.17,
+              15.64,
+              119.4
+            ],
+            "area": 1453.35,
+            "iscrowd": 0
+          },
+          {
+            "id": 1890562,
+            "category_id": 48,
+            "category": "fork",
+            "supercategory": "kitchen",
+            "bbox": [
+              200.42,
+              380.02,
+              35.62,
+              50.0
+            ],
+            "area": 209.405,
+            "iscrowd": 0
+          },
+          {
+            "id": 1892113,
+            "category_id": 49,
+            "category": "knife",
+            "supercategory": "kitchen",
+            "bbox": [
+              204.47,
+              402.29,
+              13.3,
+              41.55
+            ],
+            "area": 375.791,
+            "iscrowd": 0
+          },
+          {
+            "id": 309235,
+            "category_id": 54,
+            "category": "sandwich",
+            "supercategory": "food",
+            "bbox": [
+              89.17,
+              461.66,
+              250.25,
+              163.96
+            ],
+            "area": 25807.994,
+            "iscrowd": 0
+          },
+          {
+            "id": 1564677,
+            "category_id": 57,
+            "category": "carrot",
+            "supercategory": "food",
+            "bbox": [
+              320.55,
+              361.02,
+              37.01,
+              18.02
+            ],
+            "area": 347.86,
+            "iscrowd": 0
+          },
+          {
+            "id": 1565482,
+            "category_id": 57,
+            "category": "carrot",
+            "supercategory": "food",
+            "bbox": [
+              334.27,
+              343.16,
+              9.89,
+              16.64
+            ],
+            "area": 57.301,
+            "iscrowd": 0
+          },
+          {
+            "id": 2116229,
+            "category_id": 57,
+            "category": "carrot",
+            "supercategory": "food",
+            "bbox": [
+              296.1,
+              354.41,
+              7.26,
+              19.89
+            ],
+            "area": 52.398,
+            "iscrowd": 0
+          },
+          {
+            "id": 1927637,
+            "category_id": 61,
+            "category": "cake",
+            "supercategory": "food",
+            "bbox": [
+              283.37,
+              373.75,
+              89.41,
+              29.87
+            ],
+            "area": 1380.963,
+            "iscrowd": 0
+          },
+          {
+            "id": 383853,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              86.49,
+              186.67,
+              33.15,
+              144.14
+            ],
+            "area": 2374.706,
+            "iscrowd": 0
+          },
+          {
+            "id": 1938742,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              388.55,
+              246.01,
+              69.77,
+              103.84
+            ],
+            "area": 1898.021,
+            "iscrowd": 0
+          },
+          {
+            "id": 1944200,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              409.77,
+              220.47,
+              22.74,
+              18.61
+            ],
+            "area": 271.412,
+            "iscrowd": 0
+          },
+          {
+            "id": 414950,
+            "category_id": 67,
+            "category": "dining table",
+            "supercategory": "furniture",
+            "bbox": [
+              0.0,
+              346.37,
+              478.19,
+              284.6
+            ],
+            "area": 117429.224,
+            "iscrowd": 0
+          },
+          {
+            "id": 2227342,
+            "category_id": 67,
+            "category": "dining table",
+            "supercategory": "furniture",
+            "bbox": [
+              402.0,
+              235.7,
+              59.99,
+              50.67
+            ],
+            "area": 1520.166,
+            "iscrowd": 0
+          },
+          {
+            "id": 1991614,
+            "category_id": 85,
+            "category": "clock",
+            "supercategory": "indoor",
+            "bbox": [
+              254.51,
+              264.8,
+              12.75,
+              13.35
+            ],
+            "area": 123.13,
+            "iscrowd": 0
+          }
+        ],
+        "captions": [
+          {
+            "id": 583733,
+            "text": "A man taking a picture of plates of food."
+          },
+          {
+            "id": 584717,
+            "text": "a man that is taking a picture of some food"
+          },
+          {
+            "id": 587288,
+            "text": "A man is taking a picture of some sandwiches."
+          },
+          {
+            "id": 589175,
+            "text": "A man taking a pic of a sandwich on a table"
+          },
+          {
+            "id": 589886,
+            "text": "A man sitting in a restaurant photographs a sandwich."
+          }
+        ]
+      },
+      "selection_reasons": [
+        "val2017_split",
+        "object_categories",
+        "captions",
+        "cc_by_license"
+      ]
+    },
+    {
+      "id": "coco_val_0003",
+      "coco_image_id": 76547,
+      "split": "val2017",
+      "file_name": "000000076547.jpg",
+      "relative_path": "photos/coco_2017/val2017/000000076547.jpg",
+      "download": {
+        "url": "http://images.cocodataset.org/val2017/000000076547.jpg",
+        "sha256": "f4f730a011b99aaa7b9ee851b6ba4c77fe2e3c4c81d12d58b7221d0f1b199c01",
+        "byte_size": 247670
+      },
+      "source": {
+        "dataset": "coco_2017",
+        "source_url": "http://images.cocodataset.org/val2017/000000076547.jpg",
+        "landing_url": "https://www.flickr.com/photo.gne?id=8771723390",
+        "coco_url": "http://images.cocodataset.org/val2017/000000076547.jpg",
+        "flickr_url": "http://farm9.staticflickr.com/8557/8771723390_13dc9d18fa_z.jpg",
+        "license_id": 4,
+        "license_name": "Attribution License",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "COCO Consortium; original Flickr contributor for photo 8771723390",
+        "citation_key": "lin2014microsoftcoco"
+      },
+      "coco": {
+        "width": 640,
+        "height": 480,
+        "date_captured": "2013-11-17 09:53:38",
+        "annotations": [
+          {
+            "id": 188853,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              415.11,
+              204.57,
+              172.01,
+              258.54
+            ],
+            "area": 17851.811,
+            "iscrowd": 0
+          },
+          {
+            "id": 125428,
+            "category_id": 2,
+            "category": "bicycle",
+            "supercategory": "vehicle",
+            "bbox": [
+              0.0,
+              234.64,
+              196.74,
+              244.12
+            ],
+            "area": 29404.033,
+            "iscrowd": 0
+          },
+          {
+            "id": 174090,
+            "category_id": 7,
+            "category": "train",
+            "supercategory": "vehicle",
+            "bbox": [
+              0.0,
+              130.87,
+              247.53,
+              219.55
+            ],
+            "area": 33899.178,
+            "iscrowd": 0
+          },
+          {
+            "id": 1381942,
+            "category_id": 10,
+            "category": "traffic light",
+            "supercategory": "outdoor",
+            "bbox": [
+              276.81,
+              202.34,
+              18.62,
+              25.57
+            ],
+            "area": 428.825,
+            "iscrowd": 0
+          },
+          {
+            "id": 571957,
+            "category_id": 15,
+            "category": "bench",
+            "supercategory": "outdoor",
+            "bbox": [
+              228.67,
+              296.45,
+              367.82,
+              174.74
+            ],
+            "area": 26011.63,
+            "iscrowd": 0
+          },
+          {
+            "id": 579830,
+            "category_id": 15,
+            "category": "bench",
+            "supercategory": "outdoor",
+            "bbox": [
+              449.88,
+              412.08,
+              120.34,
+              67.92
+            ],
+            "area": 5156.027,
+            "iscrowd": 0
+          },
+          {
+            "id": 1166503,
+            "category_id": 27,
+            "category": "backpack",
+            "supercategory": "accessory",
+            "bbox": [
+              139.15,
+              283.69,
+              84.13,
+              131.59
+            ],
+            "area": 6922.422,
+            "iscrowd": 0
+          },
+          {
+            "id": 296107,
+            "category_id": 32,
+            "category": "tie",
+            "supercategory": "accessory",
+            "bbox": [
+              499.88,
+              262.73,
+              3.24,
+              20.27
+            ],
+            "area": 42.063,
+            "iscrowd": 0
+          },
+          {
+            "id": 1930335,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              496.25,
+              366.88,
+              86.25,
+              36.25
+            ],
+            "area": 2411.719,
+            "iscrowd": 0
+          },
+          {
+            "id": 2192110,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              328.88,
+              363.82,
+              84.54,
+              21.47
+            ],
+            "area": 1424.504,
+            "iscrowd": 0
+          },
+          {
+            "id": 2192413,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              491.05,
+              345.55,
+              131.42,
+              82.73
+            ],
+            "area": 3940.141,
+            "iscrowd": 0
+          },
+          {
+            "id": 2132306,
+            "category_id": 67,
+            "category": "dining table",
+            "supercategory": "furniture",
+            "bbox": [
+              308.05,
+              298.98,
+              183.62,
+              26.27
+            ],
+            "area": 3292.089,
+            "iscrowd": 0
+          },
+          {
+            "id": 1627609,
+            "category_id": 73,
+            "category": "laptop",
+            "supercategory": "electronic",
+            "bbox": [
+              385.01,
+              252.34,
+              96.34,
+              55.75
+            ],
+            "area": 1809.938,
+            "iscrowd": 0
+          }
+        ],
+        "captions": [
+          {
+            "id": 684297,
+            "text": "the man is working on his laptop while he waits for the train."
+          },
+          {
+            "id": 686988,
+            "text": "A man in a button up shirt sitting by himself. "
+          },
+          {
+            "id": 692748,
+            "text": "a male in a white shirt a bicycle and an orange and white train"
+          },
+          {
+            "id": 693510,
+            "text": "A man operates a laptop at a table in a train station."
+          },
+          {
+            "id": 693738,
+            "text": "there is a man sitting at a table using a lap top"
+          }
+        ]
+      },
+      "selection_reasons": [
+        "val2017_split",
+        "object_categories",
+        "captions",
+        "cc_by_license"
+      ]
+    },
+    {
+      "id": "coco_val_0004",
+      "coco_image_id": 366884,
+      "split": "val2017",
+      "file_name": "000000366884.jpg",
+      "relative_path": "photos/coco_2017/val2017/000000366884.jpg",
+      "download": {
+        "url": "http://images.cocodataset.org/val2017/000000366884.jpg",
+        "sha256": "7d41c97dc524e33c5005651a44c75e6629d9f7b05b48b9b430b76db77765e0a8",
+        "byte_size": 97378
+      },
+      "source": {
+        "dataset": "coco_2017",
+        "source_url": "http://images.cocodataset.org/val2017/000000366884.jpg",
+        "landing_url": "https://www.flickr.com/photo.gne?id=3939243337",
+        "coco_url": "http://images.cocodataset.org/val2017/000000366884.jpg",
+        "flickr_url": "http://farm4.staticflickr.com/3486/3939243337_e036a6b538_z.jpg",
+        "license_id": 4,
+        "license_name": "Attribution License",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "COCO Consortium; original Flickr contributor for photo 3939243337",
+        "citation_key": "lin2014microsoftcoco"
+      },
+      "coco": {
+        "width": 640,
+        "height": 480,
+        "date_captured": "2013-11-15 18:22:29",
+        "annotations": [
+          {
+            "id": 185018,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              418.34,
+              177.32,
+              76.47,
+              109.31
+            ],
+            "area": 3402.233,
+            "iscrowd": 0
+          },
+          {
+            "id": 12638,
+            "category_id": 18,
+            "category": "dog",
+            "supercategory": "animal",
+            "bbox": [
+              297.7,
+              399.52,
+              106.66,
+              80.48
+            ],
+            "area": 5503.601,
+            "iscrowd": 0
+          },
+          {
+            "id": 16959,
+            "category_id": 18,
+            "category": "dog",
+            "supercategory": "animal",
+            "bbox": [
+              89.29,
+              445.56,
+              92.86,
+              34.44
+            ],
+            "area": 2111.374,
+            "iscrowd": 0
+          },
+          {
+            "id": 1184000,
+            "category_id": 33,
+            "category": "suitcase",
+            "supercategory": "accessory",
+            "bbox": [
+              112.75,
+              232.63,
+              69.68,
+              117.14
+            ],
+            "area": 3672.04,
+            "iscrowd": 0
+          },
+          {
+            "id": 1444374,
+            "category_id": 33,
+            "category": "suitcase",
+            "supercategory": "accessory",
+            "bbox": [
+              319.16,
+              270.29,
+              44.96,
+              41.08
+            ],
+            "area": 1429.544,
+            "iscrowd": 0
+          },
+          {
+            "id": 101410,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              407.44,
+              188.89,
+              54.38,
+              78.74
+            ],
+            "area": 1641.013,
+            "iscrowd": 0
+          },
+          {
+            "id": 316044,
+            "category_id": 65,
+            "category": "bed",
+            "supercategory": "furniture",
+            "bbox": [
+              179.06,
+              339.78,
+              308.49,
+              132.67
+            ],
+            "area": 24439.089,
+            "iscrowd": 0
+          },
+          {
+            "id": 1626394,
+            "category_id": 72,
+            "category": "tv",
+            "supercategory": "electronic",
+            "bbox": [
+              432.73,
+              162.98,
+              48.32,
+              34.39
+            ],
+            "area": 1162.357,
+            "iscrowd": 0
+          },
+          {
+            "id": 1635307,
+            "category_id": 76,
+            "category": "keyboard",
+            "supercategory": "electronic",
+            "bbox": [
+              459.53,
+              215.89,
+              18.1,
+              6.59
+            ],
+            "area": 81.62,
+            "iscrowd": 0
+          },
+          {
+            "id": 1144290,
+            "category_id": 84,
+            "category": "book",
+            "supercategory": "indoor",
+            "bbox": [
+              32.73,
+              73.76,
+              43.68,
+              48.32
+            ],
+            "area": 1980.788,
+            "iscrowd": 0
+          },
+          {
+            "id": 1146282,
+            "category_id": 84,
+            "category": "book",
+            "supercategory": "indoor",
+            "bbox": [
+              0.0,
+              233.63,
+              21.11,
+              32.16
+            ],
+            "area": 638.435,
+            "iscrowd": 0
+          },
+          {
+            "id": 1146672,
+            "category_id": 84,
+            "category": "book",
+            "supercategory": "indoor",
+            "bbox": [
+              0.01,
+              163.3,
+              25.47,
+              9.85
+            ],
+            "area": 226.544,
+            "iscrowd": 0
+          },
+          {
+            "id": 1146988,
+            "category_id": 84,
+            "category": "book",
+            "supercategory": "indoor",
+            "bbox": [
+              284.98,
+              191.97,
+              20.8,
+              15.88
+            ],
+            "area": 205.09,
+            "iscrowd": 0
+          },
+          {
+            "id": 1148450,
+            "category_id": 84,
+            "category": "book",
+            "supercategory": "indoor",
+            "bbox": [
+              382.19,
+              208.17,
+              13.25,
+              3.12
+            ],
+            "area": 36.544,
+            "iscrowd": 0
+          },
+          {
+            "id": 1148649,
+            "category_id": 84,
+            "category": "book",
+            "supercategory": "indoor",
+            "bbox": [
+              6.93,
+              87.82,
+              25.96,
+              32.67
+            ],
+            "area": 794.586,
+            "iscrowd": 0
+          },
+          {
+            "id": 1149379,
+            "category_id": 84,
+            "category": "book",
+            "supercategory": "indoor",
+            "bbox": [
+              0.44,
+              173.31,
+              22.22,
+              9.83
+            ],
+            "area": 191.007,
+            "iscrowd": 0
+          }
+        ],
+        "captions": [
+          {
+            "id": 147995,
+            "text": "A man sitting at a computer desk in front of a monitor."
+          },
+          {
+            "id": 170870,
+            "text": "a full sized mirror reflecting a man sitting at a desk "
+          },
+          {
+            "id": 174569,
+            "text": "an image of a dog sitting on a sitting "
+          },
+          {
+            "id": 175865,
+            "text": "A room with a mirrored closet, keyboard and a dog on a bed."
+          },
+          {
+            "id": 179909,
+            "text": "a bedroom with a man at a computer in the reflection."
+          }
+        ]
+      },
+      "selection_reasons": [
+        "val2017_split",
+        "object_categories",
+        "captions",
+        "cc_by_license"
+      ]
+    },
+    {
+      "id": "coco_val_0005",
+      "coco_image_id": 184324,
+      "split": "val2017",
+      "file_name": "000000184324.jpg",
+      "relative_path": "photos/coco_2017/val2017/000000184324.jpg",
+      "download": {
+        "url": "http://images.cocodataset.org/val2017/000000184324.jpg",
+        "sha256": "5bfec85c40197744fc7fa8262a0a0e14ad1a6fc0e11cee4b7b0c5df97a146107",
+        "byte_size": 119521
+      },
+      "source": {
+        "dataset": "coco_2017",
+        "source_url": "http://images.cocodataset.org/val2017/000000184324.jpg",
+        "landing_url": "https://www.flickr.com/photo.gne?id=3364389746",
+        "coco_url": "http://images.cocodataset.org/val2017/000000184324.jpg",
+        "flickr_url": "http://farm4.staticflickr.com/3568/3364389746_361655c747_z.jpg",
+        "license_id": 4,
+        "license_name": "Attribution License",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "COCO Consortium; original Flickr contributor for photo 3364389746",
+        "citation_key": "lin2014microsoftcoco"
+      },
+      "coco": {
+        "width": 640,
+        "height": 425,
+        "date_captured": "2013-11-17 05:31:28",
+        "annotations": [
+          {
+            "id": 1236007,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              438.54,
+              248.88,
+              17.24,
+              56.64
+            ],
+            "area": 653.15,
+            "iscrowd": 0
+          },
+          {
+            "id": 1261176,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              413.24,
+              251.54,
+              27.18,
+              59.66
+            ],
+            "area": 740.252,
+            "iscrowd": 0
+          },
+          {
+            "id": 1262862,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              364.02,
+              242.8,
+              26.92,
+              60.87
+            ],
+            "area": 820.89,
+            "iscrowd": 0
+          },
+          {
+            "id": 1269036,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              351.28,
+              233.29,
+              17.92,
+              54.51
+            ],
+            "area": 562.029,
+            "iscrowd": 0
+          },
+          {
+            "id": 1271679,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              336.24,
+              232.48,
+              13.68,
+              24.57
+            ],
+            "area": 173.947,
+            "iscrowd": 0
+          },
+          {
+            "id": 1279540,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              326.77,
+              232.71,
+              11.79,
+              18.77
+            ],
+            "area": 103.871,
+            "iscrowd": 0
+          },
+          {
+            "id": 1689233,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              9.53,
+              319.8,
+              95.29,
+              105.2
+            ],
+            "area": 5144.706,
+            "iscrowd": 0
+          },
+          {
+            "id": 1694534,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              565.48,
+              251.28,
+              27.43,
+              69.39
+            ],
+            "area": 913.649,
+            "iscrowd": 0
+          },
+          {
+            "id": 1697882,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              31.17,
+              218.52,
+              52.65,
+              163.72
+            ],
+            "area": 4547.859,
+            "iscrowd": 0
+          },
+          {
+            "id": 1698227,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              80.4,
+              240.96,
+              55.11,
+              146.64
+            ],
+            "area": 4108.45,
+            "iscrowd": 0
+          },
+          {
+            "id": 1701024,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              33.79,
+              227.21,
+              14.14,
+              23.61
+            ],
+            "area": 206.703,
+            "iscrowd": 0
+          },
+          {
+            "id": 1701366,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              2.08,
+              221.27,
+              30.99,
+              111.11
+            ],
+            "area": 2330.011,
+            "iscrowd": 0
+          },
+          {
+            "id": 2012648,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              235.02,
+              225.67,
+              12.22,
+              32.94
+            ],
+            "area": 263.267,
+            "iscrowd": 0
+          },
+          {
+            "id": 126207,
+            "category_id": 2,
+            "category": "bicycle",
+            "supercategory": "vehicle",
+            "bbox": [
+              460.65,
+              338.17,
+              87.74,
+              55.75
+            ],
+            "area": 1818.064,
+            "iscrowd": 0
+          },
+          {
+            "id": 128370,
+            "category_id": 2,
+            "category": "bicycle",
+            "supercategory": "vehicle",
+            "bbox": [
+              455.17,
+              303.56,
+              78.01,
+              55.34
+            ],
+            "area": 1322.737,
+            "iscrowd": 0
+          },
+          {
+            "id": 267019,
+            "category_id": 2,
+            "category": "bicycle",
+            "supercategory": "vehicle",
+            "bbox": [
+              458.24,
+              271.89,
+              23.22,
+              40.41
+            ],
+            "area": 459.876,
+            "iscrowd": 0
+          },
+          {
+            "id": 136541,
+            "category_id": 3,
+            "category": "car",
+            "supercategory": "vehicle",
+            "bbox": [
+              276.71,
+              237.19,
+              68.16,
+              33.19
+            ],
+            "area": 1243.234,
+            "iscrowd": 0
+          },
+          {
+            "id": 142545,
+            "category_id": 3,
+            "category": "car",
+            "supercategory": "vehicle",
+            "bbox": [
+              243.62,
+              234.27,
+              27.64,
+              16.15
+            ],
+            "area": 242.023,
+            "iscrowd": 0
+          },
+          {
+            "id": 1783549,
+            "category_id": 3,
+            "category": "car",
+            "supercategory": "vehicle",
+            "bbox": [
+              454.58,
+              242.45,
+              20.59,
+              16.27
+            ],
+            "area": 246.841,
+            "iscrowd": 0
+          },
+          {
+            "id": 1784411,
+            "category_id": 3,
+            "category": "car",
+            "supercategory": "vehicle",
+            "bbox": [
+              426.65,
+              242.84,
+              35.15,
+              21.14
+            ],
+            "area": 407.977,
+            "iscrowd": 0
+          },
+          {
+            "id": 1786625,
+            "category_id": 3,
+            "category": "car",
+            "supercategory": "vehicle",
+            "bbox": [
+              280.37,
+              233.35,
+              14.76,
+              9.95
+            ],
+            "area": 79.901,
+            "iscrowd": 0
+          },
+          {
+            "id": 2036443,
+            "category_id": 3,
+            "category": "car",
+            "supercategory": "vehicle",
+            "bbox": [
+              104.68,
+              224.18,
+              16.05,
+              14.94
+            ],
+            "area": 183.324,
+            "iscrowd": 0
+          },
+          {
+            "id": 1364448,
+            "category_id": 6,
+            "category": "bus",
+            "supercategory": "vehicle",
+            "bbox": [
+              117.28,
+              208.49,
+              39.08,
+              50.68
+            ],
+            "area": 1705.599,
+            "iscrowd": 0
+          },
+          {
+            "id": 396321,
+            "category_id": 8,
+            "category": "truck",
+            "supercategory": "vehicle",
+            "bbox": [
+              118.42,
+              206.27,
+              39.39,
+              52.07
+            ],
+            "area": 1728.646,
+            "iscrowd": 0
+          },
+          {
+            "id": 2209758,
+            "category_id": 13,
+            "category": "stop sign",
+            "supercategory": "outdoor",
+            "bbox": [
+              307.09,
+              218.22,
+              10.41,
+              11.1
+            ],
+            "area": 91.274,
+            "iscrowd": 0
+          },
+          {
+            "id": 1416201,
+            "category_id": 27,
+            "category": "backpack",
+            "supercategory": "accessory",
+            "bbox": [
+              415.56,
+              262.56,
+              15.16,
+              24.71
+            ],
+            "area": 126.799,
+            "iscrowd": 0
+          },
+          {
+            "id": 1829192,
+            "category_id": 28,
+            "category": "umbrella",
+            "supercategory": "accessory",
+            "bbox": [
+              583.98,
+              290.99,
+              7.54,
+              18.85
+            ],
+            "area": 61.825,
+            "iscrowd": 0
+          },
+          {
+            "id": 1176412,
+            "category_id": 31,
+            "category": "handbag",
+            "supercategory": "accessory",
+            "bbox": [
+              104.83,
+              261.95,
+              15.9,
+              39.75
+            ],
+            "area": 238.141,
+            "iscrowd": 0
+          },
+          {
+            "id": 1179286,
+            "category_id": 31,
+            "category": "handbag",
+            "supercategory": "accessory",
+            "bbox": [
+              414.88,
+              264.05,
+              15.56,
+              21.05
+            ],
+            "area": 133.333,
+            "iscrowd": 0
+          },
+          {
+            "id": 1180455,
+            "category_id": 31,
+            "category": "handbag",
+            "supercategory": "accessory",
+            "bbox": [
+              546.44,
+              347.78,
+              45.37,
+              62.49
+            ],
+            "area": 842.238,
+            "iscrowd": 0
+          },
+          {
+            "id": 2176585,
+            "category_id": 31,
+            "category": "handbag",
+            "supercategory": "accessory",
+            "bbox": [
+              69.59,
+              306.27,
+              10.43,
+              24.47
+            ],
+            "area": 141.01,
+            "iscrowd": 0
+          }
+        ],
+        "captions": [
+          {
+            "id": 480331,
+            "text": "A group of people walking across a busy city street."
+          },
+          {
+            "id": 484360,
+            "text": "A fish eye lens shows the corner of a busy city street with bikes, people and buildings."
+          },
+          {
+            "id": 489046,
+            "text": "a number of people and cars on a city street"
+          },
+          {
+            "id": 492259,
+            "text": "An oddly taken photo of some buildings and shops."
+          },
+          {
+            "id": 494509,
+            "text": "A picture of a city intersection with period buildings and store fronts. "
+          }
+        ]
+      },
+      "selection_reasons": [
+        "val2017_split",
+        "object_categories",
+        "captions",
+        "cc_by_license"
+      ]
+    },
+    {
+      "id": "coco_val_0006",
+      "coco_image_id": 192670,
+      "split": "val2017",
+      "file_name": "000000192670.jpg",
+      "relative_path": "photos/coco_2017/val2017/000000192670.jpg",
+      "download": {
+        "url": "http://images.cocodataset.org/val2017/000000192670.jpg",
+        "sha256": "78166d1775deaa41e93780921bccec43c99a293626f44eb19c41fe56bd12925e",
+        "byte_size": 344177
+      },
+      "source": {
+        "dataset": "coco_2017",
+        "source_url": "http://images.cocodataset.org/val2017/000000192670.jpg",
+        "landing_url": "https://www.flickr.com/photo.gne?id=5931706250",
+        "coco_url": "http://images.cocodataset.org/val2017/000000192670.jpg",
+        "flickr_url": "http://farm7.staticflickr.com/6137/5931706250_072cc90a24_z.jpg",
+        "license_id": 4,
+        "license_name": "Attribution License",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "COCO Consortium; original Flickr contributor for photo 5931706250",
+        "citation_key": "lin2014microsoftcoco"
+      },
+      "coco": {
+        "width": 640,
+        "height": 433,
+        "date_captured": "2013-11-19 19:15:08",
+        "annotations": [
+          {
+            "id": 463431,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              367.42,
+              120.93,
+              145.66,
+              242.32
+            ],
+            "area": 14811.352,
+            "iscrowd": 0
+          },
+          {
+            "id": 512224,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              550.6,
+              100.04,
+              41.84,
+              109.85
+            ],
+            "area": 2542.895,
+            "iscrowd": 0
+          },
+          {
+            "id": 527696,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              543.41,
+              101.24,
+              19.91,
+              55.86
+            ],
+            "area": 415.924,
+            "iscrowd": 0
+          },
+          {
+            "id": 540250,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              584.4,
+              95.61,
+              36.82,
+              114.15
+            ],
+            "area": 2075.286,
+            "iscrowd": 0
+          },
+          {
+            "id": 559879,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              10.4,
+              123.72,
+              48.97,
+              85.71
+            ],
+            "area": 1929.566,
+            "iscrowd": 0
+          },
+          {
+            "id": 1228441,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              601.81,
+              86.09,
+              37.67,
+              123.01
+            ],
+            "area": 1829.863,
+            "iscrowd": 0
+          },
+          {
+            "id": 1236247,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              507.76,
+              113.79,
+              33.7,
+              92.65
+            ],
+            "area": 1900.358,
+            "iscrowd": 0
+          },
+          {
+            "id": 1716694,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              108.32,
+              231.91,
+              147.75,
+              159.72
+            ],
+            "area": 11889.85,
+            "iscrowd": 0
+          },
+          {
+            "id": 1738757,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              0.0,
+              154.91,
+              34.44,
+              57.84
+            ],
+            "area": 1009.235,
+            "iscrowd": 0
+          },
+          {
+            "id": 355123,
+            "category_id": 3,
+            "category": "car",
+            "supercategory": "vehicle",
+            "bbox": [
+              0.73,
+              118.79,
+              162.94,
+              77.78
+            ],
+            "area": 4529.279,
+            "iscrowd": 0
+          },
+          {
+            "id": 362248,
+            "category_id": 3,
+            "category": "car",
+            "supercategory": "vehicle",
+            "bbox": [
+              220.1,
+              95.2,
+              179.14,
+              82.35
+            ],
+            "area": 10593.662,
+            "iscrowd": 0
+          },
+          {
+            "id": 1772442,
+            "category_id": 3,
+            "category": "car",
+            "supercategory": "vehicle",
+            "bbox": [
+              359.82,
+              92.76,
+              156.51,
+              66.67
+            ],
+            "area": 5286.384,
+            "iscrowd": 0
+          },
+          {
+            "id": 2038999,
+            "category_id": 3,
+            "category": "car",
+            "supercategory": "vehicle",
+            "bbox": [
+              55.46,
+              101.84,
+              105.56,
+              56.35
+            ],
+            "area": 3464.469,
+            "iscrowd": 0
+          },
+          {
+            "id": 2046217,
+            "category_id": 3,
+            "category": "car",
+            "supercategory": "vehicle",
+            "bbox": [
+              544.07,
+              80.61,
+              42.84,
+              17.83
+            ],
+            "area": 520.945,
+            "iscrowd": 0
+          },
+          {
+            "id": 1797133,
+            "category_id": 8,
+            "category": "truck",
+            "supercategory": "vehicle",
+            "bbox": [
+              166.19,
+              101.35,
+              61.25,
+              61.25
+            ],
+            "area": 2754.267,
+            "iscrowd": 0
+          },
+          {
+            "id": 301784,
+            "category_id": 37,
+            "category": "sports ball",
+            "supercategory": "sports",
+            "bbox": [
+              565.06,
+              172.71,
+              18.65,
+              13.36
+            ],
+            "area": 178.372,
+            "iscrowd": 0
+          },
+          {
+            "id": 1475696,
+            "category_id": 39,
+            "category": "baseball bat",
+            "supercategory": "sports",
+            "bbox": [
+              499.93,
+              195.25,
+              42.42,
+              34.81
+            ],
+            "area": 491.166,
+            "iscrowd": 0
+          },
+          {
+            "id": 1470157,
+            "category_id": 40,
+            "category": "baseball glove",
+            "supercategory": "sports",
+            "bbox": [
+              222.26,
+              266.15,
+              35.5,
+              43.09
+            ],
+            "area": 966.075,
+            "iscrowd": 0
+          },
+          {
+            "id": 1489517,
+            "category_id": 44,
+            "category": "bottle",
+            "supercategory": "kitchen",
+            "bbox": [
+              565.84,
+              114.43,
+              7.64,
+              16.81
+            ],
+            "area": 92.718,
+            "iscrowd": 0
+          },
+          {
+            "id": 1586448,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              79.47,
+              154.53,
+              49.2,
+              58.43
+            ],
+            "area": 2199.498,
+            "iscrowd": 0
+          },
+          {
+            "id": 1597714,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              43.18,
+              165.84,
+              16.8,
+              45.9
+            ],
+            "area": 423.506,
+            "iscrowd": 0
+          }
+        ],
+        "captions": [
+          {
+            "id": 507134,
+            "text": "A little league baseball player hits a ball."
+          },
+          {
+            "id": 511757,
+            "text": "A young boys is hitting a baseball while another young boy is playing catcher."
+          },
+          {
+            "id": 512192,
+            "text": "A male child swinging his bat at a ball, another child behind him as the catcher. "
+          },
+          {
+            "id": 546914,
+            "text": "A boy swinging a bat with a catcher in place behind the batter."
+          },
+          {
+            "id": 550754,
+            "text": "A player swings at a baseball while the catcher is ready to catch the ball."
+          }
+        ]
+      },
+      "selection_reasons": [
+        "val2017_split",
+        "object_categories",
+        "captions",
+        "cc_by_license"
+      ]
+    },
+    {
+      "id": "coco_val_0007",
+      "coco_image_id": 301421,
+      "split": "val2017",
+      "file_name": "000000301421.jpg",
+      "relative_path": "photos/coco_2017/val2017/000000301421.jpg",
+      "download": {
+        "url": "http://images.cocodataset.org/val2017/000000301421.jpg",
+        "sha256": "a68205cde5ae859ac50c6cb563a0a3e5f7d780f28625afddeb8db153c7dcbb71",
+        "byte_size": 82481
+      },
+      "source": {
+        "dataset": "coco_2017",
+        "source_url": "http://images.cocodataset.org/val2017/000000301421.jpg",
+        "landing_url": "https://www.flickr.com/photo.gne?id=2511994966",
+        "coco_url": "http://images.cocodataset.org/val2017/000000301421.jpg",
+        "flickr_url": "http://farm4.staticflickr.com/3222/2511994966_2a82bf9b43_z.jpg",
+        "license_id": 4,
+        "license_name": "Attribution License",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "COCO Consortium; original Flickr contributor for photo 2511994966",
+        "citation_key": "lin2014microsoftcoco"
+      },
+      "coco": {
+        "width": 640,
+        "height": 427,
+        "date_captured": "2013-11-21 19:14:07",
+        "annotations": [
+          {
+            "id": 1357742,
+            "category_id": 3,
+            "category": "car",
+            "supercategory": "vehicle",
+            "bbox": [
+              295.98,
+              96.98,
+              80.85,
+              57.92
+            ],
+            "area": 3563.908,
+            "iscrowd": 0
+          },
+          {
+            "id": 105246,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              5.51,
+              287.42,
+              177.23,
+              133.15
+            ],
+            "area": 13181.604,
+            "iscrowd": 0
+          },
+          {
+            "id": 1584711,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              560.98,
+              195.29,
+              79.02,
+              231.71
+            ],
+            "area": 9390.538,
+            "iscrowd": 0
+          },
+          {
+            "id": 32226,
+            "category_id": 72,
+            "category": "tv",
+            "supercategory": "electronic",
+            "bbox": [
+              281.15,
+              53.97,
+              150.65,
+              126.67
+            ],
+            "area": 16101.248,
+            "iscrowd": 0
+          },
+          {
+            "id": 1103988,
+            "category_id": 73,
+            "category": "laptop",
+            "supercategory": "electronic",
+            "bbox": [
+              244.51,
+              280.37,
+              254.46,
+              135.12
+            ],
+            "area": 16640.25,
+            "iscrowd": 0
+          },
+          {
+            "id": 2195146,
+            "category_id": 74,
+            "category": "mouse",
+            "supercategory": "electronic",
+            "bbox": [
+              341.24,
+              292.97,
+              44.32,
+              43.98
+            ],
+            "area": 1533.984,
+            "iscrowd": 0
+          },
+          {
+            "id": 2135354,
+            "category_id": 75,
+            "category": "remote",
+            "supercategory": "electronic",
+            "bbox": [
+              227.28,
+              247.89,
+              36.14,
+              14.92
+            ],
+            "area": 225.798,
+            "iscrowd": 0
+          },
+          {
+            "id": 1117164,
+            "category_id": 76,
+            "category": "keyboard",
+            "supercategory": "electronic",
+            "bbox": [
+              136.03,
+              234.56,
+              119.53,
+              64.19
+            ],
+            "area": 3654.861,
+            "iscrowd": 0
+          },
+          {
+            "id": 327775,
+            "category_id": 77,
+            "category": "cell phone",
+            "supercategory": "electronic",
+            "bbox": [
+              347.57,
+              224.08,
+              34.78,
+              57.97
+            ],
+            "area": 1316.554,
+            "iscrowd": 0
+          },
+          {
+            "id": 1636553,
+            "category_id": 77,
+            "category": "cell phone",
+            "supercategory": "electronic",
+            "bbox": [
+              214.12,
+              237.97,
+              43.8,
+              20.61
+            ],
+            "area": 427.872,
+            "iscrowd": 0
+          }
+        ],
+        "captions": [
+          {
+            "id": 51664,
+            "text": "Computer desk setup with monitor, wireless keyboard, and other electronic devices. "
+          },
+          {
+            "id": 51886,
+            "text": "a glass topped desk with a computer and speakers"
+          },
+          {
+            "id": 52177,
+            "text": "A powered on computer monitor sitting on a office desk."
+          },
+          {
+            "id": 53590,
+            "text": "A computer is sitting on a home office work desk."
+          },
+          {
+            "id": 54262,
+            "text": "A computer is sitting on a computer desk"
+          }
+        ]
+      },
+      "selection_reasons": [
+        "val2017_split",
+        "object_categories",
+        "captions",
+        "cc_by_license"
+      ]
+    },
+    {
+      "id": "coco_val_0008",
+      "coco_image_id": 542625,
+      "split": "val2017",
+      "file_name": "000000542625.jpg",
+      "relative_path": "photos/coco_2017/val2017/000000542625.jpg",
+      "download": {
+        "url": "http://images.cocodataset.org/val2017/000000542625.jpg",
+        "sha256": "96bcf0e82d56c029bbb5f440727dbd0daf156a14327a5a83d6fd68ba67f62712",
+        "byte_size": 212725
+      },
+      "source": {
+        "dataset": "coco_2017",
+        "source_url": "http://images.cocodataset.org/val2017/000000542625.jpg",
+        "landing_url": "https://www.flickr.com/photo.gne?id=9089660689",
+        "coco_url": "http://images.cocodataset.org/val2017/000000542625.jpg",
+        "flickr_url": "http://farm8.staticflickr.com/7415/9089660689_e77a462f81_z.jpg",
+        "license_id": 4,
+        "license_name": "Attribution License",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "COCO Consortium; original Flickr contributor for photo 9089660689",
+        "citation_key": "lin2014microsoftcoco"
+      },
+      "coco": {
+        "width": 640,
+        "height": 480,
+        "date_captured": "2013-11-16 23:00:05",
+        "annotations": [
+          {
+            "id": 144531,
+            "category_id": 3,
+            "category": "car",
+            "supercategory": "vehicle",
+            "bbox": [
+              375.37,
+              147.6,
+              116.5,
+              62.56
+            ],
+            "area": 5406.478,
+            "iscrowd": 0
+          },
+          {
+            "id": 144904,
+            "category_id": 3,
+            "category": "car",
+            "supercategory": "vehicle",
+            "bbox": [
+              83.59,
+              182.17,
+              49.48,
+              38.6
+            ],
+            "area": 1323.36,
+            "iscrowd": 0
+          },
+          {
+            "id": 1347944,
+            "category_id": 3,
+            "category": "car",
+            "supercategory": "vehicle",
+            "bbox": [
+              303.92,
+              87.01,
+              12.27,
+              8.9
+            ],
+            "area": 91.778,
+            "iscrowd": 0
+          },
+          {
+            "id": 2169621,
+            "category_id": 3,
+            "category": "car",
+            "supercategory": "vehicle",
+            "bbox": [
+              520.33,
+              149.98,
+              119.67,
+              78.2
+            ],
+            "area": 7011.14,
+            "iscrowd": 0
+          },
+          {
+            "id": 2169694,
+            "category_id": 3,
+            "category": "car",
+            "supercategory": "vehicle",
+            "bbox": [
+              286.75,
+              221.92,
+              353.25,
+              256.83
+            ],
+            "area": 68737.949,
+            "iscrowd": 0
+          },
+          {
+            "id": 2208857,
+            "category_id": 3,
+            "category": "car",
+            "supercategory": "vehicle",
+            "bbox": [
+              624.05,
+              182.72,
+              15.95,
+              41.05
+            ],
+            "area": 492.793,
+            "iscrowd": 0
+          },
+          {
+            "id": 394297,
+            "category_id": 8,
+            "category": "truck",
+            "supercategory": "vehicle",
+            "bbox": [
+              2.16,
+              1.08,
+              143.46,
+              354.88
+            ],
+            "area": 31548.583,
+            "iscrowd": 0
+          },
+          {
+            "id": 405682,
+            "category_id": 10,
+            "category": "traffic light",
+            "supercategory": "outdoor",
+            "bbox": [
+              138.62,
+              59.63,
+              10.23,
+              27.34
+            ],
+            "area": 252.3,
+            "iscrowd": 0
+          },
+          {
+            "id": 408055,
+            "category_id": 10,
+            "category": "traffic light",
+            "supercategory": "outdoor",
+            "bbox": [
+              372.24,
+              11.41,
+              16.24,
+              12.18
+            ],
+            "area": 158.579,
+            "iscrowd": 0
+          },
+          {
+            "id": 408461,
+            "category_id": 10,
+            "category": "traffic light",
+            "supercategory": "outdoor",
+            "bbox": [
+              410.73,
+              4.32,
+              17.47,
+              10.96
+            ],
+            "area": 142.855,
+            "iscrowd": 0
+          },
+          {
+            "id": 1384543,
+            "category_id": 10,
+            "category": "traffic light",
+            "supercategory": "outdoor",
+            "bbox": [
+              478.1,
+              81.21,
+              11.29,
+              19.13
+            ],
+            "area": 181.187,
+            "iscrowd": 0
+          },
+          {
+            "id": 1387779,
+            "category_id": 11,
+            "category": "fire hydrant",
+            "supercategory": "outdoor",
+            "bbox": [
+              511.55,
+              132.87,
+              4.91,
+              11.76
+            ],
+            "area": 43.023,
+            "iscrowd": 0
+          },
+          {
+            "id": 1387942,
+            "category_id": 11,
+            "category": "fire hydrant",
+            "supercategory": "outdoor",
+            "bbox": [
+              505.63,
+              131.72,
+              16.36,
+              26.92
+            ],
+            "area": 244.375,
+            "iscrowd": 0
+          },
+          {
+            "id": 418387,
+            "category_id": 14,
+            "category": "parking meter",
+            "supercategory": "outdoor",
+            "bbox": [
+              243.78,
+              284.58,
+              61.48,
+              172.59
+            ],
+            "area": 8178.842,
+            "iscrowd": 0
+          },
+          {
+            "id": 36282,
+            "category_id": 16,
+            "category": "bird",
+            "supercategory": "animal",
+            "bbox": [
+              208.61,
+              213.31,
+              89.06,
+              101.78
+            ],
+            "area": 2749.944,
+            "iscrowd": 0
+          }
+        ],
+        "captions": [
+          {
+            "id": 419200,
+            "text": "A bird sits on a parking meter with several parked cars in the street."
+          },
+          {
+            "id": 424336,
+            "text": "A bird on a parking meter next to a car."
+          },
+          {
+            "id": 425338,
+            "text": "A bird stand on top of a parking meter. "
+          },
+          {
+            "id": 426382,
+            "text": "a black bird is sitting on a parking meter and some cars"
+          },
+          {
+            "id": 431170,
+            "text": "Outside photo of parked cars with a blackbird sitting on a parking meter."
+          }
+        ]
+      },
+      "selection_reasons": [
+        "val2017_split",
+        "object_categories",
+        "captions",
+        "cc_by_license"
+      ]
+    },
+    {
+      "id": "coco_val_0009",
+      "coco_image_id": 336356,
+      "split": "val2017",
+      "file_name": "000000336356.jpg",
+      "relative_path": "photos/coco_2017/val2017/000000336356.jpg",
+      "download": {
+        "url": "http://images.cocodataset.org/val2017/000000336356.jpg",
+        "sha256": "0b9315fe0e6c212f070a1bd4e5589bacf038a4791c4882472609b2351339bbe5",
+        "byte_size": 201966
+      },
+      "source": {
+        "dataset": "coco_2017",
+        "source_url": "http://images.cocodataset.org/val2017/000000336356.jpg",
+        "landing_url": "https://www.flickr.com/photo.gne?id=5050400852",
+        "coco_url": "http://images.cocodataset.org/val2017/000000336356.jpg",
+        "flickr_url": "http://farm5.staticflickr.com/4096/5050400852_d12877ae4a_z.jpg",
+        "license_id": 4,
+        "license_name": "Attribution License",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "COCO Consortium; original Flickr contributor for photo 5050400852",
+        "citation_key": "lin2014microsoftcoco"
+      },
+      "coco": {
+        "width": 427,
+        "height": 640,
+        "date_captured": "2013-11-20 14:47:15",
+        "annotations": [
+          {
+            "id": 455866,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              120.54,
+              14.35,
+              231.03,
+              298.48
+            ],
+            "area": 44267.163,
+            "iscrowd": 0
+          },
+          {
+            "id": 478784,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              126.21,
+              67.3,
+              56.71,
+              121.67
+            ],
+            "area": 3844.413,
+            "iscrowd": 0
+          },
+          {
+            "id": 522690,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              5.75,
+              30.2,
+              117.94,
+              238.74
+            ],
+            "area": 15999.541,
+            "iscrowd": 0
+          },
+          {
+            "id": 549599,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              311.88,
+              81.72,
+              23.81,
+              41.5
+            ],
+            "area": 700.839,
+            "iscrowd": 0
+          },
+          {
+            "id": 1719102,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              51.04,
+              100.27,
+              76.33,
+              108.14
+            ],
+            "area": 4245.631,
+            "iscrowd": 0
+          },
+          {
+            "id": 86227,
+            "category_id": 44,
+            "category": "bottle",
+            "supercategory": "kitchen",
+            "bbox": [
+              321.63,
+              233.99,
+              63.4,
+              86.55
+            ],
+            "area": 3280.776,
+            "iscrowd": 0
+          },
+          {
+            "id": 662684,
+            "category_id": 46,
+            "category": "wine glass",
+            "supercategory": "kitchen",
+            "bbox": [
+              298.91,
+              313.47,
+              87.08,
+              149.67
+            ],
+            "area": 8647.198,
+            "iscrowd": 0
+          },
+          {
+            "id": 664820,
+            "category_id": 46,
+            "category": "wine glass",
+            "supercategory": "kitchen",
+            "bbox": [
+              57.22,
+              277.4,
+              74.62,
+              137.63
+            ],
+            "area": 6824.87,
+            "iscrowd": 0
+          },
+          {
+            "id": 686943,
+            "category_id": 48,
+            "category": "fork",
+            "supercategory": "kitchen",
+            "bbox": [
+              376.22,
+              434.59,
+              50.45,
+              164.33
+            ],
+            "area": 2867.533,
+            "iscrowd": 0
+          },
+          {
+            "id": 696311,
+            "category_id": 49,
+            "category": "knife",
+            "supercategory": "kitchen",
+            "bbox": [
+              353.8,
+              432.9,
+              30.2,
+              166.83
+            ],
+            "area": 3167.076,
+            "iscrowd": 0
+          },
+          {
+            "id": 697635,
+            "category_id": 49,
+            "category": "knife",
+            "supercategory": "kitchen",
+            "bbox": [
+              35.93,
+              337.67,
+              26.59,
+              45.0
+            ],
+            "area": 431.909,
+            "iscrowd": 0
+          },
+          {
+            "id": 1075590,
+            "category_id": 59,
+            "category": "pizza",
+            "supercategory": "food",
+            "bbox": [
+              123.69,
+              287.64,
+              192.71,
+              93.48
+            ],
+            "area": 15609.978,
+            "iscrowd": 0
+          },
+          {
+            "id": 1933485,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              0.0,
+              268.64,
+              41.74,
+              60.24
+            ],
+            "area": 616.679,
+            "iscrowd": 0
+          },
+          {
+            "id": 1966987,
+            "category_id": 67,
+            "category": "dining table",
+            "supercategory": "furniture",
+            "bbox": [
+              0.0,
+              230.66,
+              427.0,
+              401.24
+            ],
+            "area": 143512.655,
+            "iscrowd": 0
+          }
+        ],
+        "captions": [
+          {
+            "id": 531955,
+            "text": "A beautiful woman sitting at a table with two pizzas."
+          },
+          {
+            "id": 534934,
+            "text": "a woman sitting at an outdoor table with two pizzas on it"
+          },
+          {
+            "id": 534979,
+            "text": "The woman is sitting at the table and eating pizza. "
+          },
+          {
+            "id": 536161,
+            "text": "A woman sitting at a table in front of her pizza. "
+          },
+          {
+            "id": 536203,
+            "text": "a girl sitting at a table in front of two pizzas"
+          }
+        ]
+      },
+      "selection_reasons": [
+        "val2017_split",
+        "object_categories",
+        "captions",
+        "cc_by_license"
+      ]
+    },
+    {
+      "id": "coco_val_0010",
+      "coco_image_id": 554291,
+      "split": "val2017",
+      "file_name": "000000554291.jpg",
+      "relative_path": "photos/coco_2017/val2017/000000554291.jpg",
+      "download": {
+        "url": "http://images.cocodataset.org/val2017/000000554291.jpg",
+        "sha256": "87cfe902780e460e352a5de8b0ced6a8372dc7317aba136279edf3ff4e0527dc",
+        "byte_size": 102865
+      },
+      "source": {
+        "dataset": "coco_2017",
+        "source_url": "http://images.cocodataset.org/val2017/000000554291.jpg",
+        "landing_url": "https://www.flickr.com/photo.gne?id=256248429",
+        "coco_url": "http://images.cocodataset.org/val2017/000000554291.jpg",
+        "flickr_url": "http://farm1.staticflickr.com/103/256248429_ebcfe37830_z.jpg",
+        "license_id": 4,
+        "license_name": "Attribution License",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "COCO Consortium; original Flickr contributor for photo 256248429",
+        "citation_key": "lin2014microsoftcoco"
+      },
+      "coco": {
+        "width": 640,
+        "height": 428,
+        "date_captured": "2013-11-15 14:47:07",
+        "annotations": [
+          {
+            "id": 49229,
+            "category_id": 17,
+            "category": "cat",
+            "supercategory": "animal",
+            "bbox": [
+              211.7,
+              78.24,
+              281.65,
+              338.71
+            ],
+            "area": 42001.188,
+            "iscrowd": 0
+          },
+          {
+            "id": 1817465,
+            "category_id": 18,
+            "category": "dog",
+            "supercategory": "animal",
+            "bbox": [
+              209.54,
+              69.66,
+              290.91,
+              345.52
+            ],
+            "area": 50926.266,
+            "iscrowd": 0
+          },
+          {
+            "id": 1901393,
+            "category_id": 51,
+            "category": "bowl",
+            "supercategory": "kitchen",
+            "bbox": [
+              187.39,
+              54.44,
+              324.88,
+              345.95
+            ],
+            "area": 41318.323,
+            "iscrowd": 0
+          },
+          {
+            "id": 1902688,
+            "category_id": 51,
+            "category": "bowl",
+            "supercategory": "kitchen",
+            "bbox": [
+              105.31,
+              74.6,
+              101.64,
+              54.87
+            ],
+            "area": 4237.853,
+            "iscrowd": 0
+          },
+          {
+            "id": 1931767,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              452.63,
+              32.53,
+              187.37,
+              206.23
+            ],
+            "area": 30041.813,
+            "iscrowd": 0
+          },
+          {
+            "id": 111942,
+            "category_id": 63,
+            "category": "couch",
+            "supercategory": "furniture",
+            "bbox": [
+              443.81,
+              38.89,
+              196.19,
+              201.14
+            ],
+            "area": 29785.475,
+            "iscrowd": 0
+          },
+          {
+            "id": 123804,
+            "category_id": 67,
+            "category": "dining table",
+            "supercategory": "furniture",
+            "bbox": [
+              3.02,
+              233.89,
+              636.98,
+              194.11
+            ],
+            "area": 47657.623,
+            "iscrowd": 0
+          },
+          {
+            "id": 2134921,
+            "category_id": 74,
+            "category": "mouse",
+            "supercategory": "electronic",
+            "bbox": [
+              91.78,
+              251.12,
+              120.56,
+              80.72
+            ],
+            "area": 5712.639,
+            "iscrowd": 0
+          }
+        ],
+        "captions": [
+          {
+            "id": 735358,
+            "text": "A small kitten standing in a  blue hat on top of a table."
+          },
+          {
+            "id": 738025,
+            "text": "a cat sitting inside of a plastic bucket"
+          },
+          {
+            "id": 738661,
+            "text": "A cat's image is blurred as he tumbles in a bowl near a food scale and pen and paper on a table."
+          },
+          {
+            "id": 739339,
+            "text": "A kitty cat jumping out of a blue bowl "
+          },
+          {
+            "id": 740941,
+            "text": "A kitten climbing out of a blue bowl."
+          }
+        ]
+      },
+      "selection_reasons": [
+        "val2017_split",
+        "object_categories",
+        "captions",
+        "cc_by_license"
+      ]
+    },
+    {
+      "id": "coco_val_0011",
+      "coco_image_id": 147740,
+      "split": "val2017",
+      "file_name": "000000147740.jpg",
+      "relative_path": "photos/coco_2017/val2017/000000147740.jpg",
+      "download": {
+        "url": "http://images.cocodataset.org/val2017/000000147740.jpg",
+        "sha256": "0384b4bff79f53a0f2bcc54c99c0f7dc24660dd33f37c9b6dfa6adaa1e4a88ce",
+        "byte_size": 180965
+      },
+      "source": {
+        "dataset": "coco_2017",
+        "source_url": "http://images.cocodataset.org/val2017/000000147740.jpg",
+        "landing_url": "https://www.flickr.com/photo.gne?id=8026451116",
+        "coco_url": "http://images.cocodataset.org/val2017/000000147740.jpg",
+        "flickr_url": "http://farm9.staticflickr.com/8042/8026451116_b1bd0c0c0a_z.jpg",
+        "license_id": 4,
+        "license_name": "Attribution License",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "COCO Consortium; original Flickr contributor for photo 8026451116",
+        "citation_key": "lin2014microsoftcoco"
+      },
+      "coco": {
+        "width": 640,
+        "height": 480,
+        "date_captured": "2013-11-15 18:42:49",
+        "annotations": [
+          {
+            "id": 210437,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              4.35,
+              145.12,
+              92.52,
+              205.72
+            ],
+            "area": 9745.89,
+            "iscrowd": 0
+          },
+          {
+            "id": 226111,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              66.84,
+              167.6,
+              61.41,
+              186.69
+            ],
+            "area": 4621.028,
+            "iscrowd": 0
+          },
+          {
+            "id": 234614,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              106.42,
+              220.98,
+              37.85,
+              132.04
+            ],
+            "area": 2301.218,
+            "iscrowd": 0
+          },
+          {
+            "id": 234775,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              382.66,
+              128.78,
+              42.11,
+              115.1
+            ],
+            "area": 3374.895,
+            "iscrowd": 0
+          },
+          {
+            "id": 234890,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              193.08,
+              293.39,
+              262.11,
+              179.06
+            ],
+            "area": 36366.272,
+            "iscrowd": 0
+          },
+          {
+            "id": 1239891,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              375.93,
+              144.19,
+              19.07,
+              33.79
+            ],
+            "area": 453.114,
+            "iscrowd": 0
+          },
+          {
+            "id": 2155355,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              557.5,
+              83.13,
+              82.5,
+              387.5
+            ],
+            "area": 17935.3,
+            "iscrowd": 0
+          },
+          {
+            "id": 133698,
+            "category_id": 3,
+            "category": "car",
+            "supercategory": "vehicle",
+            "bbox": [
+              0.0,
+              284.81,
+              181.93,
+              189.12
+            ],
+            "area": 15157.806,
+            "iscrowd": 0
+          },
+          {
+            "id": 1791794,
+            "category_id": 4,
+            "category": "motorcycle",
+            "supercategory": "vehicle",
+            "bbox": [
+              0.0,
+              202.91,
+              89.59,
+              186.69
+            ],
+            "area": 7856.38,
+            "iscrowd": 0
+          },
+          {
+            "id": 1791809,
+            "category_id": 4,
+            "category": "motorcycle",
+            "supercategory": "vehicle",
+            "bbox": [
+              376.8,
+              206.66,
+              54.81,
+              155.08
+            ],
+            "area": 5093.516,
+            "iscrowd": 0
+          },
+          {
+            "id": 1839329,
+            "category_id": 31,
+            "category": "handbag",
+            "supercategory": "accessory",
+            "bbox": [
+              224.92,
+              350.84,
+              74.85,
+              127.49
+            ],
+            "area": 1623.036,
+            "iscrowd": 0
+          },
+          {
+            "id": 1044858,
+            "category_id": 52,
+            "category": "banana",
+            "supercategory": "food",
+            "bbox": [
+              230.19,
+              125.75,
+              160.38,
+              152.47
+            ],
+            "area": 17043.094,
+            "iscrowd": 0
+          },
+          {
+            "id": 1045066,
+            "category_id": 52,
+            "category": "banana",
+            "supercategory": "food",
+            "bbox": [
+              366.11,
+              228.25,
+              29.55,
+              54.62
+            ],
+            "area": 485.96,
+            "iscrowd": 0
+          }
+        ],
+        "captions": [
+          {
+            "id": 97116,
+            "text": "A woman walking while carrying bananas on her hat."
+          },
+          {
+            "id": 98919,
+            "text": "A woman carrying a bunch of bananas on her head walking down a street."
+          },
+          {
+            "id": 99396,
+            "text": "Woman carrying a bunch of bananas on top of her hat. "
+          },
+          {
+            "id": 101244,
+            "text": "A woman walks down the street with bananas on her hat"
+          },
+          {
+            "id": 102039,
+            "text": "A lady walks down the street with bananas on her head"
+          }
+        ]
+      },
+      "selection_reasons": [
+        "val2017_split",
+        "object_categories",
+        "captions",
+        "cc_by_license"
+      ]
+    },
+    {
+      "id": "coco_val_0012",
+      "coco_image_id": 569917,
+      "split": "val2017",
+      "file_name": "000000569917.jpg",
+      "relative_path": "photos/coco_2017/val2017/000000569917.jpg",
+      "download": {
+        "url": "http://images.cocodataset.org/val2017/000000569917.jpg",
+        "sha256": "a3115bd6b2d9e14b9805482da784c35eeca0a2dd628ac18c59b1a69a21d40277",
+        "byte_size": 232993
+      },
+      "source": {
+        "dataset": "coco_2017",
+        "source_url": "http://images.cocodataset.org/val2017/000000569917.jpg",
+        "landing_url": "https://www.flickr.com/photo.gne?id=5210018208",
+        "coco_url": "http://images.cocodataset.org/val2017/000000569917.jpg",
+        "flickr_url": "http://farm5.staticflickr.com/4083/5210018208_510a7c90fc_z.jpg",
+        "license_id": 4,
+        "license_name": "Attribution License",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "COCO Consortium; original Flickr contributor for photo 5210018208",
+        "citation_key": "lin2014microsoftcoco"
+      },
+      "coco": {
+        "width": 480,
+        "height": 640,
+        "date_captured": "2013-11-15 05:04:48",
+        "annotations": [
+          {
+            "id": 84174,
+            "category_id": 44,
+            "category": "bottle",
+            "supercategory": "kitchen",
+            "bbox": [
+              161.16,
+              316.74,
+              40.71,
+              90.51
+            ],
+            "area": 1261.274,
+            "iscrowd": 0
+          },
+          {
+            "id": 1093019,
+            "category_id": 70,
+            "category": "toilet",
+            "supercategory": "furniture",
+            "bbox": [
+              1.44,
+              429.55,
+              135.5,
+              203.24
+            ],
+            "area": 24319.652,
+            "iscrowd": 0
+          },
+          {
+            "id": 1129454,
+            "category_id": 81,
+            "category": "sink",
+            "supercategory": "appliance",
+            "bbox": [
+              149.57,
+              317.84,
+              327.91,
+              198.47
+            ],
+            "area": 38186.319,
+            "iscrowd": 0
+          },
+          {
+            "id": 342046,
+            "category_id": 90,
+            "category": "toothbrush",
+            "supercategory": "indoor",
+            "bbox": [
+              326.04,
+              281.96,
+              16.35,
+              74.24
+            ],
+            "area": 472.326,
+            "iscrowd": 0
+          },
+          {
+            "id": 342886,
+            "category_id": 90,
+            "category": "toothbrush",
+            "supercategory": "indoor",
+            "bbox": [
+              337.11,
+              280.56,
+              16.52,
+              73.93
+            ],
+            "area": 395.66,
+            "iscrowd": 0
+          }
+        ],
+        "captions": [
+          {
+            "id": 475553,
+            "text": "A small bathroom has a sink and a storage rack over the toilet."
+          },
+          {
+            "id": 475589,
+            "text": "A sink and some shelves are in this small bathroom."
+          },
+          {
+            "id": 475865,
+            "text": "a a small bathroom with pink tile and trim"
+          },
+          {
+            "id": 475883,
+            "text": "THERE IS A BATHROOM WITH A SINK AND A MIRROR "
+          },
+          {
+            "id": 825274,
+            "text": "A bathroom with a sink, mirror, and toilet and other items "
+          }
+        ]
+      },
+      "selection_reasons": [
+        "val2017_split",
+        "object_categories",
+        "captions",
+        "cc_by_license"
+      ]
+    },
+    {
+      "id": "coco_val_0013",
+      "coco_image_id": 309655,
+      "split": "val2017",
+      "file_name": "000000309655.jpg",
+      "relative_path": "photos/coco_2017/val2017/000000309655.jpg",
+      "download": {
+        "url": "http://images.cocodataset.org/val2017/000000309655.jpg",
+        "sha256": "3e641c01b7abb3ce7f00c844cea36d71431c54fce70a23c1940e3a7bd07ce0a2",
+        "byte_size": 217088
+      },
+      "source": {
+        "dataset": "coco_2017",
+        "source_url": "http://images.cocodataset.org/val2017/000000309655.jpg",
+        "landing_url": "https://www.flickr.com/photo.gne?id=5389083366",
+        "coco_url": "http://images.cocodataset.org/val2017/000000309655.jpg",
+        "flickr_url": "http://farm6.staticflickr.com/5011/5389083366_fdf13f2ee6_z.jpg",
+        "license_id": 4,
+        "license_name": "Attribution License",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "COCO Consortium; original Flickr contributor for photo 5389083366",
+        "citation_key": "lin2014microsoftcoco"
+      },
+      "coco": {
+        "width": 640,
+        "height": 480,
+        "date_captured": "2013-11-19 22:57:43",
+        "annotations": [
+          {
+            "id": 1220804,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              241.62,
+              203.87,
+              116.49,
+              268.58
+            ],
+            "area": 22371.025,
+            "iscrowd": 0
+          },
+          {
+            "id": 1239927,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              236.47,
+              216.29,
+              19.43,
+              65.68
+            ],
+            "area": 738.105,
+            "iscrowd": 0
+          },
+          {
+            "id": 1260087,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              389.92,
+              224.59,
+              42.73,
+              68.08
+            ],
+            "area": 1263.312,
+            "iscrowd": 0
+          },
+          {
+            "id": 1277412,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              133.9,
+              231.42,
+              25.32,
+              43.98
+            ],
+            "area": 481.949,
+            "iscrowd": 0
+          },
+          {
+            "id": 1290169,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              358.39,
+              225.66,
+              19.55,
+              56.85
+            ],
+            "area": 708.043,
+            "iscrowd": 0
+          },
+          {
+            "id": 1292140,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              221.78,
+              233.13,
+              17.53,
+              43.83
+            ],
+            "area": 484.945,
+            "iscrowd": 0
+          },
+          {
+            "id": 1296678,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              252.57,
+              219.36,
+              16.73,
+              52.66
+            ],
+            "area": 514.67,
+            "iscrowd": 0
+          },
+          {
+            "id": 1302040,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              372.96,
+              232.37,
+              19.32,
+              46.64
+            ],
+            "area": 459.488,
+            "iscrowd": 0
+          },
+          {
+            "id": 1305236,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              89.66,
+              238.17,
+              22.56,
+              45.32
+            ],
+            "area": 494.489,
+            "iscrowd": 0
+          },
+          {
+            "id": 1306864,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              0.54,
+              222.89,
+              5.33,
+              49.36
+            ],
+            "area": 149.065,
+            "iscrowd": 0
+          },
+          {
+            "id": 2016645,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              25.43,
+              217.98,
+              20.05,
+              67.31
+            ],
+            "area": 701.079,
+            "iscrowd": 0
+          },
+          {
+            "id": 2160218,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              66.69,
+              222.12,
+              28.18,
+              56.81
+            ],
+            "area": 945.207,
+            "iscrowd": 0
+          },
+          {
+            "id": 2163475,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              3.66,
+              213.32,
+              29.47,
+              85.52
+            ],
+            "area": 1708.216,
+            "iscrowd": 0
+          },
+          {
+            "id": 1454343,
+            "category_id": 35,
+            "category": "skis",
+            "supercategory": "sports",
+            "bbox": [
+              396.39,
+              289.72,
+              43.05,
+              3.81
+            ],
+            "area": 34.557,
+            "iscrowd": 0
+          },
+          {
+            "id": 1454460,
+            "category_id": 35,
+            "category": "skis",
+            "supercategory": "sports",
+            "bbox": [
+              89.58,
+              280.85,
+              19.93,
+              1.96
+            ],
+            "area": 14.181,
+            "iscrowd": 0
+          },
+          {
+            "id": 1845843,
+            "category_id": 35,
+            "category": "skis",
+            "supercategory": "sports",
+            "bbox": [
+              364.88,
+              277.41,
+              11.03,
+              5.04
+            ],
+            "area": 14.025,
+            "iscrowd": 0
+          },
+          {
+            "id": 1848565,
+            "category_id": 35,
+            "category": "skis",
+            "supercategory": "sports",
+            "bbox": [
+              0.0,
+              283.24,
+              56.24,
+              4.2
+            ],
+            "area": 64.236,
+            "iscrowd": 0
+          },
+          {
+            "id": 2199207,
+            "category_id": 35,
+            "category": "skis",
+            "supercategory": "sports",
+            "bbox": [
+              389.65,
+              284.77,
+              12.87,
+              4.81
+            ],
+            "area": 15.275,
+            "iscrowd": 0
+          },
+          {
+            "id": 2087422,
+            "category_id": 36,
+            "category": "snowboard",
+            "supercategory": "sports",
+            "bbox": [
+              5.74,
+              282.32,
+              52.2,
+              6.14
+            ],
+            "area": 69.314,
+            "iscrowd": 0
+          }
+        ],
+        "captions": [
+          {
+            "id": 804176,
+            "text": "A woman is posing for a picture on the snowy mountain."
+          },
+          {
+            "id": 805388,
+            "text": "A woman smiling with glasses on standing in the snow with two poles."
+          },
+          {
+            "id": 806273,
+            "text": "A woman on skis in front of people on a slope."
+          },
+          {
+            "id": 806657,
+            "text": "A woman in a black jacket with skis on a slope."
+          },
+          {
+            "id": 808901,
+            "text": "A woman stands on skis on a snowy hill."
+          }
+        ]
+      },
+      "selection_reasons": [
+        "val2017_split",
+        "object_categories",
+        "captions",
+        "cc_by_license"
+      ]
+    },
+    {
+      "id": "coco_val_0014",
+      "coco_image_id": 389451,
+      "split": "val2017",
+      "file_name": "000000389451.jpg",
+      "relative_path": "photos/coco_2017/val2017/000000389451.jpg",
+      "download": {
+        "url": "http://images.cocodataset.org/val2017/000000389451.jpg",
+        "sha256": "7ed89ccb111a4f6b834dc1a6b7c041371631c38c4134d3f9ddd0a6ff3b62770f",
+        "byte_size": 187004
+      },
+      "source": {
+        "dataset": "coco_2017",
+        "source_url": "http://images.cocodataset.org/val2017/000000389451.jpg",
+        "landing_url": "https://www.flickr.com/photo.gne?id=8336832110",
+        "coco_url": "http://images.cocodataset.org/val2017/000000389451.jpg",
+        "flickr_url": "http://farm9.staticflickr.com/8216/8336832110_eeb84b1eed_z.jpg",
+        "license_id": 4,
+        "license_name": "Attribution License",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "COCO Consortium; original Flickr contributor for photo 8336832110",
+        "citation_key": "lin2014microsoftcoco"
+      },
+      "coco": {
+        "width": 640,
+        "height": 479,
+        "date_captured": "2013-11-17 17:42:07",
+        "annotations": [
+          {
+            "id": 184121,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              340.6,
+              164.04,
+              11.37,
+              20.74
+            ],
+            "area": 130.865,
+            "iscrowd": 0
+          },
+          {
+            "id": 197889,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              113.09,
+              151.18,
+              14.67,
+              23.01
+            ],
+            "area": 247.691,
+            "iscrowd": 0
+          },
+          {
+            "id": 253435,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              319.71,
+              142.24,
+              16.82,
+              16.67
+            ],
+            "area": 114.561,
+            "iscrowd": 0
+          },
+          {
+            "id": 257479,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              355.69,
+              147.05,
+              6.42,
+              6.71
+            ],
+            "area": 23.246,
+            "iscrowd": 0
+          },
+          {
+            "id": 261871,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              380.68,
+              144.24,
+              3.53,
+              4.59
+            ],
+            "area": 10.001,
+            "iscrowd": 0
+          },
+          {
+            "id": 262592,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              310.16,
+              161.75,
+              8.68,
+              18.59
+            ],
+            "area": 115.337,
+            "iscrowd": 0
+          },
+          {
+            "id": 262928,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              365.2,
+              143.17,
+              4.38,
+              5.86
+            ],
+            "area": 19.196,
+            "iscrowd": 0
+          },
+          {
+            "id": 1744921,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              559.97,
+              132.88,
+              5.34,
+              5.73
+            ],
+            "area": 16.927,
+            "iscrowd": 0
+          },
+          {
+            "id": 2018910,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              599.67,
+              137.78,
+              5.86,
+              6.41
+            ],
+            "area": 24.22,
+            "iscrowd": 0
+          },
+          {
+            "id": 2027615,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              530.91,
+              136.7,
+              14.09,
+              3.85
+            ],
+            "area": 23.619,
+            "iscrowd": 0
+          },
+          {
+            "id": 2031610,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              565.27,
+              135.55,
+              6.94,
+              5.5
+            ],
+            "area": 21.201,
+            "iscrowd": 0
+          },
+          {
+            "id": 2206732,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              133.12,
+              171.37,
+              5.01,
+              5.5
+            ],
+            "area": 17.198,
+            "iscrowd": 0
+          },
+          {
+            "id": 175417,
+            "category_id": 9,
+            "category": "boat",
+            "supercategory": "vehicle",
+            "bbox": [
+              293.41,
+              135.67,
+              65.66,
+              30.14
+            ],
+            "area": 918.237,
+            "iscrowd": 0
+          },
+          {
+            "id": 1819685,
+            "category_id": 21,
+            "category": "cow",
+            "supercategory": "animal",
+            "bbox": [
+              13.13,
+              270.58,
+              74.66,
+              57.16
+            ],
+            "area": 2222.73,
+            "iscrowd": 0
+          },
+          {
+            "id": 1819779,
+            "category_id": 21,
+            "category": "cow",
+            "supercategory": "animal",
+            "bbox": [
+              134.77,
+              283.01,
+              93.99,
+              69.07
+            ],
+            "area": 2915.547,
+            "iscrowd": 0
+          },
+          {
+            "id": 1820059,
+            "category_id": 21,
+            "category": "cow",
+            "supercategory": "animal",
+            "bbox": [
+              452.36,
+              258.77,
+              83.53,
+              71.44
+            ],
+            "area": 2969.219,
+            "iscrowd": 0
+          },
+          {
+            "id": 1820552,
+            "category_id": 21,
+            "category": "cow",
+            "supercategory": "animal",
+            "bbox": [
+              552.04,
+              256.73,
+              67.53,
+              61.1
+            ],
+            "area": 2460.42,
+            "iscrowd": 0
+          }
+        ],
+        "captions": [
+          {
+            "id": 226340,
+            "text": "A herd of cattle walking across a beach next to the ocean."
+          },
+          {
+            "id": 243362,
+            "text": "A group of cows walking down a beach."
+          },
+          {
+            "id": 245207,
+            "text": "Four cows walking down a sandy beach near the water."
+          },
+          {
+            "id": 248975,
+            "text": "COWS WALKING ALONG THE BEACH, AND PEOPLE OUT IN THE WATER"
+          },
+          {
+            "id": 252080,
+            "text": "A group of cows walking on a beach and people and a boat in the water."
+          }
+        ]
+      },
+      "selection_reasons": [
+        "val2017_split",
+        "object_categories",
+        "captions",
+        "cc_by_license"
+      ]
+    },
+    {
+      "id": "coco_val_0015",
+      "coco_image_id": 397133,
+      "split": "val2017",
+      "file_name": "000000397133.jpg",
+      "relative_path": "photos/coco_2017/val2017/000000397133.jpg",
+      "download": {
+        "url": "http://images.cocodataset.org/val2017/000000397133.jpg",
+        "sha256": "09e1d25c75f7879bdaa69c327fece5cabacd53939c8c2ef9e87f1c97a2e478c4",
+        "byte_size": 200576
+      },
+      "source": {
+        "dataset": "coco_2017",
+        "source_url": "http://images.cocodataset.org/val2017/000000397133.jpg",
+        "landing_url": "https://www.flickr.com/photo.gne?id=6255196340",
+        "coco_url": "http://images.cocodataset.org/val2017/000000397133.jpg",
+        "flickr_url": "http://farm7.staticflickr.com/6116/6255196340_da26cf2c9e_z.jpg",
+        "license_id": 4,
+        "license_name": "Attribution License",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "COCO Consortium; original Flickr contributor for photo 6255196340",
+        "citation_key": "lin2014microsoftcoco"
+      },
+      "coco": {
+        "width": 640,
+        "height": 427,
+        "date_captured": "2013-11-14 17:02:52",
+        "annotations": [
+          {
+            "id": 200887,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              388.66,
+              69.92,
+              109.41,
+              277.62
+            ],
+            "area": 17376.919,
+            "iscrowd": 0
+          },
+          {
+            "id": 1218137,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              0.0,
+              262.81,
+              62.16,
+              36.77
+            ],
+            "area": 1037.782,
+            "iscrowd": 0
+          },
+          {
+            "id": 82445,
+            "category_id": 44,
+            "category": "bottle",
+            "supercategory": "kitchen",
+            "bbox": [
+              217.62,
+              240.54,
+              38.99,
+              57.75
+            ],
+            "area": 1481.381,
+            "iscrowd": 0
+          },
+          {
+            "id": 1878837,
+            "category_id": 47,
+            "category": "cup",
+            "supercategory": "kitchen",
+            "bbox": [
+              119.4,
+              272.51,
+              24.82,
+              34.25
+            ],
+            "area": 415.374,
+            "iscrowd": 0
+          },
+          {
+            "id": 1883614,
+            "category_id": 47,
+            "category": "cup",
+            "supercategory": "kitchen",
+            "bbox": [
+              141.47,
+              267.91,
+              32.19,
+              35.86
+            ],
+            "area": 943.198,
+            "iscrowd": 0
+          },
+          {
+            "id": 693231,
+            "category_id": 49,
+            "category": "knife",
+            "supercategory": "kitchen",
+            "bbox": [
+              135.57,
+              249.43,
+              22.32,
+              28.79
+            ],
+            "area": 123.193,
+            "iscrowd": 0
+          },
+          {
+            "id": 2105658,
+            "category_id": 50,
+            "category": "spoon",
+            "supercategory": "kitchen",
+            "bbox": [
+              166.03,
+              256.36,
+              8.82,
+              18.58
+            ],
+            "area": 99.217,
+            "iscrowd": 0
+          },
+          {
+            "id": 713388,
+            "category_id": 51,
+            "category": "bowl",
+            "supercategory": "kitchen",
+            "bbox": [
+              31.28,
+              344.0,
+              68.12,
+              40.83
+            ],
+            "area": 2136.466,
+            "iscrowd": 0
+          },
+          {
+            "id": 716434,
+            "category_id": 51,
+            "category": "bowl",
+            "supercategory": "kitchen",
+            "bbox": [
+              59.63,
+              287.36,
+              76.07,
+              41.3
+            ],
+            "area": 2016.151,
+            "iscrowd": 0
+          },
+          {
+            "id": 1902250,
+            "category_id": 51,
+            "category": "bowl",
+            "supercategory": "kitchen",
+            "bbox": [
+              155.97,
+              168.95,
+              26.03,
+              17.13
+            ],
+            "area": 351.964,
+            "iscrowd": 0
+          },
+          {
+            "id": 1902971,
+            "category_id": 51,
+            "category": "bowl",
+            "supercategory": "kitchen",
+            "bbox": [
+              157.2,
+              114.15,
+              17.86,
+              15.82
+            ],
+            "area": 217.575,
+            "iscrowd": 0
+          },
+          {
+            "id": 1914453,
+            "category_id": 56,
+            "category": "broccoli",
+            "supercategory": "food",
+            "bbox": [
+              98.75,
+              304.78,
+              10.78,
+              5.57
+            ],
+            "area": 31.567,
+            "iscrowd": 0
+          },
+          {
+            "id": 2114911,
+            "category_id": 56,
+            "category": "broccoli",
+            "supercategory": "food",
+            "bbox": [
+              86.41,
+              293.97,
+              23.96,
+              11.18
+            ],
+            "area": 136.745,
+            "iscrowd": 0
+          },
+          {
+            "id": 2114949,
+            "category_id": 56,
+            "category": "broccoli",
+            "supercategory": "food",
+            "bbox": [
+              70.14,
+              296.16,
+              9.28,
+              4.58
+            ],
+            "area": 23.099,
+            "iscrowd": 0
+          },
+          {
+            "id": 2188144,
+            "category_id": 57,
+            "category": "carrot",
+            "supercategory": "food",
+            "bbox": [
+              96.69,
+              297.09,
+              7.84,
+              4.86
+            ],
+            "area": 25.567,
+            "iscrowd": 0
+          },
+          {
+            "id": 119568,
+            "category_id": 67,
+            "category": "dining table",
+            "supercategory": "furniture",
+            "bbox": [
+              1.0,
+              240.24,
+              346.63,
+              186.76
+            ],
+            "area": 54085.622,
+            "iscrowd": 0
+          },
+          {
+            "id": 1125079,
+            "category_id": 79,
+            "category": "oven",
+            "supercategory": "appliance",
+            "bbox": [
+              1.36,
+              164.33,
+              192.56,
+              98.37
+            ],
+            "area": 10058.87,
+            "iscrowd": 0
+          },
+          {
+            "id": 2139366,
+            "category_id": 79,
+            "category": "oven",
+            "supercategory": "appliance",
+            "bbox": [
+              0.0,
+              210.9,
+              191.36,
+              98.98
+            ],
+            "area": 7249.863,
+            "iscrowd": 0
+          },
+          {
+            "id": 2196309,
+            "category_id": 81,
+            "category": "sink",
+            "supercategory": "appliance",
+            "bbox": [
+              497.25,
+              203.4,
+              122.01,
+              28.61
+            ],
+            "area": 2287.97,
+            "iscrowd": 0
+          }
+        ],
+        "captions": [
+          {
+            "id": 370509,
+            "text": "A man is in a kitchen making pizzas."
+          },
+          {
+            "id": 370584,
+            "text": "Man in apron standing on front of oven with pans and bakeware"
+          },
+          {
+            "id": 372252,
+            "text": "A baker is working in the kitchen rolling dough."
+          },
+          {
+            "id": 372765,
+            "text": "A person standing by a stove in a kitchen."
+          },
+          {
+            "id": 375891,
+            "text": "A table with pies being made and a person standing near a wall with pots and pans hanging on the wall."
+          }
+        ]
+      },
+      "selection_reasons": [
+        "val2017_split",
+        "object_categories",
+        "captions",
+        "cc_by_license"
+      ]
+    },
+    {
+      "id": "coco_val_0016",
+      "coco_image_id": 363666,
+      "split": "val2017",
+      "file_name": "000000363666.jpg",
+      "relative_path": "photos/coco_2017/val2017/000000363666.jpg",
+      "download": {
+        "url": "http://images.cocodataset.org/val2017/000000363666.jpg",
+        "sha256": "a9fddd22efc52bc382cfb88adc507134ce80d1ba09bff7d24debbaa1b26e6d78",
+        "byte_size": 229262
+      },
+      "source": {
+        "dataset": "coco_2017",
+        "source_url": "http://images.cocodataset.org/val2017/000000363666.jpg",
+        "landing_url": "https://www.flickr.com/photo.gne?id=9178936197",
+        "coco_url": "http://images.cocodataset.org/val2017/000000363666.jpg",
+        "flickr_url": "http://farm3.staticflickr.com/2854/9178936197_56a8862bd5_z.jpg",
+        "license_id": 4,
+        "license_name": "Attribution License",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "COCO Consortium; original Flickr contributor for photo 9178936197",
+        "citation_key": "lin2014microsoftcoco"
+      },
+      "coco": {
+        "width": 640,
+        "height": 419,
+        "date_captured": "2013-11-24 23:00:45",
+        "annotations": [
+          {
+            "id": 441360,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              420.87,
+              65.71,
+              217.47,
+              344.94
+            ],
+            "area": 48401.149,
+            "iscrowd": 0
+          },
+          {
+            "id": 496586,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              267.4,
+              5.07,
+              160.02,
+              176.52
+            ],
+            "area": 14750.017,
+            "iscrowd": 0
+          },
+          {
+            "id": 543109,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              16.95,
+              39.55,
+              202.44,
+              374.74
+            ],
+            "area": 24618.072,
+            "iscrowd": 0
+          },
+          {
+            "id": 547076,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              156.54,
+              0.0,
+              117.17,
+              147.26
+            ],
+            "area": 10604.582,
+            "iscrowd": 0
+          },
+          {
+            "id": 1215532,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              0.94,
+              12.24,
+              57.44,
+              115.81
+            ],
+            "area": 5364.713,
+            "iscrowd": 0
+          },
+          {
+            "id": 1223144,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              112.64,
+              0.0,
+              99.39,
+              54.6
+            ],
+            "area": 3555.958,
+            "iscrowd": 0
+          },
+          {
+            "id": 684464,
+            "category_id": 47,
+            "category": "cup",
+            "supercategory": "kitchen",
+            "bbox": [
+              414.42,
+              174.81,
+              30.83,
+              32.87
+            ],
+            "area": 737.079,
+            "iscrowd": 0
+          },
+          {
+            "id": 684826,
+            "category_id": 47,
+            "category": "cup",
+            "supercategory": "kitchen",
+            "bbox": [
+              194.66,
+              220.71,
+              35.34,
+              32.91
+            ],
+            "area": 958.1,
+            "iscrowd": 0
+          },
+          {
+            "id": 685119,
+            "category_id": 47,
+            "category": "cup",
+            "supercategory": "kitchen",
+            "bbox": [
+              265.52,
+              171.41,
+              28.0,
+              32.49
+            ],
+            "area": 636.787,
+            "iscrowd": 0
+          },
+          {
+            "id": 1884588,
+            "category_id": 47,
+            "category": "cup",
+            "supercategory": "kitchen",
+            "bbox": [
+              311.3,
+              313.32,
+              56.42,
+              50.5
+            ],
+            "area": 1914.915,
+            "iscrowd": 0
+          },
+          {
+            "id": 1885906,
+            "category_id": 47,
+            "category": "cup",
+            "supercategory": "kitchen",
+            "bbox": [
+              125.86,
+              78.59,
+              10.42,
+              18.95
+            ],
+            "area": 130.056,
+            "iscrowd": 0
+          },
+          {
+            "id": 1886037,
+            "category_id": 47,
+            "category": "cup",
+            "supercategory": "kitchen",
+            "bbox": [
+              144.31,
+              57.27,
+              14.69,
+              14.22
+            ],
+            "area": 153.131,
+            "iscrowd": 0
+          },
+          {
+            "id": 1886547,
+            "category_id": 47,
+            "category": "cup",
+            "supercategory": "kitchen",
+            "bbox": [
+              119.59,
+              52.64,
+              10.74,
+              17.82
+            ],
+            "area": 113.58,
+            "iscrowd": 0
+          },
+          {
+            "id": 689963,
+            "category_id": 48,
+            "category": "fork",
+            "supercategory": "kitchen",
+            "bbox": [
+              417.47,
+              230.37,
+              17.06,
+              26.23
+            ],
+            "area": 157.828,
+            "iscrowd": 0
+          },
+          {
+            "id": 692321,
+            "category_id": 48,
+            "category": "fork",
+            "supercategory": "kitchen",
+            "bbox": [
+              366.62,
+              181.31,
+              15.07,
+              27.27
+            ],
+            "area": 140.304,
+            "iscrowd": 0
+          },
+          {
+            "id": 1522434,
+            "category_id": 49,
+            "category": "knife",
+            "supercategory": "kitchen",
+            "bbox": [
+              388.36,
+              219.71,
+              47.2,
+              9.06
+            ],
+            "area": 311.187,
+            "iscrowd": 0
+          },
+          {
+            "id": 2104474,
+            "category_id": 49,
+            "category": "knife",
+            "supercategory": "kitchen",
+            "bbox": [
+              223.27,
+              244.46,
+              12.38,
+              9.12
+            ],
+            "area": 38.812,
+            "iscrowd": 0
+          },
+          {
+            "id": 312896,
+            "category_id": 54,
+            "category": "sandwich",
+            "supercategory": "food",
+            "bbox": [
+              258.47,
+              217.68,
+              38.32,
+              21.07
+            ],
+            "area": 596.614,
+            "iscrowd": 0
+          },
+          {
+            "id": 313407,
+            "category_id": 54,
+            "category": "sandwich",
+            "supercategory": "food",
+            "bbox": [
+              188.67,
+              155.0,
+              29.65,
+              27.35
+            ],
+            "area": 338.068,
+            "iscrowd": 0
+          },
+          {
+            "id": 313720,
+            "category_id": 54,
+            "category": "sandwich",
+            "supercategory": "food",
+            "bbox": [
+              86.07,
+              268.29,
+              42.63,
+              38.17
+            ],
+            "area": 1310.182,
+            "iscrowd": 0
+          },
+          {
+            "id": 1910692,
+            "category_id": 54,
+            "category": "sandwich",
+            "supercategory": "food",
+            "bbox": [
+              211.7,
+              166.83,
+              27.4,
+              19.98
+            ],
+            "area": 313.609,
+            "iscrowd": 0
+          },
+          {
+            "id": 2218435,
+            "category_id": 54,
+            "category": "sandwich",
+            "supercategory": "food",
+            "bbox": [
+              300.27,
+              214.93,
+              18.22,
+              23.26
+            ],
+            "area": 204.218,
+            "iscrowd": 0
+          },
+          {
+            "id": 2219240,
+            "category_id": 54,
+            "category": "sandwich",
+            "supercategory": "food",
+            "bbox": [
+              210.6,
+              266.58,
+              28.59,
+              35.63
+            ],
+            "area": 494.728,
+            "iscrowd": 0
+          },
+          {
+            "id": 2219539,
+            "category_id": 54,
+            "category": "sandwich",
+            "supercategory": "food",
+            "bbox": [
+              283.81,
+              199.87,
+              26.19,
+              30.64
+            ],
+            "area": 402.006,
+            "iscrowd": 0
+          },
+          {
+            "id": 2219639,
+            "category_id": 54,
+            "category": "sandwich",
+            "supercategory": "food",
+            "bbox": [
+              187.85,
+              287.48,
+              25.92,
+              22.23
+            ],
+            "area": 412.485,
+            "iscrowd": 0
+          },
+          {
+            "id": 2219744,
+            "category_id": 54,
+            "category": "sandwich",
+            "supercategory": "food",
+            "bbox": [
+              173.99,
+              279.62,
+              31.19,
+              28.91
+            ],
+            "area": 399.578,
+            "iscrowd": 0
+          },
+          {
+            "id": 1079702,
+            "category_id": 60,
+            "category": "donut",
+            "supercategory": "food",
+            "bbox": [
+              406.55,
+              294.87,
+              27.04,
+              22.44
+            ],
+            "area": 483.421,
+            "iscrowd": 0
+          },
+          {
+            "id": 1573793,
+            "category_id": 60,
+            "category": "donut",
+            "supercategory": "food",
+            "bbox": [
+              110.11,
+              252.12,
+              20.83,
+              17.67
+            ],
+            "area": 260.642,
+            "iscrowd": 0
+          },
+          {
+            "id": 1924457,
+            "category_id": 60,
+            "category": "donut",
+            "supercategory": "food",
+            "bbox": [
+              123.43,
+              262.56,
+              23.12,
+              18.44
+            ],
+            "area": 302.738,
+            "iscrowd": 0
+          },
+          {
+            "id": 1924886,
+            "category_id": 60,
+            "category": "donut",
+            "supercategory": "food",
+            "bbox": [
+              405.87,
+              313.65,
+              29.06,
+              23.44
+            ],
+            "area": 518.671,
+            "iscrowd": 0
+          },
+          {
+            "id": 1925633,
+            "category_id": 60,
+            "category": "donut",
+            "supercategory": "food",
+            "bbox": [
+              86.86,
+              268.72,
+              40.63,
+              25.62
+            ],
+            "area": 811.589,
+            "iscrowd": 0
+          },
+          {
+            "id": 1926633,
+            "category_id": 60,
+            "category": "donut",
+            "supercategory": "food",
+            "bbox": [
+              375.17,
+              287.68,
+              35.26,
+              37.53
+            ],
+            "area": 700.508,
+            "iscrowd": 0
+          },
+          {
+            "id": 389328,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              433.56,
+              255.58,
+              206.44,
+              163.42
+            ],
+            "area": 3754.921,
+            "iscrowd": 0
+          },
+          {
+            "id": 1583752,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              107.34,
+              357.8,
+              243.87,
+              56.49
+            ],
+            "area": 6776.685,
+            "iscrowd": 0
+          },
+          {
+            "id": 1930724,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              195.41,
+              32.57,
+              126.44,
+              131.58
+            ],
+            "area": 3859.996,
+            "iscrowd": 0
+          },
+          {
+            "id": 1934558,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              0.0,
+              124.1,
+              100.03,
+              294.9
+            ],
+            "area": 7368.05,
+            "iscrowd": 0
+          },
+          {
+            "id": 1936287,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              391.3,
+              66.87,
+              68.33,
+              111.69
+            ],
+            "area": 3259.0,
+            "iscrowd": 0
+          },
+          {
+            "id": 1616729,
+            "category_id": 67,
+            "category": "dining table",
+            "supercategory": "furniture",
+            "bbox": [
+              38.6,
+              149.71,
+              429.36,
+              269.29
+            ],
+            "area": 72966.465,
+            "iscrowd": 0
+          },
+          {
+            "id": 1619086,
+            "category_id": 67,
+            "category": "dining table",
+            "supercategory": "furniture",
+            "bbox": [
+              103.57,
+              25.42,
+              97.93,
+              84.74
+            ],
+            "area": 4160.79,
+            "iscrowd": 0
+          },
+          {
+            "id": 1622561,
+            "category_id": 67,
+            "category": "dining table",
+            "supercategory": "furniture",
+            "bbox": [
+              43.93,
+              4.19,
+              108.75,
+              34.75
+            ],
+            "area": 2328.639,
+            "iscrowd": 0
+          }
+        ],
+        "captions": [
+          {
+            "id": 663938,
+            "text": "a couple of people sitting around a table "
+          },
+          {
+            "id": 664295,
+            "text": "Three men sitting at a table eating breakfast. "
+          },
+          {
+            "id": 665330,
+            "text": "A few men eating an assortment of foods at a table."
+          },
+          {
+            "id": 665462,
+            "text": "Young men having a meal at a table."
+          },
+          {
+            "id": 673805,
+            "text": "Three young men at a table eating breakfast at a restaurant."
+          }
+        ]
+      },
+      "selection_reasons": [
+        "val2017_split",
+        "object_categories",
+        "captions",
+        "cc_by_license"
+      ]
+    },
+    {
+      "id": "coco_val_0017",
+      "coco_image_id": 534041,
+      "split": "val2017",
+      "file_name": "000000534041.jpg",
+      "relative_path": "photos/coco_2017/val2017/000000534041.jpg",
+      "download": {
+        "url": "http://images.cocodataset.org/val2017/000000534041.jpg",
+        "sha256": "226e705f51910ad527f9dc73a4c11ed2b5601aae82ea7f523da689ca243cdddc",
+        "byte_size": 117049
+      },
+      "source": {
+        "dataset": "coco_2017",
+        "source_url": "http://images.cocodataset.org/val2017/000000534041.jpg",
+        "landing_url": "https://www.flickr.com/photo.gne?id=526831619",
+        "coco_url": "http://images.cocodataset.org/val2017/000000534041.jpg",
+        "flickr_url": "http://farm1.staticflickr.com/212/526831619_fb699cd049_z.jpg",
+        "license_id": 4,
+        "license_name": "Attribution License",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "COCO Consortium; original Flickr contributor for photo 526831619",
+        "citation_key": "lin2014microsoftcoco"
+      },
+      "coco": {
+        "width": 500,
+        "height": 375,
+        "date_captured": "2013-11-20 13:21:56",
+        "annotations": [
+          {
+            "id": 446821,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              194.66,
+              38.51,
+              202.25,
+              330.33
+            ],
+            "area": 30861.56,
+            "iscrowd": 0
+          },
+          {
+            "id": 471999,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              223.31,
+              2.53,
+              276.69,
+              367.41
+            ],
+            "area": 39287.469,
+            "iscrowd": 0
+          },
+          {
+            "id": 1204981,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              378.37,
+              0.0,
+              94.38,
+              152.53
+            ],
+            "area": 5033.448,
+            "iscrowd": 0
+          },
+          {
+            "id": 1225740,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              345.87,
+              0.72,
+              32.6,
+              81.32
+            ],
+            "area": 1208.433,
+            "iscrowd": 0
+          },
+          {
+            "id": 1390785,
+            "category_id": 15,
+            "category": "bench",
+            "supercategory": "outdoor",
+            "bbox": [
+              365.27,
+              95.67,
+              134.73,
+              96.86
+            ],
+            "area": 7879.822,
+            "iscrowd": 0
+          },
+          {
+            "id": 2061924,
+            "category_id": 15,
+            "category": "bench",
+            "supercategory": "outdoor",
+            "bbox": [
+              48.27,
+              18.4,
+              54.83,
+              41.47
+            ],
+            "area": 1368.925,
+            "iscrowd": 0
+          },
+          {
+            "id": 2072710,
+            "category_id": 27,
+            "category": "backpack",
+            "supercategory": "accessory",
+            "bbox": [
+              395.62,
+              23.23,
+              41.08,
+              51.5
+            ],
+            "area": 1153.317,
+            "iscrowd": 0
+          },
+          {
+            "id": 1174289,
+            "category_id": 31,
+            "category": "handbag",
+            "supercategory": "accessory",
+            "bbox": [
+              71.43,
+              60.35,
+              154.43,
+              78.13
+            ],
+            "area": 5958.099,
+            "iscrowd": 0
+          },
+          {
+            "id": 1872914,
+            "category_id": 44,
+            "category": "bottle",
+            "supercategory": "kitchen",
+            "bbox": [
+              135.39,
+              167.53,
+              71.1,
+              150.98
+            ],
+            "area": 7601.985,
+            "iscrowd": 0
+          },
+          {
+            "id": 1067587,
+            "category_id": 58,
+            "category": "hot dog",
+            "supercategory": "food",
+            "bbox": [
+              256.61,
+              206.2,
+              43.9,
+              24.07
+            ],
+            "area": 553.662,
+            "iscrowd": 0
+          },
+          {
+            "id": 1936334,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              52.73,
+              1.46,
+              43.95,
+              56.65
+            ],
+            "area": 2015.899,
+            "iscrowd": 0
+          },
+          {
+            "id": 1945300,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              0.37,
+              0.37,
+              48.99,
+              55.95
+            ],
+            "area": 1181.795,
+            "iscrowd": 0
+          },
+          {
+            "id": 1621026,
+            "category_id": 67,
+            "category": "dining table",
+            "supercategory": "furniture",
+            "bbox": [
+              0.0,
+              257.87,
+              283.15,
+              116.29
+            ],
+            "area": 18114.265,
+            "iscrowd": 0
+          },
+          {
+            "id": 2133186,
+            "category_id": 67,
+            "category": "dining table",
+            "supercategory": "furniture",
+            "bbox": [
+              400.98,
+              49.95,
+              35.42,
+              19.36
+            ],
+            "area": 497.475,
+            "iscrowd": 0
+          },
+          {
+            "id": 2133429,
+            "category_id": 67,
+            "category": "dining table",
+            "supercategory": "furniture",
+            "bbox": [
+              228.46,
+              14.94,
+              60.29,
+              13.93
+            ],
+            "area": 506.944,
+            "iscrowd": 0
+          }
+        ],
+        "captions": [
+          {
+            "id": 656955,
+            "text": "a woman is feeding food to this small child"
+          },
+          {
+            "id": 657672,
+            "text": "A woman feeds a toddler a hot dog while he holds a purple bottle."
+          },
+          {
+            "id": 660852,
+            "text": "A person feeding a little boy a hot dog as he sits at an iron table."
+          },
+          {
+            "id": 665013,
+            "text": "A woman feeding a little boy french fries at a restaurant. "
+          },
+          {
+            "id": 665817,
+            "text": "Mom has to help him eat his hot dog and bun."
+          }
+        ]
+      },
+      "selection_reasons": [
+        "val2017_split",
+        "object_categories",
+        "captions",
+        "cc_by_license"
+      ]
+    },
+    {
+      "id": "coco_val_0018",
+      "coco_image_id": 20553,
+      "split": "val2017",
+      "file_name": "000000020553.jpg",
+      "relative_path": "photos/coco_2017/val2017/000000020553.jpg",
+      "download": {
+        "url": "http://images.cocodataset.org/val2017/000000020553.jpg",
+        "sha256": "739fee1c09f6d7c1670d2f558f70d2aea2ea6863a964c5a9582ca3bb70a55cb5",
+        "byte_size": 140118
+      },
+      "source": {
+        "dataset": "coco_2017",
+        "source_url": "http://images.cocodataset.org/val2017/000000020553.jpg",
+        "landing_url": "https://www.flickr.com/photo.gne?id=2926009969",
+        "coco_url": "http://images.cocodataset.org/val2017/000000020553.jpg",
+        "flickr_url": "http://farm4.staticflickr.com/3288/2926009969_406b0b7654_z.jpg",
+        "license_id": 4,
+        "license_name": "Attribution License",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "COCO Consortium; original Flickr contributor for photo 2926009969",
+        "citation_key": "lin2014microsoftcoco"
+      },
+      "coco": {
+        "width": 500,
+        "height": 375,
+        "date_captured": "2013-11-24 02:42:53",
+        "annotations": [
+          {
+            "id": 1829847,
+            "category_id": 28,
+            "category": "umbrella",
+            "supercategory": "accessory",
+            "bbox": [
+              85.64,
+              142.45,
+              92.59,
+              112.59
+            ],
+            "area": 4560.097,
+            "iscrowd": 0
+          },
+          {
+            "id": 86042,
+            "category_id": 44,
+            "category": "bottle",
+            "supercategory": "kitchen",
+            "bbox": [
+              364.89,
+              132.03,
+              17.59,
+              35.9
+            ],
+            "area": 356.564,
+            "iscrowd": 0
+          },
+          {
+            "id": 91284,
+            "category_id": 44,
+            "category": "bottle",
+            "supercategory": "kitchen",
+            "bbox": [
+              391.28,
+              133.41,
+              16.68,
+              58.13
+            ],
+            "area": 681.696,
+            "iscrowd": 0
+          },
+          {
+            "id": 92158,
+            "category_id": 44,
+            "category": "bottle",
+            "supercategory": "kitchen",
+            "bbox": [
+              406.57,
+              132.32,
+              11.76,
+              53.88
+            ],
+            "area": 465.438,
+            "iscrowd": 0
+          },
+          {
+            "id": 2098882,
+            "category_id": 47,
+            "category": "cup",
+            "supercategory": "kitchen",
+            "bbox": [
+              362.21,
+              166.89,
+              21.19,
+              25.29
+            ],
+            "area": 430.828,
+            "iscrowd": 0
+          },
+          {
+            "id": 1932983,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              123.44,
+              192.65,
+              117.9,
+              103.38
+            ],
+            "area": 5852.169,
+            "iscrowd": 0
+          },
+          {
+            "id": 2226212,
+            "category_id": 67,
+            "category": "dining table",
+            "supercategory": "furniture",
+            "bbox": [
+              321.36,
+              163.05,
+              106.37,
+              40.73
+            ],
+            "area": 1925.371,
+            "iscrowd": 0
+          },
+          {
+            "id": 1992825,
+            "category_id": 86,
+            "category": "vase",
+            "supercategory": "indoor",
+            "bbox": [
+              405.06,
+              132.9,
+              12.31,
+              53.29
+            ],
+            "area": 427.187,
+            "iscrowd": 0
+          },
+          {
+            "id": 1673353,
+            "category_id": 88,
+            "category": "teddy bear",
+            "supercategory": "indoor",
+            "bbox": [
+              170.96,
+              79.86,
+              114.3,
+              88.52
+            ],
+            "area": 5107.219,
+            "iscrowd": 0
+          },
+          {
+            "id": 1673388,
+            "category_id": 88,
+            "category": "teddy bear",
+            "supercategory": "indoor",
+            "bbox": [
+              240.04,
+              179.39,
+              31.23,
+              53.79
+            ],
+            "area": 1067.089,
+            "iscrowd": 0
+          },
+          {
+            "id": 1996049,
+            "category_id": 88,
+            "category": "teddy bear",
+            "supercategory": "indoor",
+            "bbox": [
+              273.15,
+              115.78,
+              29.65,
+              45.87
+            ],
+            "area": 834.248,
+            "iscrowd": 0
+          }
+        ],
+        "captions": [
+          {
+            "id": 530116,
+            "text": "A teddy bear laying on top of a bed next to a table with beers.\n\n"
+          },
+          {
+            "id": 532717,
+            "text": "A chair with a lot of stuffed animals on it sitting beside a small table."
+          },
+          {
+            "id": 537163,
+            "text": "Large stuffed animal posed outdoors as if sitting in a chair with beverages on a table."
+          },
+          {
+            "id": 543547,
+            "text": "The old stuff animal is on an old couch next to bottles."
+          },
+          {
+            "id": 544414,
+            "text": "a chair with some kind of stuffed animal on it"
+          }
+        ]
+      },
+      "selection_reasons": [
+        "val2017_split",
+        "object_categories",
+        "captions",
+        "cc_by_license"
+      ]
+    },
+    {
+      "id": "coco_val_0019",
+      "coco_image_id": 190753,
+      "split": "val2017",
+      "file_name": "000000190753.jpg",
+      "relative_path": "photos/coco_2017/val2017/000000190753.jpg",
+      "download": {
+        "url": "http://images.cocodataset.org/val2017/000000190753.jpg",
+        "sha256": "44e80dccef157b3c8db7096d10e78386c29d96bc901564a6fb9f43ed915c3b4e",
+        "byte_size": 239936
+      },
+      "source": {
+        "dataset": "coco_2017",
+        "source_url": "http://images.cocodataset.org/val2017/000000190753.jpg",
+        "landing_url": "https://www.flickr.com/photo.gne?id=7887530962",
+        "coco_url": "http://images.cocodataset.org/val2017/000000190753.jpg",
+        "flickr_url": "http://farm9.staticflickr.com/8459/7887530962_c31e9f1474_z.jpg",
+        "license_id": 4,
+        "license_name": "Attribution License",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "COCO Consortium; original Flickr contributor for photo 7887530962",
+        "citation_key": "lin2014microsoftcoco"
+      },
+      "coco": {
+        "width": 640,
+        "height": 478,
+        "date_captured": "2013-11-18 11:47:56",
+        "annotations": [
+          {
+            "id": 448217,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              167.02,
+              245.59,
+              53.35,
+              166.07
+            ],
+            "area": 4303.243,
+            "iscrowd": 0
+          },
+          {
+            "id": 450181,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              224.5,
+              255.47,
+              44.04,
+              55.86
+            ],
+            "area": 1441.414,
+            "iscrowd": 0
+          },
+          {
+            "id": 471643,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              243.13,
+              253.83,
+              90.66,
+              121.15
+            ],
+            "area": 5449.237,
+            "iscrowd": 0
+          },
+          {
+            "id": 506849,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              345.88,
+              250.28,
+              36.52,
+              61.23
+            ],
+            "area": 1444.5,
+            "iscrowd": 0
+          },
+          {
+            "id": 510324,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              354.46,
+              226.54,
+              33.97,
+              42.61
+            ],
+            "area": 623.773,
+            "iscrowd": 0
+          },
+          {
+            "id": 516779,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              510.28,
+              219.64,
+              19.31,
+              27.28
+            ],
+            "area": 313.385,
+            "iscrowd": 0
+          },
+          {
+            "id": 543043,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              590.45,
+              217.84,
+              16.39,
+              19.22
+            ],
+            "area": 116.749,
+            "iscrowd": 0
+          },
+          {
+            "id": 1334067,
+            "category_id": 2,
+            "category": "bicycle",
+            "supercategory": "vehicle",
+            "bbox": [
+              438.94,
+              257.01,
+              34.14,
+              43.8
+            ],
+            "area": 1073.257,
+            "iscrowd": 0
+          },
+          {
+            "id": 577229,
+            "category_id": 15,
+            "category": "bench",
+            "supercategory": "outdoor",
+            "bbox": [
+              59.65,
+              262.27,
+              78.85,
+              46.14
+            ],
+            "area": 2266.576,
+            "iscrowd": 0
+          },
+          {
+            "id": 1394090,
+            "category_id": 15,
+            "category": "bench",
+            "supercategory": "outdoor",
+            "bbox": [
+              233.37,
+              279.1,
+              206.78,
+              155.39
+            ],
+            "area": 10686.815,
+            "iscrowd": 0
+          },
+          {
+            "id": 1397436,
+            "category_id": 15,
+            "category": "bench",
+            "supercategory": "outdoor",
+            "bbox": [
+              434.28,
+              255.73,
+              92.68,
+              88.1
+            ],
+            "area": 3917.087,
+            "iscrowd": 0
+          },
+          {
+            "id": 1397693,
+            "category_id": 15,
+            "category": "bench",
+            "supercategory": "outdoor",
+            "bbox": [
+              314.21,
+              245.22,
+              40.41,
+              27.45
+            ],
+            "area": 689.842,
+            "iscrowd": 0
+          },
+          {
+            "id": 1810846,
+            "category_id": 15,
+            "category": "bench",
+            "supercategory": "outdoor",
+            "bbox": [
+              505.58,
+              230.94,
+              28.0,
+              16.36
+            ],
+            "area": 210.644,
+            "iscrowd": 0
+          },
+          {
+            "id": 1811103,
+            "category_id": 15,
+            "category": "bench",
+            "supercategory": "outdoor",
+            "bbox": [
+              584.16,
+              225.55,
+              15.77,
+              12.08
+            ],
+            "area": 106.63,
+            "iscrowd": 0
+          },
+          {
+            "id": 1813399,
+            "category_id": 15,
+            "category": "bench",
+            "supercategory": "outdoor",
+            "bbox": [
+              627.36,
+              222.42,
+              10.34,
+              8.2
+            ],
+            "area": 60.989,
+            "iscrowd": 0
+          },
+          {
+            "id": 2063463,
+            "category_id": 15,
+            "category": "bench",
+            "supercategory": "outdoor",
+            "bbox": [
+              126.03,
+              260.53,
+              65.67,
+              44.89
+            ],
+            "area": 1160.869,
+            "iscrowd": 0
+          },
+          {
+            "id": 1423019,
+            "category_id": 27,
+            "category": "backpack",
+            "supercategory": "accessory",
+            "bbox": [
+              350.33,
+              284.81,
+              31.59,
+              19.6
+            ],
+            "area": 300.472,
+            "iscrowd": 0
+          },
+          {
+            "id": 1185758,
+            "category_id": 33,
+            "category": "suitcase",
+            "supercategory": "accessory",
+            "bbox": [
+              382.4,
+              311.51,
+              75.19,
+              91.3
+            ],
+            "area": 5609.345,
+            "iscrowd": 0
+          },
+          {
+            "id": 1473820,
+            "category_id": 41,
+            "category": "skateboard",
+            "supercategory": "sports",
+            "bbox": [
+              612.74,
+              246.6,
+              12.78,
+              4.76
+            ],
+            "area": 43.798,
+            "iscrowd": 0
+          },
+          {
+            "id": 375194,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              156.51,
+              302.36,
+              16.09,
+              40.22
+            ],
+            "area": 398.704,
+            "iscrowd": 0
+          },
+          {
+            "id": 377808,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              217.4,
+              291.01,
+              13.62,
+              23.06
+            ],
+            "area": 143.023,
+            "iscrowd": 0
+          }
+        ],
+        "captions": [
+          {
+            "id": 22434,
+            "text": "There is a group of four men sitting on park benches."
+          },
+          {
+            "id": 24198,
+            "text": "Men playing games on a table in the park."
+          },
+          {
+            "id": 24312,
+            "text": "A park scene includes men playing chess at folding tables."
+          },
+          {
+            "id": 30120,
+            "text": "A group of people sitting in a park doing various things such as playing chess, waiting for something with luggage, or just relaxing."
+          },
+          {
+            "id": 30849,
+            "text": "4 men play a game on a park bench."
+          }
+        ]
+      },
+      "selection_reasons": [
+        "val2017_split",
+        "object_categories",
+        "captions",
+        "cc_by_license"
+      ]
+    },
+    {
+      "id": "coco_val_0020",
+      "coco_image_id": 303713,
+      "split": "val2017",
+      "file_name": "000000303713.jpg",
+      "relative_path": "photos/coco_2017/val2017/000000303713.jpg",
+      "download": {
+        "url": "http://images.cocodataset.org/val2017/000000303713.jpg",
+        "sha256": "dd1ed70486f92a68145f8e1cfaf45e2a3359e81e8953e6f9165da78f74ded2b7",
+        "byte_size": 151849
+      },
+      "source": {
+        "dataset": "coco_2017",
+        "source_url": "http://images.cocodataset.org/val2017/000000303713.jpg",
+        "landing_url": "https://www.flickr.com/photo.gne?id=2315297307",
+        "coco_url": "http://images.cocodataset.org/val2017/000000303713.jpg",
+        "flickr_url": "http://farm4.staticflickr.com/3148/2315297307_c1eb20fdb2_z.jpg",
+        "license_id": 4,
+        "license_name": "Attribution License",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "COCO Consortium; original Flickr contributor for photo 2315297307",
+        "citation_key": "lin2014microsoftcoco"
+      },
+      "coco": {
+        "width": 427,
+        "height": 640,
+        "date_captured": "2013-11-23 04:35:33",
+        "annotations": [
+          {
+            "id": 1228908,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              89.17,
+              326.47,
+              169.71,
+              306.34
+            ],
+            "area": 22470.522,
+            "iscrowd": 0
+          },
+          {
+            "id": 1265022,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              24.36,
+              423.4,
+              28.23,
+              31.11
+            ],
+            "area": 491.7,
+            "iscrowd": 0
+          },
+          {
+            "id": 1271503,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              274.27,
+              420.85,
+              75.44,
+              102.54
+            ],
+            "area": 1715.338,
+            "iscrowd": 0
+          },
+          {
+            "id": 1274382,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              340.51,
+              424.8,
+              49.57,
+              101.61
+            ],
+            "area": 1512.854,
+            "iscrowd": 0
+          },
+          {
+            "id": 1697898,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              283.64,
+              362.86,
+              23.14,
+              31.54
+            ],
+            "area": 381.606,
+            "iscrowd": 0
+          },
+          {
+            "id": 1703088,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              52.97,
+              428.43,
+              67.32,
+              112.75
+            ],
+            "area": 3747.764,
+            "iscrowd": 0
+          },
+          {
+            "id": 1704688,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              52.12,
+              320.49,
+              45.38,
+              49.9
+            ],
+            "area": 1111.309,
+            "iscrowd": 0
+          },
+          {
+            "id": 1704986,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              258.62,
+              282.42,
+              23.66,
+              30.77
+            ],
+            "area": 420.769,
+            "iscrowd": 0
+          },
+          {
+            "id": 1742675,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              318.94,
+              197.17,
+              32.28,
+              30.11
+            ],
+            "area": 408.744,
+            "iscrowd": 0
+          },
+          {
+            "id": 1747368,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              0.0,
+              419.98,
+              19.86,
+              35.92
+            ],
+            "area": 584.568,
+            "iscrowd": 0
+          },
+          {
+            "id": 2000699,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              291.53,
+              293.68,
+              44.24,
+              40.1
+            ],
+            "area": 592.941,
+            "iscrowd": 0
+          },
+          {
+            "id": 2001321,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              228.32,
+              375.66,
+              34.8,
+              44.66
+            ],
+            "area": 882.591,
+            "iscrowd": 0
+          },
+          {
+            "id": 2009129,
+            "category_id": 1,
+            "category": "person",
+            "supercategory": "person",
+            "bbox": [
+              128.46,
+              330.24,
+              27.56,
+              32.9
+            ],
+            "area": 486.356,
+            "iscrowd": 0
+          },
+          {
+            "id": 1823940,
+            "category_id": 27,
+            "category": "backpack",
+            "supercategory": "accessory",
+            "bbox": [
+              117.09,
+              499.06,
+              65.03,
+              42.73
+            ],
+            "area": 2104.763,
+            "iscrowd": 0
+          },
+          {
+            "id": 1824029,
+            "category_id": 27,
+            "category": "backpack",
+            "supercategory": "accessory",
+            "bbox": [
+              11.41,
+              506.52,
+              44.18,
+              32.59
+            ],
+            "area": 1264.575,
+            "iscrowd": 0
+          },
+          {
+            "id": 1432692,
+            "category_id": 31,
+            "category": "handbag",
+            "supercategory": "accessory",
+            "bbox": [
+              11.74,
+              504.63,
+              45.62,
+              34.26
+            ],
+            "area": 1299.451,
+            "iscrowd": 0
+          },
+          {
+            "id": 306535,
+            "category_id": 37,
+            "category": "sports ball",
+            "supercategory": "sports",
+            "bbox": [
+              231.3,
+              85.9,
+              10.09,
+              10.68
+            ],
+            "area": 84.218,
+            "iscrowd": 0
+          },
+          {
+            "id": 660019,
+            "category_id": 43,
+            "category": "tennis racket",
+            "supercategory": "sports",
+            "bbox": [
+              89.01,
+              320.48,
+              21.96,
+              62.12
+            ],
+            "area": 703.832,
+            "iscrowd": 0
+          },
+          {
+            "id": 1932049,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              47.55,
+              463.57,
+              21.18,
+              38.5
+            ],
+            "area": 350.777,
+            "iscrowd": 0
+          },
+          {
+            "id": 1936088,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              333.6,
+              458.03,
+              15.98,
+              33.18
+            ],
+            "area": 288.998,
+            "iscrowd": 0
+          },
+          {
+            "id": 1945517,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              343.66,
+              448.72,
+              9.06,
+              8.95
+            ],
+            "area": 55.838,
+            "iscrowd": 0
+          },
+          {
+            "id": 1946935,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              233.47,
+              462.85,
+              36.57,
+              73.54
+            ],
+            "area": 910.909,
+            "iscrowd": 0
+          },
+          {
+            "id": 1947040,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              155.61,
+              479.64,
+              20.28,
+              33.8
+            ],
+            "area": 383.208,
+            "iscrowd": 0
+          },
+          {
+            "id": 1947173,
+            "category_id": 62,
+            "category": "chair",
+            "supercategory": "furniture",
+            "bbox": [
+              338.03,
+              423.1,
+              25.64,
+              9.05
+            ],
+            "area": 182.475,
+            "iscrowd": 0
+          },
+          {
+            "id": 1971373,
+            "category_id": 73,
+            "category": "laptop",
+            "supercategory": "electronic",
+            "bbox": [
+              378.54,
+              448.37,
+              34.0,
+              16.5
+            ],
+            "area": 361.481,
+            "iscrowd": 0
+          }
+        ],
+        "captions": [
+          {
+            "id": 506229,
+            "text": "A man swinging a tennis racket at a tennis ball."
+          },
+          {
+            "id": 506589,
+            "text": "A player winds up to serve a tennis ball to his opponent."
+          },
+          {
+            "id": 512448,
+            "text": "A male tennis player is getting ready to hit the ball."
+          },
+          {
+            "id": 546792,
+            "text": "A man swinging a tennis racquet on top of a tennis court."
+          },
+          {
+            "id": 547638,
+            "text": "a male tennis player in a white shirt "
+          }
+        ]
+      },
+      "selection_reasons": [
+        "val2017_split",
+        "object_categories",
+        "captions",
+        "cc_by_license"
+      ]
+    }
+  ]
+}

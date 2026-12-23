@@ -1,0 +1,45 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/poly_haven/hdr/1k/studio_small_03_1k.hdr"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "1024 512",
+      "Composite:Megapixels": 0.524288,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "HDR",
+      "File:FileTypeExtension": "HDR",
+      "File:ImageHeight": 512,
+      "File:ImageWidth": 1024,
+      "File:MIMEType": "image/vnd.radiance",
+      "Radiance:Format": "32-bit_rle_rgbe",
+      "Radiance:Orientation": "-Y +X",
+      "SourceFile": "photos/poly_haven/hdr/1k/studio_small_03_1k.hdr",
+      "System:Directory": "photos/poly_haven/hdr/1k",
+      "System:FileName": "studio_small_03_1k.hdr",
+      "System:FileSize": 1686299
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 1686299,
+    "item_id": "poly_haven_studio_small_03_1k_hdr",
+    "relative_path": "photos/poly_haven/hdr/1k/studio_small_03_1k.hdr",
+    "sha256": "30933d55e45f0795daf49f3cbefbe0e5ebcb821ee04fb0a2818c02ffc3938817"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/poly_haven/hdr/1k/studio_small_03_1k.hdr\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"studio_small_03_1k.hdr\",\n    \"System:Directory\": \"photos/poly_haven/hdr/1k\",\n    \"System:FileSize\": 1686299,\n    \"File:FileType\": \"HDR\",\n    \"File:FileTypeExtension\": \"HDR\",\n    \"File:MIMEType\": \"image/vnd.radiance\",\n    \"File:ImageHeight\": 512,\n    \"File:ImageWidth\": 1024,\n    \"Radiance:Format\": \"32-bit_rle_rgbe\",\n    \"Radiance:Orientation\": \"-Y +X\",\n    \"Composite:ImageSize\": \"1024 512\",\n    \"Composite:Megapixels\": 0.524288\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

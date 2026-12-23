@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:41:30Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/twelvemonkeys/imageio/imageio-dds/src/test/resources/dds/dxt1.dds"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 174904,
+    "content_hash_hex": "b5ede22605d9ac42c2ae57162573d9bd926463981db3cdba87b96f8702d58fe4",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "image-prep",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "25f5108fd628da2e",
+    "fast_hash_xxh64_signed": 2735110558656813614,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "0f1b",
+        "index": 0,
+        "value": 3867
+      },
+      {
+        "hex": "1f8f",
+        "index": 1,
+        "value": 8079
+      },
+      {
+        "hex": "8f0f",
+        "index": 2,
+        "value": 36623
+      },
+      {
+        "hex": "0f87",
+        "index": 3,
+        "value": 3975
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "0f1b1f8f8f0f0f87",
+    "perceptual_hash_phash": "cb243a61ff69822d",
+    "perceptual_input_artifact_class": "rendered_proxy",
+    "read_evidence": {
+      "bytes_hashed": 174904,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 174904
+    },
+    "source": {
+      "byte_size": 174904,
+      "item_id": "twelvemonkeys_dds_dxt1",
+      "relative_path": "photos/twelvemonkeys/imageio/imageio-dds/src/test/resources/dds/dxt1.dds",
+      "sha256": "b5ede22605d9ac42c2ae57162573d9bd926463981db3cdba87b96f8702d58fe4"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 174904,
+    "item_id": "twelvemonkeys_dds_dxt1",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-dds/src/test/resources/dds/dxt1.dds",
+    "sha256": "b5ede22605d9ac42c2ae57162573d9bd926463981db3cdba87b96f8702d58fe4"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 174904,\n  \"content_hash_hex\": \"b5ede22605d9ac42c2ae57162573d9bd926463981db3cdba87b96f8702d58fe4\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"image-prep\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"25f5108fd628da2e\",\n  \"fast_hash_xxh64_signed\": 2735110558656813614,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"0f1b\",\n      \"index\": 0,\n      \"value\": 3867\n    },\n    {\n      \"hex\": \"1f8f\",\n      \"index\": 1,\n      \"value\": 8079\n    },\n    {\n      \"hex\": \"8f0f\",\n      \"index\": 2,\n      \"value\": 36623\n    },\n    {\n      \"hex\": \"0f87\",\n      \"index\": 3,\n      \"value\": 3975\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"0f1b1f8f8f0f0f87\",\n  \"perceptual_hash_phash\": \"cb243a61ff69822d\",\n  \"perceptual_input_artifact_class\": \"rendered_proxy\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 174904,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 174904\n  },\n  \"source\": {\n    \"byte_size\": 174904,\n    \"item_id\": \"twelvemonkeys_dds_dxt1\",\n    \"relative_path\": \"photos/twelvemonkeys/imageio/imageio-dds/src/test/resources/dds/dxt1.dds\",\n    \"sha256\": \"b5ede22605d9ac42c2ae57162573d9bd926463981db3cdba87b96f8702d58fe4\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

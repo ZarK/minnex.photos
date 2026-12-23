@@ -1,0 +1,11 @@
+Source: UCF101
+Homepage: https://www.crcv.ucf.edu/research/data-sets/ucf101/
+License model id: ucf101-research-video-dataset
+
+UCF101 is an optional research video dataset. Default CI profiles must not
+include it. Setup commands must require explicit research video
+terms acceptance before materializing selected clips.
+
+Redistribution policy: download_by_script.
+Attribution required: yes.
+License acceptance flag: accept-research-video-terms.

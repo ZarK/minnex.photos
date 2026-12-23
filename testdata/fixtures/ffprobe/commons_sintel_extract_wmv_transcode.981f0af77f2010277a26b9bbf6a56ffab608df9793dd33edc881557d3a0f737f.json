@@ -1,0 +1,89 @@
+{
+  "command": [
+    "ffprobe",
+    "-v",
+    "quiet",
+    "-print_format",
+    "json",
+    "-show_format",
+    "-show_streams",
+    "photos/wikimedia_commons/video/sintel_webm_extract.wmv"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "format": {
+      "bit_rate": "487430",
+      "duration": "81.584000",
+      "filename": "photos/wikimedia_commons/video/sintel_webm_extract.wmv",
+      "format_long_name": "ASF (Advanced / Active Streaming Format)",
+      "format_name": "asf",
+      "nb_programs": 0,
+      "nb_stream_groups": 0,
+      "nb_streams": 1,
+      "probe_score": 100,
+      "size": "4970817",
+      "start_time": "0.000000",
+      "tags": {
+        "encoder": "Lavf62.12.101"
+      }
+    },
+    "streams": [
+      {
+        "avg_frame_rate": "24/1",
+        "codec_long_name": "MPEG-4 part 2 Microsoft variant version 3",
+        "codec_name": "msmpeg4v3",
+        "codec_tag": "0x3334504d",
+        "codec_tag_string": "MP43",
+        "codec_type": "video",
+        "coded_height": 360,
+        "coded_width": 640,
+        "display_aspect_ratio": "16:9",
+        "disposition": {
+          "attached_pic": 0,
+          "captions": 0,
+          "clean_effects": 0,
+          "comment": 0,
+          "default": 0,
+          "dependent": 0,
+          "descriptions": 0,
+          "dub": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "karaoke": 0,
+          "lyrics": 0,
+          "metadata": 0,
+          "multilayer": 0,
+          "non_diegetic": 0,
+          "original": 0,
+          "still_image": 0,
+          "timed_thumbnails": 0,
+          "visual_impaired": 0
+        },
+        "duration": "81.584000",
+        "duration_ts": 81584,
+        "has_b_frames": 0,
+        "height": 360,
+        "index": 0,
+        "level": -99,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "24/1",
+        "sample_aspect_ratio": "1:1",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "time_base": "1/1000",
+        "width": 640
+      }
+    ]
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 4970817,
+    "item_id": "commons_sintel_extract_wmv_transcode",
+    "relative_path": "photos/wikimedia_commons/video/sintel_webm_extract.wmv",
+    "sha256": "981f0af77f2010277a26b9bbf6a56ffab608df9793dd33edc881557d3a0f737f"
+  },
+  "stderr": "",
+  "stdout": "{\n    \"streams\": [\n        {\n            \"index\": 0,\n            \"codec_name\": \"msmpeg4v3\",\n            \"codec_long_name\": \"MPEG-4 part 2 Microsoft variant version 3\",\n            \"codec_type\": \"video\",\n            \"codec_tag_string\": \"MP43\",\n            \"codec_tag\": \"0x3334504d\",\n            \"width\": 640,\n            \"height\": 360,\n            \"coded_width\": 640,\n            \"coded_height\": 360,\n            \"has_b_frames\": 0,\n            \"sample_aspect_ratio\": \"1:1\",\n            \"display_aspect_ratio\": \"16:9\",\n            \"pix_fmt\": \"yuv420p\",\n            \"level\": -99,\n            \"r_frame_rate\": \"24/1\",\n            \"avg_frame_rate\": \"24/1\",\n            \"time_base\": \"1/1000\",\n            \"start_pts\": 0,\n            \"start_time\": \"0.000000\",\n            \"duration_ts\": 81584,\n            \"duration\": \"81.584000\",\n            \"disposition\": {\n                \"default\": 0,\n                \"dub\": 0,\n                \"original\": 0,\n                \"comment\": 0,\n                \"lyrics\": 0,\n                \"karaoke\": 0,\n                \"forced\": 0,\n                \"hearing_impaired\": 0,\n                \"visual_impaired\": 0,\n                \"clean_effects\": 0,\n                \"attached_pic\": 0,\n                \"timed_thumbnails\": 0,\n                \"non_diegetic\": 0,\n                \"captions\": 0,\n                \"descriptions\": 0,\n                \"metadata\": 0,\n                \"dependent\": 0,\n                \"still_image\": 0,\n                \"multilayer\": 0\n            }\n        }\n    ],\n    \"format\": {\n        \"filename\": \"photos/wikimedia_commons/video/sintel_webm_extract.wmv\",\n        \"nb_streams\": 1,\n        \"nb_programs\": 0,\n        \"nb_stream_groups\": 0,\n        \"format_name\": \"asf\",\n        \"format_long_name\": \"ASF (Advanced / Active Streaming Format)\",\n        \"start_time\": \"0.000000\",\n        \"duration\": \"81.584000\",\n        \"size\": \"4970817\",\n        \"bit_rate\": \"487430\",\n        \"probe_score\": 100,\n        \"tags\": {\n            \"encoder\": \"Lavf62.12.101\"\n        }\n    }\n}\n",
+  "tool": "ffprobe",
+  "tool_version": "8.1.1-essentials_build-www.gyan.dev"
+}

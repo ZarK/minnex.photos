@@ -1,0 +1,83 @@
+{
+  "captured_at": "2026-12-23T20:32:01Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/raw_pixls_us/Kodak/DC120/P000439.kdc"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 843328,
+    "content_hash_hex": "967c3af47289e6cc5ab4f9bd24135b7e5386f574fc76deb3b13e884bfda87856",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "raw-full",
+    "decode_source": {
+      "fixture_backend": "libraw-dcraw-emu",
+      "frame": "full"
+    },
+    "expected_warnings": [
+      "decode_fallback"
+    ],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "2a1d9925d59ae36e",
+    "fast_hash_xxh64_signed": 3034750111694119790,
+    "generator_dependencies": {
+      "ffmpeg": "9.1",
+      "imagemagick": "7.1.2-38"
+    },
+    "hash_segments": [
+      {
+        "hex": "273f",
+        "index": 0,
+        "value": 10047
+      },
+      {
+        "hex": "1f9f",
+        "index": 1,
+        "value": 8095
+      },
+      {
+        "hex": "d367",
+        "index": 2,
+        "value": 54119
+      },
+      {
+        "hex": "8713",
+        "index": 3,
+        "value": 34579
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "273f1f9fd3678713",
+    "perceptual_hash_phash": "d5c0293bd69d286e",
+    "perceptual_input_artifact_class": "rendered_proxy",
+    "read_evidence": {
+      "bytes_hashed": 843328,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 843328
+    },
+    "source": {
+      "byte_size": 843328,
+      "item_id": "raw_pixls_kdc_dc120",
+      "relative_path": "photos/raw_pixls_us/Kodak/DC120/P000439.kdc",
+      "sha256": "967c3af47289e6cc5ab4f9bd24135b7e5386f574fc76deb3b13e884bfda87856"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 843328,
+    "item_id": "raw_pixls_kdc_dc120",
+    "relative_path": "photos/raw_pixls_us/Kodak/DC120/P000439.kdc",
+    "sha256": "967c3af47289e6cc5ab4f9bd24135b7e5386f574fc76deb3b13e884bfda87856"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 843328,\n  \"content_hash_hex\": \"967c3af47289e6cc5ab4f9bd24135b7e5386f574fc76deb3b13e884bfda87856\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"raw-full\",\n  \"decode_source\": {\n    \"fixture_backend\": \"libraw-dcraw-emu\",\n    \"frame\": \"full\"\n  },\n  \"expected_warnings\": [\n    \"decode_fallback\"\n  ],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"2a1d9925d59ae36e\",\n  \"fast_hash_xxh64_signed\": 3034750111694119790,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"9.1\",\n    \"imagemagick\": \"7.1.2-38\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"273f\",\n      \"index\": 0,\n      \"value\": 10047\n    },\n    {\n      \"hex\": \"1f9f\",\n      \"index\": 1,\n      \"value\": 8095\n    },\n    {\n      \"hex\": \"d367\",\n      \"index\": 2,\n      \"value\": 54119\n    },\n    {\n      \"hex\": \"8713\",\n      \"index\": 3,\n      \"value\": 34579\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"273f1f9fd3678713\",\n  \"perceptual_hash_phash\": \"d5c0293bd69d286e\",\n  \"perceptual_input_artifact_class\": \"rendered_proxy\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 843328,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 843328\n  },\n  \"source\": {\n    \"byte_size\": 843328,\n    \"item_id\": \"raw_pixls_kdc_dc120\",\n    \"relative_path\": \"photos/raw_pixls_us/Kodak/DC120/P000439.kdc\",\n    \"sha256\": \"967c3af47289e6cc5ab4f9bd24135b7e5386f574fc76deb3b13e884bfda87856\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=9.1; imagemagick=7.1.2-38"
+}

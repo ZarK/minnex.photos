@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "cacheFolder": "thumbnails",
+  "tiers": [
+    "small",
+    "medium",
+    "large",
+    "display"
+  ],
+  "format": "webp",
+  "layout": "{tier}/{shard2}/{artifactId}.{ext}",
+  "sampleEntry": "medium/0a/thumb_00000000000000000000000000000001.webp"
+}

@@ -1,0 +1,99 @@
+{
+  "command": [
+    "ffprobe",
+    "-v",
+    "quiet",
+    "-print_format",
+    "json",
+    "-show_format",
+    "-show_streams",
+    "photos/wikimedia_commons/video/ryugu_touchdown_cam_h.webm"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "format": {
+      "bit_rate": "1366076",
+      "duration": "35.200000",
+      "filename": "photos/wikimedia_commons/video/ryugu_touchdown_cam_h.webm",
+      "format_long_name": "Matroska / WebM",
+      "format_name": "matroska,webm",
+      "nb_programs": 0,
+      "nb_stream_groups": 0,
+      "nb_streams": 1,
+      "probe_score": 100,
+      "size": "6010736",
+      "start_time": "0.000000",
+      "tags": {
+        "COMPATIBLE_BRANDS": "isomiso2avc1mp41",
+        "ENCODER": "Lavf58.45.100",
+        "MAJOR_BRAND": "isom",
+        "MINOR_VERSION": "512"
+      }
+    },
+    "streams": [
+      {
+        "avg_frame_rate": "100/1",
+        "chroma_location": "left",
+        "codec_long_name": "Google VP9",
+        "codec_name": "vp9",
+        "codec_tag": "0x0000",
+        "codec_tag_string": "[0][0][0][0]",
+        "codec_type": "video",
+        "coded_height": 490,
+        "coded_width": 700,
+        "color_range": "tv",
+        "display_aspect_ratio": "10:7",
+        "disposition": {
+          "attached_pic": 0,
+          "captions": 0,
+          "clean_effects": 0,
+          "comment": 0,
+          "default": 1,
+          "dependent": 0,
+          "descriptions": 0,
+          "dub": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "karaoke": 0,
+          "lyrics": 0,
+          "metadata": 0,
+          "multilayer": 0,
+          "non_diegetic": 0,
+          "original": 0,
+          "still_image": 0,
+          "timed_thumbnails": 0,
+          "visual_impaired": 0
+        },
+        "has_b_frames": 0,
+        "height": 490,
+        "index": 0,
+        "level": -99,
+        "mime_codec_string": "vp09.00.31.08",
+        "pix_fmt": "yuv420p",
+        "profile": "Profile 0",
+        "r_frame_rate": "100/1",
+        "sample_aspect_ratio": "1:1",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "tags": {
+          "DURATION": "00:00:35.200000000",
+          "ENCODER": "Lavc58.91.100 libvpx-vp9",
+          "HANDLER_NAME": "VideoHandler"
+        },
+        "time_base": "1/1000",
+        "width": 700
+      }
+    ]
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 6010736,
+    "item_id": "commons_ryugu_touchdown_webm",
+    "relative_path": "photos/wikimedia_commons/video/ryugu_touchdown_cam_h.webm",
+    "sha256": "849a7688d5bbf8038431e52ab8c3f270717a17bc2d8f4f411e4b76a65d59d146"
+  },
+  "stderr": "",
+  "stdout": "{\n    \"streams\": [\n        {\n            \"index\": 0,\n            \"codec_name\": \"vp9\",\n            \"codec_long_name\": \"Google VP9\",\n            \"profile\": \"Profile 0\",\n            \"codec_type\": \"video\",\n            \"codec_tag_string\": \"[0][0][0][0]\",\n            \"codec_tag\": \"0x0000\",\n            \"mime_codec_string\": \"vp09.00.31.08\",\n            \"width\": 700,\n            \"height\": 490,\n            \"coded_width\": 700,\n            \"coded_height\": 490,\n            \"has_b_frames\": 0,\n            \"sample_aspect_ratio\": \"1:1\",\n            \"display_aspect_ratio\": \"10:7\",\n            \"pix_fmt\": \"yuv420p\",\n            \"level\": -99,\n            \"color_range\": \"tv\",\n            \"chroma_location\": \"left\",\n            \"r_frame_rate\": \"100/1\",\n            \"avg_frame_rate\": \"100/1\",\n            \"time_base\": \"1/1000\",\n            \"start_pts\": 0,\n            \"start_time\": \"0.000000\",\n            \"disposition\": {\n                \"default\": 1,\n                \"dub\": 0,\n                \"original\": 0,\n                \"comment\": 0,\n                \"lyrics\": 0,\n                \"karaoke\": 0,\n                \"forced\": 0,\n                \"hearing_impaired\": 0,\n                \"visual_impaired\": 0,\n                \"clean_effects\": 0,\n                \"attached_pic\": 0,\n                \"timed_thumbnails\": 0,\n                \"non_diegetic\": 0,\n                \"captions\": 0,\n                \"descriptions\": 0,\n                \"metadata\": 0,\n                \"dependent\": 0,\n                \"still_image\": 0,\n                \"multilayer\": 0\n            },\n            \"tags\": {\n                \"HANDLER_NAME\": \"VideoHandler\",\n                \"ENCODER\": \"Lavc58.91.100 libvpx-vp9\",\n                \"DURATION\": \"00:00:35.200000000\"\n            }\n        }\n    ],\n    \"format\": {\n        \"filename\": \"photos/wikimedia_commons/video/ryugu_touchdown_cam_h.webm\",\n        \"nb_streams\": 1,\n        \"nb_programs\": 0,\n        \"nb_stream_groups\": 0,\n        \"format_name\": \"matroska,webm\",\n        \"format_long_name\": \"Matroska / WebM\",\n        \"start_time\": \"0.000000\",\n        \"duration\": \"35.200000\",\n        \"size\": \"6010736\",\n        \"bit_rate\": \"1366076\",\n        \"probe_score\": 100,\n        \"tags\": {\n            \"COMPATIBLE_BRANDS\": \"isomiso2avc1mp41\",\n            \"MAJOR_BRAND\": \"isom\",\n            \"MINOR_VERSION\": \"512\",\n            \"ENCODER\": \"Lavf58.45.100\"\n        }\n    }\n}\n",
+  "tool": "ffprobe",
+  "tool_version": "8.1.1-essentials_build-www.gyan.dev"
+}

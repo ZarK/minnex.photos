@@ -1,0 +1,48 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/aperture/openlens/Mini.aplibrary/Thumbnails/2020/01/01/imp/TH0001/thumb_pic1.png"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "64 48",
+      "Composite:Megapixels": 0.003072,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "PNG",
+      "File:FileTypeExtension": "PNG",
+      "File:MIMEType": "image/png",
+      "PNG:BitDepth": 8,
+      "PNG:ColorType": 2,
+      "PNG:Compression": 0,
+      "PNG:Filter": 0,
+      "PNG:ImageHeight": 48,
+      "PNG:ImageWidth": 64,
+      "PNG:Interlace": 0,
+      "SourceFile": "photos/aperture/openlens/Mini.aplibrary/Thumbnails/2020/01/01/imp/TH0001/thumb_pic1.png",
+      "System:Directory": "photos/aperture/openlens/Mini.aplibrary/Thumbnails/2020/01/01/imp/TH0001",
+      "System:FileName": "thumb_pic1.png",
+      "System:FileSize": 121
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 121,
+    "item_id": "openlens_mini_thumb_pic1_png",
+    "relative_path": "photos/aperture/openlens/Mini.aplibrary/Thumbnails/2020/01/01/imp/TH0001/thumb_pic1.png",
+    "sha256": "0829cb0323bc6f36a6b1d1de8c930e6064f9a8169a4ae4c5e82a23fac6f33dd3"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/aperture/openlens/Mini.aplibrary/Thumbnails/2020/01/01/imp/TH0001/thumb_pic1.png\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"thumb_pic1.png\",\n    \"System:Directory\": \"photos/aperture/openlens/Mini.aplibrary/Thumbnails/2020/01/01/imp/TH0001\",\n    \"System:FileSize\": 121,\n    \"File:FileType\": \"PNG\",\n    \"File:FileTypeExtension\": \"PNG\",\n    \"File:MIMEType\": \"image/png\",\n    \"PNG:ImageWidth\": 64,\n    \"PNG:ImageHeight\": 48,\n    \"PNG:BitDepth\": 8,\n    \"PNG:ColorType\": 2,\n    \"PNG:Compression\": 0,\n    \"PNG:Filter\": 0,\n    \"PNG:Interlace\": 0,\n    \"Composite:ImageSize\": \"64 48\",\n    \"Composite:Megapixels\": 0.003072\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

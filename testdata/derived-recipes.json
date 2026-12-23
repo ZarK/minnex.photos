@@ -1,0 +1,1729 @@
+{
+  "schema_version": 1,
+  "description": "Deterministic derived-media conversion recipes for test media corpus extended-formats corpus. Recipes use {source} and {output} placeholders and are stamped into corpus manifests by materialize-derived-media.py --update-manifest.",
+  "recipes": {
+    "heic": {
+      "kind": "image",
+      "source_kind": "image",
+      "conversion": {
+        "reason": "HEIC container compatibility sample from real JPEG/PNG source",
+        "tool": "magick",
+        "command": [
+          "magick",
+          "{source}",
+          "-auto-orient",
+          "-strip",
+          "+set",
+          "date:create",
+          "+set",
+          "date:modify",
+          "-define",
+          "heic:quality=85",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "magick",
+        "command": [
+          "magick",
+          "identify",
+          "-verbose",
+          "-regard-warnings",
+          "{output}"
+        ]
+      },
+      "constraints": [
+        "Requires ImageMagick with libheif delegate compiled for HEIC output; materializer sets MAGICK_THREAD_LIMIT=1",
+        "Output bit-exactness depends on libheif version; manifest stamping pins tool version and output hash",
+        "Decode verification uses magick identify to confirm the output is readable by the expected backend"
+      ]
+    },
+    "heif": {
+      "kind": "image",
+      "source_kind": "image",
+      "conversion": {
+        "reason": "HEIF container compatibility sample from real JPEG/PNG source",
+        "tool": "magick",
+        "command": [
+          "magick",
+          "{source}",
+          "-auto-orient",
+          "-strip",
+          "+set",
+          "date:create",
+          "+set",
+          "date:modify",
+          "-define",
+          "heif:quality=85",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "magick",
+        "command": [
+          "magick",
+          "identify",
+          "-verbose",
+          "-regard-warnings",
+          "{output}"
+        ]
+      },
+      "constraints": [
+        "Requires ImageMagick with libheif delegate; materializer sets MAGICK_THREAD_LIMIT=1",
+        "Output bit-exactness depends on libheif version; manifest stamping pins tool version and output hash",
+        "Decode verification uses magick identify to confirm the output is readable by the expected backend"
+      ]
+    },
+    "webp_still": {
+      "kind": "image",
+      "source_kind": "image",
+      "conversion": {
+        "reason": "WebP still-image compatibility sample from real JPEG/PNG source",
+        "tool": "cwebp",
+        "command": [
+          "cwebp",
+          "-q",
+          "85",
+          "-metadata",
+          "none",
+          "{source}",
+          "-o",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "magick",
+        "command": [
+          "magick",
+          "identify",
+          "-verbose",
+          "-regard-warnings",
+          "{output}"
+        ]
+      },
+      "constraints": [
+        "Requires libwebp cwebp binary",
+        "Do not pass -mt; single-threaded cwebp output is more stable for hash-pinned recipes",
+        "Output bit-exactness depends on libwebp version; manifest stamping pins tool version and output hash",
+        "Decode verification uses magick identify to confirm the output is readable by the expected backend"
+      ]
+    },
+    "webp_animated": {
+      "kind": "animated_image",
+      "source_kind": "animated_image",
+      "conversion": {
+        "reason": "Animated WebP compatibility sample from real animated GIF source",
+        "tool": "gif2webp",
+        "command": [
+          "gif2webp",
+          "-quiet",
+          "-q",
+          "85",
+          "-metadata",
+          "none",
+          "{source}",
+          "-o",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          "{output}",
+          "-f",
+          "null",
+          "-"
+        ]
+      },
+      "structural_verification": {
+        "type": "webp_animation_structure",
+        "tool": "minnex-webp-riff-parser",
+        "min_anmf_frames": 2,
+        "requires_vp8x_animation_flag": true,
+        "requires_anim_chunk": true
+      },
+      "constraints": [
+        "Requires libwebp gif2webp binary",
+        "Source must be an animated GIF with multiple frames",
+        "Output bit-exactness depends on libwebp version; manifest stamping pins tool version and output hash",
+        "Decode verification uses ffmpeg to confirm the output is readable by the expected backend",
+        "Structural verification uses the built-in minnex-webp-riff-parser to require the VP8X animation flag, an ANIM chunk, and at least two ANMF frames"
+      ]
+    },
+    "avif": {
+      "kind": "image",
+      "source_kind": "image",
+      "conversion": {
+        "reason": "AVIF compatibility sample from real JPEG/PNG source",
+        "tool": "avifenc",
+        "command": [
+          "avifenc",
+          "--codec",
+          "aom",
+          "--speed",
+          "6",
+          "--min",
+          "24",
+          "--max",
+          "34",
+          "--minalpha",
+          "24",
+          "--maxalpha",
+          "34",
+          "--jobs",
+          "1",
+          "--ignore-exif",
+          "--ignore-xmp",
+          "{source}",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "magick",
+        "command": [
+          "magick",
+          "identify",
+          "-verbose",
+          "-regard-warnings",
+          "{output}"
+        ]
+      },
+      "constraints": [
+        "Requires libavif avifenc binary with the aom encoder backend",
+        "--jobs 1 disables multithreading for determinism",
+        "--codec aom and --speed 6 avoid host-default encoder drift before manifest stamping pins tool version and output hash",
+        "Decode verification uses magick identify to confirm the output is readable by the expected backend"
+      ]
+    },
+    "apng": {
+      "kind": "animated_image",
+      "source_kind": "animated_image",
+      "conversion": {
+        "reason": "APNG compatibility sample from real animated GIF source",
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-y",
+          "-fflags",
+          "+bitexact",
+          "-flags",
+          "+bitexact",
+          "-bitexact",
+          "-threads",
+          "1",
+          "-i",
+          "{source}",
+          "-map_metadata",
+          "-1",
+          "-map_chapters",
+          "-1",
+          "-plays",
+          "0",
+          "-f",
+          "apng",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          "{output}",
+          "-f",
+          "null",
+          "-"
+        ]
+      },
+      "constraints": [
+        "Requires ffmpeg compiled with APNG muxer support",
+        "-nostdin -y -fflags +bitexact -bitexact -threads 1 enforce deterministic, non-interactive execution",
+        "Source must be an animated GIF with multiple frames",
+        "Output bit-exactness depends on ffmpeg version; manifest stamping pins tool version and output hash",
+        "Decode verification uses ffmpeg to confirm the output is readable by the expected backend"
+      ]
+    },
+    "mkv": {
+      "kind": "video",
+      "source_kind": "video",
+      "conversion": {
+        "reason": "MKV container compatibility sample from real MP4/MOV source",
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-y",
+          "-fflags",
+          "+bitexact",
+          "-flags",
+          "+bitexact",
+          "-bitexact",
+          "-threads",
+          "1",
+          "-i",
+          "{source}",
+          "-map_metadata",
+          "-1",
+          "-map_chapters",
+          "-1",
+          "-c",
+          "copy",
+          "-write_crc32",
+          "0",
+          "-f",
+          "matroska",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          "{output}",
+          "-f",
+          "null",
+          "-"
+        ]
+      },
+      "constraints": [
+        "Requires ffmpeg compiled with Matroska muxer support",
+        "-nostdin -y -fflags +bitexact -bitexact -threads 1 enforce deterministic, non-interactive execution",
+        "Matroska CRC elements are disabled with -write_crc32 0 before materializer UID normalization",
+        "Materialization normalizes SegmentUID, TrackUID, and TagTrackUID values for byte-identical MKV outputs",
+        "-c copy preserves source streams; output size depends on source",
+        "Output bit-exactness depends on ffmpeg version; manifest stamping pins tool version and output hash",
+        "Decode verification uses ffmpeg to confirm the output is readable by the expected backend"
+      ]
+    },
+    "webm": {
+      "kind": "video",
+      "source_kind": "video",
+      "conversion": {
+        "reason": "WebM compatibility sample from real MP4/MOV source",
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-y",
+          "-fflags",
+          "+bitexact",
+          "-flags",
+          "+bitexact",
+          "-bitexact",
+          "-threads",
+          "1",
+          "-i",
+          "{source}",
+          "-map",
+          "0:v:0",
+          "-map_metadata",
+          "-1",
+          "-map_chapters",
+          "-1",
+          "-c:v",
+          "libvpx-vp9",
+          "-deadline",
+          "good",
+          "-cpu-used",
+          "4",
+          "-row-mt",
+          "0",
+          "-crf",
+          "30",
+          "-b:v",
+          "0",
+          "-an",
+          "-f",
+          "webm",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          "{output}",
+          "-f",
+          "null",
+          "-"
+        ]
+      },
+      "constraints": [
+        "Requires ffmpeg compiled with libvpx-vp9",
+        "-nostdin -y -fflags +bitexact -bitexact -threads 1 enforce deterministic, non-interactive execution",
+        "Video-only output avoids source-dependent audio codec availability while preserving container discovery coverage",
+        "VP9 encoding is deterministic with -threads 1, -row-mt 0, and fixed CRF",
+        "Output bit-exactness depends on ffmpeg and libvpx versions; manifest stamping pins tool version and output hash",
+        "Decode verification uses ffmpeg to confirm the output is readable by the expected backend"
+      ]
+    },
+    "3gp": {
+      "kind": "video",
+      "source_kind": "video",
+      "conversion": {
+        "reason": "3GP container compatibility sample from real MP4/MOV source",
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-y",
+          "-fflags",
+          "+bitexact",
+          "-flags",
+          "+bitexact",
+          "-bitexact",
+          "-threads",
+          "1",
+          "-i",
+          "{source}",
+          "-map",
+          "0:v:0",
+          "-map_metadata",
+          "-1",
+          "-map_chapters",
+          "-1",
+          "-c:v",
+          "libx264",
+          "-preset",
+          "medium",
+          "-crf",
+          "28",
+          "-profile:v",
+          "baseline",
+          "-level",
+          "3.0",
+          "-pix_fmt",
+          "yuv420p",
+          "-an",
+          "-f",
+          "3gp",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          "{output}",
+          "-f",
+          "null",
+          "-"
+        ]
+      },
+      "constraints": [
+        "Requires ffmpeg compiled with libx264",
+        "-nostdin -y -fflags +bitexact -bitexact -threads 1 enforce deterministic, non-interactive execution",
+        "Video-only output avoids source-dependent audio codec availability while preserving container discovery coverage",
+        "Baseline profile and yuv420p ensure broad decoder compatibility",
+        "Output bit-exactness depends on ffmpeg and x264 versions; manifest stamping pins tool version and output hash",
+        "Decode verification uses ffmpeg to confirm the output is readable by the expected backend"
+      ]
+    },
+    "3g2": {
+      "kind": "video",
+      "source_kind": "video",
+      "conversion": {
+        "reason": "3G2 container compatibility sample from real video source",
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-y",
+          "-fflags",
+          "+bitexact",
+          "-flags",
+          "+bitexact",
+          "-bitexact",
+          "-threads",
+          "1",
+          "-i",
+          "{source}",
+          "-map",
+          "0:v:0",
+          "-map_metadata",
+          "-1",
+          "-map_chapters",
+          "-1",
+          "-c:v",
+          "libx264",
+          "-preset",
+          "medium",
+          "-crf",
+          "28",
+          "-profile:v",
+          "baseline",
+          "-level",
+          "3.0",
+          "-pix_fmt",
+          "yuv420p",
+          "-an",
+          "-f",
+          "3g2",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          "{output}",
+          "-f",
+          "null",
+          "-"
+        ]
+      },
+      "constraints": [
+        "Requires ffmpeg compiled with libx264 and the 3G2 muxer",
+        "-nostdin -y -fflags +bitexact -bitexact -threads 1 enforce deterministic, non-interactive execution",
+        "Video-only output avoids source-dependent audio codec availability while preserving container discovery coverage",
+        "Baseline profile and yuv420p ensure broad decoder compatibility for this 3GPP2 container sample",
+        "Output bit-exactness depends on ffmpeg and x264 versions; manifest stamping pins tool version and output hash",
+        "Decode verification uses ffmpeg to confirm the output is readable by the expected backend"
+      ]
+    },
+    "mp4": {
+      "kind": "video",
+      "source_kind": "video",
+      "conversion": {
+        "reason": "MP4 container compatibility sample from real video source",
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-y",
+          "-fflags",
+          "+bitexact",
+          "-flags",
+          "+bitexact",
+          "-bitexact",
+          "-threads",
+          "1",
+          "-i",
+          "{source}",
+          "-map",
+          "0:v:0",
+          "-map_metadata",
+          "-1",
+          "-map_chapters",
+          "-1",
+          "-c:v",
+          "libx264",
+          "-preset",
+          "medium",
+          "-crf",
+          "28",
+          "-profile:v",
+          "baseline",
+          "-level",
+          "3.0",
+          "-pix_fmt",
+          "yuv420p",
+          "-an",
+          "-f",
+          "mp4",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          "{output}",
+          "-f",
+          "null",
+          "-"
+        ]
+      },
+      "constraints": [
+        "Requires ffmpeg compiled with libx264 and the MP4 muxer",
+        "-nostdin -y -fflags +bitexact -bitexact -threads 1 enforce deterministic, non-interactive execution",
+        "Video-only output avoids source-dependent audio codec availability while preserving container discovery coverage",
+        "Baseline profile and yuv420p ensure broad decoder compatibility for this ISO base media sample",
+        "Output bit-exactness depends on ffmpeg and x264 versions; manifest stamping pins tool version and output hash",
+        "Decode verification uses ffmpeg to confirm the output is readable by the expected backend"
+      ]
+    },
+    "m4v": {
+      "kind": "video",
+      "source_kind": "video",
+      "conversion": {
+        "reason": "M4V container compatibility sample from real video source",
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-y",
+          "-fflags",
+          "+bitexact",
+          "-flags",
+          "+bitexact",
+          "-bitexact",
+          "-threads",
+          "1",
+          "-i",
+          "{source}",
+          "-map",
+          "0:v:0",
+          "-map_metadata",
+          "-1",
+          "-map_chapters",
+          "-1",
+          "-c:v",
+          "libx264",
+          "-preset",
+          "medium",
+          "-crf",
+          "28",
+          "-profile:v",
+          "baseline",
+          "-level",
+          "3.0",
+          "-pix_fmt",
+          "yuv420p",
+          "-an",
+          "-f",
+          "ipod",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          "{output}",
+          "-f",
+          "null",
+          "-"
+        ]
+      },
+      "constraints": [
+        "Requires ffmpeg compiled with libx264 and the iPod/M4V muxer",
+        "-nostdin -y -fflags +bitexact -bitexact -threads 1 enforce deterministic, non-interactive execution",
+        "Video-only output avoids source-dependent audio codec availability while preserving container discovery coverage",
+        "Baseline profile and yuv420p ensure broad decoder compatibility for this M4V sample",
+        "Output bit-exactness depends on ffmpeg and x264 versions; manifest stamping pins tool version and output hash",
+        "Decode verification uses ffmpeg to confirm the output is readable by the expected backend"
+      ]
+    },
+    "mov": {
+      "kind": "video",
+      "source_kind": "video",
+      "conversion": {
+        "reason": "QuickTime MOV container compatibility sample from real video source",
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-y",
+          "-fflags",
+          "+bitexact",
+          "-flags",
+          "+bitexact",
+          "-bitexact",
+          "-threads",
+          "1",
+          "-i",
+          "{source}",
+          "-map",
+          "0:v:0",
+          "-map_metadata",
+          "-1",
+          "-map_chapters",
+          "-1",
+          "-c:v",
+          "libx264",
+          "-preset",
+          "medium",
+          "-crf",
+          "28",
+          "-profile:v",
+          "baseline",
+          "-level",
+          "3.0",
+          "-pix_fmt",
+          "yuv420p",
+          "-an",
+          "-f",
+          "mov",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          "{output}",
+          "-f",
+          "null",
+          "-"
+        ]
+      },
+      "constraints": [
+        "Requires ffmpeg compiled with libx264 and the QuickTime MOV muxer",
+        "-nostdin -y -fflags +bitexact -bitexact -threads 1 enforce deterministic, non-interactive execution",
+        "Video-only output avoids source-dependent audio codec availability while preserving container discovery coverage",
+        "Baseline profile and yuv420p ensure broad decoder compatibility for this QuickTime sample",
+        "Output bit-exactness depends on ffmpeg and x264 versions; manifest stamping pins tool version and output hash",
+        "Decode verification uses ffmpeg to confirm the output is readable by the expected backend"
+      ]
+    },
+    "qt": {
+      "kind": "video",
+      "source_kind": "video",
+      "conversion": {
+        "reason": "QuickTime .qt suffix compatibility sample from real video source",
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-y",
+          "-fflags",
+          "+bitexact",
+          "-flags",
+          "+bitexact",
+          "-bitexact",
+          "-threads",
+          "1",
+          "-i",
+          "{source}",
+          "-map",
+          "0:v:0",
+          "-map_metadata",
+          "-1",
+          "-map_chapters",
+          "-1",
+          "-c:v",
+          "libx264",
+          "-preset",
+          "medium",
+          "-crf",
+          "28",
+          "-profile:v",
+          "baseline",
+          "-level",
+          "3.0",
+          "-pix_fmt",
+          "yuv420p",
+          "-an",
+          "-f",
+          "mov",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          "{output}",
+          "-f",
+          "null",
+          "-"
+        ]
+      },
+      "constraints": [
+        "Requires ffmpeg compiled with libx264 and the QuickTime MOV muxer",
+        "-nostdin -y -fflags +bitexact -bitexact -threads 1 enforce deterministic, non-interactive execution",
+        "Video-only output avoids source-dependent audio codec availability while preserving container discovery coverage",
+        "The .qt suffix is a QuickTime container suffix alias and is validated by QuickTime major brand evidence rather than native camera provenance",
+        "Output bit-exactness depends on ffmpeg and x264 versions; manifest stamping pins tool version and output hash",
+        "Decode verification uses ffmpeg to confirm the output is readable by the expected backend"
+      ]
+    },
+    "avi": {
+      "kind": "video",
+      "source_kind": "video",
+      "conversion": {
+        "reason": "AVI container compatibility sample from real video source",
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-y",
+          "-fflags",
+          "+bitexact",
+          "-flags",
+          "+bitexact",
+          "-bitexact",
+          "-threads",
+          "1",
+          "-i",
+          "{source}",
+          "-map",
+          "0:v:0",
+          "-map_metadata",
+          "-1",
+          "-map_chapters",
+          "-1",
+          "-c:v",
+          "mpeg4",
+          "-q:v",
+          "8",
+          "-an",
+          "-f",
+          "avi",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          "{output}",
+          "-f",
+          "null",
+          "-"
+        ]
+      },
+      "constraints": [
+        "Requires ffmpeg compiled with MPEG-4 Part 2 encoding and the AVI muxer",
+        "-nostdin -y -fflags +bitexact -bitexact -threads 1 enforce deterministic, non-interactive execution",
+        "Video-only output avoids source-dependent audio codec availability while preserving RIFF/AVI container discovery coverage",
+        "MPEG-4 Part 2 video provides a broadly supported legacy AVI stream without relying on gated research-video samples",
+        "Output bit-exactness depends on ffmpeg version; manifest stamping pins tool version and output hash",
+        "Decode verification uses ffmpeg to confirm the output is readable by the expected backend"
+      ]
+    },
+    "mpg": {
+      "kind": "video",
+      "source_kind": "video",
+      "conversion": {
+        "reason": "MPEG Program Stream compatibility sample from real video source",
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-y",
+          "-fflags",
+          "+bitexact",
+          "-flags",
+          "+bitexact",
+          "-bitexact",
+          "-threads",
+          "1",
+          "-i",
+          "{source}",
+          "-map",
+          "0:v:0",
+          "-map_metadata",
+          "-1",
+          "-map_chapters",
+          "-1",
+          "-c:v",
+          "mpeg2video",
+          "-q:v",
+          "8",
+          "-an",
+          "-f",
+          "mpeg",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          "{output}",
+          "-f",
+          "null",
+          "-"
+        ]
+      },
+      "constraints": [
+        "Requires ffmpeg compiled with MPEG-2 video encoding and the MPEG Program Stream muxer",
+        "-nostdin -y -fflags +bitexact -bitexact -threads 1 enforce deterministic, non-interactive execution",
+        "Video-only output avoids source-dependent audio codec availability while preserving MPEG-PS container discovery coverage",
+        "MPEG-PS output is validated by pack-header evidence rather than filename suffix alone",
+        "Output bit-exactness depends on ffmpeg version; manifest stamping pins tool version and output hash",
+        "Decode verification uses ffmpeg to confirm the output is readable by the expected backend"
+      ]
+    },
+    "wmv": {
+      "kind": "video",
+      "source_kind": "video",
+      "conversion": {
+        "reason": "WMV/ASF container compatibility sample from real video source",
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-y",
+          "-fflags",
+          "+bitexact",
+          "-flags",
+          "+bitexact",
+          "-bitexact",
+          "-threads",
+          "1",
+          "-i",
+          "{source}",
+          "-map",
+          "0:v:0",
+          "-map_metadata",
+          "-1",
+          "-map_chapters",
+          "-1",
+          "-c:v",
+          "msmpeg4v3",
+          "-q:v",
+          "8",
+          "-an",
+          "-f",
+          "asf",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          "{output}",
+          "-f",
+          "null",
+          "-"
+        ]
+      },
+      "constraints": [
+        "Requires ffmpeg compiled with MSMPEG4v3 encoding and the ASF muxer",
+        "-nostdin -y -fflags +bitexact -bitexact -threads 1 enforce deterministic, non-interactive execution",
+        "Video-only output avoids source-dependent audio codec availability while preserving WMV/ASF container discovery coverage",
+        "The .wmv suffix is validated as an ASF container carrying an MSMPEG4v3 video stream",
+        "Output bit-exactness depends on ffmpeg version; manifest stamping pins tool version and output hash",
+        "Decode verification uses ffmpeg to confirm the output is readable by the expected backend"
+      ]
+    },
+    "asf": {
+      "kind": "video",
+      "source_kind": "video",
+      "conversion": {
+        "reason": "ASF container compatibility sample from real video source",
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-y",
+          "-fflags",
+          "+bitexact",
+          "-flags",
+          "+bitexact",
+          "-bitexact",
+          "-threads",
+          "1",
+          "-i",
+          "{source}",
+          "-map",
+          "0:v:0",
+          "-map_metadata",
+          "-1",
+          "-map_chapters",
+          "-1",
+          "-c:v",
+          "msmpeg4v3",
+          "-q:v",
+          "8",
+          "-an",
+          "-f",
+          "asf",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          "{output}",
+          "-f",
+          "null",
+          "-"
+        ]
+      },
+      "constraints": [
+        "Requires ffmpeg compiled with MSMPEG4v3 encoding and the ASF muxer",
+        "-nostdin -y -fflags +bitexact -bitexact -threads 1 enforce deterministic, non-interactive execution",
+        "Video-only output avoids source-dependent audio codec availability while preserving ASF container discovery coverage",
+        "The .asf suffix is validated by ASF header GUID evidence rather than filename suffix alone",
+        "Output bit-exactness depends on ffmpeg version; manifest stamping pins tool version and output hash",
+        "Decode verification uses ffmpeg to confirm the output is readable by the expected backend"
+      ]
+    },
+    "dat": {
+      "kind": "video",
+      "source_kind": "video",
+      "conversion": {
+        "reason": "Video CD MPEG-1 Program Stream DAT compatibility sample from real video source",
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-y",
+          "-fflags",
+          "+bitexact",
+          "-flags",
+          "+bitexact",
+          "-bitexact",
+          "-threads",
+          "1",
+          "-ss",
+          "24",
+          "-t",
+          "2.5",
+          "-i",
+          "{source}",
+          "-map",
+          "0:v:0",
+          "-map_metadata",
+          "-1",
+          "-map_chapters",
+          "-1",
+          "-an",
+          "-sn",
+          "-dn",
+          "-c:v",
+          "mpeg1video",
+          "-pix_fmt",
+          "yuv420p",
+          "-q:v",
+          "8",
+          "-g",
+          "12",
+          "-bf",
+          "0",
+          "-f",
+          "vcd",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          "{output}",
+          "-f",
+          "null",
+          "-"
+        ]
+      },
+      "constraints": [
+        "Requires ffmpeg compiled with MPEG-1 video encoding and the Video CD MPEG-1 System/Program Stream muxer",
+        "-nostdin -y -fflags +bitexact -bitexact -threads 1 enforce deterministic, non-interactive execution",
+        "Video-only output avoids source-dependent audio codec availability while preserving Video CD MPEG-PS pack-header discovery coverage",
+        "The .dat suffix requires an MPEG program stream or RIFF CDXA signature in its leading bytes so non-media data files are rejected",
+        "Output bit-exactness depends on ffmpeg version; manifest stamping pins tool version and output hash",
+        "Decode verification uses ffmpeg to confirm the output is readable by the expected backend"
+      ]
+    },
+    "m2t": {
+      "kind": "video",
+      "source_kind": "video",
+      "conversion": {
+        "reason": "HDV MPEG-2 Transport Stream M2T compatibility sample from real video source",
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-y",
+          "-fflags",
+          "+bitexact",
+          "-flags",
+          "+bitexact",
+          "-bitexact",
+          "-threads",
+          "1",
+          "-ss",
+          "31",
+          "-t",
+          "2.5",
+          "-i",
+          "{source}",
+          "-map",
+          "0:v:0",
+          "-map_metadata",
+          "-1",
+          "-map_chapters",
+          "-1",
+          "-an",
+          "-sn",
+          "-dn",
+          "-c:v",
+          "mpeg2video",
+          "-pix_fmt",
+          "yuv420p",
+          "-q:v",
+          "8",
+          "-g",
+          "12",
+          "-bf",
+          "0",
+          "-mpegts_transport_stream_id",
+          "1",
+          "-mpegts_original_network_id",
+          "1",
+          "-mpegts_service_id",
+          "1",
+          "-mpegts_pmt_start_pid",
+          "4096",
+          "-mpegts_start_pid",
+          "256",
+          "-muxrate",
+          "1400k",
+          "-f",
+          "mpegts",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          "{output}",
+          "-f",
+          "null",
+          "-"
+        ]
+      },
+      "constraints": [
+        "Requires ffmpeg compiled with MPEG-2 video encoding and the MPEG-TS muxer",
+        "-nostdin -y -fflags +bitexact -bitexact -threads 1 enforce deterministic, non-interactive execution",
+        "Video-only output avoids source-dependent audio codec availability while preserving 188-byte MPEG-TS packet sync coverage",
+        "Output bit-exactness depends on ffmpeg version; manifest stamping pins tool version and output hash",
+        "Decode verification uses ffmpeg to confirm the output is readable by the expected backend"
+      ]
+    },
+    "dv": {
+      "kind": "video",
+      "source_kind": "video",
+      "conversion": {
+        "reason": "Raw DV stream compatibility sample from real video source",
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-y",
+          "-fflags",
+          "+bitexact",
+          "-flags",
+          "+bitexact",
+          "-bitexact",
+          "-threads",
+          "1",
+          "-ss",
+          "45",
+          "-t",
+          "2.5",
+          "-i",
+          "{source}",
+          "-map",
+          "0:v:0",
+          "-map_metadata",
+          "-1",
+          "-map_chapters",
+          "-1",
+          "-an",
+          "-sn",
+          "-dn",
+          "-vf",
+          "scale=720:576,fps=25",
+          "-pix_fmt",
+          "yuv420p",
+          "-c:v",
+          "dvvideo",
+          "-f",
+          "dv",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          "{output}",
+          "-f",
+          "null",
+          "-"
+        ]
+      },
+      "constraints": [
+        "Requires ffmpeg compiled with DV video encoding and the raw DV muxer",
+        "-nostdin -y -fflags +bitexact -bitexact -threads 1 enforce deterministic, non-interactive execution",
+        "PAL 720x576 25 fps yuv420p frame geometry satisfies DV encoder profile requirements deterministically",
+        "Output bit-exactness depends on ffmpeg version; manifest stamping pins tool version and output hash",
+        "Decode verification uses ffmpeg to confirm the output is readable by the expected backend"
+      ]
+    },
+    "qoi": {
+      "kind": "image",
+      "source_kind": "image",
+      "conversion": {
+        "reason": "QOI raster compatibility sample from real PNG source",
+        "tool": "magick",
+        "command": [
+          "magick",
+          "{source}",
+          "-auto-orient",
+          "-strip",
+          "+set",
+          "date:create",
+          "+set",
+          "date:modify",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "magick",
+        "command": [
+          "magick",
+          "identify",
+          "-verbose",
+          "-regard-warnings",
+          "{output}"
+        ]
+      },
+      "constraints": [
+        "Requires ImageMagick built-in QOI coder; materializer sets MAGICK_THREAD_LIMIT=1",
+        "Output bit-exactness depends on ImageMagick version; manifest stamping pins tool version and output hash",
+        "Decode verification uses magick identify to confirm the output is readable by the expected backend"
+      ]
+    },
+    "dpx": {
+      "kind": "image",
+      "source_kind": "image",
+      "conversion": {
+        "reason": "SMPTE DPX still-image compatibility sample from real PNG source",
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-y",
+          "-fflags",
+          "+bitexact",
+          "-flags",
+          "+bitexact",
+          "-bitexact",
+          "-threads",
+          "1",
+          "-i",
+          "{source}",
+          "-map_metadata",
+          "-1",
+          "-map_chapters",
+          "-1",
+          "-c:v",
+          "dpx",
+          "-f",
+          "image2",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "magick",
+        "command": [
+          "magick",
+          "identify",
+          "-verbose",
+          "-regard-warnings",
+          "{output}"
+        ]
+      },
+      "constraints": [
+        "Requires ffmpeg compiled with the DPX encoder",
+        "-nostdin -y -fflags +bitexact -bitexact -threads 1 enforce deterministic DPX headers without volatile wall-clock timestamps",
+        "Output bit-exactness depends on ffmpeg version; manifest stamping pins tool version and output hash",
+        "Decode verification uses magick identify to confirm the output is readable by the expected backend"
+      ]
+    },
+    "pcd": {
+      "kind": "image",
+      "source_kind": "image",
+      "conversion": {
+        "reason": "Kodak Photo CD compatibility sample from real PNG source",
+        "tool": "magick",
+        "command": [
+          "magick",
+          "{source}",
+          "-auto-orient",
+          "-strip",
+          "+set",
+          "date:create",
+          "+set",
+          "date:modify",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "magick",
+        "command": [
+          "magick",
+          "identify",
+          "-verbose",
+          "-regard-warnings",
+          "{output}"
+        ]
+      },
+      "constraints": [
+        "Requires ImageMagick built-in PCD coder; materializer sets MAGICK_THREAD_LIMIT=1",
+        "Output bit-exactness depends on ImageMagick version; manifest stamping pins tool version and output hash",
+        "Decode verification uses magick identify to confirm the output is readable by the expected backend"
+      ]
+    },
+    "farbfeld": {
+      "kind": "image",
+      "source_kind": "image",
+      "conversion": {
+        "reason": "Farbfeld raster compatibility sample from real PNG source",
+        "tool": "magick",
+        "command": [
+          "magick",
+          "{source}",
+          "-auto-orient",
+          "-strip",
+          "+set",
+          "date:create",
+          "+set",
+          "date:modify",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "magick",
+        "command": [
+          "magick",
+          "identify",
+          "-verbose",
+          "-regard-warnings",
+          "{output}"
+        ]
+      },
+      "constraints": [
+        "Requires ImageMagick built-in Farbfeld coder; materializer sets MAGICK_THREAD_LIMIT=1",
+        "Output bit-exactness depends on ImageMagick version; manifest stamping pins tool version and output hash",
+        "Decode verification uses magick identify to confirm the output is readable by the expected backend"
+      ]
+    },
+    "ff": {
+      "kind": "image",
+      "source_kind": "image",
+      "conversion": {
+        "reason": "Farbfeld .ff suffix compatibility sample from real PNG source",
+        "tool": "magick",
+        "command": [
+          "magick",
+          "{source}",
+          "-auto-orient",
+          "-strip",
+          "+set",
+          "date:create",
+          "+set",
+          "date:modify",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "magick",
+        "command": [
+          "magick",
+          "identify",
+          "-verbose",
+          "-regard-warnings",
+          "{output}"
+        ]
+      },
+      "constraints": [
+        "Requires ImageMagick built-in Farbfeld (.ff) coder; materializer sets MAGICK_THREAD_LIMIT=1",
+        "Output bit-exactness depends on ImageMagick version; manifest stamping pins tool version and output hash",
+        "Decode verification uses magick identify to confirm the output is readable by the expected backend"
+      ]
+    },
+    "j2c": {
+      "kind": "image",
+      "source_kind": "image",
+      "conversion": {
+        "reason": "Raw JPEG 2000 codestream .j2c compatibility sample from real PNG source",
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-y",
+          "-fflags",
+          "+bitexact",
+          "-flags",
+          "+bitexact",
+          "-bitexact",
+          "-threads",
+          "1",
+          "-i",
+          "{source}",
+          "-map_metadata",
+          "-1",
+          "-map_chapters",
+          "-1",
+          "-c:v",
+          "jpeg2000",
+          "-f",
+          "image2",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          "{output}",
+          "-f",
+          "null",
+          "-"
+        ]
+      },
+      "constraints": [
+        "Requires ffmpeg compiled with the native jpeg2000 encoder and decoder",
+        "-nostdin -y -fflags +bitexact -bitexact -threads 1 enforce deterministic execution",
+        "Output bit-exactness depends on ffmpeg version; manifest stamping pins tool version and output hash",
+        "Decode verification uses ffmpeg to confirm the output is readable by the expected backend"
+      ]
+    },
+    "wtv": {
+      "kind": "video",
+      "source_kind": "video",
+      "conversion": {
+        "reason": "Windows Recorded TV Show (WTV) container compatibility sample from real video source",
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-y",
+          "-fflags",
+          "+bitexact",
+          "-flags",
+          "+bitexact",
+          "-bitexact",
+          "-threads",
+          "1",
+          "-ss",
+          "10",
+          "-t",
+          "2.5",
+          "-i",
+          "{source}",
+          "-map",
+          "0:v:0",
+          "-map_metadata",
+          "-1",
+          "-map_chapters",
+          "-1",
+          "-an",
+          "-sn",
+          "-dn",
+          "-c:v",
+          "mpeg2video",
+          "-pix_fmt",
+          "yuv420p",
+          "-q:v",
+          "8",
+          "-f",
+          "wtv",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          "{output}",
+          "-f",
+          "null",
+          "-"
+        ]
+      },
+      "constraints": [
+        "Requires ffmpeg compiled with MPEG-2 video encoding and the WTV muxer",
+        "-nostdin -y -fflags +bitexact -bitexact -threads 1 enforce deterministic, non-interactive execution",
+        "Video-only output avoids source-dependent audio codec availability while preserving WTV container GUID coverage",
+        "Output bit-exactness depends on ffmpeg version; manifest stamping pins tool version and output hash",
+        "Decode verification uses ffmpeg to confirm the output is readable by the expected backend"
+      ]
+    },
+    "ismv": {
+      "kind": "video",
+      "source_kind": "video",
+      "conversion": {
+        "reason": "Smooth Streaming ISMV fragmented MP4 compatibility sample from real video source",
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-y",
+          "-fflags",
+          "+bitexact",
+          "-flags",
+          "+bitexact",
+          "-bitexact",
+          "-threads",
+          "1",
+          "-ss",
+          "12",
+          "-t",
+          "2.5",
+          "-i",
+          "{source}",
+          "-map",
+          "0:v:0",
+          "-map_metadata",
+          "-1",
+          "-map_chapters",
+          "-1",
+          "-an",
+          "-sn",
+          "-dn",
+          "-c:v",
+          "libx264",
+          "-preset",
+          "medium",
+          "-crf",
+          "28",
+          "-profile:v",
+          "baseline",
+          "-level",
+          "3.0",
+          "-pix_fmt",
+          "yuv420p",
+          "-f",
+          "ismv",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          "{output}",
+          "-f",
+          "null",
+          "-"
+        ]
+      },
+      "constraints": [
+        "Requires ffmpeg compiled with libx264 and the ISMV muxer",
+        "-nostdin -y -fflags +bitexact -bitexact -threads 1 enforce deterministic, non-interactive execution",
+        "Video-only output avoids source-dependent audio codec availability while preserving fragmented ISOBMFF coverage",
+        "Output bit-exactness depends on ffmpeg and x264 versions; manifest stamping pins tool version and output hash",
+        "Decode verification uses ffmpeg to confirm the output is readable by the expected backend"
+      ]
+    },
+    "dvr-ms": {
+      "kind": "video",
+      "source_kind": "video",
+      "conversion": {
+        "reason": "Microsoft DVR-MS ASF/MPEG-2 container compatibility sample from real video source",
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-y",
+          "-fflags",
+          "+bitexact",
+          "-flags",
+          "+bitexact",
+          "-bitexact",
+          "-threads",
+          "1",
+          "-ss",
+          "14",
+          "-t",
+          "2.5",
+          "-i",
+          "{source}",
+          "-map",
+          "0:v:0",
+          "-map_metadata",
+          "-1",
+          "-map_chapters",
+          "-1",
+          "-an",
+          "-sn",
+          "-dn",
+          "-c:v",
+          "mpeg2video",
+          "-pix_fmt",
+          "yuv420p",
+          "-q:v",
+          "8",
+          "-f",
+          "asf",
+          "{output}"
+        ],
+        "requires_network": false
+      },
+      "decode_verification": {
+        "tool": "ffmpeg",
+        "command": [
+          "ffmpeg",
+          "-nostdin",
+          "-v",
+          "error",
+          "-threads",
+          "1",
+          "-i",
+          "{output}",
+          "-f",
+          "null",
+          "-"
+        ]
+      },
+      "constraints": [
+        "Requires ffmpeg compiled with MPEG-2 video encoding and the ASF muxer",
+        "-nostdin -y -fflags +bitexact -bitexact -threads 1 enforce deterministic, non-interactive execution",
+        "Video-only output avoids source-dependent audio codec availability while preserving ASF/DVR-MS container GUID coverage",
+        "Output bit-exactness depends on ffmpeg version; manifest stamping pins tool version and output hash",
+        "Decode verification uses ffmpeg to confirm the output is readable by the expected backend"
+      ]
+    }
+  }
+}

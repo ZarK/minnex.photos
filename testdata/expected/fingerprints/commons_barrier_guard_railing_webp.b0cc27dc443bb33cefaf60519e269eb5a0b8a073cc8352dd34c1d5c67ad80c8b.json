@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:41:18Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/wikimedia_commons/webp/barrier_guard_railing.webp"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 1094430,
+    "content_hash_hex": "b0cc27dc443bb33cefaf60519e269eb5a0b8a073cc8352dd34c1d5c67ad80c8b",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "libvips-still",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "dc7758e4ab72874a",
+    "fast_hash_xxh64_signed": -2560480123984640182,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "fe6e",
+        "index": 0,
+        "value": 65134
+      },
+      {
+        "hex": "0e0e",
+        "index": 1,
+        "value": 3598
+      },
+      {
+        "hex": "0fcf",
+        "index": 2,
+        "value": 4047
+      },
+      {
+        "hex": "9c98",
+        "index": 3,
+        "value": 40088
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "fe6e0e0e0fcf9c98",
+    "perceptual_hash_phash": "cad8fcf4771b0302",
+    "perceptual_input_artifact_class": "source_decode",
+    "read_evidence": {
+      "bytes_hashed": 1094430,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 1094430
+    },
+    "source": {
+      "byte_size": 1094430,
+      "item_id": "commons_barrier_guard_railing_webp",
+      "relative_path": "photos/wikimedia_commons/webp/barrier_guard_railing.webp",
+      "sha256": "b0cc27dc443bb33cefaf60519e269eb5a0b8a073cc8352dd34c1d5c67ad80c8b"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 1094430,
+    "item_id": "commons_barrier_guard_railing_webp",
+    "relative_path": "photos/wikimedia_commons/webp/barrier_guard_railing.webp",
+    "sha256": "b0cc27dc443bb33cefaf60519e269eb5a0b8a073cc8352dd34c1d5c67ad80c8b"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 1094430,\n  \"content_hash_hex\": \"b0cc27dc443bb33cefaf60519e269eb5a0b8a073cc8352dd34c1d5c67ad80c8b\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"libvips-still\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"dc7758e4ab72874a\",\n  \"fast_hash_xxh64_signed\": -2560480123984640182,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"fe6e\",\n      \"index\": 0,\n      \"value\": 65134\n    },\n    {\n      \"hex\": \"0e0e\",\n      \"index\": 1,\n      \"value\": 3598\n    },\n    {\n      \"hex\": \"0fcf\",\n      \"index\": 2,\n      \"value\": 4047\n    },\n    {\n      \"hex\": \"9c98\",\n      \"index\": 3,\n      \"value\": 40088\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"fe6e0e0e0fcf9c98\",\n  \"perceptual_hash_phash\": \"cad8fcf4771b0302\",\n  \"perceptual_input_artifact_class\": \"source_decode\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 1094430,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 1094430\n  },\n  \"source\": {\n    \"byte_size\": 1094430,\n    \"item_id\": \"commons_barrier_guard_railing_webp\",\n    \"relative_path\": \"photos/wikimedia_commons/webp/barrier_guard_railing.webp\",\n    \"sha256\": \"b0cc27dc443bb33cefaf60519e269eb5a0b8a073cc8352dd34c1d5c67ad80c8b\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

@@ -1,0 +1,17 @@
+{
+	"package": "Tjalve.Minnex.User.Client",
+	"source": "https://github.com/ZarK/minnex.node",
+	"path": "src/Minnex.User.Client",
+	"commit": "d3b305d9862ba3dfcf727bb1fc906e23e6dc8456",
+	"license": "MIT",
+	"files": {
+		"Corrections.cs": "fea9342a1b06b9fbc91d13de0e6f41aba37db1dc68ed7e7f75e20b2b63f87f8b",
+		"FactsStore.cs": "51634ba798732193e2f9cf93d2ca252030622c6e511c5985a743d469bcf2ae0b",
+		"FactsSync.cs": "1be1b96ac34caff0353ee577d302bef9f7a9b7b8d29038e8f2c0c0230e381129",
+		"Generated/ContactsApi.g.cs": "9d2f2d6f28f39cb6045c192cb8e75f62ecbe83d24852263acddab1a71331bcbb",
+		"Generated/UserApi.g.cs": "eb2908a16e586a8e77199a36b567be2a373f25c5ae7c9a145e5c129c21e3d4d7",
+		"HubApi.cs": "d76eb9b1774ee0afe1c7b89cf0e05aa81d7f435fa5f4f10684039d5d552c96c2",
+		"LICENSE": "832ede77118058d3815b3621936f9c10be4804aafde3653d6c242fffd4497f70",
+		"README.md": "e822dd9a16f42483b8f2f95d40150c7886ef23ea7759f778582d700ebd0956aa"
+	}
+}

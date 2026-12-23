@@ -1,0 +1,3011 @@
+{
+  "schema_version": 1,
+  "source_id": "open_images_v7",
+  "selection_id": "open_images_v7_standard_v1",
+  "profile": "standard",
+  "description": "Pinned Open Images V7 validation subset selected for labels, object boxes, localized captions, and person/no-person coverage.",
+  "generated_from": {
+    "class_descriptions": "https://storage.googleapis.com/openimages/v7/oidv7-class-descriptions.csv",
+    "image_metadata": "https://storage.googleapis.com/openimages/2018_04/validation/validation-images-with-rotation.csv",
+    "human_image_labels": "https://storage.googleapis.com/openimages/v7/oidv7-val-annotations-human-imagelabels.csv",
+    "bounding_boxes": "https://storage.googleapis.com/openimages/v5/validation-annotations-bbox.csv",
+    "localized_narratives": "https://storage.googleapis.com/localized-narratives/annotations/open_images_validation_localized_narratives.jsonl"
+  },
+  "selection_requirements": {
+    "min_items": 20,
+    "min_person_present": 8,
+    "min_person_absent": 8,
+    "min_distinct_positive_labels": 20,
+    "min_distinct_boxed_objects": 10,
+    "localized_narrative_required": true
+  },
+  "selection_stats": {
+    "item_count": 20,
+    "person_present": 10,
+    "person_absent": 10,
+    "distinct_positive_labels": 69,
+    "distinct_boxed_objects": 30
+  },
+  "items": [
+    {
+      "id": "oi_val_0001",
+      "open_images_id": "e7fb35c51116b2c6",
+      "split": "validation",
+      "relative_path": "photos/open_images_v7/e7fb35c51116b2c6.jpg",
+      "download": {
+        "url": "https://farm7.staticflickr.com/8142/7359271934_3b2b36c831_o.jpg",
+        "original_md5_base64": "khCEESI6oMSMq43xOS2gaQ==",
+        "sha256": "dc07edf20514717c16557d4000e46dfd4affe5af6012b81e21c378c2810cf67f",
+        "byte_size": 155064,
+        "thumbnail_url": "https://c4.staticflickr.com/9/8142/7359271934_d3a721fbd8_z.jpg"
+      },
+      "source": {
+        "dataset": "open_images_v7",
+        "source_url": "https://farm7.staticflickr.com/8142/7359271934_3b2b36c831_o.jpg",
+        "landing_url": "https://www.flickr.com/photos/julietbanana/7359271934",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "Lorena Cupcake",
+        "author_profile_url": "https://www.flickr.com/people/julietbanana/",
+        "title": "Sunny D",
+        "citation_key": "kuznetsova2020openimages"
+      },
+      "open_images": {
+        "rotation": "0.0",
+        "person": "present",
+        "person_evidence": "present",
+        "labels": [
+          {
+            "mid": "/m/016c68",
+            "name": "Adult",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/01f43",
+            "name": "Beauty",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0199g",
+            "name": "Bicycle",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/01bqk0",
+            "name": "Bicycle wheel",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/01d40f",
+            "name": "Dress",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/032tl",
+            "name": "Fashion",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0463sg",
+            "name": "Fashion accessory",
+            "confidence": 1,
+            "source": "verification"
+          }
+        ],
+        "objects": [
+          {
+            "mid": "/m/0199g",
+            "name": "Bicycle",
+            "xmin": 0.6962306,
+            "xmax": 1.0,
+            "ymin": 0.002945508,
+            "ymax": 0.5537555,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01bqk0",
+            "name": "Bicycle wheel",
+            "xmin": 0.7339246,
+            "xmax": 1.0,
+            "ymin": 0.1605302,
+            "ymax": 0.556701,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "xmin": 0.30155212,
+            "xmax": 0.37915742,
+            "ymin": 0.921944,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "xmin": 0.7849224,
+            "xmax": 1.0,
+            "ymin": 0.91899854,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01d40f",
+            "name": "Dress",
+            "xmin": 0.3059867,
+            "xmax": 0.6895787,
+            "ymin": 0.22827688,
+            "ymax": 0.57584685,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0463sg",
+            "name": "Fashion accessory",
+            "xmin": 0.31929046,
+            "xmax": 0.4390244,
+            "ymin": 0.7349043,
+            "ymax": 0.85125184,
+            "is_group_of": false,
+            "is_depiction": false
+          }
+        ],
+        "localized_narrative": {
+          "caption": "This image consists of few persons. In the middle, we can see a woman wearing a black dress. On which, we can see the ornaments. On the right, there is a bicycle. At the bottom, there is a white cloth."
+        }
+      },
+      "selection_reasons": [
+        "person_present",
+        "localized_narrative",
+        "object_boxes",
+        "human_verified_labels"
+      ]
+    },
+    {
+      "id": "oi_val_0002",
+      "open_images_id": "0319faa662ff5d06",
+      "split": "validation",
+      "relative_path": "photos/open_images_v7/0319faa662ff5d06.jpg",
+      "download": {
+        "url": "https://farm7.staticflickr.com/7438/16379556076_846ccf6779_o.jpg",
+        "original_md5_base64": "S96xWFtOVSmI/cQYYG/c/Q==",
+        "sha256": "bc9fca767f5c83801df3b63a847ea0f43652c04d3a14302e41c6640a2a777bcf",
+        "byte_size": 1618342,
+        "thumbnail_url": "https://c3.staticflickr.com/8/7438/16379556076_2d663ba588_z.jpg"
+      },
+      "source": {
+        "dataset": "open_images_v7",
+        "source_url": "https://farm7.staticflickr.com/7438/16379556076_846ccf6779_o.jpg",
+        "landing_url": "https://www.flickr.com/photos/stgeorgesschool/16379556076",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "St. George's School",
+        "author_profile_url": "https://www.flickr.com/people/stgeorgesschool/",
+        "title": "104001",
+        "citation_key": "kuznetsova2020openimages"
+      },
+      "open_images": {
+        "rotation": "0.0",
+        "person": "present",
+        "person_evidence": "present",
+        "labels": [
+          {
+            "mid": "/m/01f43",
+            "name": "Beauty",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/019sc",
+            "name": "Black",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/01bl7v",
+            "name": "Boy",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/03rszm",
+            "name": "Curtain",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/01d40f",
+            "name": "Dress",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0463sg",
+            "name": "Fashion accessory",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/09cx8",
+            "name": "Finger",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/05r655",
+            "name": "Girl",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          }
+        ],
+        "objects": [
+          {
+            "mid": "/m/01bl7v",
+            "name": "Boy",
+            "xmin": 0.50442475,
+            "xmax": 1.0,
+            "ymin": 0.17256637,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01d40f",
+            "name": "Dress",
+            "xmin": 0.13569322,
+            "xmax": 0.48967552,
+            "ymin": 0.5995575,
+            "ymax": 0.99557525,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0463sg",
+            "name": "Fashion accessory",
+            "xmin": 0.23451327,
+            "xmax": 0.37463126,
+            "ymin": 0.6017699,
+            "ymax": 0.86946905,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/05r655",
+            "name": "Girl",
+            "xmin": 0.13126844,
+            "xmax": 0.5693215,
+            "ymin": 0.34292036,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0jyfg",
+            "name": "Glasses",
+            "xmin": 0.6179941,
+            "xmax": 0.780236,
+            "ymin": 0.33849558,
+            "ymax": 0.4181416,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0dzf4",
+            "name": "Human arm",
+            "xmin": 0.13864307,
+            "xmax": 0.41297936,
+            "ymin": 0.5663717,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          }
+        ],
+        "localized_narrative": {
+          "caption": "In the foreground of this picture we can see a man wearing a suit and holding some object and we can see a woman wearing dress, holding some objects. In the background we can see the curtains and we can see the rose and the green leaves."
+        }
+      },
+      "selection_reasons": [
+        "person_present",
+        "localized_narrative",
+        "object_boxes",
+        "human_verified_labels"
+      ]
+    },
+    {
+      "id": "oi_val_0003",
+      "open_images_id": "9f8550843e6f1ba6",
+      "split": "validation",
+      "relative_path": "photos/open_images_v7/9f8550843e6f1ba6.jpg",
+      "download": {
+        "url": "https://farm7.staticflickr.com/7228/7312079114_c79036f1b4_o.jpg",
+        "original_md5_base64": "gMPrAjG5tz1uc9/lNaPlvQ==",
+        "sha256": "40ad48df029a60bca99cca5309a8118d79ab21e81c80ae0acdd0b7e3c2b0716c",
+        "byte_size": 949011,
+        "thumbnail_url": "https://c7.staticflickr.com/8/7228/7312079114_28e2d10d00_z.jpg"
+      },
+      "source": {
+        "dataset": "open_images_v7",
+        "source_url": "https://farm7.staticflickr.com/7228/7312079114_c79036f1b4_o.jpg",
+        "landing_url": "https://www.flickr.com/photos/bramblewoodfashion/7312079114",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "Bramblewood Fashion",
+        "author_profile_url": "https://www.flickr.com/people/bramblewoodfashion/",
+        "title": "DIY: Hi-Low Maxi Skirt Tutorial",
+        "citation_key": "kuznetsova2020openimages"
+      },
+      "open_images": {
+        "rotation": "0.0",
+        "person": "present",
+        "person_evidence": "present",
+        "labels": [
+          {
+            "mid": "/m/0176mf",
+            "name": "Belt",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/025rp__",
+            "name": "Cowboy hat",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/01d40f",
+            "name": "Dress",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/02fq_6",
+            "name": "Fedora",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/05r655",
+            "name": "Girl",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0jyfg",
+            "name": "Glasses",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/01443y",
+            "name": "Headgear",
+            "confidence": 1,
+            "source": "verification"
+          }
+        ],
+        "objects": [
+          {
+            "mid": "/m/0176mf",
+            "name": "Belt",
+            "xmin": 0.40208334,
+            "xmax": 0.81458336,
+            "ymin": 0.790625,
+            "ymax": 0.890625,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "xmin": 0.26875,
+            "xmax": 0.99583334,
+            "ymin": 0.1328125,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/025rp__",
+            "name": "Cowboy hat",
+            "xmin": 0.32916668,
+            "xmax": 0.90208334,
+            "ymin": 0.1328125,
+            "ymax": 0.459375,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01d40f",
+            "name": "Dress",
+            "xmin": 0.27916667,
+            "xmax": 0.99583334,
+            "ymin": 0.434375,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/02fq_6",
+            "name": "Fedora",
+            "xmin": 0.33125,
+            "xmax": 0.90416664,
+            "ymin": 0.1375,
+            "ymax": 0.45625,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/05r655",
+            "name": "Girl",
+            "xmin": 0.24791667,
+            "xmax": 0.99791664,
+            "ymin": 0.1375,
+            "ymax": 0.9984375,
+            "is_group_of": false,
+            "is_depiction": false
+          }
+        ],
+        "localized_narrative": {
+          "caption": "In this image I can see a woman standing, she is wearing spectacles and a cap and there is a white background."
+        }
+      },
+      "selection_reasons": [
+        "person_present",
+        "localized_narrative",
+        "object_boxes",
+        "human_verified_labels"
+      ]
+    },
+    {
+      "id": "oi_val_0004",
+      "open_images_id": "24b14dbf64eeced1",
+      "split": "validation",
+      "relative_path": "photos/open_images_v7/24b14dbf64eeced1.jpg",
+      "download": {
+        "url": "https://farm2.staticflickr.com/4048/4175133344_904c77f663_o.jpg",
+        "original_md5_base64": "vHJPphuJZA7/vLl4E1DKpQ==",
+        "sha256": "734c6d2bb42e31ee10e4d6e96b011f7d7c71610616e8cf17cce9f28ded3f0f33",
+        "byte_size": 506559,
+        "thumbnail_url": "https://c3.staticflickr.com/5/4048/4175133344_067015cfd3_z.jpg"
+      },
+      "source": {
+        "dataset": "open_images_v7",
+        "source_url": "https://farm2.staticflickr.com/4048/4175133344_904c77f663_o.jpg",
+        "landing_url": "https://www.flickr.com/photos/varintsai/4175133344",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "Varin",
+        "author_profile_url": "https://www.flickr.com/people/varintsai/",
+        "title": "Hostage",
+        "citation_key": "kuznetsova2020openimages"
+      },
+      "open_images": {
+        "rotation": "0.0",
+        "person": "present",
+        "person_evidence": "present",
+        "labels": [
+          {
+            "mid": "/m/03__z0",
+            "name": "Bookcase",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/01bl7v",
+            "name": "Boy",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0cgh4",
+            "name": "Building",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0ytgt",
+            "name": "Child",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0c_jw",
+            "name": "Furniture",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0dzf4",
+            "name": "Human arm",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/02p0tk3",
+            "name": "Human body",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          }
+        ],
+        "objects": [
+          {
+            "mid": "/m/03__z0",
+            "name": "Bookcase",
+            "xmin": 0.39085546,
+            "xmax": 0.6932153,
+            "ymin": 0.057522126,
+            "ymax": 0.5420354,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01bl7v",
+            "name": "Boy",
+            "xmin": 0.026548672,
+            "xmax": 0.39970502,
+            "ymin": 0.53318584,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01bl7v",
+            "name": "Boy",
+            "xmin": 0.4498525,
+            "xmax": 0.7920354,
+            "ymin": 0.36283186,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0cgh4",
+            "name": "Building",
+            "xmin": 0.0,
+            "xmax": 0.9985251,
+            "ymin": 0.0,
+            "ymax": 0.99557525,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "xmin": 0.0,
+            "xmax": 0.12831858,
+            "ymin": 0.5132743,
+            "ymax": 0.86504424,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "xmin": 0.084070794,
+            "xmax": 0.38348082,
+            "ymin": 0.63274336,
+            "ymax": 0.99557525,
+            "is_group_of": false,
+            "is_depiction": false
+          }
+        ],
+        "localized_narrative": {
+          "caption": "In this image there are people holding objects. And there is floor at the bottom. There are objects on the right corner. There is a person on the left corner. There are wooden racks with objects on it and there are objects on the wall in the background."
+        }
+      },
+      "selection_reasons": [
+        "person_present",
+        "localized_narrative",
+        "object_boxes",
+        "human_verified_labels"
+      ]
+    },
+    {
+      "id": "oi_val_0005",
+      "open_images_id": "8f80cec055941ac8",
+      "split": "validation",
+      "relative_path": "photos/open_images_v7/8f80cec055941ac8.jpg",
+      "download": {
+        "url": "https://c1.staticflickr.com/9/8158/7682310074_15f72e81ef_o.jpg",
+        "original_md5_base64": "zNPdoMcX8jG7Du2KNL2uFQ==",
+        "sha256": "58a33b3e239008892ffdaa7a071f987af3612950abfca76c23f42deb4315424c",
+        "byte_size": 111089,
+        "thumbnail_url": "https://c8.staticflickr.com/9/8158/7682310074_213d713153_z.jpg"
+      },
+      "source": {
+        "dataset": "open_images_v7",
+        "source_url": "https://c1.staticflickr.com/9/8158/7682310074_15f72e81ef_o.jpg",
+        "landing_url": "https://www.flickr.com/photos/dog4aday/7682310074/",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "dog4aday",
+        "author_profile_url": "https://www.flickr.com/people/dog4aday/",
+        "title": "#pimpin ain't easy yo @dubnoodlez #wtf",
+        "citation_key": "kuznetsova2020openimages"
+      },
+      "open_images": {
+        "rotation": "0.0",
+        "person": "present",
+        "person_evidence": "present",
+        "labels": [
+          {
+            "mid": "/m/015h_t",
+            "name": "Beard",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/09q2t",
+            "name": "Brown",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/071j9r",
+            "name": "Cool",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/025rp__",
+            "name": "Cowboy hat",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0j272k5",
+            "name": "Eyewear",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0463sg",
+            "name": "Fashion accessory",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/02fq_6",
+            "name": "Fedora",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          }
+        ],
+        "objects": [
+          {
+            "mid": "/m/015h_t",
+            "name": "Beard",
+            "xmin": 0.62815887,
+            "xmax": 0.92238265,
+            "ymin": 0.46209386,
+            "ymax": 0.6353791,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "xmin": 0.032490976,
+            "xmax": 0.45126355,
+            "ymin": 0.51805055,
+            "ymax": 0.96570396,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "xmin": 0.46389893,
+            "xmax": 0.96570396,
+            "ymin": 0.49458483,
+            "ymax": 0.96570396,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/025rp__",
+            "name": "Cowboy hat",
+            "xmin": 0.032490976,
+            "xmax": 0.5830325,
+            "ymin": 0.028880866,
+            "ymax": 0.31949458,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/025rp__",
+            "name": "Cowboy hat",
+            "xmin": 0.5505415,
+            "xmax": 0.9693141,
+            "ymin": 0.1534296,
+            "ymax": 0.39891696,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0463sg",
+            "name": "Fashion accessory",
+            "xmin": 0.066787004,
+            "xmax": 0.29241878,
+            "ymin": 0.5162455,
+            "ymax": 0.70577615,
+            "is_group_of": false,
+            "is_depiction": false
+          }
+        ],
+        "localized_narrative": {
+          "caption": "In this image we can see a man and a woman. In the background there are trees, water, hills and sky."
+        }
+      },
+      "selection_reasons": [
+        "person_present",
+        "localized_narrative",
+        "object_boxes",
+        "human_verified_labels"
+      ]
+    },
+    {
+      "id": "oi_val_0006",
+      "open_images_id": "bdb8487ccbb6d988",
+      "split": "validation",
+      "relative_path": "photos/open_images_v7/bdb8487ccbb6d988.jpg",
+      "download": {
+        "url": "https://c1.staticflickr.com/4/3080/2301646532_d8c319fb6c_o.jpg",
+        "original_md5_base64": "qpgw1Fd5yvBJebYOlp5BiA==",
+        "sha256": "5989c50d3064a68da29e1f6eac339a6290ef850a9e42bf2eee3fba2c83bac8fd",
+        "byte_size": 1028716,
+        "thumbnail_url": "https://c4.staticflickr.com/4/3080/2301646532_f2b400a3b9_z.jpg"
+      },
+      "source": {
+        "dataset": "open_images_v7",
+        "source_url": "https://c1.staticflickr.com/4/3080/2301646532_d8c319fb6c_o.jpg",
+        "landing_url": "https://www.flickr.com/photos/domtom/2301646532",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "e900",
+        "author_profile_url": "https://www.flickr.com/people/domtom/",
+        "title": "Life Is Good",
+        "citation_key": "kuznetsova2020openimages"
+      },
+      "open_images": {
+        "rotation": "0.0",
+        "person": "present",
+        "person_evidence": "present",
+        "labels": [
+          {
+            "mid": "/m/016c68",
+            "name": "Adult",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/09q2t",
+            "name": "Brown",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0463sg",
+            "name": "Fashion accessory",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0c_jw",
+            "name": "Furniture",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0jyfg",
+            "name": "Glasses",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/02_n6y",
+            "name": "Goggles",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/02dl1y",
+            "name": "Hat",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          }
+        ],
+        "objects": [
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "xmin": 0.75782883,
+            "xmax": 0.8455115,
+            "ymin": 0.8841941,
+            "ymax": 0.9530516,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0463sg",
+            "name": "Fashion accessory",
+            "xmin": 0.61586636,
+            "xmax": 0.6450939,
+            "ymin": 0.68388104,
+            "ymax": 0.7026604,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0c_jw",
+            "name": "Furniture",
+            "xmin": 0.0,
+            "xmax": 0.8914405,
+            "ymin": 0.3395931,
+            "ymax": 0.9968701,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0c_jw",
+            "name": "Furniture",
+            "xmin": 0.743215,
+            "xmax": 0.9979123,
+            "ymin": 0.657277,
+            "ymax": 0.9968701,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0jyfg",
+            "name": "Glasses",
+            "xmin": 0.3361169,
+            "xmax": 0.54488516,
+            "ymin": 0.3599374,
+            "ymax": 0.41314554,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/02_n6y",
+            "name": "Goggles",
+            "xmin": 0.32985386,
+            "xmax": 0.5427975,
+            "ymin": 0.3599374,
+            "ymax": 0.4115806,
+            "is_group_of": false,
+            "is_depiction": false
+          }
+        ],
+        "localized_narrative": {
+          "caption": "This image consists of a man wearing a hat. He is sitting in a chair. At the bottom, there is a floor. On the left, we can see a pole in brown color. In the background, there is an umbrella. And we can see many trees. On the right, there is a table."
+        }
+      },
+      "selection_reasons": [
+        "person_present",
+        "localized_narrative",
+        "object_boxes",
+        "human_verified_labels"
+      ]
+    },
+    {
+      "id": "oi_val_0007",
+      "open_images_id": "66ef4a8a4a84b9b3",
+      "split": "validation",
+      "relative_path": "photos/open_images_v7/66ef4a8a4a84b9b3.jpg",
+      "download": {
+        "url": "https://farm4.staticflickr.com/5464/8879975105_fb469b525d_o.jpg",
+        "original_md5_base64": "6uSR/RdolY619y5XGYPNxA==",
+        "sha256": "94ba5cc6167bd143a00af771059c9f5684cc91500c53f9d02b399c14d2fb63ee",
+        "byte_size": 1575784,
+        "thumbnail_url": "https://c5.staticflickr.com/6/5464/8879975105_9eb116ea4b_z.jpg"
+      },
+      "source": {
+        "dataset": "open_images_v7",
+        "source_url": "https://farm4.staticflickr.com/5464/8879975105_fb469b525d_o.jpg",
+        "landing_url": "https://www.flickr.com/photos/maistelecentros/8879975105",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "+ Telecentros",
+        "author_profile_url": "https://www.flickr.com/people/maistelecentros/",
+        "title": "CRAS Pira\u00ed - Pira\u00ed, RJ",
+        "citation_key": "kuznetsova2020openimages"
+      },
+      "open_images": {
+        "rotation": "0.0",
+        "person": "present",
+        "person_evidence": "present",
+        "labels": [
+          {
+            "mid": "/m/0cgh4",
+            "name": "Building",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/01mzpv",
+            "name": "Chair",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/04hyxm",
+            "name": "Classroom",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/01h8n0",
+            "name": "Conversation",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/02jfc",
+            "name": "Education",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/09j5n",
+            "name": "Footwear",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0c_jw",
+            "name": "Furniture",
+            "confidence": 1,
+            "source": "verification"
+          }
+        ],
+        "objects": [
+          {
+            "mid": "/m/0cgh4",
+            "name": "Building",
+            "xmin": 0.0,
+            "xmax": 0.99375,
+            "ymin": 0.0,
+            "ymax": 0.99791664,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01mzpv",
+            "name": "Chair",
+            "xmin": 0.0,
+            "xmax": 0.19375,
+            "ymin": 0.84583336,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01mzpv",
+            "name": "Chair",
+            "xmin": 0.0828125,
+            "xmax": 0.1625,
+            "ymin": 0.49375,
+            "ymax": 0.63125,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01mzpv",
+            "name": "Chair",
+            "xmin": 0.1296875,
+            "xmax": 0.2421875,
+            "ymin": 0.45625,
+            "ymax": 0.64166665,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01mzpv",
+            "name": "Chair",
+            "xmin": 0.2578125,
+            "xmax": 0.3546875,
+            "ymin": 0.5208333,
+            "ymax": 0.65833336,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01mzpv",
+            "name": "Chair",
+            "xmin": 0.3625,
+            "xmax": 0.4640625,
+            "ymin": 0.45625,
+            "ymax": 0.5708333,
+            "is_group_of": false,
+            "is_depiction": false
+          }
+        ],
+        "localized_narrative": {
+          "caption": "In the image there are few people sitting on the chairs. In front of them there are tables. In the background, on the wall there is a board with text on it and also there is a door."
+        }
+      },
+      "selection_reasons": [
+        "person_present",
+        "localized_narrative",
+        "object_boxes",
+        "human_verified_labels"
+      ]
+    },
+    {
+      "id": "oi_val_0008",
+      "open_images_id": "2bb371dc7d9c1509",
+      "split": "validation",
+      "relative_path": "photos/open_images_v7/2bb371dc7d9c1509.jpg",
+      "download": {
+        "url": "https://c2.staticflickr.com/1/22/34171498_1cd844c5e6_o.jpg",
+        "original_md5_base64": "M9f5a2DLZFOeamSI2vtQrw==",
+        "sha256": "75124e4128aa9343398724df357d580105a0b0c1f99be635f9da588cb143b024",
+        "byte_size": 137130,
+        "thumbnail_url": "https://c8.staticflickr.com/1/22/34171498_1cd844c5e6_z.jpg?zz=1"
+      },
+      "source": {
+        "dataset": "open_images_v7",
+        "source_url": "https://c2.staticflickr.com/1/22/34171498_1cd844c5e6_o.jpg",
+        "landing_url": "https://www.flickr.com/photos/jbraine/34171498",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "jbraine",
+        "author_profile_url": "https://www.flickr.com/people/jbraine/",
+        "title": "pheonix park",
+        "citation_key": "kuznetsova2020openimages"
+      },
+      "open_images": {
+        "rotation": "0.0",
+        "person": "present",
+        "person_evidence": "present",
+        "labels": [
+          {
+            "mid": "/m/01g5v",
+            "name": "Blue",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/01bl7v",
+            "name": "Boy",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0ytgt",
+            "name": "Child",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/05r655",
+            "name": "Girl",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/03c866",
+            "name": "Grandparent",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0fkrk",
+            "name": "Grass family",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0dzf4",
+            "name": "Human arm",
+            "confidence": 1,
+            "source": "verification"
+          }
+        ],
+        "objects": [
+          {
+            "mid": "/m/01bl7v",
+            "name": "Boy",
+            "xmin": 0.25,
+            "xmax": 0.80833334,
+            "ymin": 0.45,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "xmin": 0.0,
+            "xmax": 0.6020833,
+            "ymin": 0.2203125,
+            "ymax": 0.74375,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "xmin": 0.26041666,
+            "xmax": 0.68333334,
+            "ymin": 0.571875,
+            "ymax": 0.9875,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "xmin": 0.5875,
+            "xmax": 1.0,
+            "ymin": 0.328125,
+            "ymax": 0.89375,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/05r655",
+            "name": "Girl",
+            "xmin": 0.5625,
+            "xmax": 1.0,
+            "ymin": 0.1609375,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0dzf4",
+            "name": "Human arm",
+            "xmin": 0.13958333,
+            "xmax": 0.32083333,
+            "ymin": 0.2765625,
+            "ymax": 0.678125,
+            "is_group_of": false,
+            "is_depiction": false
+          }
+        ],
+        "localized_narrative": {
+          "caption": "In this image, I see a blue colored sheet at the bottom on which a couple of women and a kid are sitting on it and a woman is wearing eyeglasses. In the background I see green grass at the bottom and a group of trees."
+        }
+      },
+      "selection_reasons": [
+        "person_present",
+        "localized_narrative",
+        "object_boxes",
+        "human_verified_labels"
+      ]
+    },
+    {
+      "id": "oi_val_0009",
+      "open_images_id": "0ca56558107bdae5",
+      "split": "validation",
+      "relative_path": "photos/open_images_v7/0ca56558107bdae5.jpg",
+      "download": {
+        "url": "https://farm6.staticflickr.com/8406/8695660119_e4cc17557d_o.jpg",
+        "original_md5_base64": "Mmk/pCxcbXBZOQorCZDrTg==",
+        "sha256": "f925fd58e71aefb3341614c10febde3d176465e62203ee2b210805cb9562f0b9",
+        "byte_size": 165340,
+        "thumbnail_url": "https://c5.staticflickr.com/9/8406/8695660119_f7a2d5d6da_z.jpg"
+      },
+      "source": {
+        "dataset": "open_images_v7",
+        "source_url": "https://farm6.staticflickr.com/8406/8695660119_e4cc17557d_o.jpg",
+        "landing_url": "https://www.flickr.com/photos/8312925@N04/8695660119",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "paramita",
+        "author_profile_url": "https://www.flickr.com/people/parramitta/",
+        "title": "551402_580827005269230_144604683_n",
+        "citation_key": "kuznetsova2020openimages"
+      },
+      "open_images": {
+        "rotation": "0.0",
+        "person": "present",
+        "person_evidence": "present",
+        "labels": [
+          {
+            "mid": "/m/02cqfm",
+            "name": "Close-up",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/025rp__",
+            "name": "Cowboy hat",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0j272k5",
+            "name": "Eyewear",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/02fq_6",
+            "name": "Fedora",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/05r655",
+            "name": "Girl",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0jyfg",
+            "name": "Glasses",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/02_n6y",
+            "name": "Goggles",
+            "confidence": 1,
+            "source": "verification"
+          }
+        ],
+        "objects": [
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "xmin": 0.2984375,
+            "xmax": 0.6328125,
+            "ymin": 0.7375,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/025rp__",
+            "name": "Cowboy hat",
+            "xmin": 0.0,
+            "xmax": 0.8453125,
+            "ymin": 0.0375,
+            "ymax": 0.60625,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/02fq_6",
+            "name": "Fedora",
+            "xmin": 0.0,
+            "xmax": 0.84375,
+            "ymin": 0.04375,
+            "ymax": 0.60625,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/05r655",
+            "name": "Girl",
+            "xmin": 0.0,
+            "xmax": 0.8453125,
+            "ymin": 0.041666668,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0jyfg",
+            "name": "Glasses",
+            "xmin": 0.1609375,
+            "xmax": 0.5671875,
+            "ymin": 0.44791666,
+            "ymax": 0.68333334,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/02_n6y",
+            "name": "Goggles",
+            "xmin": 0.1609375,
+            "xmax": 0.5703125,
+            "ymin": 0.45416668,
+            "ymax": 0.67291665,
+            "is_group_of": false,
+            "is_depiction": false
+          }
+        ],
+        "localized_narrative": {
+          "caption": "In this image, we can see a person wearing sunglasses and hat. There are trees in the top left of the image. There is a building in the top right of the image. There is a pool in the middle of the image."
+        }
+      },
+      "selection_reasons": [
+        "person_present",
+        "localized_narrative",
+        "object_boxes",
+        "human_verified_labels"
+      ]
+    },
+    {
+      "id": "oi_val_0010",
+      "open_images_id": "f243d6d523d3ce1c",
+      "split": "validation",
+      "relative_path": "photos/open_images_v7/f243d6d523d3ce1c.jpg",
+      "download": {
+        "url": "https://c5.staticflickr.com/1/11/12759122_dc4658737a_o.jpg",
+        "original_md5_base64": "l/NUabR3XInY5Mn77KWJOg==",
+        "sha256": "860dbc732eba90fd0da18e34bc0fbc80cc1c3d4bb6b7774a6210c624573c1b96",
+        "byte_size": 28532,
+        "thumbnail_url": ""
+      },
+      "source": {
+        "dataset": "open_images_v7",
+        "source_url": "https://c5.staticflickr.com/1/11/12759122_dc4658737a_o.jpg",
+        "landing_url": "https://www.flickr.com/photos/plutor/12759122",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "Logan Ingalls",
+        "author_profile_url": "https://www.flickr.com/people/plutor/",
+        "title": "The NVAD drink",
+        "citation_key": "kuznetsova2020openimages"
+      },
+      "open_images": {
+        "rotation": "0.0",
+        "person": "present",
+        "person_evidence": "present",
+        "labels": [
+          {
+            "mid": "/m/01bl7v",
+            "name": "Boy",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0k4j",
+            "name": "Car",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0271t",
+            "name": "Drink",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/05r655",
+            "name": "Girl",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0dzf4",
+            "name": "Human arm",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/02p0tk3",
+            "name": "Human body",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/014sv8",
+            "name": "Human eye",
+            "confidence": 1,
+            "source": "verification"
+          }
+        ],
+        "objects": [
+          {
+            "mid": "/m/01bl7v",
+            "name": "Boy",
+            "xmin": 0.67291665,
+            "xmax": 1.0,
+            "ymin": 0.4904943,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0k4j",
+            "name": "Car",
+            "xmin": 0.27708334,
+            "xmax": 0.72291666,
+            "ymin": 0.66539925,
+            "ymax": 0.9961977,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0k4j",
+            "name": "Car",
+            "xmin": 0.9291667,
+            "xmax": 0.99791664,
+            "ymin": 0.5551331,
+            "ymax": 0.62737644,
+            "is_group_of": true,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "xmin": 0.0,
+            "xmax": 0.34166667,
+            "ymin": 0.7148289,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "xmin": 0.6479167,
+            "xmax": 0.6666667,
+            "ymin": 0.5855513,
+            "ymax": 0.65779465,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/09j2d",
+            "name": "Clothing",
+            "xmin": 0.6770833,
+            "xmax": 1.0,
+            "ymin": 0.8098859,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          }
+        ],
+        "localized_narrative": {
+          "caption": "In the foreground, I can see people standing and holding some objects in hand and I can see a car. In the background, I can see the trees, grass, plants, vehicles and people on the road. And I can see a light pole, signboard, buildings, windows and the sky."
+        }
+      },
+      "selection_reasons": [
+        "person_present",
+        "localized_narrative",
+        "object_boxes",
+        "human_verified_labels"
+      ]
+    },
+    {
+      "id": "oi_val_0011",
+      "open_images_id": "9bea36757c0e50c4",
+      "split": "validation",
+      "relative_path": "photos/open_images_v7/9bea36757c0e50c4.jpg",
+      "download": {
+        "url": "https://farm5.staticflickr.com/2063/2435366038_57287f186c_o.jpg",
+        "original_md5_base64": "FzTJEAUfk+M4lfTgTabSmg==",
+        "sha256": "bafc26341be8f28e6578b7044d4cd86082f3ccdf972f33a81c834b83592e9ad2",
+        "byte_size": 93152,
+        "thumbnail_url": "https://c7.staticflickr.com/3/2063/2435366038_9466c006c8_z.jpg?zz=1"
+      },
+      "source": {
+        "dataset": "open_images_v7",
+        "source_url": "https://farm5.staticflickr.com/2063/2435366038_57287f186c_o.jpg",
+        "landing_url": "https://www.flickr.com/photos/paul_irish/2435366038",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "Paul Irish",
+        "author_profile_url": "https://www.flickr.com/people/paul_irish/",
+        "title": "img_3286",
+        "citation_key": "kuznetsova2020openimages"
+      },
+      "open_images": {
+        "rotation": "0.0",
+        "person": "absent",
+        "person_evidence": "absent_in_annotations",
+        "labels": [
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0b3fp9",
+            "name": "Countertop",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0642b4",
+            "name": "Cupboard",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0ky7b",
+            "name": "Dishwasher",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0fqfqc",
+            "name": "Drawer",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0l7_8",
+            "name": "Floor",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0c_jw",
+            "name": "Furniture",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/02wv84t",
+            "name": "Gas stove",
+            "confidence": 1,
+            "source": "verification"
+          }
+        ],
+        "objects": [
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "xmin": 0.0,
+            "xmax": 0.50208336,
+            "ymin": 0.0,
+            "ymax": 0.36875,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "xmin": 0.19583334,
+            "xmax": 0.52708334,
+            "ymin": 0.4921875,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0b3fp9",
+            "name": "Countertop",
+            "xmin": 0.19583334,
+            "xmax": 0.52916664,
+            "ymin": 0.521875,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0642b4",
+            "name": "Cupboard",
+            "xmin": 0.0,
+            "xmax": 0.49791667,
+            "ymin": 0.0,
+            "ymax": 0.3609375,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0ky7b",
+            "name": "Dishwasher",
+            "xmin": 0.19583334,
+            "xmax": 0.53125,
+            "ymin": 0.5125,
+            "ymax": 0.9984375,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0fqfqc",
+            "name": "Drawer",
+            "xmin": 0.22291666,
+            "xmax": 0.5229167,
+            "ymin": 0.5734375,
+            "ymax": 0.778125,
+            "is_group_of": false,
+            "is_depiction": false
+          }
+        ],
+        "localized_narrative": {
+          "caption": "In the foreground, I can see a fridge having a text on it, wash basin, washing machine, some bottles and vessels and kitchen tools in a rack. In the background, I can see shelves, window, a wall and some objects."
+        }
+      },
+      "selection_reasons": [
+        "person_absent_no_human_annotations",
+        "localized_narrative",
+        "object_boxes",
+        "human_verified_labels"
+      ]
+    },
+    {
+      "id": "oi_val_0012",
+      "open_images_id": "99c857cf01fc9f65",
+      "split": "validation",
+      "relative_path": "photos/open_images_v7/99c857cf01fc9f65.jpg",
+      "download": {
+        "url": "https://farm6.staticflickr.com/4010/4633877374_cf0ebdff8a_o.jpg",
+        "original_md5_base64": "g7It+p59Syhe9Fif29nsOg==",
+        "sha256": "4f41e76300a6920c42239ee90c35b23f83fbcd15ab2c93e705ea4cdbe017b791",
+        "byte_size": 33262,
+        "thumbnail_url": "https://c7.staticflickr.com/5/4010/4633877374_e5baaf2fc2_z.jpg"
+      },
+      "source": {
+        "dataset": "open_images_v7",
+        "source_url": "https://farm6.staticflickr.com/4010/4633877374_cf0ebdff8a_o.jpg",
+        "landing_url": "https://www.flickr.com/photos/ginnylgorman/4633877374",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "Ginny Lacey Gorman",
+        "author_profile_url": "https://www.flickr.com/people/ginnylgorman/",
+        "title": "kitchen",
+        "citation_key": "kuznetsova2020openimages"
+      },
+      "open_images": {
+        "rotation": "0.0",
+        "person": "absent",
+        "person_evidence": "absent_in_annotations",
+        "labels": [
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/05kyg_",
+            "name": "Chest of drawers",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0b3fp9",
+            "name": "Countertop",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0642b4",
+            "name": "Cupboard",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0fqfqc",
+            "name": "Drawer",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/047j0r",
+            "name": "Filing cabinet",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0l7_8",
+            "name": "Floor",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/01c34b",
+            "name": "Flooring",
+            "confidence": 1,
+            "source": "verification"
+          }
+        ],
+        "objects": [
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "xmin": 0.00390625,
+            "xmax": 1.0,
+            "ymin": 0.0175,
+            "ymax": 0.825,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/05kyg_",
+            "name": "Chest of drawers",
+            "xmin": 0.76953125,
+            "xmax": 0.9589844,
+            "ymin": 0.43,
+            "ymax": 0.72,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0b3fp9",
+            "name": "Countertop",
+            "xmin": 0.20898438,
+            "xmax": 1.0,
+            "ymin": 0.2725,
+            "ymax": 0.48,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0642b4",
+            "name": "Cupboard",
+            "xmin": 0.00390625,
+            "xmax": 0.5234375,
+            "ymin": 0.015,
+            "ymax": 0.205,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0642b4",
+            "name": "Cupboard",
+            "xmin": 0.20898438,
+            "xmax": 0.5390625,
+            "ymin": 0.3175,
+            "ymax": 0.58,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0642b4",
+            "name": "Cupboard",
+            "xmin": 0.59375,
+            "xmax": 0.7480469,
+            "ymin": 0.0125,
+            "ymax": 0.2125,
+            "is_group_of": false,
+            "is_depiction": false
+          }
+        ],
+        "localized_narrative": {
+          "caption": "This image is taken in the kitchen and here we can see a refrigerator. In the background, there is a sink and some machine on the counter cable and there are cupboards. At the top, there is an oven. At the bottom, there is a floor."
+        }
+      },
+      "selection_reasons": [
+        "person_absent_no_human_annotations",
+        "localized_narrative",
+        "object_boxes",
+        "human_verified_labels"
+      ]
+    },
+    {
+      "id": "oi_val_0013",
+      "open_images_id": "e671284913c2cb97",
+      "split": "validation",
+      "relative_path": "photos/open_images_v7/e671284913c2cb97.jpg",
+      "download": {
+        "url": "https://farm8.staticflickr.com/96/233368462_c0bb5c4c21_o.jpg",
+        "original_md5_base64": "lGMXgPEJRV/4pFoQxd1gMw==",
+        "sha256": "7ba6b95278793c6abdd9eeb979c2842d84b89322340ff34e441a887ef694c1ab",
+        "byte_size": 391543,
+        "thumbnail_url": "https://c7.staticflickr.com/1/96/233368462_c0bb5c4c21_z.jpg"
+      },
+      "source": {
+        "dataset": "open_images_v7",
+        "source_url": "https://farm8.staticflickr.com/96/233368462_c0bb5c4c21_o.jpg",
+        "landing_url": "https://www.flickr.com/photos/purpleslog/233368462",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "Purple Slog",
+        "author_profile_url": "https://www.flickr.com/people/purpleslog/",
+        "title": "Grandpa's Old House: Shooting from Living room to side entrence",
+        "citation_key": "kuznetsova2020openimages"
+      },
+      "open_images": {
+        "rotation": "0.0",
+        "person": "absent",
+        "person_evidence": "absent_in_annotations",
+        "labels": [
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/03gfsp",
+            "name": "Ceiling",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/03ldnb",
+            "name": "Ceiling fan",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/05kyg_",
+            "name": "Chest of drawers",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0b3fp9",
+            "name": "Countertop",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0642b4",
+            "name": "Cupboard",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/03d2wd",
+            "name": "Dining room",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/02dgv",
+            "name": "Door",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          }
+        ],
+        "objects": [
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "xmin": 0.2453125,
+            "xmax": 0.534375,
+            "ymin": 0.6145833,
+            "ymax": 0.7375,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "xmin": 0.25625,
+            "xmax": 0.5140625,
+            "ymin": 0.1625,
+            "ymax": 0.43125,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "xmin": 0.734375,
+            "xmax": 0.9828125,
+            "ymin": 0.60625,
+            "ymax": 0.84166664,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "xmin": 0.7375,
+            "xmax": 0.9828125,
+            "ymin": 0.15,
+            "ymax": 0.42291668,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/03ldnb",
+            "name": "Ceiling fan",
+            "xmin": 0.35625,
+            "xmax": 0.7765625,
+            "ymin": 0.0,
+            "ymax": 0.21875,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/05kyg_",
+            "name": "Chest of drawers",
+            "xmin": 0.2484375,
+            "xmax": 0.5109375,
+            "ymin": 0.6166667,
+            "ymax": 0.74375,
+            "is_group_of": false,
+            "is_depiction": false
+          }
+        ],
+        "localized_narrative": {
+          "caption": "In this picture I can observe a room. On the left side I can observe refrigerator and dining table. There are cupboards in this picture. On the right side there are few jars placed on the countertop. In the middle of the picture there is a door. In the top of the picture I can observe ceiling fan."
+        }
+      },
+      "selection_reasons": [
+        "person_absent_no_human_annotations",
+        "localized_narrative",
+        "object_boxes",
+        "human_verified_labels"
+      ]
+    },
+    {
+      "id": "oi_val_0014",
+      "open_images_id": "98fc5678bc6a942b",
+      "split": "validation",
+      "relative_path": "photos/open_images_v7/98fc5678bc6a942b.jpg",
+      "download": {
+        "url": "https://c4.staticflickr.com/9/8178/8028344371_cdba3755bf_o.jpg",
+        "original_md5_base64": "6mH02C0ZbGG3u9N+euKVYA==",
+        "sha256": "1c467933ff776b4e31b66bfa7cc543bb980246ae139ebccbd1a54ba9b6f0a647",
+        "byte_size": 1053319,
+        "thumbnail_url": "https://c6.staticflickr.com/9/8178/8028344371_22ee542b2e_z.jpg"
+      },
+      "source": {
+        "dataset": "open_images_v7",
+        "source_url": "https://c4.staticflickr.com/9/8178/8028344371_cdba3755bf_o.jpg",
+        "landing_url": "https://www.flickr.com/photos/donaleen/8028344371",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "Donaleen",
+        "author_profile_url": "https://www.flickr.com/people/donaleen/",
+        "title": "DSCN2302",
+        "citation_key": "kuznetsova2020openimages"
+      },
+      "open_images": {
+        "rotation": "0.0",
+        "person": "absent",
+        "person_evidence": "absent_in_annotations",
+        "labels": [
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/05kyg_",
+            "name": "Chest of drawers",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0b3fp9",
+            "name": "Countertop",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0f96x8",
+            "name": "Cuisine classique",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0642b4",
+            "name": "Cupboard",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/02dgv",
+            "name": "Door",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0fqfqc",
+            "name": "Drawer",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0l7_8",
+            "name": "Floor",
+            "confidence": 1,
+            "source": "verification"
+          }
+        ],
+        "objects": [
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "xmin": 0.046875,
+            "xmax": 0.390625,
+            "ymin": 0.34791666,
+            "ymax": 0.90208334,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "xmin": 0.1921875,
+            "xmax": 0.309375,
+            "ymin": 0.0,
+            "ymax": 0.28333333,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "xmin": 0.5515625,
+            "xmax": 1.0,
+            "ymin": 0.0,
+            "ymax": 0.6958333,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/05kyg_",
+            "name": "Chest of drawers",
+            "xmin": 0.05,
+            "xmax": 0.3859375,
+            "ymin": 0.425,
+            "ymax": 0.90416664,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/05kyg_",
+            "name": "Chest of drawers",
+            "xmin": 0.5703125,
+            "xmax": 0.7421875,
+            "ymin": 0.52708334,
+            "ymax": 0.65625,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0b3fp9",
+            "name": "Countertop",
+            "xmin": 0.0515625,
+            "xmax": 0.3859375,
+            "ymin": 0.42083332,
+            "ymax": 0.5229167,
+            "is_group_of": false,
+            "is_depiction": false
+          }
+        ],
+        "localized_narrative": {
+          "caption": "In this image there are two stools and a mat on the surface. On the left side of the image there is a sink with taps, beside the sink there are some objects, beneath the sink there are wooden cupboards and drawers, behind the sink there is a glass window. Beside the window there are wooden cupboard and a photo frame on the wall, beside that there is a door. Beside the door there are some objects in the wooden cupboards, beneath the cupboard there is an oven and drawers, beside that there is a refrigerator. On top of the refrigerator there is a cupboard."
+        }
+      },
+      "selection_reasons": [
+        "person_absent_no_human_annotations",
+        "localized_narrative",
+        "object_boxes",
+        "human_verified_labels"
+      ]
+    },
+    {
+      "id": "oi_val_0015",
+      "open_images_id": "ba87b8458e637186",
+      "split": "validation",
+      "relative_path": "photos/open_images_v7/ba87b8458e637186.jpg",
+      "download": {
+        "url": "https://farm7.staticflickr.com/5081/5321714367_38c77ed612_o.jpg",
+        "original_md5_base64": "lUEkfD+/h0o5/b8G8OOKjg==",
+        "sha256": "8228eeb2e9464b9fe20112759a608635bff1e4b1052aa819b19b23ee6a0ceb85",
+        "byte_size": 1541784,
+        "thumbnail_url": "https://c4.staticflickr.com/6/5081/5321714367_9b5e01a277_z.jpg"
+      },
+      "source": {
+        "dataset": "open_images_v7",
+        "source_url": "https://farm7.staticflickr.com/5081/5321714367_38c77ed612_o.jpg",
+        "landing_url": "https://www.flickr.com/photos/athomeinscottsdale/5321714367",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "Dru Bloomfield",
+        "author_profile_url": "https://www.flickr.com/people/athomeinscottsdale/",
+        "title": "Designer Kitchen",
+        "citation_key": "kuznetsova2020openimages"
+      },
+      "open_images": {
+        "rotation": "0.0",
+        "person": "absent",
+        "person_evidence": "absent_in_annotations",
+        "labels": [
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/03gfsp",
+            "name": "Ceiling",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0b3fp9",
+            "name": "Countertop",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0642b4",
+            "name": "Cupboard",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0fqfqc",
+            "name": "Drawer",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0l7_8",
+            "name": "Floor",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/02wbm",
+            "name": "Food",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0c_jw",
+            "name": "Furniture",
+            "confidence": 1,
+            "source": "verification"
+          }
+        ],
+        "objects": [
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "xmin": 0.0,
+            "xmax": 1.0,
+            "ymin": 0.0,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0b3fp9",
+            "name": "Countertop",
+            "xmin": 0.0,
+            "xmax": 0.64568084,
+            "ymin": 0.55233854,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0b3fp9",
+            "name": "Countertop",
+            "xmin": 0.49048316,
+            "xmax": 1.0,
+            "ymin": 0.6146993,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0642b4",
+            "name": "Cupboard",
+            "xmin": 0.0,
+            "xmax": 0.7964861,
+            "ymin": 0.16258352,
+            "ymax": 1.0,
+            "is_group_of": true,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0fqfqc",
+            "name": "Drawer",
+            "xmin": 0.05124451,
+            "xmax": 0.21522693,
+            "ymin": 0.66592425,
+            "ymax": 0.7750557,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0fqfqc",
+            "name": "Drawer",
+            "xmin": 0.057101026,
+            "xmax": 0.21961933,
+            "ymin": 0.7104677,
+            "ymax": 0.8886414,
+            "is_group_of": false,
+            "is_depiction": false
+          }
+        ],
+        "localized_narrative": {
+          "caption": "In this image, I see a kitchen room in which a table is placed with a bowl and vegetables in it and a wooden shelf with transparent glass doors and few cups hanging at its bottom and I see a window beside it, I see a big table with few objects placed on it and a water tap, I also see a chimney and couple of wooden doors."
+        }
+      },
+      "selection_reasons": [
+        "person_absent_no_human_annotations",
+        "localized_narrative",
+        "object_boxes",
+        "human_verified_labels"
+      ]
+    },
+    {
+      "id": "oi_val_0016",
+      "open_images_id": "3030fcc2b2c9e66c",
+      "split": "validation",
+      "relative_path": "photos/open_images_v7/3030fcc2b2c9e66c.jpg",
+      "download": {
+        "url": "https://c5.staticflickr.com/4/3670/10918668296_86f872e9dd_o.jpg",
+        "original_md5_base64": "heqi0yv/DMRmvgq6ZIwnFw==",
+        "sha256": "2be6c3e5ea193d1f589678228f6400f4efbcd62f13aff94d80f3f0e9d2a8258f",
+        "byte_size": 2361040,
+        "thumbnail_url": "https://c2.staticflickr.com/4/3670/10918668296_bc079a066e_z.jpg"
+      },
+      "source": {
+        "dataset": "open_images_v7",
+        "source_url": "https://c5.staticflickr.com/4/3670/10918668296_86f872e9dd_o.jpg",
+        "landing_url": "https://www.flickr.com/photos/26326001@N08/10918668296",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "flippinyank",
+        "author_profile_url": "https://www.flickr.com/people/26326001@N08/",
+        "title": "Petaluma Adobe State Historic Park",
+        "citation_key": "kuznetsova2020openimages"
+      },
+      "open_images": {
+        "rotation": "0.0",
+        "person": "absent",
+        "person_evidence": "absent_in_annotations",
+        "labels": [
+          {
+            "mid": "/m/025dyy",
+            "name": "Box",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/01n5cy",
+            "name": "Carpet",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/03gfsp",
+            "name": "Ceiling",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/01mzpv",
+            "name": "Chair",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/05kyg_",
+            "name": "Chest of drawers",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/01y9k5",
+            "name": "Desk",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/02dgv",
+            "name": "Door",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0fqfqc",
+            "name": "Drawer",
+            "confidence": 1,
+            "source": "verification"
+          }
+        ],
+        "objects": [
+          {
+            "mid": "/m/01mzpv",
+            "name": "Chair",
+            "xmin": 0.2921875,
+            "xmax": 0.3984375,
+            "ymin": 0.49791667,
+            "ymax": 0.675,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01mzpv",
+            "name": "Chair",
+            "xmin": 0.309375,
+            "xmax": 0.45625,
+            "ymin": 0.55833334,
+            "ymax": 0.7916667,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01mzpv",
+            "name": "Chair",
+            "xmin": 0.5265625,
+            "xmax": 0.6515625,
+            "ymin": 0.43958333,
+            "ymax": 0.6666667,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/05kyg_",
+            "name": "Chest of drawers",
+            "xmin": 0.809375,
+            "xmax": 1.0,
+            "ymin": 0.5125,
+            "ymax": 0.81041664,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01y9k5",
+            "name": "Desk",
+            "xmin": 0.80625,
+            "xmax": 1.0,
+            "ymin": 0.5208333,
+            "ymax": 0.80625,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/02dgv",
+            "name": "Door",
+            "xmin": 0.0140625,
+            "xmax": 0.028125,
+            "ymin": 0.079166666,
+            "ymax": 0.53125,
+            "is_group_of": false,
+            "is_depiction": false
+          }
+        ],
+        "localized_narrative": {
+          "caption": "This picture is taken inside of a room in this image in the center there are chairs, on the left side there are some wooden objects and stool. And on the right side there is a wooden table, on the table it looks like there is a box like object. At the bottom there are carpets on the floor and on the right side and left side there are windows and doors, in the background there are cupboards, wall. On the wall there are some objects and in the center it looks like there is a hole, and at the top there is ceiling."
+        }
+      },
+      "selection_reasons": [
+        "person_absent_no_human_annotations",
+        "localized_narrative",
+        "object_boxes",
+        "human_verified_labels"
+      ]
+    },
+    {
+      "id": "oi_val_0017",
+      "open_images_id": "9d7cb855ed6b711d",
+      "split": "validation",
+      "relative_path": "photos/open_images_v7/9d7cb855ed6b711d.jpg",
+      "download": {
+        "url": "https://c6.staticflickr.com/4/3651/3339314051_861c37debb_o.jpg",
+        "original_md5_base64": "jrn98bZqDceIf7G3v+4bkA==",
+        "sha256": "0d549298eecd752aabb1bce4ded4353eefbed3137bf75e367e9c17e1f2190bab",
+        "byte_size": 111027,
+        "thumbnail_url": "https://c4.staticflickr.com/4/3651/3339314051_a756b19790_z.jpg?zz=1"
+      },
+      "source": {
+        "dataset": "open_images_v7",
+        "source_url": "https://c6.staticflickr.com/4/3651/3339314051_861c37debb_o.jpg",
+        "landing_url": "https://www.flickr.com/photos/laurgasms/3339314051",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "Lauren",
+        "author_profile_url": "https://www.flickr.com/people/laurgasms/",
+        "title": "Clean kitchen!",
+        "citation_key": "kuznetsova2020openimages"
+      },
+      "open_images": {
+        "rotation": "0.0",
+        "person": "absent",
+        "person_evidence": "absent_in_annotations",
+        "labels": [
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0b3fp9",
+            "name": "Countertop",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0f96x8",
+            "name": "Cuisine classique",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0642b4",
+            "name": "Cupboard",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0ky7b",
+            "name": "Dishwasher",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0fqfqc",
+            "name": "Drawer",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0l7_8",
+            "name": "Floor",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/01c34b",
+            "name": "Flooring",
+            "confidence": 1,
+            "source": "verification"
+          }
+        ],
+        "objects": [
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "xmin": 0.0,
+            "xmax": 1.0,
+            "ymin": 0.2581121,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0b3fp9",
+            "name": "Countertop",
+            "xmin": 0.0,
+            "xmax": 1.0,
+            "ymin": 0.45870206,
+            "ymax": 0.7463127,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0642b4",
+            "name": "Cupboard",
+            "xmin": 0.0,
+            "xmax": 0.80088496,
+            "ymin": 0.25516224,
+            "ymax": 0.41887906,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0642b4",
+            "name": "Cupboard",
+            "xmin": 0.0,
+            "xmax": 0.30973452,
+            "ymin": 0.5221239,
+            "ymax": 0.70353985,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0642b4",
+            "name": "Cupboard",
+            "xmin": 0.539823,
+            "xmax": 0.829646,
+            "ymin": 0.50294983,
+            "ymax": 0.67109144,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0642b4",
+            "name": "Cupboard",
+            "xmin": 0.6039823,
+            "xmax": 0.88053095,
+            "ymin": 0.57669616,
+            "ymax": 0.9734513,
+            "is_group_of": false,
+            "is_depiction": false
+          }
+        ],
+        "localized_narrative": {
+          "caption": "This image is taken indoors. At the top of the image there is a roof. There are two lights. At the bottom of the image there is the floor. In the middle of the image there might be an oven. There is a stove. There are many things on the kitchen platform. There are many cupboards. There are many objects. On the right side of the image we can see the kitchen platform. There are two sinks. There is an object."
+        }
+      },
+      "selection_reasons": [
+        "person_absent_no_human_annotations",
+        "localized_narrative",
+        "object_boxes",
+        "human_verified_labels"
+      ]
+    },
+    {
+      "id": "oi_val_0018",
+      "open_images_id": "b7beabfc7d3356dd",
+      "split": "validation",
+      "relative_path": "photos/open_images_v7/b7beabfc7d3356dd.jpg",
+      "download": {
+        "url": "https://c6.staticflickr.com/1/23/32406599_a36d6fb009_o.jpg",
+        "original_md5_base64": "0lXYDj/ip5SblG6cMpeIeg==",
+        "sha256": "fd75d28d579b6d1b105bec127210f6e92cf4ec6ef5c3b5c8589a91017269a4f0",
+        "byte_size": 45920,
+        "thumbnail_url": ""
+      },
+      "source": {
+        "dataset": "open_images_v7",
+        "source_url": "https://c6.staticflickr.com/1/23/32406599_a36d6fb009_o.jpg",
+        "landing_url": "https://www.flickr.com/photos/78191691@N00/32406599",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "Dylan",
+        "author_profile_url": "https://www.flickr.com/people/dylerpillar/",
+        "title": "DSC00014",
+        "citation_key": "kuznetsova2020openimages"
+      },
+      "open_images": {
+        "rotation": "0.0",
+        "person": "absent",
+        "person_evidence": "absent_in_annotations",
+        "labels": [
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/01mzpv",
+            "name": "Chair",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0b3fp9",
+            "name": "Countertop",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0642b4",
+            "name": "Cupboard",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/02cwm",
+            "name": "Design",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0fqfqc",
+            "name": "Drawer",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0l7_8",
+            "name": "Floor",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0c_jw",
+            "name": "Furniture",
+            "confidence": 1,
+            "source": "verification"
+          }
+        ],
+        "objects": [
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "xmin": 0.15510204,
+            "xmax": 0.8530612,
+            "ymin": 0.008152174,
+            "ymax": 0.4646739,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "xmin": 0.32857144,
+            "xmax": 0.4367347,
+            "ymin": 0.5570652,
+            "ymax": 0.77717394,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "xmin": 0.6877551,
+            "xmax": 0.86530614,
+            "ymin": 0.6956522,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01mzpv",
+            "name": "Chair",
+            "xmin": 0.1632653,
+            "xmax": 0.577551,
+            "ymin": 0.51902175,
+            "ymax": 1.0,
+            "is_group_of": true,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0b3fp9",
+            "name": "Countertop",
+            "xmin": 0.26530612,
+            "xmax": 0.622449,
+            "ymin": 0.4456522,
+            "ymax": 0.6032609,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0642b4",
+            "name": "Cupboard",
+            "xmin": 0.16530612,
+            "xmax": 0.844898,
+            "ymin": 0.024456521,
+            "ymax": 0.4701087,
+            "is_group_of": true,
+            "is_depiction": false
+          }
+        ],
+        "localized_narrative": {
+          "caption": "In this picture we can see chairs on the tables, sink with tap, drawers, oven, basket, cupboards, floor, flowers in a vase, window, mirror on the wall and objects, through window we can see chairs on the table and objects. On the left side of the image we can see clothes, window, wall and objects."
+        }
+      },
+      "selection_reasons": [
+        "person_absent_no_human_annotations",
+        "localized_narrative",
+        "object_boxes",
+        "human_verified_labels"
+      ]
+    },
+    {
+      "id": "oi_val_0019",
+      "open_images_id": "914ea0ebfffad164",
+      "split": "validation",
+      "relative_path": "photos/open_images_v7/914ea0ebfffad164.jpg",
+      "download": {
+        "url": "https://farm5.staticflickr.com/8351/8313480306_1611267755_o.jpg",
+        "original_md5_base64": "mryfuBzZFi58Ekz1GkIC0Q==",
+        "sha256": "a1b1c9fb1389629c690bae98879ba2a266b2bc17b90b3f7dba2ab968c25bf539",
+        "byte_size": 915765,
+        "thumbnail_url": "https://c5.staticflickr.com/9/8351/8313480306_f47bfa5893_z.jpg"
+      },
+      "source": {
+        "dataset": "open_images_v7",
+        "source_url": "https://farm5.staticflickr.com/8351/8313480306_1611267755_o.jpg",
+        "landing_url": "https://www.flickr.com/photos/lindz2785/8313480306",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "Lindsey  Mead",
+        "author_profile_url": "https://www.flickr.com/people/lindz2785/",
+        "title": "kitchen remodel",
+        "citation_key": "kuznetsova2020openimages"
+      },
+      "open_images": {
+        "rotation": "0.0",
+        "person": "absent",
+        "person_evidence": "absent_in_annotations",
+        "labels": [
+          {
+            "mid": "/m/015p6",
+            "name": "Bird",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/05kyg_",
+            "name": "Chest of drawers",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0b3fp9",
+            "name": "Countertop",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0642b4",
+            "name": "Cupboard",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/01y9k5",
+            "name": "Desk",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0fqfqc",
+            "name": "Drawer",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/019dx1",
+            "name": "Home appliance",
+            "confidence": 1,
+            "source": "verification"
+          }
+        ],
+        "objects": [
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "xmin": 0.11057692,
+            "xmax": 0.84134614,
+            "ymin": 0.11517615,
+            "ymax": 0.5501355,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01s105",
+            "name": "Cabinetry",
+            "xmin": 0.14182693,
+            "xmax": 1.0,
+            "ymin": 0.74254745,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/05kyg_",
+            "name": "Chest of drawers",
+            "xmin": 0.3341346,
+            "xmax": 0.99759614,
+            "ymin": 0.7669377,
+            "ymax": 0.9918699,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0b3fp9",
+            "name": "Countertop",
+            "xmin": 0.11298077,
+            "xmax": 1.0,
+            "ymin": 0.66531163,
+            "ymax": 0.8821138,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0642b4",
+            "name": "Cupboard",
+            "xmin": 0.15384616,
+            "xmax": 1.0,
+            "ymin": 0.7696477,
+            "ymax": 1.0,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0642b4",
+            "name": "Cupboard",
+            "xmin": 0.15865384,
+            "xmax": 0.84134614,
+            "ymin": 0.11517615,
+            "ymax": 0.5487805,
+            "is_group_of": false,
+            "is_depiction": false
+          }
+        ],
+        "localized_narrative": {
+          "caption": "In this image I can see the tap and the sink. I can see few objects and papers on the counter top. In the background I can see the cupboard and the board to the wall. I can see the toy bird on the cupboard."
+        }
+      },
+      "selection_reasons": [
+        "person_absent_no_human_annotations",
+        "localized_narrative",
+        "object_boxes",
+        "human_verified_labels"
+      ]
+    },
+    {
+      "id": "oi_val_0020",
+      "open_images_id": "bf96475a7122e629",
+      "split": "validation",
+      "relative_path": "photos/open_images_v7/bf96475a7122e629.jpg",
+      "download": {
+        "url": "https://c2.staticflickr.com/3/2538/4096201466_1010fe524f_o.jpg",
+        "original_md5_base64": "g4T5ICTjvVpFyGTZC/qRaA==",
+        "sha256": "126a2737d0feb652538490a3deef8102b8bef6f40af36d9560db3535b92f3fa8",
+        "byte_size": 486477,
+        "thumbnail_url": "https://c2.staticflickr.com/3/2538/4096201466_8c3ac744f1_z.jpg"
+      },
+      "source": {
+        "dataset": "open_images_v7",
+        "source_url": "https://c2.staticflickr.com/3/2538/4096201466_1010fe524f_o.jpg",
+        "landing_url": "https://www.flickr.com/photos/bixentro/4096201466/",
+        "license": "https://creativecommons.org/licenses/by/2.0/",
+        "attribution": "bixentro",
+        "author_profile_url": "https://www.flickr.com/people/bixentro/",
+        "title": "Tattoos Hair and Estetic",
+        "citation_key": "kuznetsova2020openimages"
+      },
+      "open_images": {
+        "rotation": "0.0",
+        "person": "absent",
+        "person_evidence": "absent_in_annotations",
+        "labels": [
+          {
+            "mid": "/m/08dz3q",
+            "name": "Auto part",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0m9cj",
+            "name": "Banner",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0cgh4",
+            "name": "Building",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/0k4j",
+            "name": "Car",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/0369ss",
+            "name": "City car",
+            "confidence": 1,
+            "source": "verification"
+          },
+          {
+            "mid": "/m/02dgv",
+            "name": "Door",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/039jq",
+            "name": "Glass",
+            "confidence": 1,
+            "source": "crowdsource-verification"
+          },
+          {
+            "mid": "/m/01cmcs",
+            "name": "Hatchback",
+            "confidence": 1,
+            "source": "verification"
+          }
+        ],
+        "objects": [
+          {
+            "mid": "/m/0cgh4",
+            "name": "Building",
+            "xmin": 0.0,
+            "xmax": 0.9984375,
+            "ymin": 0.0,
+            "ymax": 0.6979167,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/0k4j",
+            "name": "Car",
+            "xmin": 0.26875,
+            "xmax": 0.9203125,
+            "ymin": 0.55833334,
+            "ymax": 0.93125,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/02dgv",
+            "name": "Door",
+            "xmin": 0.046875,
+            "xmax": 0.0921875,
+            "ymin": 0.32916668,
+            "ymax": 0.59791666,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/02dgv",
+            "name": "Door",
+            "xmin": 0.6859375,
+            "xmax": 0.8078125,
+            "ymin": 0.38125,
+            "ymax": 0.66041666,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/01prls",
+            "name": "Land vehicle",
+            "xmin": 0.0,
+            "xmax": 0.04375,
+            "ymin": 0.6,
+            "ymax": 0.825,
+            "is_group_of": false,
+            "is_depiction": false
+          },
+          {
+            "mid": "/m/04_sv",
+            "name": "Motorcycle",
+            "xmin": 0.0,
+            "xmax": 0.15625,
+            "ymin": 0.5416667,
+            "ymax": 0.93333334,
+            "is_group_of": false,
+            "is_depiction": false
+          }
+        ],
+        "localized_narrative": {
+          "caption": "In front of the image, on the road there is a car and a bike. Behind those vehicles there is a footpath. In the background there is a building with a store. Also there are glass doors, posters, name boards and there is a banner with images and text on it. On the right side of the image there are few branches."
+        }
+      },
+      "selection_reasons": [
+        "person_absent_no_human_annotations",
+        "localized_narrative",
+        "object_boxes",
+        "human_verified_labels"
+      ]
+    }
+  ]
+}

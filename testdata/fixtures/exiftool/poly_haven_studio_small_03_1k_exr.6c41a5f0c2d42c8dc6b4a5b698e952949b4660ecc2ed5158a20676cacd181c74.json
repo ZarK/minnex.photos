@@ -1,0 +1,59 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/poly_haven/exr/studio_small_03_1k.exr"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "1024 512",
+      "Composite:Megapixels": 0.524288,
+      "ExifTool:ExifToolVersion": 13.55,
+      "File:FileType": "EXR",
+      "File:FileTypeExtension": "EXR",
+      "File:ImageHeight": 512,
+      "File:ImageWidth": 1024,
+      "File:MIMEType": "image/x-exr",
+      "OpenEXR:Channels": [
+        "B float 1 1",
+        "G float 1 1",
+        "R float 1 1"
+      ],
+      "OpenEXR:Compression": 4,
+      "OpenEXR:DataWindow": "0 0 1023 511",
+      "OpenEXR:DateTimeOriginal": "2024:03:15 09:53:21",
+      "OpenEXR:DisplayWindow": "0 0 1023 511",
+      "OpenEXR:EXRVersion": 2,
+      "OpenEXR:Flags": 0,
+      "OpenEXR:LineOrder": 0,
+      "OpenEXR:Orientation": 1,
+      "OpenEXR:PixelAspectRatio": 1,
+      "OpenEXR:ScreenWindowCenter": "0 0",
+      "OpenEXR:ScreenWindowWidth": 1,
+      "SourceFile": "photos/poly_haven/exr/studio_small_03_1k.exr",
+      "System:Directory": "photos/poly_haven/exr",
+      "System:FileName": "studio_small_03_1k.exr",
+      "System:FileSize": 1469189
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 1469189,
+    "item_id": "poly_haven_studio_small_03_1k_exr",
+    "relative_path": "photos/poly_haven/exr/studio_small_03_1k.exr",
+    "sha256": "6c41a5f0c2d42c8dc6b4a5b698e952949b4660ecc2ed5158a20676cacd181c74"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/poly_haven/exr/studio_small_03_1k.exr\",\n    \"ExifTool:ExifToolVersion\": 13.55,\n    \"System:FileName\": \"studio_small_03_1k.exr\",\n    \"System:Directory\": \"photos/poly_haven/exr\",\n    \"System:FileSize\": 1469189,\n    \"File:FileType\": \"EXR\",\n    \"File:FileTypeExtension\": \"EXR\",\n    \"File:MIMEType\": \"image/x-exr\",\n    \"File:ImageWidth\": 1024,\n    \"File:ImageHeight\": 512,\n    \"OpenEXR:EXRVersion\": 2,\n    \"OpenEXR:Flags\": 0,\n    \"OpenEXR:Orientation\": 1,\n    \"OpenEXR:DateTimeOriginal\": \"2024:03:15 09:53:21\",\n    \"OpenEXR:Channels\": [\n      \"B float 1 1\",\n      \"G float 1 1\",\n      \"R float 1 1\"\n    ],\n    \"OpenEXR:Compression\": 4,\n    \"OpenEXR:DataWindow\": \"0 0 1023 511\",\n    \"OpenEXR:DisplayWindow\": \"0 0 1023 511\",\n    \"OpenEXR:LineOrder\": 0,\n    \"OpenEXR:PixelAspectRatio\": 1,\n    \"OpenEXR:ScreenWindowCenter\": \"0 0\",\n    \"OpenEXR:ScreenWindowWidth\": 1,\n    \"Composite:ImageSize\": \"1024 512\",\n    \"Composite:Megapixels\": 0.524288\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.55"
+}

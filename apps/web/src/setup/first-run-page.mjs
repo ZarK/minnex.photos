@@ -1,0 +1,645 @@
+// First-run setup page ("Set up Minnex Photos"): local vs. remote mode, Library location & Model storage with
+// cloud-synced folder warnings, Minimal / Recommended / Full presets synced with five AI/map switches,
+// regional map granularity picker, license summary modal, and immediate non-blocking entry into the library.
+import { esc, fmt } from "../ui/format.mjs";
+import {
+	CPU_ONLY_NOTE,
+	PRESET_DEFINITIONS,
+	applyPreset,
+	calculateDownloadBytes,
+	detectPreset,
+	formatDownloadSize,
+	formatPackBatchNotice,
+	isCpuOnlyHardware,
+	locationWarningHtml,
+	openFolderLocationModal,
+	openLicensesModal,
+} from "./setup-catalog.mjs";
+
+export function mount(host, context) {
+	const { engine } = context;
+	const state = {
+		loading: true,
+		error: null,
+		saving: false,
+		data: null,
+		hardware: null,
+		mode: "local",
+		preset: "recommended",
+		selectedFeatures: new Set(),
+		selectedRegions: new Set(),
+		selectedOptionalPacks: new Set(),
+		regionsExpanded: false,
+		acknowledgedWarnings: new Set(),
+		discovering: false,
+		discovered: [],
+		discoverError: null,
+		remoteUrl: "",
+		remoteCode: "",
+		remoteDeviceName: "This computer",
+		remoteHostName: "",
+		remoteError: null,
+		remoteSuccess: null,
+		remoteSubmitting: false,
+	};
+
+	function applyInitialSelection(data) {
+		state.data = data;
+		state.mode = data.mode === "remote" ? "remote" : "local";
+		const initialPreset =
+			data.preset === "minimal" || data.preset === "full"
+				? data.preset
+				: "recommended";
+		const applied = applyPreset(initialPreset, data.features ?? []);
+		state.selectedFeatures = applied.features;
+		state.selectedRegions = applied.regions;
+		state.selectedOptionalPacks = applied.optionalPacks;
+		state.preset = detectPreset(
+			state.selectedFeatures,
+			state.selectedRegions,
+			data.features ?? [],
+			state.selectedOptionalPacks,
+		);
+	}
+
+	async function runOnDemandDiscovery() {
+		if (
+			state.mode !== "remote" ||
+			typeof engine.network?.discover !== "function"
+		)
+			return;
+		state.discovering = true;
+		state.discoverError = null;
+		render();
+		try {
+			const answer = await engine.network.discover();
+			if (state.mode !== "remote") return;
+			state.discovered = Array.isArray(answer?.computers)
+				? answer.computers
+				: [];
+			state.discovering = false;
+			render();
+		} catch (error) {
+			if (state.mode !== "remote") return;
+			state.discovering = false;
+			state.discoverError =
+				error?.message ?? "Local discovery could not run right now.";
+			render();
+		}
+	}
+
+	async function load() {
+		state.loading = true;
+		state.error = null;
+		render();
+		try {
+			const hardwarePromise =
+				typeof engine.setup?.hardware === "function"
+					? engine.setup.hardware().catch(() => null)
+					: Promise.resolve(null);
+			const [data, hardware] = await Promise.all([
+				engine.setup.onboarding(),
+				hardwarePromise,
+			]);
+			state.hardware = hardware;
+			applyInitialSelection(data);
+			state.loading = false;
+			render();
+			if (state.mode === "remote") {
+				void runOnDemandDiscovery();
+			}
+		} catch (error) {
+			state.loading = false;
+			state.error = error?.message ?? "Setup could not load.";
+			render();
+		}
+	}
+
+	function renderModeSwitcher() {
+		return [
+			'<div class="su-tabs" role="tablist" aria-label="Setup mode">',
+			`<button type="button" role="tab" class="su-tab${state.mode === "local" ? " on" : ""}" data-setup-mode="local" data-testid="setup-mode-local" aria-selected="${state.mode === "local"}">This computer</button>`,
+			`<button type="button" role="tab" class="su-tab${state.mode === "remote" ? " on" : ""}" data-setup-mode="remote" data-testid="setup-mode-remote" aria-selected="${state.mode === "remote"}">Connect to another computer</button>`,
+			"</div>",
+		].join("");
+	}
+
+	function renderRemotePanel() {
+		const hosts = state.discovered ?? [];
+		const discoveryContent = state.discovering
+			? '<p class="su-muted" data-testid="discover-status">Looking for Minnex Photos computers on your network…</p>'
+			: state.discoverError
+				? `<p class="su-err" role="alert">${esc(state.discoverError)}</p>`
+				: hosts.length > 0
+					? `<div class="su-host-list" data-testid="discover-host-list">${hosts
+							.map((hostItem) => {
+								const selected =
+									state.remoteUrl && state.remoteUrl === hostItem.gatewayUrl;
+								const countLabel = `${fmt(Number(hostItem.photoCount ?? 0))} ${Number(hostItem.photoCount ?? 0) === 1 ? "photo" : "photos"}`;
+								return [
+									`<div class="su-host-card${selected ? " on" : ""}" data-testid="discover-host-card" data-host-id="${esc(hostItem.id)}">`,
+									'<div class="su-host-info">',
+									`<div class="su-host-title"><b>${esc(hostItem.computerName)}</b><span class="su-host-ip">${esc(hostItem.ipAddress)}</span></div>`,
+									`<div class="su-host-meta">${esc(hostItem.osName)} · ${esc(hostItem.hardwareSummary)} · <b>${esc(countLabel)}</b></div>`,
+									"</div>",
+									`<button type="button" class="btn${selected ? " primary" : ""}" data-discover-select="${esc(hostItem.id)}" data-testid="discover-connect-${esc(hostItem.id)}">${selected ? "Selected" : "Connect"}</button>`,
+									"</div>",
+								].join("");
+							})
+							.join("")}</div>`
+					: '<p class="su-muted" data-testid="discover-empty">No other computers are sharing a library on this network right now. Paste a pairing link or Tailscale address below.</p>';
+
+		return [
+			'<section class="su-card su-remote-card" data-testid="setup-remote-panel">',
+			'<div class="su-remote-head">',
+			"<div><h2>Connect to another computer</h2>",
+			"<p>View a Minnex Photos library hosted on another computer on your home network or VPN. Discovery runs only while this screen is open.</p></div>",
+			`<button type="button" class="btn" data-discover-refresh data-testid="discover-refresh"${state.discovering ? " disabled" : ""}>${state.discovering ? "Scanning…" : "Scan again"}</button>`,
+			"</div>",
+			'<div class="su-discover-box">',
+			"<h3>Computers on your network</h3>",
+			discoveryContent,
+			"</div>",
+			'<form class="su-pair-form" data-connect-pair-form data-testid="connect-pair-form">',
+			"<h3>Pairing link or VPN address</h3>",
+			'<label class="su-field"><span>Pairing link or Tailscale /photos/ address</span>',
+			`<input type="text" value="${esc(state.remoteUrl)}" placeholder="https://photos-home.example/photos/" data-remote-url data-testid="connect-url-input">`,
+			"</label>",
+			'<div class="su-pair-row">',
+			'<label class="su-field"><span>8-character pairing code</span>',
+			`<input type="text" value="${esc(state.remoteCode)}" placeholder="ABCD-EFGH" autocomplete="one-time-code" required data-remote-code data-testid="pair-code-input">`,
+			"</label>",
+			'<label class="su-field"><span>Name for this device</span>',
+			`<input type="text" value="${esc(state.remoteDeviceName)}" placeholder="Laptop or browser" maxlength="64" data-remote-device-name data-testid="pair-device-name-input">`,
+			"</label>",
+			"</div>",
+			state.remoteError
+				? `<p class="su-err" role="alert" data-testid="pair-error">${esc(state.remoteError)}</p>`
+				: "",
+			state.remoteSuccess
+				? `<p class="su-ok" role="status" data-testid="pair-success">${esc(state.remoteSuccess)}</p>`
+				: "",
+			'<div class="su-remote-actions">',
+			`<button type="submit" class="btn primary" data-testid="pair-submit"${state.remoteSubmitting ? " disabled" : ""}>${state.remoteSubmitting ? "Pairing…" : "Connect and pair"}</button>`,
+			'<button type="button" class="btn" data-setup-mode="local">Set up on this computer instead</button>',
+			"</div></form></section>",
+		].join("");
+	}
+
+	function renderStorageSection() {
+		const lib = state.data.libraryLocation;
+		const models = state.data.modelStorage;
+		const libWarn =
+			lib?.warning && !state.acknowledgedWarnings.has(`data:${lib.path}`)
+				? locationWarningHtml(lib.warning, {
+						testId: "setup-library-warning",
+						resetTestId: "setup-library-use-default",
+						resetLabel: "Use default local folder",
+						changeTestId: "setup-library-choose-another",
+						keepTestId: "setup-library-keep-anyway",
+					})
+				: "";
+		const modelWarn =
+			models?.warning && !state.acknowledgedWarnings.has(`packs:${models.path}`)
+				? locationWarningHtml(models.warning, {
+						testId: "setup-models-warning",
+						resetTestId: "setup-models-use-default",
+						resetLabel: "Move to local storage",
+						changeTestId: "setup-models-choose-another",
+						keepTestId: "setup-models-keep-anyway",
+					})
+				: "";
+
+		return [
+			'<section class="su-section" aria-labelledby="su-h-storage">',
+			'<h2 id="su-h-storage">Storage folders</h2>',
+			'<div class="su-card">',
+			'<div class="su-row">',
+			'<div class="su-row-info">',
+			'<div class="su-row-title"><b>Library location</b></div>',
+			`<div class="su-path" data-testid="setup-library-path">${esc(lib?.path ?? "")}</div>`,
+			'<p class="su-row-sub">Stores the catalog database (albums, people, tags, and edits). Your original photo files stay in their existing folders.</p>',
+			"</div>",
+			'<div class="su-row-actions">',
+			'<button type="button" class="btn" data-loc-edit="data" data-testid="setup-library-change">Change…</button>',
+			"</div></div>",
+			libWarn ? `<div class="su-row-warn">${libWarn}</div>` : "",
+			'<div class="su-row">',
+			'<div class="su-row-info">',
+			`<div class="su-row-title"><b>Model storage</b><span class="su-size">${esc(formatDownloadSize(models?.bytes ?? 0))} used</span></div>`,
+			`<div class="su-path" data-testid="setup-models-path">${esc(models?.path ?? "")}</div>`,
+			'<p class="su-row-sub">Stores downloaded AI models and offline maps shared across Minnex apps. Can be downloaded again anytime.</p>',
+			"</div>",
+			'<div class="su-row-actions">',
+			'<button type="button" class="btn" data-loc-edit="packs" data-testid="setup-models-change">Change…</button>',
+			"</div></div>",
+			modelWarn ? `<div class="su-row-warn">${modelWarn}</div>` : "",
+			"</div></section>",
+		].join("");
+	}
+
+	function renderRegionChips(feature) {
+		const regions = feature.regions ?? [];
+		const visible = state.regionsExpanded
+			? regions
+			: regions.filter((r) => r.primary);
+		const extraCount = regions.filter((r) => !r.primary).length;
+		const mapEnabled = state.selectedFeatures.has("offline-maps");
+		const chipsHtml = visible
+			.map((region) => {
+				const selected = mapEnabled && state.selectedRegions.has(region.id);
+				return `<button type="button" class="su-chip${selected ? " on" : ""}" data-region-toggle="${esc(region.id)}" data-testid="setup-region-${esc(region.id)}" aria-pressed="${selected}"${mapEnabled ? "" : " disabled"}><span>${esc(region.name)}</span><small>${esc(formatDownloadSize(region.sizeBytes))}</small></button>`;
+			})
+			.join("");
+		const moreHtml =
+			extraCount > 0
+				? `<button type="button" class="su-chip su-chip-more" data-regions-expand data-testid="setup-manage-regions" aria-expanded="${state.regionsExpanded}">${state.regionsExpanded ? "Fewer regions" : "Manage regions…"}</button>`
+				: "";
+		return [
+			'<div class="su-map-granularity" data-testid="setup-map-granularity">',
+			'<p class="su-gran-lead"><b>Offline maps also power place titles and location search.</b> ',
+			"<b>World base (countries &amp; regions)</b> covers countries, administrative regions, and time zones only. ",
+			"Add a regional street and trail pack for street-level maps, towns and villages, exact street addresses, mountain peaks, cabins, and named hiking trails offline. ",
+			"For travel elsewhere, Photos offers compact on-demand 0.2° ± 0.2° cutouts.</p>",
+			`<div class="su-chips" role="group" aria-label="Regional street and trail map packs">${chipsHtml}${moreHtml}</div></div>`,
+		].join("");
+	}
+
+	function renderOptionalPackChips(feature) {
+		const optionals = Array.isArray(feature.optionalPacks) ? feature.optionalPacks : [];
+		if (optionals.length === 0) return "";
+		const parentEnabled = state.selectedFeatures.has(feature.id);
+		const chipsHtml = optionals
+			.map((opt) => {
+				const selected = parentEnabled && state.selectedOptionalPacks.has(opt.id);
+				const sizeLabel = opt.state === "installed" ? "Installed" : formatDownloadSize(opt.sizeBytes);
+				return `<button type="button" class="su-chip${selected ? " on" : ""}" data-opt-toggle="${esc(feature.id)}|${esc(opt.id)}" data-testid="setup-opt-${esc(opt.id)}" aria-pressed="${selected}"${parentEnabled ? "" : " disabled"}><span>${esc(opt.label)}</span><small>${esc(sizeLabel)}</small></button>`;
+			})
+			.join("");
+		const desc = optionals[0]?.description
+			? `<p class="su-gran-lead">${esc(optionals[0].description)}</p>`
+			: "";
+		return `<div class="su-map-granularity" data-testid="setup-optional-packs-${esc(feature.id)}">${desc}<div class="su-chips" role="group" aria-label="${esc(feature.name)} optional packs">${chipsHtml}</div></div>`;
+	}
+
+	function renderFeaturesSection() {
+		const features = state.data.features ?? [];
+		const presetsHtml = PRESET_DEFINITIONS.map((preset) => {
+			const active = state.preset === preset.id;
+			const applied = preset.id === "minimal" ? null : applyPreset(preset.id, features);
+			const size =
+				preset.id === "minimal"
+					? "0 MB"
+					: formatDownloadSize(
+							calculateDownloadBytes(
+								features,
+								applied.features,
+								applied.regions,
+								applied.optionalPacks,
+							),
+						);
+			return `<button type="button" role="radio" class="su-preset${active ? " on" : ""}" data-preset="${esc(preset.id)}" data-testid="setup-preset-${esc(preset.id)}" aria-checked="${active}"><span class="su-preset-head"><b>${esc(preset.name)}</b><span class="su-size">${esc(size)}</span></span><small>${esc(preset.description)}</small></button>`;
+		}).join("");
+
+		const featureRowsHtml = features
+			.map((feature) => {
+				const checked = state.selectedFeatures.has(feature.id);
+				const statusNote =
+					feature.state === "installed"
+						? "Installed"
+						: formatDownloadSize(feature.sizeBytes);
+				return [
+					`<div class="su-feat-wrap" data-testid="setup-feature-${esc(feature.id)}">`,
+					`<button type="button" role="switch" class="su-feat${checked ? " on" : ""}" data-feature-toggle="${esc(feature.id)}" aria-checked="${checked}">`,
+					'<span class="su-knob" aria-hidden="true"></span>',
+					'<span class="su-feat-copy">',
+					`<span class="su-feat-title"><b>${esc(feature.name)}</b><span class="su-size">${esc(statusNote)}</span></span>`,
+					`<small>${esc(feature.description)}</small>`,
+					"</span></button>",
+					feature.id === "offline-maps" ? renderRegionChips(feature) : renderOptionalPackChips(feature),
+					"</div>",
+				].join("");
+			})
+			.join("");
+
+		return [
+			'<section class="su-section" aria-labelledby="su-h-features">',
+			'<div class="su-sec-head"><h2 id="su-h-features">Local AI &amp; offline maps</h2>',
+			state.preset === "custom"
+				? '<span class="su-custom-pill" data-testid="setup-preset-custom">Custom selection</span>'
+				: "",
+			"</div>",
+			'<p class="su-muted">Photos, RAWs, videos, edits, and exports work immediately with bundled tools. Choose optional local models and offline map packs below.</p>',
+			isCpuOnlyHardware(state.hardware)
+				? `<p class="su-hw-note" data-testid="setup-cpu-note">${esc(CPU_ONLY_NOTE)}</p>`
+				: "",
+			`<div class="su-presets" role="radiogroup" aria-label="Starting preset">${presetsHtml}</div>`,
+			`<div class="su-card su-feat-list">${featureRowsHtml}</div>`,
+			"</section>",
+		].join("");
+	}
+
+	function renderFooter() {
+		const features = state.data.features ?? [];
+		const downloadBytes = calculateDownloadBytes(
+			features,
+			state.selectedFeatures,
+			state.selectedRegions,
+			state.selectedOptionalPacks,
+		);
+		const totalLabel = formatDownloadSize(downloadBytes);
+		return [
+			'<footer class="su-foot">',
+			`<div class="su-foot-summary"><span>Total download: <b data-testid="setup-total-size">${esc(totalLabel)}</b></span>`,
+			'<button type="button" class="linkbtn" data-view-licenses data-testid="setup-view-licenses">View model &amp; data licenses</button></div>',
+			`<button type="button" class="btn primary" data-setup-continue data-testid="setup-continue"${state.saving ? " disabled" : ""}>${state.saving ? "Starting…" : "Continue"}</button>`,
+			"</footer>",
+		].join("");
+	}
+
+	function render() {
+		if (state.loading) {
+			host.innerHTML =
+				'<div class="su-page"><p class="su-muted">Loading setup…</p></div>';
+			return;
+		}
+		if (state.error || !state.data) {
+			host.innerHTML = `<div class="su-page"><h1>Set up Minnex Photos</h1><p class="su-err" role="alert">${esc(state.error ?? "Setup could not load.")}</p><button type="button" class="btn" data-setup-reload>Try again</button></div>`;
+			return;
+		}
+
+		host.innerHTML = [
+			'<div class="su-page" data-testid="first-run-setup">',
+			'<header class="su-head">',
+			'<div class="su-brand"><span>minnex</span><span class="dot"></span><span>photos</span></div>',
+			"<h1>Set up Minnex Photos</h1>",
+			'<p class="su-lead">Everything runs locally on your computer. Your photos are never uploaded.</p>',
+			renderModeSwitcher(),
+			"</header>",
+			state.mode === "remote"
+				? renderRemotePanel()
+				: `${renderStorageSection()}${renderFeaturesSection()}${renderFooter()}`,
+			"</div>",
+		].join("");
+	}
+
+	function openLocationPicker(key) {
+		const current =
+			key === "packs" ? state.data.modelStorage : state.data.libraryLocation;
+		openFolderLocationModal({
+			key,
+			title: key === "packs" ? "Model storage folder" : "Library location",
+			description:
+				key === "packs"
+					? "Choose a local folder for downloaded AI models and offline maps."
+					: "Choose a local folder for the Minnex Photos catalog database.",
+			currentPath: current?.path,
+			defaultPath: current?.defaultPath,
+			checkLocation: (k, p) => engine.setup.checkLocation(k, p),
+			onSave: async (nextPath) => {
+				await engine.setup.setLocation(key, nextPath);
+				state.acknowledgedWarnings.clear();
+				const refreshed = await engine.setup.onboarding();
+				state.data = refreshed;
+				render();
+			},
+		});
+	}
+
+	async function resetLocation(key) {
+		try {
+			await engine.setup.setLocation(key, null);
+			state.acknowledgedWarnings.clear();
+			state.data = await engine.setup.onboarding();
+			render();
+			context.status(
+				key === "packs"
+					? "Model storage moved to local storage."
+					: "Library location set to the default local folder.",
+			);
+		} catch (error) {
+			context.status(error?.message ?? "Folder location could not be changed.");
+		}
+	}
+
+	async function completeSetup() {
+		if (state.saving || !state.data) return;
+		state.saving = true;
+		render();
+		try {
+			const answer = await engine.setup.complete({
+				mode: state.mode,
+				preset: state.preset,
+				features: [...state.selectedFeatures],
+				regions: [...state.selectedRegions],
+				optionalPacks: [...state.selectedOptionalPacks],
+			});
+			state.saving = false;
+			const startedPacks = Array.isArray(answer?.startedPacks) ? answer.startedPacks : [];
+			const failedPacks = Array.isArray(answer?.failedPacks) ? answer.failedPacks : [];
+			const notice = formatPackBatchNotice(answer, {
+				allStartedMessage: startedPacks.length > 0
+					? "Setup saved. Downloading selected AI models and maps in the background."
+					: null,
+				partialPrefix: "Setup saved. ",
+				partialSuffix: " Retry in Settings -> AI & Models.",
+				noneStartedPrefix: "Setup saved, but model downloads could not start",
+				noneStartedSuffix: " Retry in Settings -> AI & Models.",
+			});
+			if (notice) {
+				context.status(notice);
+			}
+			if (startedPacks.length > 0 || failedPacks.length > 0) {
+				void context.packDownloads?.refresh();
+			}
+			context.go("/", { replace: true });
+		} catch (error) {
+			state.saving = false;
+			context.status(error?.message ?? "Setup could not finish.");
+			render();
+		}
+	}
+
+	host.addEventListener("click", (event) => {
+		const btn = event.target.closest("button");
+		if (!btn) return;
+		const d = btn.dataset;
+		if (d.setupReload !== undefined) {
+			void load();
+		} else if (d.setupMode) {
+			state.mode = d.setupMode;
+			state.remoteError = null;
+			state.remoteSuccess = null;
+			render();
+			if (state.mode === "remote") {
+				void runOnDemandDiscovery();
+			}
+		} else if (d.discoverRefresh !== undefined) {
+			void runOnDemandDiscovery();
+		} else if (d.discoverSelect) {
+			const picked = (state.discovered ?? []).find(
+				(item) => item.id === d.discoverSelect,
+			);
+			if (picked) {
+				state.remoteUrl = picked.gatewayUrl ?? "";
+				state.remoteHostName = picked.computerName ?? "";
+				state.remoteError = null;
+				render();
+				host.querySelector("[data-remote-code]")?.focus();
+			}
+		} else if (d.preset && state.data) {
+			const applied = applyPreset(d.preset, state.data.features ?? []);
+			state.selectedFeatures = applied.features;
+			state.selectedRegions = applied.regions;
+			state.selectedOptionalPacks = applied.optionalPacks;
+			state.preset = d.preset;
+			render();
+		} else if (d.featureToggle && state.data) {
+			const id = d.featureToggle;
+			const spec = (state.data.features ?? []).find((f) => f.id === id);
+			if (state.selectedFeatures.has(id)) {
+				state.selectedFeatures.delete(id);
+				if (id === "offline-maps") state.selectedRegions.clear();
+				for (const opt of spec?.optionalPacks ?? []) {
+					state.selectedOptionalPacks.delete(opt.id);
+				}
+			} else {
+				state.selectedFeatures.add(id);
+				for (const opt of spec?.optionalPacks ?? []) {
+					if (opt.includedInRecommended) state.selectedOptionalPacks.add(opt.id);
+				}
+			}
+			state.preset = detectPreset(
+				state.selectedFeatures,
+				state.selectedRegions,
+				state.data.features ?? [],
+				state.selectedOptionalPacks,
+			);
+			render();
+		} else if (d.optToggle && state.data) {
+			const [featureId, packId] = d.optToggle.split("|");
+			if (!state.selectedFeatures.has(featureId) || !packId) return;
+			if (state.selectedOptionalPacks.has(packId)) state.selectedOptionalPacks.delete(packId);
+			else state.selectedOptionalPacks.add(packId);
+			state.preset = detectPreset(
+				state.selectedFeatures,
+				state.selectedRegions,
+				state.data.features ?? [],
+				state.selectedOptionalPacks,
+			);
+			render();
+		} else if (d.regionToggle && state.data) {
+			const id = d.regionToggle;
+			if (!state.selectedFeatures.has("offline-maps")) return;
+			if (state.selectedRegions.has(id)) state.selectedRegions.delete(id);
+			else state.selectedRegions.add(id);
+			state.preset = detectPreset(
+				state.selectedFeatures,
+				state.selectedRegions,
+				state.data.features ?? [],
+				state.selectedOptionalPacks,
+			);
+			render();
+		} else if (d.regionsExpand !== undefined) {
+			state.regionsExpanded = !state.regionsExpanded;
+			render();
+		} else if (d.locEdit) {
+			openLocationPicker(d.locEdit);
+		} else if (d.locChange) {
+			openLocationPicker(d.locChange);
+		} else if (d.locReset) {
+			void resetLocation(d.locReset);
+		} else if (d.locKeep && state.data) {
+			const loc =
+				d.locKeep === "packs"
+					? state.data.modelStorage
+					: state.data.libraryLocation;
+			if (loc?.path) state.acknowledgedWarnings.add(`${d.locKeep}:${loc.path}`);
+			render();
+		} else if (d.viewLicenses !== undefined && state.data) {
+			openLicensesModal(
+				state.data.features ?? [],
+				state.selectedFeatures,
+				state.selectedRegions,
+				state.selectedOptionalPacks,
+			);
+		} else if (d.setupContinue !== undefined) {
+			void completeSetup();
+		}
+	});
+
+	host.addEventListener("input", (event) => {
+		const target = event.target;
+		if (target.matches("[data-remote-url]")) {
+			state.remoteUrl = target.value;
+			try {
+				const parsed = new URL(target.value.trim());
+				const codeParam = parsed.searchParams.get("code");
+				if (codeParam && !state.remoteCode.trim()) {
+					state.remoteCode = codeParam.trim();
+					const codeEl = host.querySelector("[data-remote-code]");
+					if (codeEl) codeEl.value = state.remoteCode;
+				}
+			} catch {
+				// Partial URL while typing.
+			}
+		} else if (target.matches("[data-remote-code]")) {
+			state.remoteCode = target.value;
+		} else if (target.matches("[data-remote-device-name]")) {
+			state.remoteDeviceName = target.value;
+		}
+	});
+
+	host.addEventListener("submit", async (event) => {
+		if (!event.target.matches("[data-connect-pair-form]")) return;
+		event.preventDefault();
+		if (state.remoteSubmitting) return;
+		const code = state.remoteCode.trim();
+		if (!code) {
+			state.remoteError = "Enter the 8-character pairing code.";
+			render();
+			return;
+		}
+		state.remoteSubmitting = true;
+		state.remoteError = null;
+		state.remoteSuccess = null;
+		render();
+		try {
+			const deviceName = state.remoteDeviceName.trim() || "This computer";
+			if (
+				typeof window.minnexDesktop?.pairRemote === "function" &&
+				state.remoteUrl.trim()
+			) {
+				await window.minnexDesktop.pairRemote({
+					url: state.remoteUrl.trim(),
+					code,
+					deviceName,
+				});
+				state.remoteSubmitting = false;
+				state.remoteSuccess = `Paired with ${state.remoteHostName || state.remoteUrl.trim()}.`;
+				render();
+				return;
+			}
+			const answer = await engine.network.redeemPairing({
+				code,
+				deviceName,
+				deviceKind: "desktop",
+			});
+			state.remoteSubmitting = false;
+			state.remoteSuccess = `Paired as ${answer?.device?.name ?? deviceName}.`;
+			context.status(`Paired with ${state.remoteHostName || "host computer"}.`);
+			render();
+		} catch (error) {
+			state.remoteSubmitting = false;
+			state.remoteError =
+				error?.message ?? "Could not pair with that computer.";
+			render();
+		}
+	});
+
+	return {
+		show() {
+			void load();
+		},
+	};
+}

@@ -1,0 +1,22 @@
+Source: John Burkardt data files
+Homepage: https://people.math.sc.edu/Burkardt/data/data.html
+License model id: burkardt-data-lgpl-3
+License: GNU Lesser General Public License v3
+
+The selected common-raster fixtures are downloaded from John Burkardt's
+public format sample directories. The JPG and PNG directory pages state that the
+computer code and data files made available on those pages are distributed under
+the GNU LGPL license, and the mirrored license document is GNU Lesser General
+Public License Version 3, 29 June 2007.
+
+The GNU LGPL text is mirrored at:
+https://people.sc.fsu.edu/~jburkardt/txt/gnu_lgpl.txt
+
+Minnex.Photos uses these files only as pinned, unmodified test-data inputs for
+format discovery, magic/probe behavior, and deterministic extension-alias
+materialization. Per-item manifest entries retain the exact source URLs, byte
+sizes, SHA-256 hashes, and attribution strings.
+
+Redistribution policy: download_by_script.
+Attribution required: yes.
+License acceptance flag: none.

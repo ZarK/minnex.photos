@@ -1,0 +1,37 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/PerlMagick/t/input.rle"
+  ],
+  "exit_code": 1,
+  "parsed_json": [
+    {
+      "ExifTool:Error": "Unknown file type",
+      "ExifTool:ExifToolVersion": 13.59,
+      "SourceFile": "photos/imagemagick/PerlMagick/t/input.rle",
+      "System:Directory": "photos/imagemagick/PerlMagick/t",
+      "System:FileName": "input.rle",
+      "System:FileSize": 10516
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 10516,
+    "item_id": "imagemagick_input_rle",
+    "relative_path": "photos/imagemagick/PerlMagick/t/input.rle",
+    "sha256": "4080f0a9c452949b2c22f8988c766b53c0a5c0d570ff74133a81b411b00c77f2"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/PerlMagick/t/input.rle\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Error\": \"Unknown file type\",\n    \"System:FileName\": \"input.rle\",\n    \"System:Directory\": \"photos/imagemagick/PerlMagick/t\",\n    \"System:FileSize\": 10516\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

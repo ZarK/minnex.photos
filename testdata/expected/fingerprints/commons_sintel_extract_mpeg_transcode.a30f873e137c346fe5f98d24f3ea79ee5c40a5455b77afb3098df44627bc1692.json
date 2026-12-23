@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-12-13T00:02:04Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/wikimedia_commons/video/sintel_webm_extract.mpeg"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 79872,
+    "content_hash_hex": "a30f873e137c346fe5f98d24f3ea79ee5c40a5455b77afb3098df44627bc1692",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "5acfdad7c8c8a43c",
+    "fast_hash_xxh64_signed": 6543689403914036284,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.2-full_build-www.gyan.dev",
+      "imagemagick": "7.1.2-30"
+    },
+    "hash_segments": [
+      {
+        "hex": "4b49",
+        "index": 0,
+        "value": 19273
+      },
+      {
+        "hex": "0c8e",
+        "index": 1,
+        "value": 3214
+      },
+      {
+        "hex": "8e84",
+        "index": 2,
+        "value": 36484
+      },
+      {
+        "hex": "0040",
+        "index": 3,
+        "value": 64
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "4b490c8e8e840040",
+    "perceptual_hash_phash": "98c4641f5a3b6b63",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 79872,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 79872
+    },
+    "source": {
+      "byte_size": 79872,
+      "item_id": "commons_sintel_extract_mpeg_transcode",
+      "relative_path": "photos/wikimedia_commons/video/sintel_webm_extract.mpeg",
+      "sha256": "a30f873e137c346fe5f98d24f3ea79ee5c40a5455b77afb3098df44627bc1692"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 79872,
+    "item_id": "commons_sintel_extract_mpeg_transcode",
+    "relative_path": "photos/wikimedia_commons/video/sintel_webm_extract.mpeg",
+    "sha256": "a30f873e137c346fe5f98d24f3ea79ee5c40a5455b77afb3098df44627bc1692"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 79872,\n  \"content_hash_hex\": \"a30f873e137c346fe5f98d24f3ea79ee5c40a5455b77afb3098df44627bc1692\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"5acfdad7c8c8a43c\",\n  \"fast_hash_xxh64_signed\": 6543689403914036284,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.2-full_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-30\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"4b49\",\n      \"index\": 0,\n      \"value\": 19273\n    },\n    {\n      \"hex\": \"0c8e\",\n      \"index\": 1,\n      \"value\": 3214\n    },\n    {\n      \"hex\": \"8e84\",\n      \"index\": 2,\n      \"value\": 36484\n    },\n    {\n      \"hex\": \"0040\",\n      \"index\": 3,\n      \"value\": 64\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"4b490c8e8e840040\",\n  \"perceptual_hash_phash\": \"98c4641f5a3b6b63\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 79872,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 79872\n  },\n  \"source\": {\n    \"byte_size\": 79872,\n    \"item_id\": \"commons_sintel_extract_mpeg_transcode\",\n    \"relative_path\": \"photos/wikimedia_commons/video/sintel_webm_extract.mpeg\",\n    \"sha256\": \"a30f873e137c346fe5f98d24f3ea79ee5c40a5455b77afb3098df44627bc1692\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.2-full_build-www.gyan.dev; imagemagick=7.1.2-30"
+}

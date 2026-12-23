@@ -1,0 +1,1871 @@
+{
+  "$schema": "group-manifest.schema.json",
+  "corpus_id": "faces",
+  "description": "Generated faces source-backed corpus groups.",
+  "duplicate_groups": [],
+  "generated_at": "2026-06-21T00:00:00Z",
+  "related_asset_groups": [],
+  "schema_version": 1,
+  "similarity_groups": [
+    {
+      "expected_representative": "lfw_aaron_peirsol_0001",
+      "id": "lfw_identity_aaron_peirsol",
+      "members": [
+        "lfw_aaron_peirsol_0001",
+        "lfw_aaron_peirsol_0002",
+        "lfw_aaron_peirsol_0003",
+        "lfw_aaron_peirsol_0004"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_aaron_sorkin_0001",
+      "id": "lfw_identity_aaron_sorkin",
+      "members": [
+        "lfw_aaron_sorkin_0001",
+        "lfw_aaron_sorkin_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_abdel_nasser_assidi_0001",
+      "id": "lfw_identity_abdel_nasser_assidi",
+      "members": [
+        "lfw_abdel_nasser_assidi_0001",
+        "lfw_abdel_nasser_assidi_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_abdoulaye_wade_0001",
+      "id": "lfw_identity_abdoulaye_wade",
+      "members": [
+        "lfw_abdoulaye_wade_0001",
+        "lfw_abdoulaye_wade_0002",
+        "lfw_abdoulaye_wade_0003",
+        "lfw_abdoulaye_wade_0004"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_abdullah_0001",
+      "id": "lfw_identity_abdullah",
+      "members": [
+        "lfw_abdullah_0001",
+        "lfw_abdullah_0002",
+        "lfw_abdullah_0003",
+        "lfw_abdullah_0004"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_abdullah_al_attiyah_0001",
+      "id": "lfw_identity_abdullah_al_attiyah",
+      "members": [
+        "lfw_abdullah_al_attiyah_0001",
+        "lfw_abdullah_al_attiyah_0002",
+        "lfw_abdullah_al_attiyah_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_abdullah_gul_0001",
+      "id": "lfw_identity_abdullah_gul",
+      "members": [
+        "lfw_abdullah_gul_0001",
+        "lfw_abdullah_gul_0002",
+        "lfw_abdullah_gul_0003",
+        "lfw_abdullah_gul_0004",
+        "lfw_abdullah_gul_0005",
+        "lfw_abdullah_gul_0006",
+        "lfw_abdullah_gul_0007",
+        "lfw_abdullah_gul_0008",
+        "lfw_abdullah_gul_0009",
+        "lfw_abdullah_gul_0010",
+        "lfw_abdullah_gul_0011",
+        "lfw_abdullah_gul_0012",
+        "lfw_abdullah_gul_0013",
+        "lfw_abdullah_gul_0014",
+        "lfw_abdullah_gul_0015",
+        "lfw_abdullah_gul_0016",
+        "lfw_abdullah_gul_0017",
+        "lfw_abdullah_gul_0018",
+        "lfw_abdullah_gul_0019"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_abdullatif_sener_0001",
+      "id": "lfw_identity_abdullatif_sener",
+      "members": [
+        "lfw_abdullatif_sener_0001",
+        "lfw_abdullatif_sener_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_abel_pacheco_0001",
+      "id": "lfw_identity_abel_pacheco",
+      "members": [
+        "lfw_abel_pacheco_0001",
+        "lfw_abel_pacheco_0002",
+        "lfw_abel_pacheco_0003",
+        "lfw_abel_pacheco_0004"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_abid_hamid_mahmud_al_tikriti_0001",
+      "id": "lfw_identity_abid_hamid_mahmud_al_tikriti",
+      "members": [
+        "lfw_abid_hamid_mahmud_al_tikriti_0001",
+        "lfw_abid_hamid_mahmud_al_tikriti_0002",
+        "lfw_abid_hamid_mahmud_al_tikriti_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_adam_sandler_0001",
+      "id": "lfw_identity_adam_sandler",
+      "members": [
+        "lfw_adam_sandler_0001",
+        "lfw_adam_sandler_0002",
+        "lfw_adam_sandler_0003",
+        "lfw_adam_sandler_0004"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_adam_scott_0001",
+      "id": "lfw_identity_adam_scott",
+      "members": [
+        "lfw_adam_scott_0001",
+        "lfw_adam_scott_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_adel_al_jubeir_0001",
+      "id": "lfw_identity_adel_al_jubeir",
+      "members": [
+        "lfw_adel_al_jubeir_0001",
+        "lfw_adel_al_jubeir_0002",
+        "lfw_adel_al_jubeir_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_adolfo_aguilar_zinser_0001",
+      "id": "lfw_identity_adolfo_aguilar_zinser",
+      "members": [
+        "lfw_adolfo_aguilar_zinser_0001",
+        "lfw_adolfo_aguilar_zinser_0002",
+        "lfw_adolfo_aguilar_zinser_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_adolfo_rodriguez_saa_0001",
+      "id": "lfw_identity_adolfo_rodriguez_saa",
+      "members": [
+        "lfw_adolfo_rodriguez_saa_0001",
+        "lfw_adolfo_rodriguez_saa_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_adrian_mcpherson_0001",
+      "id": "lfw_identity_adrian_mcpherson",
+      "members": [
+        "lfw_adrian_mcpherson_0001",
+        "lfw_adrian_mcpherson_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_adrian_nastase_0001",
+      "id": "lfw_identity_adrian_nastase",
+      "members": [
+        "lfw_adrian_nastase_0001",
+        "lfw_adrian_nastase_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_adrien_brody_0001",
+      "id": "lfw_identity_adrien_brody",
+      "members": [
+        "lfw_adrien_brody_0001",
+        "lfw_adrien_brody_0002",
+        "lfw_adrien_brody_0003",
+        "lfw_adrien_brody_0004",
+        "lfw_adrien_brody_0005",
+        "lfw_adrien_brody_0006",
+        "lfw_adrien_brody_0007",
+        "lfw_adrien_brody_0008",
+        "lfw_adrien_brody_0009",
+        "lfw_adrien_brody_0010",
+        "lfw_adrien_brody_0011",
+        "lfw_adrien_brody_0012"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_ahmad_masood_0001",
+      "id": "lfw_identity_ahmad_masood",
+      "members": [
+        "lfw_ahmad_masood_0001",
+        "lfw_ahmad_masood_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_ahmed_chalabi_0001",
+      "id": "lfw_identity_ahmed_chalabi",
+      "members": [
+        "lfw_ahmed_chalabi_0001",
+        "lfw_ahmed_chalabi_0002",
+        "lfw_ahmed_chalabi_0003",
+        "lfw_ahmed_chalabi_0004",
+        "lfw_ahmed_chalabi_0005"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_ahmet_necdet_sezer_0001",
+      "id": "lfw_identity_ahmet_necdet_sezer",
+      "members": [
+        "lfw_ahmet_necdet_sezer_0001",
+        "lfw_ahmet_necdet_sezer_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_ai_sugiyama_0001",
+      "id": "lfw_identity_ai_sugiyama",
+      "members": [
+        "lfw_ai_sugiyama_0001",
+        "lfw_ai_sugiyama_0002",
+        "lfw_ai_sugiyama_0003",
+        "lfw_ai_sugiyama_0004",
+        "lfw_ai_sugiyama_0005"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_aicha_el_ouafi_0001",
+      "id": "lfw_identity_aicha_el_ouafi",
+      "members": [
+        "lfw_aicha_el_ouafi_0001",
+        "lfw_aicha_el_ouafi_0002",
+        "lfw_aicha_el_ouafi_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_aitor_gonzalez_0001",
+      "id": "lfw_identity_aitor_gonzalez",
+      "members": [
+        "lfw_aitor_gonzalez_0001",
+        "lfw_aitor_gonzalez_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_akbar_hashemi_rafsanjani_0001",
+      "id": "lfw_identity_akbar_hashemi_rafsanjani",
+      "members": [
+        "lfw_akbar_hashemi_rafsanjani_0001",
+        "lfw_akbar_hashemi_rafsanjani_0002",
+        "lfw_akbar_hashemi_rafsanjani_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_akhmed_zakayev_0001",
+      "id": "lfw_identity_akhmed_zakayev",
+      "members": [
+        "lfw_akhmed_zakayev_0001",
+        "lfw_akhmed_zakayev_0002",
+        "lfw_akhmed_zakayev_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_al_davis_0001",
+      "id": "lfw_identity_al_davis",
+      "members": [
+        "lfw_al_davis_0001",
+        "lfw_al_davis_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_al_gore_0001",
+      "id": "lfw_identity_al_gore",
+      "members": [
+        "lfw_al_gore_0001",
+        "lfw_al_gore_0002",
+        "lfw_al_gore_0003",
+        "lfw_al_gore_0004",
+        "lfw_al_gore_0005",
+        "lfw_al_gore_0006",
+        "lfw_al_gore_0007",
+        "lfw_al_gore_0008"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_al_pacino_0001",
+      "id": "lfw_identity_al_pacino",
+      "members": [
+        "lfw_al_pacino_0001",
+        "lfw_al_pacino_0002",
+        "lfw_al_pacino_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_al_sharpton_0001",
+      "id": "lfw_identity_al_sharpton",
+      "members": [
+        "lfw_al_sharpton_0001",
+        "lfw_al_sharpton_0002",
+        "lfw_al_sharpton_0003",
+        "lfw_al_sharpton_0004",
+        "lfw_al_sharpton_0005",
+        "lfw_al_sharpton_0006",
+        "lfw_al_sharpton_0007"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alan_ball_0001",
+      "id": "lfw_identity_alan_ball",
+      "members": [
+        "lfw_alan_ball_0001",
+        "lfw_alan_ball_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alan_greenspan_0001",
+      "id": "lfw_identity_alan_greenspan",
+      "members": [
+        "lfw_alan_greenspan_0001",
+        "lfw_alan_greenspan_0002",
+        "lfw_alan_greenspan_0003",
+        "lfw_alan_greenspan_0004",
+        "lfw_alan_greenspan_0005"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alan_mulally_0001",
+      "id": "lfw_identity_alan_mulally",
+      "members": [
+        "lfw_alan_mulally_0001",
+        "lfw_alan_mulally_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alastair_campbell_0001",
+      "id": "lfw_identity_alastair_campbell",
+      "members": [
+        "lfw_alastair_campbell_0001",
+        "lfw_alastair_campbell_0002",
+        "lfw_alastair_campbell_0003",
+        "lfw_alastair_campbell_0004",
+        "lfw_alastair_campbell_0005"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_albert_costa_0001",
+      "id": "lfw_identity_albert_costa",
+      "members": [
+        "lfw_albert_costa_0001",
+        "lfw_albert_costa_0002",
+        "lfw_albert_costa_0003",
+        "lfw_albert_costa_0004",
+        "lfw_albert_costa_0005",
+        "lfw_albert_costa_0006"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alberto_fujimori_0001",
+      "id": "lfw_identity_alberto_fujimori",
+      "members": [
+        "lfw_alberto_fujimori_0001",
+        "lfw_alberto_fujimori_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alberto_ruiz_gallardon_0001",
+      "id": "lfw_identity_alberto_ruiz_gallardon",
+      "members": [
+        "lfw_alberto_ruiz_gallardon_0001",
+        "lfw_alberto_ruiz_gallardon_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_albrecht_mentz_0001",
+      "id": "lfw_identity_albrecht_mentz",
+      "members": [
+        "lfw_albrecht_mentz_0001",
+        "lfw_albrecht_mentz_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_aldo_paredes_0001",
+      "id": "lfw_identity_aldo_paredes",
+      "members": [
+        "lfw_aldo_paredes_0001",
+        "lfw_aldo_paredes_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alec_baldwin_0001",
+      "id": "lfw_identity_alec_baldwin",
+      "members": [
+        "lfw_alec_baldwin_0001",
+        "lfw_alec_baldwin_0002",
+        "lfw_alec_baldwin_0003",
+        "lfw_alec_baldwin_0004"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alejandro_atchugarry_0001",
+      "id": "lfw_identity_alejandro_atchugarry",
+      "members": [
+        "lfw_alejandro_atchugarry_0001",
+        "lfw_alejandro_atchugarry_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alejandro_avila_0001",
+      "id": "lfw_identity_alejandro_avila",
+      "members": [
+        "lfw_alejandro_avila_0001",
+        "lfw_alejandro_avila_0002",
+        "lfw_alejandro_avila_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alejandro_toledo_0001",
+      "id": "lfw_identity_alejandro_toledo",
+      "members": [
+        "lfw_alejandro_toledo_0001",
+        "lfw_alejandro_toledo_0002",
+        "lfw_alejandro_toledo_0003",
+        "lfw_alejandro_toledo_0004",
+        "lfw_alejandro_toledo_0005",
+        "lfw_alejandro_toledo_0006",
+        "lfw_alejandro_toledo_0007",
+        "lfw_alejandro_toledo_0008",
+        "lfw_alejandro_toledo_0009",
+        "lfw_alejandro_toledo_0010",
+        "lfw_alejandro_toledo_0011",
+        "lfw_alejandro_toledo_0012",
+        "lfw_alejandro_toledo_0013",
+        "lfw_alejandro_toledo_0014",
+        "lfw_alejandro_toledo_0015",
+        "lfw_alejandro_toledo_0016",
+        "lfw_alejandro_toledo_0017",
+        "lfw_alejandro_toledo_0018",
+        "lfw_alejandro_toledo_0019",
+        "lfw_alejandro_toledo_0020",
+        "lfw_alejandro_toledo_0021",
+        "lfw_alejandro_toledo_0022",
+        "lfw_alejandro_toledo_0023",
+        "lfw_alejandro_toledo_0024",
+        "lfw_alejandro_toledo_0025",
+        "lfw_alejandro_toledo_0026",
+        "lfw_alejandro_toledo_0027",
+        "lfw_alejandro_toledo_0028",
+        "lfw_alejandro_toledo_0029",
+        "lfw_alejandro_toledo_0030",
+        "lfw_alejandro_toledo_0031",
+        "lfw_alejandro_toledo_0032",
+        "lfw_alejandro_toledo_0033",
+        "lfw_alejandro_toledo_0034",
+        "lfw_alejandro_toledo_0035",
+        "lfw_alejandro_toledo_0036",
+        "lfw_alejandro_toledo_0037",
+        "lfw_alejandro_toledo_0038",
+        "lfw_alejandro_toledo_0039"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_aleksander_kwasniewski_0001",
+      "id": "lfw_identity_aleksander_kwasniewski",
+      "members": [
+        "lfw_aleksander_kwasniewski_0001",
+        "lfw_aleksander_kwasniewski_0002",
+        "lfw_aleksander_kwasniewski_0003",
+        "lfw_aleksander_kwasniewski_0004"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alex_barros_0001",
+      "id": "lfw_identity_alex_barros",
+      "members": [
+        "lfw_alex_barros_0001",
+        "lfw_alex_barros_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alex_penelas_0001",
+      "id": "lfw_identity_alex_penelas",
+      "members": [
+        "lfw_alex_penelas_0001",
+        "lfw_alex_penelas_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alex_sink_0001",
+      "id": "lfw_identity_alex_sink",
+      "members": [
+        "lfw_alex_sink_0001",
+        "lfw_alex_sink_0002",
+        "lfw_alex_sink_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alexander_downer_0001",
+      "id": "lfw_identity_alexander_downer",
+      "members": [
+        "lfw_alexander_downer_0001",
+        "lfw_alexander_downer_0002",
+        "lfw_alexander_downer_0003",
+        "lfw_alexander_downer_0004"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alexander_losyukov_0001",
+      "id": "lfw_identity_alexander_losyukov",
+      "members": [
+        "lfw_alexander_losyukov_0001",
+        "lfw_alexander_losyukov_0002",
+        "lfw_alexander_losyukov_0003",
+        "lfw_alexander_losyukov_0004"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alexander_rumyantsev_0001",
+      "id": "lfw_identity_alexander_rumyantsev",
+      "members": [
+        "lfw_alexander_rumyantsev_0001",
+        "lfw_alexander_rumyantsev_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alexandra_stevenson_0001",
+      "id": "lfw_identity_alexandra_stevenson",
+      "members": [
+        "lfw_alexandra_stevenson_0001",
+        "lfw_alexandra_stevenson_0002",
+        "lfw_alexandra_stevenson_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alexandra_vodjanikova_0001",
+      "id": "lfw_identity_alexandra_vodjanikova",
+      "members": [
+        "lfw_alexandra_vodjanikova_0001",
+        "lfw_alexandra_vodjanikova_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_ali_abbas_0001",
+      "id": "lfw_identity_ali_abbas",
+      "members": [
+        "lfw_ali_abbas_0001",
+        "lfw_ali_abbas_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_ali_khamenei_0001",
+      "id": "lfw_identity_ali_khamenei",
+      "members": [
+        "lfw_ali_khamenei_0001",
+        "lfw_ali_khamenei_0002",
+        "lfw_ali_khamenei_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_ali_naimi_0001",
+      "id": "lfw_identity_ali_naimi",
+      "members": [
+        "lfw_ali_naimi_0001",
+        "lfw_ali_naimi_0002",
+        "lfw_ali_naimi_0003",
+        "lfw_ali_naimi_0004",
+        "lfw_ali_naimi_0005",
+        "lfw_ali_naimi_0006",
+        "lfw_ali_naimi_0007",
+        "lfw_ali_naimi_0008"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alice_fisher_0001",
+      "id": "lfw_identity_alice_fisher",
+      "members": [
+        "lfw_alice_fisher_0001",
+        "lfw_alice_fisher_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alicia_silverstone_0001",
+      "id": "lfw_identity_alicia_silverstone",
+      "members": [
+        "lfw_alicia_silverstone_0001",
+        "lfw_alicia_silverstone_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alimzhan_tokhtakhounov_0001",
+      "id": "lfw_identity_alimzhan_tokhtakhounov",
+      "members": [
+        "lfw_alimzhan_tokhtakhounov_0001",
+        "lfw_alimzhan_tokhtakhounov_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alison_lohman_0001",
+      "id": "lfw_identity_alison_lohman",
+      "members": [
+        "lfw_alison_lohman_0001",
+        "lfw_alison_lohman_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_allen_iverson_0001",
+      "id": "lfw_identity_allen_iverson",
+      "members": [
+        "lfw_allen_iverson_0001",
+        "lfw_allen_iverson_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_allison_janney_0001",
+      "id": "lfw_identity_allison_janney",
+      "members": [
+        "lfw_allison_janney_0001",
+        "lfw_allison_janney_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_allyson_felix_0001",
+      "id": "lfw_identity_allyson_felix",
+      "members": [
+        "lfw_allyson_felix_0001",
+        "lfw_allyson_felix_0002",
+        "lfw_allyson_felix_0003",
+        "lfw_allyson_felix_0004",
+        "lfw_allyson_felix_0005"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alvaro_noboa_0001",
+      "id": "lfw_identity_alvaro_noboa",
+      "members": [
+        "lfw_alvaro_noboa_0001",
+        "lfw_alvaro_noboa_0002",
+        "lfw_alvaro_noboa_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alvaro_silva_calderon_0001",
+      "id": "lfw_identity_alvaro_silva_calderon",
+      "members": [
+        "lfw_alvaro_silva_calderon_0001",
+        "lfw_alvaro_silva_calderon_0002",
+        "lfw_alvaro_silva_calderon_0003",
+        "lfw_alvaro_silva_calderon_0004"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_alvaro_uribe_0001",
+      "id": "lfw_identity_alvaro_uribe",
+      "members": [
+        "lfw_alvaro_uribe_0001",
+        "lfw_alvaro_uribe_0002",
+        "lfw_alvaro_uribe_0003",
+        "lfw_alvaro_uribe_0004",
+        "lfw_alvaro_uribe_0005",
+        "lfw_alvaro_uribe_0006",
+        "lfw_alvaro_uribe_0007",
+        "lfw_alvaro_uribe_0008",
+        "lfw_alvaro_uribe_0009",
+        "lfw_alvaro_uribe_0010",
+        "lfw_alvaro_uribe_0011",
+        "lfw_alvaro_uribe_0012",
+        "lfw_alvaro_uribe_0013",
+        "lfw_alvaro_uribe_0014",
+        "lfw_alvaro_uribe_0015",
+        "lfw_alvaro_uribe_0016",
+        "lfw_alvaro_uribe_0017",
+        "lfw_alvaro_uribe_0018",
+        "lfw_alvaro_uribe_0019",
+        "lfw_alvaro_uribe_0020",
+        "lfw_alvaro_uribe_0021",
+        "lfw_alvaro_uribe_0022",
+        "lfw_alvaro_uribe_0023",
+        "lfw_alvaro_uribe_0024",
+        "lfw_alvaro_uribe_0025",
+        "lfw_alvaro_uribe_0026",
+        "lfw_alvaro_uribe_0027",
+        "lfw_alvaro_uribe_0028",
+        "lfw_alvaro_uribe_0029",
+        "lfw_alvaro_uribe_0030",
+        "lfw_alvaro_uribe_0031",
+        "lfw_alvaro_uribe_0032",
+        "lfw_alvaro_uribe_0033",
+        "lfw_alvaro_uribe_0034",
+        "lfw_alvaro_uribe_0035"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_amanda_beard_0001",
+      "id": "lfw_identity_amanda_beard",
+      "members": [
+        "lfw_amanda_beard_0001",
+        "lfw_amanda_beard_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_amanda_bynes_0001",
+      "id": "lfw_identity_amanda_bynes",
+      "members": [
+        "lfw_amanda_bynes_0001",
+        "lfw_amanda_bynes_0002",
+        "lfw_amanda_bynes_0003",
+        "lfw_amanda_bynes_0004"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_amanda_coetzer_0001",
+      "id": "lfw_identity_amanda_coetzer",
+      "members": [
+        "lfw_amanda_coetzer_0001",
+        "lfw_amanda_coetzer_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_amber_tamblyn_0001",
+      "id": "lfw_identity_amber_tamblyn",
+      "members": [
+        "lfw_amber_tamblyn_0001",
+        "lfw_amber_tamblyn_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_amelia_vega_0001",
+      "id": "lfw_identity_amelia_vega",
+      "members": [
+        "lfw_amelia_vega_0001",
+        "lfw_amelia_vega_0002",
+        "lfw_amelia_vega_0003",
+        "lfw_amelia_vega_0004",
+        "lfw_amelia_vega_0005",
+        "lfw_amelia_vega_0006",
+        "lfw_amelia_vega_0007"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_amelie_mauresmo_0001",
+      "id": "lfw_identity_amelie_mauresmo",
+      "members": [
+        "lfw_amelie_mauresmo_0001",
+        "lfw_amelie_mauresmo_0002",
+        "lfw_amelie_mauresmo_0003",
+        "lfw_amelie_mauresmo_0004",
+        "lfw_amelie_mauresmo_0005",
+        "lfw_amelie_mauresmo_0006",
+        "lfw_amelie_mauresmo_0007",
+        "lfw_amelie_mauresmo_0008",
+        "lfw_amelie_mauresmo_0009",
+        "lfw_amelie_mauresmo_0010",
+        "lfw_amelie_mauresmo_0011",
+        "lfw_amelie_mauresmo_0012",
+        "lfw_amelie_mauresmo_0013",
+        "lfw_amelie_mauresmo_0014",
+        "lfw_amelie_mauresmo_0015",
+        "lfw_amelie_mauresmo_0016",
+        "lfw_amelie_mauresmo_0017",
+        "lfw_amelie_mauresmo_0018",
+        "lfw_amelie_mauresmo_0019",
+        "lfw_amelie_mauresmo_0020",
+        "lfw_amelie_mauresmo_0021"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_amer_al_saadi_0001",
+      "id": "lfw_identity_amer_al_saadi",
+      "members": [
+        "lfw_amer_al_saadi_0001",
+        "lfw_amer_al_saadi_0002",
+        "lfw_amer_al_saadi_0003",
+        "lfw_amer_al_saadi_0004"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_amram_mitzna_0001",
+      "id": "lfw_identity_amram_mitzna",
+      "members": [
+        "lfw_amram_mitzna_0001",
+        "lfw_amram_mitzna_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_ana_guevara_0001",
+      "id": "lfw_identity_ana_guevara",
+      "members": [
+        "lfw_ana_guevara_0001",
+        "lfw_ana_guevara_0002",
+        "lfw_ana_guevara_0003",
+        "lfw_ana_guevara_0004",
+        "lfw_ana_guevara_0005",
+        "lfw_ana_guevara_0006",
+        "lfw_ana_guevara_0007"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_ana_palacio_0001",
+      "id": "lfw_identity_ana_palacio",
+      "members": [
+        "lfw_ana_palacio_0001",
+        "lfw_ana_palacio_0002",
+        "lfw_ana_palacio_0003",
+        "lfw_ana_palacio_0004",
+        "lfw_ana_palacio_0005",
+        "lfw_ana_palacio_0006",
+        "lfw_ana_palacio_0007",
+        "lfw_ana_palacio_0008"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_anastasia_myskina_0001",
+      "id": "lfw_identity_anastasia_myskina",
+      "members": [
+        "lfw_anastasia_myskina_0001",
+        "lfw_anastasia_myskina_0002",
+        "lfw_anastasia_myskina_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_anders_ebbeson_0001",
+      "id": "lfw_identity_anders_ebbeson",
+      "members": [
+        "lfw_anders_ebbeson_0001",
+        "lfw_anders_ebbeson_0002",
+        "lfw_anders_ebbeson_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_anders_fogh_rasmussen_0001",
+      "id": "lfw_identity_anders_fogh_rasmussen",
+      "members": [
+        "lfw_anders_fogh_rasmussen_0001",
+        "lfw_anders_fogh_rasmussen_0002",
+        "lfw_anders_fogh_rasmussen_0003",
+        "lfw_anders_fogh_rasmussen_0004"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_andre_agassi_0001",
+      "id": "lfw_identity_andre_agassi",
+      "members": [
+        "lfw_andre_agassi_0001",
+        "lfw_andre_agassi_0002",
+        "lfw_andre_agassi_0003",
+        "lfw_andre_agassi_0004",
+        "lfw_andre_agassi_0005",
+        "lfw_andre_agassi_0006",
+        "lfw_andre_agassi_0007",
+        "lfw_andre_agassi_0008",
+        "lfw_andre_agassi_0009",
+        "lfw_andre_agassi_0010",
+        "lfw_andre_agassi_0011",
+        "lfw_andre_agassi_0012",
+        "lfw_andre_agassi_0013",
+        "lfw_andre_agassi_0014",
+        "lfw_andre_agassi_0015",
+        "lfw_andre_agassi_0016",
+        "lfw_andre_agassi_0017",
+        "lfw_andre_agassi_0018",
+        "lfw_andre_agassi_0019",
+        "lfw_andre_agassi_0020",
+        "lfw_andre_agassi_0021",
+        "lfw_andre_agassi_0022",
+        "lfw_andre_agassi_0023",
+        "lfw_andre_agassi_0024",
+        "lfw_andre_agassi_0025",
+        "lfw_andre_agassi_0026",
+        "lfw_andre_agassi_0027",
+        "lfw_andre_agassi_0028",
+        "lfw_andre_agassi_0029",
+        "lfw_andre_agassi_0030",
+        "lfw_andre_agassi_0031",
+        "lfw_andre_agassi_0032",
+        "lfw_andre_agassi_0033",
+        "lfw_andre_agassi_0034",
+        "lfw_andre_agassi_0035",
+        "lfw_andre_agassi_0036"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_andrei_mikhnevich_0001",
+      "id": "lfw_identity_andrei_mikhnevich",
+      "members": [
+        "lfw_andrei_mikhnevich_0001",
+        "lfw_andrei_mikhnevich_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_andrew_bunner_0001",
+      "id": "lfw_identity_andrew_bunner",
+      "members": [
+        "lfw_andrew_bunner_0001",
+        "lfw_andrew_bunner_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_andrew_cuomo_0001",
+      "id": "lfw_identity_andrew_cuomo",
+      "members": [
+        "lfw_andrew_cuomo_0001",
+        "lfw_andrew_cuomo_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_andrew_niccol_0001",
+      "id": "lfw_identity_andrew_niccol",
+      "members": [
+        "lfw_andrew_niccol_0001",
+        "lfw_andrew_niccol_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_andrew_weissmann_0001",
+      "id": "lfw_identity_andrew_weissmann",
+      "members": [
+        "lfw_andrew_weissmann_0001",
+        "lfw_andrew_weissmann_0002",
+        "lfw_andrew_weissmann_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_andy_hebb_0001",
+      "id": "lfw_identity_andy_hebb",
+      "members": [
+        "lfw_andy_hebb_0001",
+        "lfw_andy_hebb_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_andy_roddick_0001",
+      "id": "lfw_identity_andy_roddick",
+      "members": [
+        "lfw_andy_roddick_0001",
+        "lfw_andy_roddick_0002",
+        "lfw_andy_roddick_0003",
+        "lfw_andy_roddick_0004",
+        "lfw_andy_roddick_0005",
+        "lfw_andy_roddick_0006",
+        "lfw_andy_roddick_0007",
+        "lfw_andy_roddick_0008",
+        "lfw_andy_roddick_0009",
+        "lfw_andy_roddick_0010",
+        "lfw_andy_roddick_0011",
+        "lfw_andy_roddick_0012",
+        "lfw_andy_roddick_0013",
+        "lfw_andy_roddick_0014",
+        "lfw_andy_roddick_0015"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_angela_bassett_0001",
+      "id": "lfw_identity_angela_bassett",
+      "members": [
+        "lfw_angela_bassett_0001",
+        "lfw_angela_bassett_0002",
+        "lfw_angela_bassett_0003",
+        "lfw_angela_bassett_0004",
+        "lfw_angela_bassett_0005",
+        "lfw_angela_bassett_0006"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_angela_lansbury_0001",
+      "id": "lfw_identity_angela_lansbury",
+      "members": [
+        "lfw_angela_lansbury_0001",
+        "lfw_angela_lansbury_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_angela_merkel_0001",
+      "id": "lfw_identity_angela_merkel",
+      "members": [
+        "lfw_angela_merkel_0001",
+        "lfw_angela_merkel_0002",
+        "lfw_angela_merkel_0003",
+        "lfw_angela_merkel_0004",
+        "lfw_angela_merkel_0005"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_angelina_jolie_0001",
+      "id": "lfw_identity_angelina_jolie",
+      "members": [
+        "lfw_angelina_jolie_0001",
+        "lfw_angelina_jolie_0002",
+        "lfw_angelina_jolie_0003",
+        "lfw_angelina_jolie_0004",
+        "lfw_angelina_jolie_0005",
+        "lfw_angelina_jolie_0006",
+        "lfw_angelina_jolie_0007",
+        "lfw_angelina_jolie_0008",
+        "lfw_angelina_jolie_0009",
+        "lfw_angelina_jolie_0010",
+        "lfw_angelina_jolie_0011",
+        "lfw_angelina_jolie_0012",
+        "lfw_angelina_jolie_0013",
+        "lfw_angelina_jolie_0014",
+        "lfw_angelina_jolie_0015",
+        "lfw_angelina_jolie_0016",
+        "lfw_angelina_jolie_0017",
+        "lfw_angelina_jolie_0018",
+        "lfw_angelina_jolie_0019",
+        "lfw_angelina_jolie_0020"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_angelo_reyes_0001",
+      "id": "lfw_identity_angelo_reyes",
+      "members": [
+        "lfw_angelo_reyes_0001",
+        "lfw_angelo_reyes_0002",
+        "lfw_angelo_reyes_0003",
+        "lfw_angelo_reyes_0004"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_anibal_ibarra_0001",
+      "id": "lfw_identity_anibal_ibarra",
+      "members": [
+        "lfw_anibal_ibarra_0001",
+        "lfw_anibal_ibarra_0002",
+        "lfw_anibal_ibarra_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_ann_veneman_0001",
+      "id": "lfw_identity_ann_veneman",
+      "members": [
+        "lfw_ann_veneman_0001",
+        "lfw_ann_veneman_0002",
+        "lfw_ann_veneman_0003",
+        "lfw_ann_veneman_0004",
+        "lfw_ann_veneman_0005",
+        "lfw_ann_veneman_0006",
+        "lfw_ann_veneman_0007",
+        "lfw_ann_veneman_0008",
+        "lfw_ann_veneman_0009",
+        "lfw_ann_veneman_0010",
+        "lfw_ann_veneman_0011"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_anna_kournikova_0001",
+      "id": "lfw_identity_anna_kournikova",
+      "members": [
+        "lfw_anna_kournikova_0001",
+        "lfw_anna_kournikova_0002",
+        "lfw_anna_kournikova_0003",
+        "lfw_anna_kournikova_0004",
+        "lfw_anna_kournikova_0005",
+        "lfw_anna_kournikova_0006",
+        "lfw_anna_kournikova_0007",
+        "lfw_anna_kournikova_0008",
+        "lfw_anna_kournikova_0009",
+        "lfw_anna_kournikova_0010",
+        "lfw_anna_kournikova_0011",
+        "lfw_anna_kournikova_0012"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_anna_nicole_smith_0001",
+      "id": "lfw_identity_anna_nicole_smith",
+      "members": [
+        "lfw_anna_nicole_smith_0001",
+        "lfw_anna_nicole_smith_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_anne_krueger_0001",
+      "id": "lfw_identity_anne_krueger",
+      "members": [
+        "lfw_anne_krueger_0001",
+        "lfw_anne_krueger_0002",
+        "lfw_anne_krueger_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_anne_mclellan_0001",
+      "id": "lfw_identity_anne_mclellan",
+      "members": [
+        "lfw_anne_mclellan_0001",
+        "lfw_anne_mclellan_0002",
+        "lfw_anne_mclellan_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_anneli_jaatteenmaki_0001",
+      "id": "lfw_identity_anneli_jaatteenmaki",
+      "members": [
+        "lfw_anneli_jaatteenmaki_0001",
+        "lfw_anneli_jaatteenmaki_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_annette_bening_0001",
+      "id": "lfw_identity_annette_bening",
+      "members": [
+        "lfw_annette_bening_0001",
+        "lfw_annette_bening_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_annette_lu_0001",
+      "id": "lfw_identity_annette_lu",
+      "members": [
+        "lfw_annette_lu_0001",
+        "lfw_annette_lu_0002",
+        "lfw_annette_lu_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_anthony_fauci_0001",
+      "id": "lfw_identity_anthony_fauci",
+      "members": [
+        "lfw_anthony_fauci_0001",
+        "lfw_anthony_fauci_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_anthony_hopkins_0001",
+      "id": "lfw_identity_anthony_hopkins",
+      "members": [
+        "lfw_anthony_hopkins_0001",
+        "lfw_anthony_hopkins_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_anthony_lapaglia_0001",
+      "id": "lfw_identity_anthony_lapaglia",
+      "members": [
+        "lfw_anthony_lapaglia_0001",
+        "lfw_anthony_lapaglia_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_antonio_banderas_0001",
+      "id": "lfw_identity_antonio_banderas",
+      "members": [
+        "lfw_antonio_banderas_0001",
+        "lfw_antonio_banderas_0002",
+        "lfw_antonio_banderas_0003",
+        "lfw_antonio_banderas_0004",
+        "lfw_antonio_banderas_0005"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_antonio_palocci_0001",
+      "id": "lfw_identity_antonio_palocci",
+      "members": [
+        "lfw_antonio_palocci_0001",
+        "lfw_antonio_palocci_0002",
+        "lfw_antonio_palocci_0003",
+        "lfw_antonio_palocci_0004",
+        "lfw_antonio_palocci_0005",
+        "lfw_antonio_palocci_0006",
+        "lfw_antonio_palocci_0007",
+        "lfw_antonio_palocci_0008"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_antonio_trillanes_0001",
+      "id": "lfw_identity_antonio_trillanes",
+      "members": [
+        "lfw_antonio_trillanes_0001",
+        "lfw_antonio_trillanes_0002",
+        "lfw_antonio_trillanes_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_antony_leung_0001",
+      "id": "lfw_identity_antony_leung",
+      "members": [
+        "lfw_antony_leung_0001",
+        "lfw_antony_leung_0002",
+        "lfw_antony_leung_0003",
+        "lfw_antony_leung_0004"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_anwar_ibrahim_0001",
+      "id": "lfw_identity_anwar_ibrahim",
+      "members": [
+        "lfw_anwar_ibrahim_0001",
+        "lfw_anwar_ibrahim_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_arantxa_sanchez_vicario_0001",
+      "id": "lfw_identity_arantxa_sanchez_vicario",
+      "members": [
+        "lfw_arantxa_sanchez_vicario_0001",
+        "lfw_arantxa_sanchez_vicario_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_ari_fleischer_0001",
+      "id": "lfw_identity_ari_fleischer",
+      "members": [
+        "lfw_ari_fleischer_0001",
+        "lfw_ari_fleischer_0002",
+        "lfw_ari_fleischer_0003",
+        "lfw_ari_fleischer_0004",
+        "lfw_ari_fleischer_0005",
+        "lfw_ari_fleischer_0006",
+        "lfw_ari_fleischer_0007",
+        "lfw_ari_fleischer_0008",
+        "lfw_ari_fleischer_0009",
+        "lfw_ari_fleischer_0010",
+        "lfw_ari_fleischer_0011",
+        "lfw_ari_fleischer_0012",
+        "lfw_ari_fleischer_0013"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_arianna_huffington_0001",
+      "id": "lfw_identity_arianna_huffington",
+      "members": [
+        "lfw_arianna_huffington_0001",
+        "lfw_arianna_huffington_0002",
+        "lfw_arianna_huffington_0003",
+        "lfw_arianna_huffington_0004"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_ariel_sharon_0001",
+      "id": "lfw_identity_ariel_sharon",
+      "members": [
+        "lfw_ariel_sharon_0001",
+        "lfw_ariel_sharon_0002",
+        "lfw_ariel_sharon_0003",
+        "lfw_ariel_sharon_0004",
+        "lfw_ariel_sharon_0005",
+        "lfw_ariel_sharon_0006",
+        "lfw_ariel_sharon_0007",
+        "lfw_ariel_sharon_0008",
+        "lfw_ariel_sharon_0009",
+        "lfw_ariel_sharon_0010",
+        "lfw_ariel_sharon_0011",
+        "lfw_ariel_sharon_0012",
+        "lfw_ariel_sharon_0013",
+        "lfw_ariel_sharon_0014",
+        "lfw_ariel_sharon_0015",
+        "lfw_ariel_sharon_0016",
+        "lfw_ariel_sharon_0017",
+        "lfw_ariel_sharon_0018",
+        "lfw_ariel_sharon_0019",
+        "lfw_ariel_sharon_0020",
+        "lfw_ariel_sharon_0021",
+        "lfw_ariel_sharon_0022",
+        "lfw_ariel_sharon_0023",
+        "lfw_ariel_sharon_0024",
+        "lfw_ariel_sharon_0025",
+        "lfw_ariel_sharon_0026",
+        "lfw_ariel_sharon_0027",
+        "lfw_ariel_sharon_0028",
+        "lfw_ariel_sharon_0029",
+        "lfw_ariel_sharon_0030",
+        "lfw_ariel_sharon_0031",
+        "lfw_ariel_sharon_0032",
+        "lfw_ariel_sharon_0033",
+        "lfw_ariel_sharon_0034",
+        "lfw_ariel_sharon_0035",
+        "lfw_ariel_sharon_0036",
+        "lfw_ariel_sharon_0037",
+        "lfw_ariel_sharon_0038",
+        "lfw_ariel_sharon_0039",
+        "lfw_ariel_sharon_0040",
+        "lfw_ariel_sharon_0041",
+        "lfw_ariel_sharon_0042",
+        "lfw_ariel_sharon_0043",
+        "lfw_ariel_sharon_0044",
+        "lfw_ariel_sharon_0045",
+        "lfw_ariel_sharon_0046",
+        "lfw_ariel_sharon_0047",
+        "lfw_ariel_sharon_0048",
+        "lfw_ariel_sharon_0049",
+        "lfw_ariel_sharon_0050",
+        "lfw_ariel_sharon_0051",
+        "lfw_ariel_sharon_0052",
+        "lfw_ariel_sharon_0053",
+        "lfw_ariel_sharon_0054",
+        "lfw_ariel_sharon_0055",
+        "lfw_ariel_sharon_0056",
+        "lfw_ariel_sharon_0057",
+        "lfw_ariel_sharon_0058",
+        "lfw_ariel_sharon_0059",
+        "lfw_ariel_sharon_0060",
+        "lfw_ariel_sharon_0061",
+        "lfw_ariel_sharon_0062",
+        "lfw_ariel_sharon_0063",
+        "lfw_ariel_sharon_0064",
+        "lfw_ariel_sharon_0065",
+        "lfw_ariel_sharon_0066",
+        "lfw_ariel_sharon_0067",
+        "lfw_ariel_sharon_0068",
+        "lfw_ariel_sharon_0069",
+        "lfw_ariel_sharon_0070",
+        "lfw_ariel_sharon_0071",
+        "lfw_ariel_sharon_0072",
+        "lfw_ariel_sharon_0073",
+        "lfw_ariel_sharon_0074",
+        "lfw_ariel_sharon_0075",
+        "lfw_ariel_sharon_0076",
+        "lfw_ariel_sharon_0077"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_arlen_specter_0001",
+      "id": "lfw_identity_arlen_specter",
+      "members": [
+        "lfw_arlen_specter_0001",
+        "lfw_arlen_specter_0002",
+        "lfw_arlen_specter_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_arminio_fraga_0001",
+      "id": "lfw_identity_arminio_fraga",
+      "members": [
+        "lfw_arminio_fraga_0001",
+        "lfw_arminio_fraga_0002",
+        "lfw_arminio_fraga_0003",
+        "lfw_arminio_fraga_0004",
+        "lfw_arminio_fraga_0005",
+        "lfw_arminio_fraga_0006"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_arnaud_clement_0001",
+      "id": "lfw_identity_arnaud_clement",
+      "members": [
+        "lfw_arnaud_clement_0001",
+        "lfw_arnaud_clement_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_arnold_palmer_0001",
+      "id": "lfw_identity_arnold_palmer",
+      "members": [
+        "lfw_arnold_palmer_0001",
+        "lfw_arnold_palmer_0002",
+        "lfw_arnold_palmer_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_arnold_schwarzenegger_0001",
+      "id": "lfw_identity_arnold_schwarzenegger",
+      "members": [
+        "lfw_arnold_schwarzenegger_0001",
+        "lfw_arnold_schwarzenegger_0002",
+        "lfw_arnold_schwarzenegger_0003",
+        "lfw_arnold_schwarzenegger_0004",
+        "lfw_arnold_schwarzenegger_0005",
+        "lfw_arnold_schwarzenegger_0006",
+        "lfw_arnold_schwarzenegger_0007",
+        "lfw_arnold_schwarzenegger_0008",
+        "lfw_arnold_schwarzenegger_0009",
+        "lfw_arnold_schwarzenegger_0010",
+        "lfw_arnold_schwarzenegger_0011",
+        "lfw_arnold_schwarzenegger_0012",
+        "lfw_arnold_schwarzenegger_0013",
+        "lfw_arnold_schwarzenegger_0014",
+        "lfw_arnold_schwarzenegger_0015",
+        "lfw_arnold_schwarzenegger_0016",
+        "lfw_arnold_schwarzenegger_0017",
+        "lfw_arnold_schwarzenegger_0018",
+        "lfw_arnold_schwarzenegger_0019",
+        "lfw_arnold_schwarzenegger_0020",
+        "lfw_arnold_schwarzenegger_0021",
+        "lfw_arnold_schwarzenegger_0022",
+        "lfw_arnold_schwarzenegger_0023",
+        "lfw_arnold_schwarzenegger_0024",
+        "lfw_arnold_schwarzenegger_0025",
+        "lfw_arnold_schwarzenegger_0026",
+        "lfw_arnold_schwarzenegger_0027",
+        "lfw_arnold_schwarzenegger_0028",
+        "lfw_arnold_schwarzenegger_0029",
+        "lfw_arnold_schwarzenegger_0030",
+        "lfw_arnold_schwarzenegger_0031",
+        "lfw_arnold_schwarzenegger_0032",
+        "lfw_arnold_schwarzenegger_0033",
+        "lfw_arnold_schwarzenegger_0034",
+        "lfw_arnold_schwarzenegger_0035",
+        "lfw_arnold_schwarzenegger_0036",
+        "lfw_arnold_schwarzenegger_0037",
+        "lfw_arnold_schwarzenegger_0038",
+        "lfw_arnold_schwarzenegger_0039",
+        "lfw_arnold_schwarzenegger_0040",
+        "lfw_arnold_schwarzenegger_0041",
+        "lfw_arnold_schwarzenegger_0042"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_arnoldo_aleman_0001",
+      "id": "lfw_identity_arnoldo_aleman",
+      "members": [
+        "lfw_arnoldo_aleman_0001",
+        "lfw_arnoldo_aleman_0002",
+        "lfw_arnoldo_aleman_0003",
+        "lfw_arnoldo_aleman_0004",
+        "lfw_arnoldo_aleman_0005"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_aron_ralston_0001",
+      "id": "lfw_identity_aron_ralston",
+      "members": [
+        "lfw_aron_ralston_0001",
+        "lfw_aron_ralston_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_arsinee_khanjian_0001",
+      "id": "lfw_identity_arsinee_khanjian",
+      "members": [
+        "lfw_arsinee_khanjian_0001",
+        "lfw_arsinee_khanjian_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_art_hoffmann_0001",
+      "id": "lfw_identity_art_hoffmann",
+      "members": [
+        "lfw_art_hoffmann_0001",
+        "lfw_art_hoffmann_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_art_howe_0001",
+      "id": "lfw_identity_art_howe",
+      "members": [
+        "lfw_art_howe_0001",
+        "lfw_art_howe_0002",
+        "lfw_art_howe_0003",
+        "lfw_art_howe_0004"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_arturo_gatti_0001",
+      "id": "lfw_identity_arturo_gatti",
+      "members": [
+        "lfw_arturo_gatti_0001",
+        "lfw_arturo_gatti_0002",
+        "lfw_arturo_gatti_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_arye_mekel_0001",
+      "id": "lfw_identity_arye_mekel",
+      "members": [
+        "lfw_arye_mekel_0001",
+        "lfw_arye_mekel_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_asa_hutchinson_0001",
+      "id": "lfw_identity_asa_hutchinson",
+      "members": [
+        "lfw_asa_hutchinson_0001",
+        "lfw_asa_hutchinson_0002"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_ashanti_0001",
+      "id": "lfw_identity_ashanti",
+      "members": [
+        "lfw_ashanti_0001",
+        "lfw_ashanti_0002",
+        "lfw_ashanti_0003",
+        "lfw_ashanti_0004",
+        "lfw_ashanti_0005"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    },
+    {
+      "expected_representative": "lfw_ashton_kutcher_0001",
+      "id": "lfw_identity_ashton_kutcher",
+      "members": [
+        "lfw_ashton_kutcher_0001",
+        "lfw_ashton_kutcher_0002",
+        "lfw_ashton_kutcher_0003"
+      ],
+      "not_duplicates": true,
+      "source_ground_truth": "LFW identity directory label.",
+      "type": "same_subject"
+    }
+  ]
+}

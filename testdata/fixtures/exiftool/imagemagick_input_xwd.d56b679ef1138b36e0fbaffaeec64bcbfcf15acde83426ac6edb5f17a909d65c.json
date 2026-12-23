@@ -1,0 +1,37 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/PerlMagick/t/x11/input.xwd"
+  ],
+  "exit_code": 1,
+  "parsed_json": [
+    {
+      "ExifTool:Error": "Unknown file type",
+      "ExifTool:ExifToolVersion": 13.59,
+      "SourceFile": "photos/imagemagick/PerlMagick/t/x11/input.xwd",
+      "System:Directory": "photos/imagemagick/PerlMagick/t/x11",
+      "System:FileName": "input.xwd",
+      "System:FileSize": 9862
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 9862,
+    "item_id": "imagemagick_input_xwd",
+    "relative_path": "photos/imagemagick/PerlMagick/t/x11/input.xwd",
+    "sha256": "d56b679ef1138b36e0fbaffaeec64bcbfcf15acde83426ac6edb5f17a909d65c"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/PerlMagick/t/x11/input.xwd\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Error\": \"Unknown file type\",\n    \"System:FileName\": \"input.xwd\",\n    \"System:Directory\": \"photos/imagemagick/PerlMagick/t/x11\",\n    \"System:FileSize\": 9862\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

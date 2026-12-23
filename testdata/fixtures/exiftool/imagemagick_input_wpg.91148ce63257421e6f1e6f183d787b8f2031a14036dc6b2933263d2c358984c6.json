@@ -1,0 +1,62 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/PerlMagick/t/input.wpg"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "WPG",
+      "File:FileTypeExtension": "WPG",
+      "File:ImageHeightInches": 6.46833333333333,
+      "File:ImageWidthInches": 5.60666666666667,
+      "File:MIMEType": "image/x-wpg",
+      "File:RecordsV2": [
+        1,
+        53,
+        49,
+        51,
+        37,
+        41,
+        43,
+        27,
+        12,
+        14,
+        27,
+        14,
+        37,
+        41,
+        43,
+        28,
+        15,
+        2
+      ],
+      "File:WPGVersion": 2.0,
+      "SourceFile": "photos/imagemagick/PerlMagick/t/input.wpg",
+      "System:Directory": "photos/imagemagick/PerlMagick/t",
+      "System:FileName": "input.wpg",
+      "System:FileSize": 4625
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 4625,
+    "item_id": "imagemagick_input_wpg",
+    "relative_path": "photos/imagemagick/PerlMagick/t/input.wpg",
+    "sha256": "91148ce63257421e6f1e6f183d787b8f2031a14036dc6b2933263d2c358984c6"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/PerlMagick/t/input.wpg\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"input.wpg\",\n    \"System:Directory\": \"photos/imagemagick/PerlMagick/t\",\n    \"System:FileSize\": 4625,\n    \"File:FileType\": \"WPG\",\n    \"File:FileTypeExtension\": \"WPG\",\n    \"File:MIMEType\": \"image/x-wpg\",\n    \"File:WPGVersion\": 2.0,\n    \"File:ImageWidthInches\": 5.60666666666667,\n    \"File:ImageHeightInches\": 6.46833333333333,\n    \"File:RecordsV2\": [\n      1,\n      53,\n      49,\n      51,\n      37,\n      41,\n      43,\n      27,\n      12,\n      14,\n      27,\n      14,\n      37,\n      41,\n      43,\n      28,\n      15,\n      2\n    ]\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-12-13T00:02:04Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/raw_pixls_us/Sony/ILCE-7RM3/Indoor_Multi-20190712-094102.ARQ"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 340873216,
+    "content_hash_hex": "67af1f9f4cff82bd182f3fc48e95d39ae7d8352595e3c72f3386c9dee114f27d",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "raw-preview",
+    "decode_source": {
+      "fixture_backend": "exiftool-preview",
+      "frame": "PreviewImage"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "11042bef2cb448b0",
+    "fast_hash_xxh64_signed": 1226153304798808240,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.2-full_build-www.gyan.dev",
+      "imagemagick": "7.1.2-30"
+    },
+    "hash_segments": [
+      {
+        "hex": "1f8f",
+        "index": 0,
+        "value": 8079
+      },
+      {
+        "hex": "8b15",
+        "index": 1,
+        "value": 35605
+      },
+      {
+        "hex": "3727",
+        "index": 2,
+        "value": 14119
+      },
+      {
+        "hex": "131f",
+        "index": 3,
+        "value": 4895
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "1f8f8b153727131f",
+    "perceptual_hash_phash": "d78f8e53e0e470a4",
+    "perceptual_input_artifact_class": "embedded_preview",
+    "read_evidence": {
+      "bytes_hashed": 340873216,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 340873216
+    },
+    "source": {
+      "byte_size": 340873216,
+      "item_id": "raw_pixls_arq_ilce_7rm3",
+      "relative_path": "photos/raw_pixls_us/Sony/ILCE-7RM3/Indoor_Multi-20190712-094102.ARQ",
+      "sha256": "67af1f9f4cff82bd182f3fc48e95d39ae7d8352595e3c72f3386c9dee114f27d"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 340873216,
+    "item_id": "raw_pixls_arq_ilce_7rm3",
+    "relative_path": "photos/raw_pixls_us/Sony/ILCE-7RM3/Indoor_Multi-20190712-094102.ARQ",
+    "sha256": "67af1f9f4cff82bd182f3fc48e95d39ae7d8352595e3c72f3386c9dee114f27d"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 340873216,\n  \"content_hash_hex\": \"67af1f9f4cff82bd182f3fc48e95d39ae7d8352595e3c72f3386c9dee114f27d\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"raw-preview\",\n  \"decode_source\": {\n    \"fixture_backend\": \"exiftool-preview\",\n    \"frame\": \"PreviewImage\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"11042bef2cb448b0\",\n  \"fast_hash_xxh64_signed\": 1226153304798808240,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.2-full_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-30\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"1f8f\",\n      \"index\": 0,\n      \"value\": 8079\n    },\n    {\n      \"hex\": \"8b15\",\n      \"index\": 1,\n      \"value\": 35605\n    },\n    {\n      \"hex\": \"3727\",\n      \"index\": 2,\n      \"value\": 14119\n    },\n    {\n      \"hex\": \"131f\",\n      \"index\": 3,\n      \"value\": 4895\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"1f8f8b153727131f\",\n  \"perceptual_hash_phash\": \"d78f8e53e0e470a4\",\n  \"perceptual_input_artifact_class\": \"embedded_preview\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 340873216,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 340873216\n  },\n  \"source\": {\n    \"byte_size\": 340873216,\n    \"item_id\": \"raw_pixls_arq_ilce_7rm3\",\n    \"relative_path\": \"photos/raw_pixls_us/Sony/ILCE-7RM3/Indoor_Multi-20190712-094102.ARQ\",\n    \"sha256\": \"67af1f9f4cff82bd182f3fc48e95d39ae7d8352595e3c72f3386c9dee114f27d\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.2-full_build-www.gyan.dev; imagemagick=7.1.2-30"
+}

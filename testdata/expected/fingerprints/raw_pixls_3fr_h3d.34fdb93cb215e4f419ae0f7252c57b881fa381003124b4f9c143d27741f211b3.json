@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:40:30Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/raw_pixls_us/Hasselblad/H3D/A9391120.3FR"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 53594112,
+    "content_hash_hex": "34fdb93cb215e4f419ae0f7252c57b881fa381003124b4f9c143d27741f211b3",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "raw-preview",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "d2a3a3836ea44e48",
+    "fast_hash_xxh64_signed": -3268589119648543160,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "7ffe",
+        "index": 0,
+        "value": 32766
+      },
+      {
+        "hex": "f0e3",
+        "index": 1,
+        "value": 61667
+      },
+      {
+        "hex": "0b37",
+        "index": 2,
+        "value": 2871
+      },
+      {
+        "hex": "1f0b",
+        "index": 3,
+        "value": 7947
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "7ffef0e30b371f0b",
+    "perceptual_hash_phash": "f7eb4541c0f0a30f",
+    "perceptual_input_artifact_class": "embedded_preview",
+    "read_evidence": {
+      "bytes_hashed": 53594112,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 53594112
+    },
+    "source": {
+      "byte_size": 53594112,
+      "item_id": "raw_pixls_3fr_h3d",
+      "relative_path": "photos/raw_pixls_us/Hasselblad/H3D/A9391120.3FR",
+      "sha256": "34fdb93cb215e4f419ae0f7252c57b881fa381003124b4f9c143d27741f211b3"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 53594112,
+    "item_id": "raw_pixls_3fr_h3d",
+    "relative_path": "photos/raw_pixls_us/Hasselblad/H3D/A9391120.3FR",
+    "sha256": "34fdb93cb215e4f419ae0f7252c57b881fa381003124b4f9c143d27741f211b3"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 53594112,\n  \"content_hash_hex\": \"34fdb93cb215e4f419ae0f7252c57b881fa381003124b4f9c143d27741f211b3\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"raw-preview\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"d2a3a3836ea44e48\",\n  \"fast_hash_xxh64_signed\": -3268589119648543160,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"7ffe\",\n      \"index\": 0,\n      \"value\": 32766\n    },\n    {\n      \"hex\": \"f0e3\",\n      \"index\": 1,\n      \"value\": 61667\n    },\n    {\n      \"hex\": \"0b37\",\n      \"index\": 2,\n      \"value\": 2871\n    },\n    {\n      \"hex\": \"1f0b\",\n      \"index\": 3,\n      \"value\": 7947\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"7ffef0e30b371f0b\",\n  \"perceptual_hash_phash\": \"f7eb4541c0f0a30f\",\n  \"perceptual_input_artifact_class\": \"embedded_preview\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 53594112,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 53594112\n  },\n  \"source\": {\n    \"byte_size\": 53594112,\n    \"item_id\": \"raw_pixls_3fr_h3d\",\n    \"relative_path\": \"photos/raw_pixls_us/Hasselblad/H3D/A9391120.3FR\",\n    \"sha256\": \"34fdb93cb215e4f419ae0f7252c57b881fa381003124b4f9c143d27741f211b3\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

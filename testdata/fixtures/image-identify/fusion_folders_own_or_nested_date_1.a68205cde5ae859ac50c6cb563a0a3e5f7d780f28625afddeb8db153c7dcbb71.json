@@ -1,0 +1,21 @@
+{
+  "command": [
+    "magick",
+    "identify",
+    "-verbose",
+    "photos/fusion_sets/folders_own_or_nested_date/2019/06/15/IMG_4101.JPG"
+  ],
+  "exit_code": 0,
+  "parsed_json": null,
+  "schema_version": 1,
+  "source": {
+    "byte_size": 82481,
+    "item_id": "fusion_folders_own_or_nested_date_1",
+    "relative_path": "photos/fusion_sets/folders_own_or_nested_date/2019/06/15/IMG_4101.JPG",
+    "sha256": "a68205cde5ae859ac50c6cb563a0a3e5f7d780f28625afddeb8db153c7dcbb71"
+  },
+  "stderr": "",
+  "stdout": "Image:\n  Filename: photos/fusion_sets/folders_own_or_nested_date/2019/06/15/IMG_4101.JPG\n  Permissions: <normalized>\n  Format: JPEG (Joint Photographic Experts Group JFIF format)\n  Mime type: image/jpeg\n  Class: DirectClass\n  Geometry: 640x427+0+0\n  Resolution: 72x72\n  Print size: 8.88889x5.93056\n  Units: PixelsPerInch\n  Colorspace: sRGB\n  Type: TrueColor\n  Base type: Undefined\n  Endianness: Undefined\n  Depth: 8-bit\n  Channels: 3.0\n  Channel depth:\n    Red: 8-bit\n    Green: 8-bit\n    Blue: 8-bit\n  Channel statistics:\n    Pixels: 273280\n    Red:\n      min: 0  (0)\n      max: 255 (1)\n      mean: 78.60275907494146 (0.3082461140193782)\n      median: 83 (0.3254901960784314)\n      standard deviation: 55.38306085312497 (0.2171884739338234)\n      kurtosis: -1.045774429375355\n      skewness: 0.1529920847244182\n      entropy: 0.9158577998020602\n    Green:\n      min: 0  (0)\n      max: 255 (1)\n      mean: 86.88444086651054 (0.3407232975157276)\n      median: 82 (0.3215686274509804)\n      standard deviation: 56.22326640609956 (0.2204833976709787)\n      kurtosis: -1.098034576788285\n      skewness: 0.1200444182456639\n      entropy: 0.9382691395595663\n    Blue:\n      min: 0  (0)\n      max: 255 (1)\n      mean: 88.31896589578454 (0.3463488858658217)\n      median: 80 (0.3137254901960784)\n      standard deviation: 59.82664936887458 (0.2346143112504886)\n      kurtosis: -1.093185010335839\n      skewness: 0.2241039920455329\n      entropy: 0.9453834141006814\n  Image statistics:\n    Overall:\n      min: 0  (0)\n      max: 255 (1)\n      mean: 84.60205527907884 (0.3317727658003092)\n      median: 81.66666666666666 (0.3202614379084967)\n      standard deviation: 57.1443255426997 (0.2240953942850969)\n      kurtosis: -1.078998005499826\n      skewness: 0.1657134983385383\n      entropy: 0.9331701178207693\n  Rendering intent: Perceptual\n  Gamma: 0.454545\n  Chromaticity:\n    red primary: (0.64,0.33,0.03)\n    green primary: (0.3,0.6,0.1)\n    blue primary: (0.15,0.06,0.79)\n    white point: (0.3127,0.329,0.3583)\n  Matte color: grey74\n  Background color: white\n  Border color: srgb(223,223,223)\n  Transparent color: black\n  Interlace: None\n  Intensity: Undefined\n  Compose: Over\n  Page geometry: 640x427+0+0\n  Dispose: Undefined\n  Iterations: 0\n  Compression: JPEG\n  Quality: 90\n  Orientation: Undefined\n  Properties:\n    date:create: <normalized>\n    date:modify: <normalized>\n    date:timestamp: <normalized>\n    jpeg:colorspace: 2\n    jpeg:sampling-factor: 1x1,1x1,1x1\n    signature: 302d11ec69dc9e893babad5d6ce27b6fedc25ac79c37cc483648538855b998f0\n  Artifacts:\n    verbose: true\n  Tainted: False\n  Filesize: 82481B\n  Number pixels: 273280\n  Pixel cache type: Memory\n  Pixels per second: <normalized>\n  User time: <normalized>\n  Elapsed time: <normalized>\n  Version: ImageMagick <normalized>\n",
+  "tool": "image-identify",
+  "tool_version": "7.1.2-30"
+}

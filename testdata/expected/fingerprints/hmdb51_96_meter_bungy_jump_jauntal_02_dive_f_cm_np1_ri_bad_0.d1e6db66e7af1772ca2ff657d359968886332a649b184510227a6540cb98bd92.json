@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:22Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/hmdb51/dive/96_Meter_Bungy-Jump__Jauntal_02_dive_f_cm_np1_ri_bad_0.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 474112,
+    "content_hash_hex": "d1e6db66e7af1772ca2ff657d359968886332a649b184510227a6540cb98bd92",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "bbee84a752ee0985",
+    "fast_hash_xxh64_signed": -4904837089974154875,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "0901",
+        "index": 0,
+        "value": 2305
+      },
+      {
+        "hex": "0565",
+        "index": 1,
+        "value": 1381
+      },
+      {
+        "hex": "6567",
+        "index": 2,
+        "value": 25959
+      },
+      {
+        "hex": "6f69",
+        "index": 3,
+        "value": 28521
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "0901056565676f69",
+    "perceptual_hash_phash": "818180787c7f9f8f",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 474112,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 474112
+    },
+    "source": {
+      "byte_size": 474112,
+      "item_id": "hmdb51_96_meter_bungy_jump_jauntal_02_dive_f_cm_np1_ri_bad_0",
+      "relative_path": "videos/hmdb51/dive/96_Meter_Bungy-Jump__Jauntal_02_dive_f_cm_np1_ri_bad_0.avi",
+      "sha256": "d1e6db66e7af1772ca2ff657d359968886332a649b184510227a6540cb98bd92"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 474112,
+    "item_id": "hmdb51_96_meter_bungy_jump_jauntal_02_dive_f_cm_np1_ri_bad_0",
+    "relative_path": "videos/hmdb51/dive/96_Meter_Bungy-Jump__Jauntal_02_dive_f_cm_np1_ri_bad_0.avi",
+    "sha256": "d1e6db66e7af1772ca2ff657d359968886332a649b184510227a6540cb98bd92"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 474112,\n  \"content_hash_hex\": \"d1e6db66e7af1772ca2ff657d359968886332a649b184510227a6540cb98bd92\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"bbee84a752ee0985\",\n  \"fast_hash_xxh64_signed\": -4904837089974154875,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"0901\",\n      \"index\": 0,\n      \"value\": 2305\n    },\n    {\n      \"hex\": \"0565\",\n      \"index\": 1,\n      \"value\": 1381\n    },\n    {\n      \"hex\": \"6567\",\n      \"index\": 2,\n      \"value\": 25959\n    },\n    {\n      \"hex\": \"6f69\",\n      \"index\": 3,\n      \"value\": 28521\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"0901056565676f69\",\n  \"perceptual_hash_phash\": \"818180787c7f9f8f\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 474112,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 474112\n  },\n  \"source\": {\n    \"byte_size\": 474112,\n    \"item_id\": \"hmdb51_96_meter_bungy_jump_jauntal_02_dive_f_cm_np1_ri_bad_0\",\n    \"relative_path\": \"videos/hmdb51/dive/96_Meter_Bungy-Jump__Jauntal_02_dive_f_cm_np1_ri_bad_0.avi\",\n    \"sha256\": \"d1e6db66e7af1772ca2ff657d359968886332a649b184510227a6540cb98bd92\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

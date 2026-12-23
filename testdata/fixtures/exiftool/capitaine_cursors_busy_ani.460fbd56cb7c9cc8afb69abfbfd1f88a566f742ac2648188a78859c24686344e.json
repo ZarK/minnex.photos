@@ -1,0 +1,39 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/capitaine_cursors/.windows/busy.ani"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "RIFF",
+      "File:FileTypeExtension": "RIFF",
+      "File:MIMEType": "application/unknown",
+      "SourceFile": "photos/capitaine_cursors/.windows/busy.ani",
+      "System:Directory": "photos/capitaine_cursors/.windows",
+      "System:FileName": "busy.ani",
+      "System:FileSize": 98830
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 98830,
+    "item_id": "capitaine_cursors_busy_ani",
+    "relative_path": "photos/capitaine_cursors/.windows/busy.ani",
+    "sha256": "460fbd56cb7c9cc8afb69abfbfd1f88a566f742ac2648188a78859c24686344e"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/capitaine_cursors/.windows/busy.ani\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"busy.ani\",\n    \"System:Directory\": \"photos/capitaine_cursors/.windows\",\n    \"System:FileSize\": 98830,\n    \"File:FileType\": \"RIFF\",\n    \"File:FileTypeExtension\": \"RIFF\",\n    \"File:MIMEType\": \"application/unknown\"\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

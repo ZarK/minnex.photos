@@ -1,0 +1,43 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/raw_pixls_us/Arri/Alexa Mini/A004C002_190722_R20I.478.ari"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "3424 2202",
+      "ExifIFD:ISO": 400,
+      "File:BitsPerSample": 12,
+      "File:FileType": "ARI",
+      "File:FileTypeExtension": "ari",
+      "File:ImageHeight": 2202,
+      "File:ImageWidth": 3424,
+      "File:MIMEType": "image/x-arri-raw",
+      "IFD0:Make": "ARRI",
+      "IFD0:Model": "ARRI ALEXA Mini",
+      "IFD0:Software": "5.04.13",
+      "SourceFile": "photos/raw_pixls_us/Arri/Alexa Mini/A004C002_190722_R20I.478.ari"
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 11529396,
+    "item_id": "raw_pixls_ari_alexa_mini",
+    "relative_path": "photos/raw_pixls_us/Arri/Alexa Mini/A004C002_190722_R20I.478.ari",
+    "sha256": "4d487a43d1259049d6f7145049ec33da378681dab1278a8eb3941ac231cc844a"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/raw_pixls_us/Arri/Alexa Mini/A004C002_190722_R20I.478.ari\",\n    \"File:FileType\": \"ARI\",\n    \"File:FileTypeExtension\": \"ari\",\n    \"File:MIMEType\": \"image/x-arri-raw\",\n    \"File:ImageWidth\": 3424,\n    \"File:ImageHeight\": 2202,\n    \"File:BitsPerSample\": 12,\n    \"Composite:ImageSize\": \"3424 2202\",\n    \"IFD0:Make\": \"ARRI\",\n    \"IFD0:Model\": \"ARRI ALEXA Mini\",\n    \"IFD0:Software\": \"5.04.13\",\n    \"ExifIFD:ISO\": 400\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.55"
+}

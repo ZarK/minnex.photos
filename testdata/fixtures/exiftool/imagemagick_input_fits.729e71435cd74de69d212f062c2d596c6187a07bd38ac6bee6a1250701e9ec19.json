@@ -1,0 +1,48 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/PerlMagick/t/input.fits"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ExifTool:ExifToolVersion": 13.59,
+      "FITS:Bitpix": 8,
+      "FITS:Bscale": 1.0,
+      "FITS:Bzero": 0.0,
+      "FITS:Datamax": 255.0,
+      "FITS:Datamin": 0.0,
+      "FITS:History": "/usr/local/share/doc/ImageMagick-7//index.html",
+      "FITS:Naxis": 2,
+      "FITS:Naxis1": 70,
+      "FITS:Naxis2": 46,
+      "File:FileType": "FITS",
+      "File:FileTypeExtension": "FITS",
+      "File:MIMEType": "image/fits",
+      "SourceFile": "photos/imagemagick/PerlMagick/t/input.fits",
+      "System:Directory": "photos/imagemagick/PerlMagick/t",
+      "System:FileName": "input.fits",
+      "System:FileSize": 8640
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 8640,
+    "item_id": "imagemagick_input_fits",
+    "relative_path": "photos/imagemagick/PerlMagick/t/input.fits",
+    "sha256": "729e71435cd74de69d212f062c2d596c6187a07bd38ac6bee6a1250701e9ec19"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/PerlMagick/t/input.fits\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"input.fits\",\n    \"System:Directory\": \"photos/imagemagick/PerlMagick/t\",\n    \"System:FileSize\": 8640,\n    \"File:FileType\": \"FITS\",\n    \"File:FileTypeExtension\": \"FITS\",\n    \"File:MIMEType\": \"image/fits\",\n    \"FITS:Bitpix\": 8,\n    \"FITS:Naxis\": 2,\n    \"FITS:Naxis1\": 70,\n    \"FITS:Naxis2\": 46,\n    \"FITS:Bscale\": 1.0,\n    \"FITS:Bzero\": 0.0,\n    \"FITS:Datamax\": 255.0,\n    \"FITS:Datamin\": 0.0,\n    \"FITS:History\": \"/usr/local/share/doc/ImageMagick-7//index.html\"\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

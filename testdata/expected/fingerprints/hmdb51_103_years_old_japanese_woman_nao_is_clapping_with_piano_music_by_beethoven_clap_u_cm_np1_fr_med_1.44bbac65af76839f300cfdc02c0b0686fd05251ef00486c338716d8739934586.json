@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:17Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/hmdb51/clap/103_years_old_japanese_woman__Nao_is_clapping_with_piano_music_by_beethoven_clap_u_cm_np1_fr_med_1.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 300032,
+    "content_hash_hex": "44bbac65af76839f300cfdc02c0b0686fd05251ef00486c338716d8739934586",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "1038857cf5de1598",
+    "fast_hash_xxh64_signed": 1168830875050055064,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "6f6f",
+        "index": 0,
+        "value": 28527
+      },
+      {
+        "hex": "6765",
+        "index": 1,
+        "value": 26469
+      },
+      {
+        "hex": "e4d3",
+        "index": 2,
+        "value": 58579
+      },
+      {
+        "hex": "c296",
+        "index": 3,
+        "value": 49814
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "6f6f6765e4d3c296",
+    "perceptual_hash_phash": "f9c10e3e43a1c73a",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 300032,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 300032
+    },
+    "source": {
+      "byte_size": 300032,
+      "item_id": "hmdb51_103_years_old_japanese_woman_nao_is_clapping_with_piano_music_by_beethoven_clap_u_cm_np1_fr_med_1",
+      "relative_path": "videos/hmdb51/clap/103_years_old_japanese_woman__Nao_is_clapping_with_piano_music_by_beethoven_clap_u_cm_np1_fr_med_1.avi",
+      "sha256": "44bbac65af76839f300cfdc02c0b0686fd05251ef00486c338716d8739934586"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 300032,
+    "item_id": "hmdb51_103_years_old_japanese_woman_nao_is_clapping_with_piano_music_by_beethoven_clap_u_cm_np1_fr_med_1",
+    "relative_path": "videos/hmdb51/clap/103_years_old_japanese_woman__Nao_is_clapping_with_piano_music_by_beethoven_clap_u_cm_np1_fr_med_1.avi",
+    "sha256": "44bbac65af76839f300cfdc02c0b0686fd05251ef00486c338716d8739934586"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 300032,\n  \"content_hash_hex\": \"44bbac65af76839f300cfdc02c0b0686fd05251ef00486c338716d8739934586\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"1038857cf5de1598\",\n  \"fast_hash_xxh64_signed\": 1168830875050055064,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"6f6f\",\n      \"index\": 0,\n      \"value\": 28527\n    },\n    {\n      \"hex\": \"6765\",\n      \"index\": 1,\n      \"value\": 26469\n    },\n    {\n      \"hex\": \"e4d3\",\n      \"index\": 2,\n      \"value\": 58579\n    },\n    {\n      \"hex\": \"c296\",\n      \"index\": 3,\n      \"value\": 49814\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"6f6f6765e4d3c296\",\n  \"perceptual_hash_phash\": \"f9c10e3e43a1c73a\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 300032,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 300032\n  },\n  \"source\": {\n    \"byte_size\": 300032,\n    \"item_id\": \"hmdb51_103_years_old_japanese_woman_nao_is_clapping_with_piano_music_by_beethoven_clap_u_cm_np1_fr_med_1\",\n    \"relative_path\": \"videos/hmdb51/clap/103_years_old_japanese_woman__Nao_is_clapping_with_piano_music_by_beethoven_clap_u_cm_np1_fr_med_1.avi\",\n    \"sha256\": \"44bbac65af76839f300cfdc02c0b0686fd05251ef00486c338716d8739934586\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

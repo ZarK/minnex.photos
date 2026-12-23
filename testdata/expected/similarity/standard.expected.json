@@ -1,0 +1,16 @@
+{
+  "$schema": "expected-output-manifest.schema.json",
+  "corpus_id": "standard",
+  "description": "Expected visual similarity output for the Standard corpus. No visual stacks are declared; every item remains a representative singleton.",
+  "family": "similarity",
+  "generated_at": "2026-07-10T00:00:00Z",
+  "groups": [],
+  "schema_version": 1,
+  "source_group_manifest": "testdata/manifests/standard.groups.json",
+  "source_manifest": "testdata/manifests/standard.manifest.json",
+  "summary": {
+    "representative_singleton_count": 32,
+    "similarity_group_count": 0,
+    "stacked_item_count": 0
+  }
+}

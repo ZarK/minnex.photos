@@ -1,0 +1,37 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/twelvemonkeys/imageio/imageio-dds/src/test/resources/dds/dxt1.dds"
+  ],
+  "exit_code": 1,
+  "parsed_json": [
+    {
+      "ExifTool:Error": "Unknown file type",
+      "ExifTool:ExifToolVersion": 13.59,
+      "SourceFile": "photos/twelvemonkeys/imageio/imageio-dds/src/test/resources/dds/dxt1.dds",
+      "System:Directory": "photos/twelvemonkeys/imageio/imageio-dds/src/test/resources/dds",
+      "System:FileName": "dxt1.dds",
+      "System:FileSize": 174904
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 174904,
+    "item_id": "twelvemonkeys_dds_dxt1",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-dds/src/test/resources/dds/dxt1.dds",
+    "sha256": "b5ede22605d9ac42c2ae57162573d9bd926463981db3cdba87b96f8702d58fe4"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/twelvemonkeys/imageio/imageio-dds/src/test/resources/dds/dxt1.dds\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Error\": \"Unknown file type\",\n    \"System:FileName\": \"dxt1.dds\",\n    \"System:Directory\": \"photos/twelvemonkeys/imageio/imageio-dds/src/test/resources/dds\",\n    \"System:FileSize\": 174904\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

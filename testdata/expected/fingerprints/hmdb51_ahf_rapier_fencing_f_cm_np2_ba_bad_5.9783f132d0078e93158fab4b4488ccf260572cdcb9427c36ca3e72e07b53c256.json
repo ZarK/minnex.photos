@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:30Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/hmdb51/fencing/AHF_Rapier_fencing_f_cm_np2_ba_bad_5.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 208896,
+    "content_hash_hex": "9783f132d0078e93158fab4b4488ccf260572cdcb9427c36ca3e72e07b53c256",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "95ff82d416151189",
+    "fast_hash_xxh64_signed": -7638242595581914743,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "860c",
+        "index": 0,
+        "value": 34316
+      },
+      {
+        "hex": "9cfd",
+        "index": 1,
+        "value": 40189
+      },
+      {
+        "hex": "65c5",
+        "index": 2,
+        "value": 26053
+      },
+      {
+        "hex": "c4c1",
+        "index": 3,
+        "value": 50369
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "860c9cfd65c5c4c1",
+    "perceptual_hash_phash": "f90b8eb2516e2e19",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 208896,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 208896
+    },
+    "source": {
+      "byte_size": 208896,
+      "item_id": "hmdb51_ahf_rapier_fencing_f_cm_np2_ba_bad_5",
+      "relative_path": "videos/hmdb51/fencing/AHF_Rapier_fencing_f_cm_np2_ba_bad_5.avi",
+      "sha256": "9783f132d0078e93158fab4b4488ccf260572cdcb9427c36ca3e72e07b53c256"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 208896,
+    "item_id": "hmdb51_ahf_rapier_fencing_f_cm_np2_ba_bad_5",
+    "relative_path": "videos/hmdb51/fencing/AHF_Rapier_fencing_f_cm_np2_ba_bad_5.avi",
+    "sha256": "9783f132d0078e93158fab4b4488ccf260572cdcb9427c36ca3e72e07b53c256"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 208896,\n  \"content_hash_hex\": \"9783f132d0078e93158fab4b4488ccf260572cdcb9427c36ca3e72e07b53c256\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"95ff82d416151189\",\n  \"fast_hash_xxh64_signed\": -7638242595581914743,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"860c\",\n      \"index\": 0,\n      \"value\": 34316\n    },\n    {\n      \"hex\": \"9cfd\",\n      \"index\": 1,\n      \"value\": 40189\n    },\n    {\n      \"hex\": \"65c5\",\n      \"index\": 2,\n      \"value\": 26053\n    },\n    {\n      \"hex\": \"c4c1\",\n      \"index\": 3,\n      \"value\": 50369\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"860c9cfd65c5c4c1\",\n  \"perceptual_hash_phash\": \"f90b8eb2516e2e19\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 208896,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 208896\n  },\n  \"source\": {\n    \"byte_size\": 208896,\n    \"item_id\": \"hmdb51_ahf_rapier_fencing_f_cm_np2_ba_bad_5\",\n    \"relative_path\": \"videos/hmdb51/fencing/AHF_Rapier_fencing_f_cm_np2_ba_bad_5.avi\",\n    \"sha256\": \"9783f132d0078e93158fab4b4488ccf260572cdcb9427c36ca3e72e07b53c256\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

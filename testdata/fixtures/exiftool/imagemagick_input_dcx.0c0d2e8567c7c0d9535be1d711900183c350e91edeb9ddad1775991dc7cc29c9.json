@@ -1,0 +1,40 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/PerlMagick/t/input.dcx"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ExifTool:ExifToolVersion": 13.59,
+      "ExifTool:Warning": "Unsupported file type",
+      "File:FileType": "DCX",
+      "File:FileTypeExtension": "DCX",
+      "File:MIMEType": "image/dcx",
+      "SourceFile": "photos/imagemagick/PerlMagick/t/input.dcx",
+      "System:Directory": "photos/imagemagick/PerlMagick/t",
+      "System:FileName": "input.dcx",
+      "System:FileSize": 15713
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 15713,
+    "item_id": "imagemagick_input_dcx",
+    "relative_path": "photos/imagemagick/PerlMagick/t/input.dcx",
+    "sha256": "0c0d2e8567c7c0d9535be1d711900183c350e91edeb9ddad1775991dc7cc29c9"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/PerlMagick/t/input.dcx\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Warning\": \"Unsupported file type\",\n    \"System:FileName\": \"input.dcx\",\n    \"System:Directory\": \"photos/imagemagick/PerlMagick/t\",\n    \"System:FileSize\": 15713,\n    \"File:FileType\": \"DCX\",\n    \"File:FileTypeExtension\": \"DCX\",\n    \"File:MIMEType\": \"image/dcx\"\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

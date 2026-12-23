@@ -1,0 +1,76 @@
+{
+  "captured_at": "2026-12-13T16:54:05Z",
+  "command": [
+    "minnex-thumbnail-artifacts",
+    "photos/fusion_sets/folders_own_or_nested_date/Trips/Rome/IMG_4101.JPG"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-thumbnail-expected-v1",
+    "aspect_ratio": 1.498829,
+    "decode_path": "libvips-still",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "generator_dependencies": {
+      "ffmpeg": "8.1.2-full_build-www.gyan.dev",
+      "imagemagick": "7.1.2-30"
+    },
+    "orientation_applied": "auto-orient-first-frame-or-keyframe",
+    "source": {
+      "byte_size": 82481,
+      "item_id": "fusion_folders_own_or_nested_date_2",
+      "relative_path": "photos/fusion_sets/folders_own_or_nested_date/Trips/Rome/IMG_4101.JPG",
+      "sha256": "a68205cde5ae859ac50c6cb563a0a3e5f7d780f28625afddeb8db153c7dcbb71"
+    },
+    "source_dimensions": {
+      "height": 427,
+      "width": 640
+    },
+    "thumbnail_path_template": "thumbnails/fu/fusion_folders_own_or_nested_date_2_{size}.jpg",
+    "tiers": [
+      {
+        "format": "jpeg",
+        "height": 171,
+        "max_dimension": 256,
+        "name": "small",
+        "path": "thumbnails/fu/fusion_folders_own_or_nested_date_2_small.jpg",
+        "quality": 82,
+        "size": "small",
+        "width": 256
+      },
+      {
+        "format": "jpeg",
+        "height": 342,
+        "max_dimension": 512,
+        "name": "medium",
+        "path": "thumbnails/fu/fusion_folders_own_or_nested_date_2_medium.jpg",
+        "quality": 85,
+        "size": "medium",
+        "width": 512
+      },
+      {
+        "format": "jpeg",
+        "height": 427,
+        "max_dimension": 1024,
+        "name": "large",
+        "path": "thumbnails/fu/fusion_folders_own_or_nested_date_2_large.jpg",
+        "quality": 88,
+        "size": "large",
+        "width": 640
+      }
+    ]
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 82481,
+    "item_id": "fusion_folders_own_or_nested_date_2",
+    "relative_path": "photos/fusion_sets/folders_own_or_nested_date/Trips/Rome/IMG_4101.JPG",
+    "sha256": "a68205cde5ae859ac50c6cb563a0a3e5f7d780f28625afddeb8db153c7dcbb71"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-thumbnail-expected-v1\",\n  \"aspect_ratio\": 1.498829,\n  \"decode_path\": \"libvips-still\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.2-full_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-30\"\n  },\n  \"orientation_applied\": \"auto-orient-first-frame-or-keyframe\",\n  \"source\": {\n    \"byte_size\": 82481,\n    \"item_id\": \"fusion_folders_own_or_nested_date_2\",\n    \"relative_path\": \"photos/fusion_sets/folders_own_or_nested_date/Trips/Rome/IMG_4101.JPG\",\n    \"sha256\": \"a68205cde5ae859ac50c6cb563a0a3e5f7d780f28625afddeb8db153c7dcbb71\"\n  },\n  \"source_dimensions\": {\n    \"height\": 427,\n    \"width\": 640\n  },\n  \"thumbnail_path_template\": \"thumbnails/fu/fusion_folders_own_or_nested_date_2_{size}.jpg\",\n  \"tiers\": [\n    {\n      \"format\": \"jpeg\",\n      \"height\": 171,\n      \"max_dimension\": 256,\n      \"name\": \"small\",\n      \"path\": \"thumbnails/fu/fusion_folders_own_or_nested_date_2_small.jpg\",\n      \"quality\": 82,\n      \"size\": \"small\",\n      \"width\": 256\n    },\n    {\n      \"format\": \"jpeg\",\n      \"height\": 342,\n      \"max_dimension\": 512,\n      \"name\": \"medium\",\n      \"path\": \"thumbnails/fu/fusion_folders_own_or_nested_date_2_medium.jpg\",\n      \"quality\": 85,\n      \"size\": \"medium\",\n      \"width\": 512\n    },\n    {\n      \"format\": \"jpeg\",\n      \"height\": 427,\n      \"max_dimension\": 1024,\n      \"name\": \"large\",\n      \"path\": \"thumbnails/fu/fusion_folders_own_or_nested_date_2_large.jpg\",\n      \"quality\": 88,\n      \"size\": \"large\",\n      \"width\": 640\n    }\n  ]\n}\n",
+  "tool": "thumbnails",
+  "tool_version": "minnex-thumbnail-expected-v1; ffmpeg=8.1.2-full_build-www.gyan.dev; imagemagick=7.1.2-30"
+}

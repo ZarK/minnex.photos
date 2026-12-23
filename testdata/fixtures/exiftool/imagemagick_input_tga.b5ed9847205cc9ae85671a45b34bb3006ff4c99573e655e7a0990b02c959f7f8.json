@@ -1,0 +1,40 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/PerlMagick/t/input.tga"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "CUR",
+      "File:FileTypeExtension": "CUR",
+      "File:ImageCount": 0,
+      "File:MIMEType": "image/x-cursor",
+      "SourceFile": "photos/imagemagick/PerlMagick/t/input.tga",
+      "System:Directory": "photos/imagemagick/PerlMagick/t",
+      "System:FileName": "input.tga",
+      "System:FileSize": 9678
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 9678,
+    "item_id": "imagemagick_input_tga",
+    "relative_path": "photos/imagemagick/PerlMagick/t/input.tga",
+    "sha256": "b5ed9847205cc9ae85671a45b34bb3006ff4c99573e655e7a0990b02c959f7f8"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/PerlMagick/t/input.tga\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"input.tga\",\n    \"System:Directory\": \"photos/imagemagick/PerlMagick/t\",\n    \"System:FileSize\": 9678,\n    \"File:FileType\": \"CUR\",\n    \"File:FileTypeExtension\": \"CUR\",\n    \"File:MIMEType\": \"image/x-cursor\",\n    \"File:ImageCount\": 0\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

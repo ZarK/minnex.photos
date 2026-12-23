@@ -1,0 +1,45 @@
+{
+	"name": "minnex-photos",
+	"version": "0.9.0",
+	"license": "AGPL-3.0-or-later",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"build": "npm run --silent sidecar:build --",
+		"build:sidecar": "npm run --silent sidecar:build --",
+		"desktop:contract": "npm run --silent --prefix apps/desktop contract --",
+		"electron:install": "node scripts/desktop/ensure-electron.mjs",
+		"desktop:launch": "npm run --silent --prefix apps/desktop launch --",
+		"desktop:typecheck": "npm run --silent --prefix apps/desktop typecheck -- && node --check scripts/desktop/ensure-electron.mjs && node --check scripts/desktop/render-brand-icons.mjs && node --check scripts/release/release-version.mjs && node --check scripts/release/stage-carried-services.mjs",
+		"deps:install": "npm run --silent sidecar:restore --",
+		"doctor": "node scripts/doctor.mjs",
+		"licenses:check": "node scripts/licenses/run-licenses.mjs check",
+		"licenses:notices": "node scripts/licenses/run-licenses.mjs notices --clean --out build/notices",
+		"licenses:lgpl-sources": "node scripts/licenses/lgpl-source-archive.mjs --out build/lgpl-sources",
+		"electron:contract": "npm run --silent desktop:contract --",
+		"electron:launch": "npm run --silent desktop:launch --",
+		"desktop:test": "node scripts/test/run-desktop-e2e.mjs",
+		"sidecar:build": "node scripts/sidecar/run-sidecar-build.mjs",
+		"sidecar:launch": "node scripts/sidecar/run-sidecar-launch.mjs",
+		"sidecar:restore": "dotnet restore sidecar/Minnex.Photos.sln --nologo",
+		"sidecar:test": "node scripts/sidecar/run-sidecar-tests.mjs",
+		"open": "dotnet run --project sidecar/Minnex.Photos.Sidecar --no-build --no-restore -- open",
+		"start": "node scripts/run-app.mjs",
+		"start:desktop": "npm run --silent start --",
+		"start:sidecar": "npm run --silent sidecar:launch --",
+		"test:backend": "node scripts/sidecar/run-sidecar-tests.mjs",
+		"test:e2e": "npm run --silent test:e2e:harness --",
+		"test:e2e:harness": "node scripts/test/run-harness-e2e.mjs",
+		"test:desktop": "npm run --silent desktop:test --",
+		"test:web": "node --test \"tests/web/*.test.mjs\"",
+		"test:sidecar": "npm run --silent sidecar:test --",
+		"typecheck:desktop": "npm run --silent desktop:typecheck --"
+	},
+	"engines": {
+		"node": ">=22"
+	},
+	"devDependencies": {
+		"electron": "41.7.1",
+		"electron-builder": "26.17.0"
+	}
+}

@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:41:51Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/ucf101/BasketballDunk/v_BasketballDunk_g01_c01.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 280578,
+    "content_hash_hex": "f26b92f7efbce40817be8187051487cf075ac32cf130d2f3715c7f5b49f9c019",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "24b804a94dc0873d",
+    "fast_hash_xxh64_signed": 2645869906280613693,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "4c54",
+        "index": 0,
+        "value": 19540
+      },
+      {
+        "hex": "3567",
+        "index": 1,
+        "value": 13671
+      },
+      {
+        "hex": "7d99",
+        "index": 2,
+        "value": 32153
+      },
+      {
+        "hex": "9dfd",
+        "index": 3,
+        "value": 40445
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "4c5435677d999dfd",
+    "perceptual_hash_phash": "c5003fee709f6661",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 280578,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 280578
+    },
+    "source": {
+      "byte_size": 280578,
+      "item_id": "ucf101_v_basketballdunk_g01_c01",
+      "relative_path": "videos/ucf101/BasketballDunk/v_BasketballDunk_g01_c01.avi",
+      "sha256": "f26b92f7efbce40817be8187051487cf075ac32cf130d2f3715c7f5b49f9c019"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 280578,
+    "item_id": "ucf101_v_basketballdunk_g01_c01",
+    "relative_path": "videos/ucf101/BasketballDunk/v_BasketballDunk_g01_c01.avi",
+    "sha256": "f26b92f7efbce40817be8187051487cf075ac32cf130d2f3715c7f5b49f9c019"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 280578,\n  \"content_hash_hex\": \"f26b92f7efbce40817be8187051487cf075ac32cf130d2f3715c7f5b49f9c019\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"24b804a94dc0873d\",\n  \"fast_hash_xxh64_signed\": 2645869906280613693,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"4c54\",\n      \"index\": 0,\n      \"value\": 19540\n    },\n    {\n      \"hex\": \"3567\",\n      \"index\": 1,\n      \"value\": 13671\n    },\n    {\n      \"hex\": \"7d99\",\n      \"index\": 2,\n      \"value\": 32153\n    },\n    {\n      \"hex\": \"9dfd\",\n      \"index\": 3,\n      \"value\": 40445\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"4c5435677d999dfd\",\n  \"perceptual_hash_phash\": \"c5003fee709f6661\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 280578,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 280578\n  },\n  \"source\": {\n    \"byte_size\": 280578,\n    \"item_id\": \"ucf101_v_basketballdunk_g01_c01\",\n    \"relative_path\": \"videos/ucf101/BasketballDunk/v_BasketballDunk_g01_c01.avi\",\n    \"sha256\": \"f26b92f7efbce40817be8187051487cf075ac32cf130d2f3715c7f5b49f9c019\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

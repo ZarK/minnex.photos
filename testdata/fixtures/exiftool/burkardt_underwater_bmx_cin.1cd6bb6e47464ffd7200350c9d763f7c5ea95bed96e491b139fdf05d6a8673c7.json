@@ -1,0 +1,37 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/burkardt_data/cin/underwater_bmx.cin"
+  ],
+  "exit_code": 1,
+  "parsed_json": [
+    {
+      "ExifTool:Error": "Unknown file type",
+      "ExifTool:ExifToolVersion": 13.55,
+      "SourceFile": "photos/burkardt_data/cin/underwater_bmx.cin",
+      "System:Directory": "photos/burkardt_data/cin",
+      "System:FileName": "underwater_bmx.cin",
+      "System:FileSize": 2497292
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 2497292,
+    "item_id": "burkardt_underwater_bmx_cin",
+    "relative_path": "photos/burkardt_data/cin/underwater_bmx.cin",
+    "sha256": "1cd6bb6e47464ffd7200350c9d763f7c5ea95bed96e491b139fdf05d6a8673c7"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/burkardt_data/cin/underwater_bmx.cin\",\n    \"ExifTool:ExifToolVersion\": 13.55,\n    \"ExifTool:Error\": \"Unknown file type\",\n    \"System:FileName\": \"underwater_bmx.cin\",\n    \"System:Directory\": \"photos/burkardt_data/cin\",\n    \"System:FileSize\": 2497292\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.55"
+}

@@ -1,0 +1,40 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/libreoffice/emfio/qa/cppunit/wmf/data/TestStretchDIB.wmf"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ExifTool:ExifToolVersion": 13.59,
+      "ExifTool:Warning": "Unsupported file type",
+      "File:FileType": "WMF",
+      "File:FileTypeExtension": "WMF",
+      "File:MIMEType": "application/x-wmf",
+      "SourceFile": "photos/libreoffice/emfio/qa/cppunit/wmf/data/TestStretchDIB.wmf",
+      "System:Directory": "photos/libreoffice/emfio/qa/cppunit/wmf/data",
+      "System:FileName": "TestStretchDIB.wmf",
+      "System:FileSize": 612
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 612,
+    "item_id": "libreoffice_wmf_stretch_dib",
+    "relative_path": "photos/libreoffice/emfio/qa/cppunit/wmf/data/TestStretchDIB.wmf",
+    "sha256": "bdda929e6059f30b6d6c318ba6a91fc8fe0365eed9fed3ef3df5e9cdee617273"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/libreoffice/emfio/qa/cppunit/wmf/data/TestStretchDIB.wmf\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Warning\": \"Unsupported file type\",\n    \"System:FileName\": \"TestStretchDIB.wmf\",\n    \"System:Directory\": \"photos/libreoffice/emfio/qa/cppunit/wmf/data\",\n    \"System:FileSize\": 612,\n    \"File:FileType\": \"WMF\",\n    \"File:FileTypeExtension\": \"WMF\",\n    \"File:MIMEType\": \"application/x-wmf\"\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

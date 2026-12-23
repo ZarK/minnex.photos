@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:13Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/hmdb51/brush_hair/Aussie_Brunette_Brushing_Hair_II_brush_hair_u_nm_np1_ba_goo_4.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 865792,
+    "content_hash_hex": "72f339b1447a4400983e3e111e3c67fb4b8310e0e14fe331c66015d456e7fcfd",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "4e5052459d1fd1cd",
+    "fast_hash_xxh64_signed": 5643100792037560781,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "d8cc",
+        "index": 0,
+        "value": 55500
+      },
+      {
+        "hex": "ceee",
+        "index": 1,
+        "value": 52974
+      },
+      {
+        "hex": "be36",
+        "index": 2,
+        "value": 48694
+      },
+      {
+        "hex": "9e1e",
+        "index": 3,
+        "value": 40478
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "d8ccceeebe369e1e",
+    "perceptual_hash_phash": "cab8a6b7b307c04e",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 865792,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 865792
+    },
+    "source": {
+      "byte_size": 865792,
+      "item_id": "hmdb51_aussie_brunette_brushing_hair_ii_brush_hair_u_nm_np1_ba_goo_4",
+      "relative_path": "videos/hmdb51/brush_hair/Aussie_Brunette_Brushing_Hair_II_brush_hair_u_nm_np1_ba_goo_4.avi",
+      "sha256": "72f339b1447a4400983e3e111e3c67fb4b8310e0e14fe331c66015d456e7fcfd"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 865792,
+    "item_id": "hmdb51_aussie_brunette_brushing_hair_ii_brush_hair_u_nm_np1_ba_goo_4",
+    "relative_path": "videos/hmdb51/brush_hair/Aussie_Brunette_Brushing_Hair_II_brush_hair_u_nm_np1_ba_goo_4.avi",
+    "sha256": "72f339b1447a4400983e3e111e3c67fb4b8310e0e14fe331c66015d456e7fcfd"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 865792,\n  \"content_hash_hex\": \"72f339b1447a4400983e3e111e3c67fb4b8310e0e14fe331c66015d456e7fcfd\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"4e5052459d1fd1cd\",\n  \"fast_hash_xxh64_signed\": 5643100792037560781,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"d8cc\",\n      \"index\": 0,\n      \"value\": 55500\n    },\n    {\n      \"hex\": \"ceee\",\n      \"index\": 1,\n      \"value\": 52974\n    },\n    {\n      \"hex\": \"be36\",\n      \"index\": 2,\n      \"value\": 48694\n    },\n    {\n      \"hex\": \"9e1e\",\n      \"index\": 3,\n      \"value\": 40478\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"d8ccceeebe369e1e\",\n  \"perceptual_hash_phash\": \"cab8a6b7b307c04e\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 865792,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 865792\n  },\n  \"source\": {\n    \"byte_size\": 865792,\n    \"item_id\": \"hmdb51_aussie_brunette_brushing_hair_ii_brush_hair_u_nm_np1_ba_goo_4\",\n    \"relative_path\": \"videos/hmdb51/brush_hair/Aussie_Brunette_Brushing_Hair_II_brush_hair_u_nm_np1_ba_goo_4.avi\",\n    \"sha256\": \"72f339b1447a4400983e3e111e3c67fb4b8310e0e14fe331c66015d456e7fcfd\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

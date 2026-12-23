@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:41:46Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/ucf101/BalanceBeam/v_BalanceBeam_g01_c01.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 208862,
+    "content_hash_hex": "3d8d717ffa995294bed828703b4e3af29d7a6012dbf7e11537888f0ddb0bcecd",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "38901f99126c3087",
+    "fast_hash_xxh64_signed": 4075792405069836423,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "848c",
+        "index": 0,
+        "value": 33932
+      },
+      {
+        "hex": "8888",
+        "index": 1,
+        "value": 34952
+      },
+      {
+        "hex": "8062",
+        "index": 2,
+        "value": 32866
+      },
+      {
+        "hex": "2622",
+        "index": 3,
+        "value": 9762
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "848c888880622622",
+    "perceptual_hash_phash": "9f8d43727c9070ae",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 208862,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 208862
+    },
+    "source": {
+      "byte_size": 208862,
+      "item_id": "ucf101_v_balancebeam_g01_c01",
+      "relative_path": "videos/ucf101/BalanceBeam/v_BalanceBeam_g01_c01.avi",
+      "sha256": "3d8d717ffa995294bed828703b4e3af29d7a6012dbf7e11537888f0ddb0bcecd"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 208862,
+    "item_id": "ucf101_v_balancebeam_g01_c01",
+    "relative_path": "videos/ucf101/BalanceBeam/v_BalanceBeam_g01_c01.avi",
+    "sha256": "3d8d717ffa995294bed828703b4e3af29d7a6012dbf7e11537888f0ddb0bcecd"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 208862,\n  \"content_hash_hex\": \"3d8d717ffa995294bed828703b4e3af29d7a6012dbf7e11537888f0ddb0bcecd\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"38901f99126c3087\",\n  \"fast_hash_xxh64_signed\": 4075792405069836423,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"848c\",\n      \"index\": 0,\n      \"value\": 33932\n    },\n    {\n      \"hex\": \"8888\",\n      \"index\": 1,\n      \"value\": 34952\n    },\n    {\n      \"hex\": \"8062\",\n      \"index\": 2,\n      \"value\": 32866\n    },\n    {\n      \"hex\": \"2622\",\n      \"index\": 3,\n      \"value\": 9762\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"848c888880622622\",\n  \"perceptual_hash_phash\": \"9f8d43727c9070ae\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 208862,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 208862\n  },\n  \"source\": {\n    \"byte_size\": 208862,\n    \"item_id\": \"ucf101_v_balancebeam_g01_c01\",\n    \"relative_path\": \"videos/ucf101/BalanceBeam/v_BalanceBeam_g01_c01.avi\",\n    \"sha256\": \"3d8d717ffa995294bed828703b4e3af29d7a6012dbf7e11537888f0ddb0bcecd\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

@@ -1,0 +1,41 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/libheif/tests/data/lightning_mini.heif"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "MP4",
+      "File:FileTypeExtension": "MP4",
+      "File:MIMEType": "video/mp4",
+      "QuickTime:MajorBrand": "mif3",
+      "QuickTime:MinorVersion": "6865.69.63",
+      "SourceFile": "photos/libheif/tests/data/lightning_mini.heif",
+      "System:Directory": "photos/libheif/tests/data",
+      "System:FileName": "lightning_mini.heif",
+      "System:FileSize": 19245
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 19245,
+    "item_id": "libheif_lightning_mini_heif",
+    "relative_path": "photos/libheif/tests/data/lightning_mini.heif",
+    "sha256": "a3949d8113eaaddb7fd3c0be5a164bf73e591f95f9536d5d73c6528aee59a66f"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/libheif/tests/data/lightning_mini.heif\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"lightning_mini.heif\",\n    \"System:Directory\": \"photos/libheif/tests/data\",\n    \"System:FileSize\": 19245,\n    \"File:FileType\": \"MP4\",\n    \"File:FileTypeExtension\": \"MP4\",\n    \"File:MIMEType\": \"video/mp4\",\n    \"QuickTime:MajorBrand\": \"mif3\",\n    \"QuickTime:MinorVersion\": \"6865.69.63\"\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

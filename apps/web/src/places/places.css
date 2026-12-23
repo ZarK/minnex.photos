@@ -1,0 +1,251 @@
+/* The Places section: the map, people's places, trips and workouts. */
+@layer app {
+  .area-places { padding: 1.5rem 1.75rem 3rem; }
+  .area-places .pl-page { max-width: 80rem; }
+  .area-places .pl-head[hidden], .area-places [hidden] { display: none; }
+  .area-places .pl-headrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+  .area-places .pl-head h1 { font: 500 2.125rem/1.1 var(--serif); letter-spacing: -0.015em; margin: 0; }
+  .area-places .pl-tabs button span { color: var(--ink-3); font-size: 0.6875rem; }
+  .area-places .pl-tabs button.on span { color: inherit; opacity: 0.7; }
+  .area-places .pl-sub { margin: 0.375rem 0 0; min-height: 1.2em; color: var(--ink-2); font-size: 0.8125rem; }
+  .area-places .pl-views { margin-top: 0.75rem; }
+  .area-places .pl-note { margin: 0.25rem 0 1rem; color: var(--ink-2); font-size: 0.8125rem; max-width: 40rem; }
+  .area-places .pl-note-s { color: var(--ink-3); font-size: 0.75rem; }
+  .area-places .pl-hint { color: var(--ink-3); font-size: 0.75rem; }
+  .area-places .pl-more { margin: 0.875rem 0; }
+  .area-places .pl-more:empty { display: none; }
+  .area-places .pl-check { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--ink-2); font-size: 0.75rem; }
+  .area-places .pl-check input { width: 1rem; height: 1rem; accent-color: var(--accent); }
+  .area-places .pl-check input:focus-visible { outline: none; box-shadow: var(--focus); }
+  .area-places .pl-h { font: 500 1.25rem var(--serif); margin: 1.6rem 0 0.75rem; }
+  .area-places .pl-year { font: 500 1.25rem var(--serif); margin: 1.4rem 0 0.75rem; }
+
+  /* The map */
+  .area-places .pl-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; margin: 0 0 0.5rem; }
+  .area-places .pl-crumbs .linkbtn[aria-current] { color: var(--ink); font-weight: 500; }
+  .area-places .pl-crumbs span { color: var(--ink-3); }
+  .area-places .pl-mapframe { position: relative; border: 1px solid var(--line); border-radius: 0.625rem; overflow: hidden; background: var(--bg-2); }
+  .area-places .pl-mapctl { position: absolute; top: 5.25rem; right: 0.625rem; z-index: 2; }
+  .area-places .pl-mapbtn, .area-places .pl-edge { display: grid; place-items: center; min-width: 1.85rem; min-height: 1.85rem; padding: 0 0.5rem; border-radius: 0.5rem; background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 1px 4px rgba(42, 33, 24, 0.25); font: 500 0.75rem var(--sans); }
+  .area-places .pl-mapbtn:hover, .area-places .pl-edge:hover { border-color: var(--ink); }
+  .area-places .pl-mapbtn:focus-visible, .area-places .pl-edge:focus-visible { outline: none; box-shadow: var(--focus); }
+  .area-places .pl-edges { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  .area-places .pl-edge { position: absolute; pointer-events: auto; }
+  .area-places .pl-edge.west { left: 0.5rem; top: 50%; transform: translateY(-50%); }
+  .area-places .pl-edge.east { right: 0.5rem; top: 50%; transform: translateY(-50%); }
+  .area-places .pl-edge.north { top: 0.5rem; left: 50%; transform: translateX(-50%); }
+  .area-places .pl-edge.south { bottom: 1.75rem; left: 50%; transform: translateX(-50%); }
+  .area-places .pl-keyhint { position: absolute; right: 0.625rem; bottom: 1.5rem; z-index: 2; margin: 0; padding: 0.125rem 0.5rem; border-radius: 0.375rem; background: rgba(255, 253, 248, 0.85); color: var(--ink-2); font-size: 0.6875rem; pointer-events: none; }
+  .area-places .pl-maphost { height: clamp(22rem, calc(100dvh - 15rem), 56rem); width: 100%; }
+  .area-places .pl-maphost .pl-note { padding: 1rem; }
+  .area-places .pl-mapbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-top: 0.625rem; }
+  .area-places .pl-mapinfo { margin: 0; color: var(--ink-2); font-size: 0.8125rem; min-height: 1.2em; }
+  .area-places .pl-mapacts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+  .area-places .btn:disabled { opacity: 0.55; cursor: default; }
+
+  /* Cards: trips */
+  .area-places .pl-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; margin-bottom: 0.5rem; }
+  /* A long list lays out and paints only the cards near the screen; one not drawn yet keeps the room of a card. */
+  .area-places .pl-trip { display: flex; flex-direction: column; gap: 0.5rem; text-align: left; padding: 0.5rem; border-radius: 0.75rem; background: var(--card); border: 1px solid var(--line); transition: border-color 120ms ease, transform 120ms ease; content-visibility: auto; contain-intrinsic-block-size: auto 14.5rem; }
+  .area-places .pl-trip:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .area-places .pl-trip:focus-visible, .area-places .pl-w:focus-visible, .area-places .pl-tilebtn:focus-visible { outline: none; box-shadow: var(--focus); }
+  .area-places .pl-mosaic { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px; height: 9rem; border-radius: 0.5rem; overflow: hidden; background: var(--bg-2); }
+  .area-places .pl-mosaic[data-n="1"] { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+  .area-places .pl-mosaic[data-n="2"] { grid-template-rows: 1fr; grid-template-columns: 1fr 1fr; }
+  .area-places .pl-mosaic img { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 0; }
+  .area-places .pl-mosaic img:first-child { grid-row: 1 / 3; }
+  .area-places .pl-mosaic[data-n="1"] img:first-child, .area-places .pl-mosaic[data-n="2"] img:first-child { grid-row: auto; }
+  .area-places .pl-tt { display: flex; flex-direction: column; gap: 1px; font-size: 0.75rem; color: var(--ink-2); padding: 0 0.25rem 0.25rem; }
+  .area-places .pl-tt b { font: 500 1rem var(--serif); color: var(--ink); }
+  .area-places .pl-tm { color: var(--ink-3); }
+  .area-places .pl-tp { display: flex; gap: 0.25rem; margin-top: 0.25rem; }
+  .area-places .pl-tp:empty { display: none; }
+  .area-places .pl-pf.small { width: 1.375rem; height: 1.375rem; font-size: 0.5625rem; }
+
+  /* A trip's or workout's page */
+  .area-places .pl-back { display: inline-block; margin-bottom: 0.5rem; }
+  .area-places .pl-titlerow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+  .area-places .pl-titlerow h1 { font: 500 2.125rem/1.1 var(--serif); letter-spacing: -0.015em; margin: 0; overflow-wrap: anywhere; }
+  .area-places .pl-meta { margin: 0.375rem 0 0; color: var(--ink-2); font-size: 0.8125rem; }
+  .area-places .pl-facts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin: 0.875rem 0 1.25rem; }
+  .area-places .pl-facts span { display: flex; flex-direction: column; color: var(--ink-3); font-size: 0.75rem; }
+  .area-places .pl-facts b { font: 500 1.375rem/1.2 var(--serif); color: var(--ink); }
+  .area-places .pl-tmap, .area-places .pl-wmap { width: 100%; height: 26rem; border-radius: 0.625rem; border: 1px solid var(--line); overflow: hidden; background: var(--bg-2); }
+  .area-places .pl-tmap .pl-note, .area-places .pl-wmap .pl-note { padding: 1rem; }
+  .area-places .pl-stop { display: block; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--card); border: 2px solid var(--ink-2); box-shadow: 0 0 0 2px rgba(255, 253, 248, 0.8); }
+  .area-places .pl-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 1rem 0.75rem; }
+  .area-places .pl-day { min-width: 0; display: flex; flex-direction: column; gap: 0.125rem; }
+  /*
+   * A long trip lays out and paints only the days near the screen; only where the lifted picture and the focus ring
+   * may paint beyond the day, so the day does not cut them off.
+   */
+  @supports (overflow-clip-margin: 1px) {
+    .area-places .pl-day { content-visibility: auto; contain-intrinsic-block-size: auto 11.5rem; overflow-clip-margin: 0.5rem; }
+  }
+  .area-places .pl-daybtn { display: flex; flex-direction: column; gap: 0.375rem; text-align: left; border-radius: 0.5rem; padding: 0; }
+  .area-places .pl-daybtn:focus-visible { outline: none; box-shadow: var(--focus); }
+  .area-places .pl-onmap-btn { align-self: flex-start; font-size: 0.75rem; }
+  .area-places .pl-dp { color: var(--ink-2); min-height: 1.1em; }
+  .area-places .pl-daypic { display: block; height: 7.5rem; border-radius: 0.5rem; overflow: hidden; background: var(--bg-2); box-shadow: 0 1px 2px rgba(42, 33, 24, 0.18); transition: transform 120ms ease; }
+  .area-places .pl-daypic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .area-places .pl-daybtn:hover .pl-daypic { transform: translateY(-2px); }
+  .area-places .pl-dt { display: flex; flex-direction: column; font-size: 0.75rem; color: var(--ink-3); }
+  .area-places .pl-dt b { color: var(--ink); font-weight: 500; }
+  .area-places .pl-wxg { display: inline-flex; width: 0.875rem; height: 0.875rem; vertical-align: -0.125rem; margin-right: 0.125rem; }
+  .area-places .pl-wxg.big { width: 1.5rem; height: 1.5rem; flex: none; margin-top: 0.125rem; }
+  .area-places .pl-wxg svg { width: 100%; height: 100%; }
+  .area-places .pl-alonglist, .area-places .pl-who { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; }
+  .area-places .pl-person { display: inline-flex; align-items: center; gap: 0.5rem; text-align: left; font-size: 0.8125rem; border-radius: 0.5rem; padding: 0.125rem 0.25rem 0.125rem 0; }
+  .area-places .pl-person:hover { color: var(--accent-ink); }
+  .area-places .pl-face, .area-places .pl-pf { flex: none; width: 2.25rem; height: 2.25rem; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--bg-2); color: var(--ink-2); font: 500 0.8125rem var(--sans); box-shadow: 0 0 0 2px var(--c, var(--line)); }
+  .area-places .pl-face img, .area-places .pl-pf img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .area-places .pl-pn { display: flex; flex-direction: column; }
+  .area-places .pl-pn small { color: var(--ink-3); font-size: 0.6875rem; }
+
+  /* Workouts */
+  .area-places .pl-years { display: flex; align-items: flex-end; gap: 0.25rem; height: 5.5rem; margin: 0.5rem 0 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+  .area-places .pl-yb { flex: 1; max-width: 2.5rem; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
+  .area-places .pl-yb i { display: block; width: 100%; background: var(--accent-bar); border-radius: 0.1875rem 0.1875rem 0 0; }
+  .area-places .pl-yb:hover i { background: var(--accent); }
+  .area-places .pl-yb b { position: absolute; bottom: -1rem; font-size: 0.625rem; font-weight: 400; color: var(--ink-3); }
+  .area-places .pl-filter { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: center; margin-bottom: 1rem; }
+  .area-places .pl-chips { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+  .area-places .pl-chip { padding: 0.3125rem 0.75rem; border-radius: 62.4375rem; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); font-size: 0.7813rem; }
+  .area-places .pl-chip:hover { border-color: var(--ink); }
+  .area-places .pl-chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .area-places .pl-chip span { color: var(--ink-3); font-size: 0.6875rem; }
+  .area-places .pl-chip[aria-pressed="true"] span { color: inherit; opacity: 0.7; }
+  .area-places .pl-wlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+  /* The workouts of a year begin on a row of their own under its heading, as the trips do. */
+  .area-places .pl-wlist > .pl-year { grid-column: 1 / -1; margin: 1.15rem 0 0; }
+  .area-places .pl-wlist > .pl-year:first-child { margin-top: 0.4rem; }
+  /* A long list lays out and paints only the cards near the screen; one not drawn yet keeps the room of a card. */
+  .area-places .pl-w { display: flex; gap: 0.75rem; align-items: center; text-align: left; padding: 0.5rem; border-radius: 0.75rem; background: var(--card); border: 1px solid var(--line); content-visibility: auto; contain-intrinsic-block-size: auto 5.1rem; }
+  .area-places .pl-w:hover { border-color: var(--accent); }
+  .area-places .pl-w.has-photos { flex-wrap: wrap; contain-intrinsic-block-size: auto 10.4rem; }
+  .area-places .pl-rsvg { width: 5.75rem; height: 4rem; flex: none; border-radius: 0.5rem; background: var(--bg-2); display: grid; place-items: center; color: var(--ink-3); font: 500 1.25rem var(--serif); }
+  .area-places svg.pl-rsvg path { fill: none; stroke: var(--accent); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
+  .area-places .pl-wt { display: flex; flex-direction: column; min-width: 0; font-size: 0.75rem; color: var(--ink-3); }
+  .area-places .pl-wt b { font: 500 0.9375rem var(--serif); color: var(--ink); }
+  .area-places .pl-wm { color: var(--ink-2); }
+  .area-places .pl-wp { color: var(--accent-ink); }
+  .area-places .pl-wph { display: flex; gap: 0.25rem; flex: 1 0 100%; min-width: 0; min-height: 4.5rem; }
+  .area-places .pl-wph img { flex: 1; min-width: 0; height: 4.5rem; object-fit: cover; border-radius: 0.375rem; background: var(--bg-2); }
+  .area-places .pl-story { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 1.5rem; align-items: start; margin-bottom: 1.5rem; }
+  .area-places .pl-main { min-width: 0; }
+  .area-places .pl-wmap { height: 23.75rem; }
+  .area-places .pl-profile { margin-top: 0.5rem; }
+  .area-places .pl-charts { position: relative; }
+  .area-places .pl-svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+  .area-places .pl-area { fill: var(--accent-soft); }
+  .area-places .pl-line { fill: none; stroke: var(--accent); stroke-width: 1.75; }
+  .area-places .pl-band.hr .pl-line { stroke: #b5654a; }
+  .area-places .pl-band.spd .pl-line { stroke: #4f6f8f; }
+  .area-places .pl-base { stroke: var(--line); stroke-width: 1; }
+  .area-places .pl-svg text { font-size: 0.625rem; fill: var(--ink-3); text-anchor: middle; }
+  .area-places .pl-svg .pl-bt { font: 500 0.75rem var(--sans); fill: var(--ink-2); text-anchor: start; }
+  .area-places .pl-svg .pl-br { font-weight: 400; fill: var(--ink-3); }
+  .area-places .pl-cur { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 2; pointer-events: none; }
+  .area-places .pl-pm { cursor: pointer; }
+  .area-places .pl-pm line { stroke: var(--ink-3); stroke-dasharray: 2 3; }
+  .area-places .pl-pm circle { fill: var(--card); stroke: var(--ink); stroke-width: 1.5; }
+  .area-places .pl-pm:hover circle { fill: var(--accent); stroke: var(--accent); }
+  .area-places .pl-read { position: absolute; bottom: calc(100% - 0.25rem); padding: 0.25rem 0.5rem; border-radius: 0.375rem; background: var(--ink); color: var(--bg); font-size: 0.75rem; white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
+  .area-places .pl-profile.dragging, .area-places .pl-profile .dragging { user-select: none; cursor: grabbing; }
+  .area-places .pl-pm { outline: none; }
+  .area-places .pl-pm:focus-visible circle { stroke: var(--accent); stroke-width: 3; }
+  .area-places .pl-pm.dashed { cursor: grab; }
+  .area-places .pl-pm.dashed circle { stroke: var(--accent); stroke-dasharray: 2 2; }
+  .area-places .pl-pm.dashed line { stroke: var(--accent); }
+  .area-places .pl-read[hidden] { display: none; }
+  .area-places .pl-read { display: flex; align-items: center; gap: 0.5rem; }
+  .area-places .pl-read img { width: 5rem; height: 3.5rem; object-fit: cover; border-radius: 0.25rem; flex: none; }
+  .area-places .pl-strip { list-style: none; margin: 0.875rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.625rem 0.5rem; }
+  .area-places .pl-tile { position: relative; content-visibility: auto; contain-intrinsic-size: 7.5rem 7.25rem; }
+  .area-places .pl-tilebtn { display: flex; flex-direction: column; gap: 0.25rem; width: 100%; padding: 0; text-align: left; border-radius: 0.5rem; }
+  .area-places .pl-tilebtn img { width: 100%; height: 5.5rem; object-fit: cover; border-radius: 0.375rem; background: var(--bg-2); display: block; border: 2px solid transparent; box-sizing: border-box; }
+  .area-places .pl-tile.dashed .pl-tilebtn img { border: 2px dashed var(--accent); }
+  .area-places .pl-cap { color: var(--ink-3); font-size: 0.6875rem; font-variant-numeric: tabular-nums; }
+  .area-places .pl-x { position: absolute; top: 0.25rem; right: 0.25rem; width: 1.375rem; height: 1.375rem; padding: 0; display: grid; place-items: center; border-radius: 50%; background: rgba(42, 33, 24, 0.72); color: #fffdf8; font-size: 0.875rem; line-height: 1; opacity: 0; transition: opacity 120ms ease; }
+  .area-places .pl-x:hover { background: var(--ink); }
+  .area-places .pl-tile:hover .pl-x, .area-places .pl-x:focus-visible { opacity: 1; }
+  .area-places .pl-x:focus-visible { outline: none; box-shadow: var(--focus); }
+  /* The tick that keeps a photo where the route puts it: on a tile of the strip opposite the cross, on a photo of the side column at its corner. */
+  .area-places .pl-ok { position: absolute; width: 1.375rem; height: 1.375rem; padding: 0; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #fffdf8; font-size: 0.8125rem; line-height: 1; }
+  .area-places .pl-ok:hover { background: var(--accent-ink); }
+  .area-places .pl-ok:focus-visible { outline: none; box-shadow: var(--focus); }
+  .area-places .pl-tile .pl-ok { top: 0.25rem; left: 0.25rem; opacity: 0; transition: opacity 120ms ease; }
+  .area-places .pl-tile:hover .pl-ok, .area-places .pl-tile .pl-ok:focus-visible { opacity: 1; }
+  .area-places .pl-spotw { position: relative; display: block; }
+  .area-places .pl-spotw .pl-ok { top: -0.375rem; right: -0.375rem; width: 1.25rem; height: 1.25rem; font-size: 0.75rem; box-shadow: 0 0 0 2px var(--bg); }
+  .area-places .pl-spotw .pl-ok:focus-visible { box-shadow: var(--focus); }
+  /* Without a pointer to hover with, the cross and the tick are always there, each with a touch target of its own. */
+  @media (hover: none) { .area-places .pl-x, .area-places .pl-tile .pl-ok { opacity: 1; } }
+  @media (pointer: coarse) {
+    .area-places .pl-x::after, .area-places .pl-tile .pl-ok::after { content: ""; position: absolute; inset: -0.6875rem; }
+    .area-places .pl-spotw .pl-ok::after { content: ""; position: absolute; inset: -0.5rem; }
+  }
+  .area-places .pl-nogps { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem; padding-top: 0.375rem; margin-bottom: 1rem; }
+  .area-places .pl-spot { padding: 0; border-radius: 0.375rem; }
+  .area-places .pl-spot img { width: 3.5rem; height: 3.5rem; object-fit: cover; border-radius: 0.375rem; border: 2px dashed var(--accent); box-sizing: border-box; display: block; }
+  .area-places .pl-spot:focus-visible { outline: none; box-shadow: var(--focus); }
+  .area-places .pl-more-n { color: var(--ink-3); font-size: 0.75rem; }
+  .area-places .pl-side section { margin-bottom: 1rem; }
+  .area-places .pl-who { display: flex; flex-direction: column; gap: 0.5rem; }
+  .area-places .pl-who .pl-face { width: 2.25rem; height: 2.25rem; }
+  .area-places .pl-side { border-left: 1px solid var(--line); padding-left: 1.25rem; }
+  .area-places .pl-side p { margin: 0 0 1rem; color: var(--ink-2); font-size: 0.8125rem; }
+  .area-places .pl-side-h { font: 500 0.9375rem var(--serif); margin: 0 0 0.375rem; }
+  .area-places .pl-side-h:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 0.25rem; }
+  .area-places .pl-wxp { display: flex; gap: 0.5rem; align-items: flex-start; }
+  .area-places .pl-wxp .pl-sub { color: var(--ink-2); font-size: 0.8125rem; min-height: 0; margin: 0; }
+
+  /* People */
+  .area-places .pl-empty { margin-top: 0.5rem; }
+  .area-places .pl-pmbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.875rem; margin-bottom: 0.625rem; }
+  .area-places .pl-pmbar input[type="range"] { flex: 1 1 12rem; max-width: 26rem; accent-color: var(--accent); }
+  .area-places .pl-pmbar input[type="range"]:focus-visible { outline: none; box-shadow: var(--focus); }
+  .area-places .pl-yl { min-width: 4.5rem; font: 500 0.9375rem var(--serif); font-variant-numeric: tabular-nums; }
+  .area-places .btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .area-places .pl-keys { display: flex; flex-wrap: wrap; gap: 0.25rem 0.875rem; color: var(--ink-2); font-size: 0.75rem; }
+  .area-places .pl-keys i, .area-places .pl-plh i { display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-right: 0.3rem; }
+  .area-places .pl-pmhost { height: clamp(22rem, calc(100dvh - 17rem), 52rem); border: 1px solid var(--line); border-radius: 0.625rem; overflow: hidden; background: var(--bg-2); }
+  .area-places .pl-pmhost .pl-note { padding: 1rem; }
+  .area-places .pl-pmk { display: block; padding: 0; border-radius: 1.5rem; background: var(--card); border: 2px solid var(--k); box-shadow: 0 1px 4px rgba(42, 33, 24, 0.3); }
+  .area-places .pl-pmk:hover, .area-places .pl-pmk:focus-visible { background: var(--bg-2); }
+  .area-places .pl-pmk:focus-visible { outline: none; box-shadow: var(--focus); }
+  .area-places .pl-pmin { display: flex; align-items: center; padding: 0.125rem 0.5rem 0.125rem 0.125rem; }
+  .area-places .pl-pmin .pl-pf { width: 1.75rem; height: 1.75rem; margin-right: -0.375rem; box-shadow: 0 0 0 2px var(--card); }
+  .area-places .pl-pmin .pl-pf:last-of-type { margin-right: 0.5rem; }
+  .area-places .pl-pmn { font: 500 0.75rem var(--sans); color: var(--ink); white-space: nowrap; }
+  .area-places .pl-pminfo { margin-top: 0.875rem; display: flex; flex-direction: column; gap: 0.875rem; }
+  .area-places .pl-plh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.5rem; margin-bottom: 0.375rem; }
+  .area-places .pl-plh span { color: var(--ink-3); font-size: 0.75rem; }
+
+  /* Show on the map */
+  .pl-onmap .pl-onmap-map { height: min(68dvh, 42rem); width: 100%; border-radius: 0.5rem; overflow: hidden; background: var(--bg-2); }
+  .pl-onmap .pl-note { margin: 0.5rem 0 0; color: var(--ink-2); font-size: 0.8125rem; }
+  .pl-onmap .pl-onmap-note[hidden] { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .area-places * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
+
+  body.narrow .area-places .pl-story { grid-template-columns: minmax(0, 1fr); }
+  /* The side column goes under the map when the page is too narrow for both, whatever the text size. */
+  .area-places { container-type: inline-size; }
+  @container (max-width: 56rem) { .pl-story { grid-template-columns: minmax(0, 1fr); } }
+  body.narrow .area-places .pl-side { border-left: 0; padding-left: 0; }
+  body.mobile .area-places { padding: 1rem 0.875rem 3rem; }
+  body.mobile .area-places .pl-head h1, body.mobile .area-places .pl-titlerow h1 { font-size: 1.75rem; }
+  body.mobile .area-places .pl-maphost { height: clamp(20rem, calc(100dvh - 17rem), 40rem); }
+  body.mobile .area-places .pl-tmap, body.mobile .area-places .pl-wmap { height: 20rem; }
+  body.mobile .area-places .pl-cards, body.mobile .area-places .pl-wlist { grid-template-columns: minmax(0, 1fr); }
+  body.mobile .area-places .pl-days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (pointer: coarse) {
+    .area-places .pl-tabs button, .area-places .pl-chip, .area-places .btn, .area-places .linkbtn, .area-places .pl-person, .area-places .pl-back { min-height: 2.75rem; }
+    .area-places .pl-check { min-height: 2.75rem; }
+    .area-places .pl-check input { width: 1.375rem; height: 1.375rem; }
+    .area-places .pl-pmbar input[type="range"] { min-height: 2.75rem; }
+  }
+}

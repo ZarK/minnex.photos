@@ -1,0 +1,5821 @@
+{
+	"$schema": "expected-output-manifest.schema.json",
+	"schema_version": 1,
+	"corpus_id": "realworld",
+	"family": "metadata",
+	"generated_at": "2026-06-22T00:00:00Z",
+	"description": "Expected metadata extraction fixture coverage for the realworld corpus profile.",
+	"source_manifest": "testdata/manifests/realworld.manifest.json",
+	"summary": {
+		"item_count": 200,
+		"by_kind": {
+			"image": 100,
+			"sidecar": 100
+		},
+		"exiftool_items": 100,
+		"ffprobe_items": 0,
+		"sidecar_count": 100,
+		"fixture_lookup_order": [
+			"sha256",
+			"relative_path"
+		],
+		"representative_coverage": {
+			"coco_native_real_image": [
+				"coco_2017_000000000139",
+				"coco_2017_000000000285",
+				"coco_2017_000000000632",
+				"coco_2017_000000000724",
+				"coco_2017_000000000776"
+			],
+			"generated_relationship_sidecar": [
+				"realworld_coco_sidecar_000",
+				"realworld_coco_sidecar_001",
+				"realworld_coco_sidecar_002",
+				"realworld_coco_sidecar_003",
+				"realworld_coco_sidecar_004"
+			]
+		}
+	},
+	"items": [
+		{
+			"source": {
+				"item_id": "coco_2017_000000000139",
+				"relative_path": "photos/coco_2017/val2017/000000000139.jpg",
+				"sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+				"byte_size": 161811
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000000139.ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d.json",
+					"lookup": {
+						"sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+						"relative_path": "photos/coco_2017/val2017/000000000139.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 426,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000000285",
+				"relative_path": "photos/coco_2017/val2017/000000000285.jpg",
+				"sha256": "f3a2974ce3686332609124c70e3e6a2e3aca43fccf1cd1bd7c5c03820977f57d",
+				"byte_size": 335861
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000000285.f3a2974ce3686332609124c70e3e6a2e3aca43fccf1cd1bd7c5c03820977f57d.json",
+					"lookup": {
+						"sha256": "f3a2974ce3686332609124c70e3e6a2e3aca43fccf1cd1bd7c5c03820977f57d",
+						"relative_path": "photos/coco_2017/val2017/000000000285.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 586,
+				"height": 640,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000000632",
+				"relative_path": "photos/coco_2017/val2017/000000000632.jpg",
+				"sha256": "a4cd7f45ac1ce27eaafb254b23af7c0b18a064be08870ceaaf03b2147f2ce550",
+				"byte_size": 155667
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000000632.a4cd7f45ac1ce27eaafb254b23af7c0b18a064be08870ceaaf03b2147f2ce550.json",
+					"lookup": {
+						"sha256": "a4cd7f45ac1ce27eaafb254b23af7c0b18a064be08870ceaaf03b2147f2ce550",
+						"relative_path": "photos/coco_2017/val2017/000000000632.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 483,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000000724",
+				"relative_path": "photos/coco_2017/val2017/000000000724.jpg",
+				"sha256": "5c0e559c75d3969c8e3e297b61f61063f78045c9d4802b526ba616361f3823fd",
+				"byte_size": 130107
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000000724.5c0e559c75d3969c8e3e297b61f61063f78045c9d4802b526ba616361f3823fd.json",
+					"lookup": {
+						"sha256": "5c0e559c75d3969c8e3e297b61f61063f78045c9d4802b526ba616361f3823fd",
+						"relative_path": "photos/coco_2017/val2017/000000000724.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 375,
+				"height": 500,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000000776",
+				"relative_path": "photos/coco_2017/val2017/000000000776.jpg",
+				"sha256": "1dd31e9059c491992be2f562624eb4093e17aee08b4f7baf5ff9ea24543b0a33",
+				"byte_size": 176410
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000000776.1dd31e9059c491992be2f562624eb4093e17aee08b4f7baf5ff9ea24543b0a33.json",
+					"lookup": {
+						"sha256": "1dd31e9059c491992be2f562624eb4093e17aee08b4f7baf5ff9ea24543b0a33",
+						"relative_path": "photos/coco_2017/val2017/000000000776.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 428,
+				"height": 640,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000000785",
+				"relative_path": "photos/coco_2017/val2017/000000000785.jpg",
+				"sha256": "83981537a7baeafbeb9c8cb67b3484dc26433f574b3685d021fa537e277e4726",
+				"byte_size": 133674
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000000785.83981537a7baeafbeb9c8cb67b3484dc26433f574b3685d021fa537e277e4726.json",
+					"lookup": {
+						"sha256": "83981537a7baeafbeb9c8cb67b3484dc26433f574b3685d021fa537e277e4726",
+						"relative_path": "photos/coco_2017/val2017/000000000785.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 425,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000000802",
+				"relative_path": "photos/coco_2017/val2017/000000000802.jpg",
+				"sha256": "d5b79e7fa716f85ca86f46e5f518da9b6c5e26414925624d76e6476861aec495",
+				"byte_size": 62406
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000000802.d5b79e7fa716f85ca86f46e5f518da9b6c5e26414925624d76e6476861aec495.json",
+					"lookup": {
+						"sha256": "d5b79e7fa716f85ca86f46e5f518da9b6c5e26414925624d76e6476861aec495",
+						"relative_path": "photos/coco_2017/val2017/000000000802.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 424,
+				"height": 640,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000000872",
+				"relative_path": "photos/coco_2017/val2017/000000000872.jpg",
+				"sha256": "c2aa138ee3a59b057a7ba6fc5a6a18e62af531aa7dab78a7bfd33c1cd7e55eb6",
+				"byte_size": 317669
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000000872.c2aa138ee3a59b057a7ba6fc5a6a18e62af531aa7dab78a7bfd33c1cd7e55eb6.json",
+					"lookup": {
+						"sha256": "c2aa138ee3a59b057a7ba6fc5a6a18e62af531aa7dab78a7bfd33c1cd7e55eb6",
+						"relative_path": "photos/coco_2017/val2017/000000000872.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 621,
+				"height": 640,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000000885",
+				"relative_path": "photos/coco_2017/val2017/000000000885.jpg",
+				"sha256": "1c67b783f78b18ddb5dd20aaba4d4aacaf98e5277051688a96da096afa9cdf1f",
+				"byte_size": 111441
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000000885.1c67b783f78b18ddb5dd20aaba4d4aacaf98e5277051688a96da096afa9cdf1f.json",
+					"lookup": {
+						"sha256": "1c67b783f78b18ddb5dd20aaba4d4aacaf98e5277051688a96da096afa9cdf1f",
+						"relative_path": "photos/coco_2017/val2017/000000000885.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 427,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000001000",
+				"relative_path": "photos/coco_2017/val2017/000000001000.jpg",
+				"sha256": "24bb77a31928404e45a0454b06f6a0bd54a8db103590c9d7917288a1e0269f05",
+				"byte_size": 321136
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000001000.24bb77a31928404e45a0454b06f6a0bd54a8db103590c9d7917288a1e0269f05.json",
+					"lookup": {
+						"sha256": "24bb77a31928404e45a0454b06f6a0bd54a8db103590c9d7917288a1e0269f05",
+						"relative_path": "photos/coco_2017/val2017/000000001000.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 480,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000001268",
+				"relative_path": "photos/coco_2017/val2017/000000001268.jpg",
+				"sha256": "8e85a2e71ee512fe748a3a3be9bb40b8591e8c501c0f3896efcb5be5999ec236",
+				"byte_size": 180751
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000001268.8e85a2e71ee512fe748a3a3be9bb40b8591e8c501c0f3896efcb5be5999ec236.json",
+					"lookup": {
+						"sha256": "8e85a2e71ee512fe748a3a3be9bb40b8591e8c501c0f3896efcb5be5999ec236",
+						"relative_path": "photos/coco_2017/val2017/000000001268.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 427,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000001296",
+				"relative_path": "photos/coco_2017/val2017/000000001296.jpg",
+				"sha256": "34a98da7c11bc8811e6eec445145bb16f3d5f4338945ba116edcc1fe554d181b",
+				"byte_size": 204829
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000001296.34a98da7c11bc8811e6eec445145bb16f3d5f4338945ba116edcc1fe554d181b.json",
+					"lookup": {
+						"sha256": "34a98da7c11bc8811e6eec445145bb16f3d5f4338945ba116edcc1fe554d181b",
+						"relative_path": "photos/coco_2017/val2017/000000001296.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 427,
+				"height": 640,
+				"lens_model": "28-300mm",
+				"created_at": "2010:06:05 15:12:51.53+01:00",
+				"modified_at": "2010:06:11 10:16:05+01:00",
+				"embedded_source_families": [
+					"ICC_Profile",
+					"IPTC",
+					"XMP"
+				],
+				"warning": "Non-standard header for APP1 XMP segment"
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"tool_warning_or_failure"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000001353",
+				"relative_path": "photos/coco_2017/val2017/000000001353.jpg",
+				"sha256": "1cccef217a1e5eec2acc74d7c08a105da3ef6fdb8514e221cdea9b0b373b60ea",
+				"byte_size": 83033
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000001353.1cccef217a1e5eec2acc74d7c08a105da3ef6fdb8514e221cdea9b0b373b60ea.json",
+					"lookup": {
+						"sha256": "1cccef217a1e5eec2acc74d7c08a105da3ef6fdb8514e221cdea9b0b373b60ea",
+						"relative_path": "photos/coco_2017/val2017/000000001353.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 375,
+				"height": 500,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000001425",
+				"relative_path": "photos/coco_2017/val2017/000000001425.jpg",
+				"sha256": "71a37c25cdf944cf0a88b66d00a66cf899a88bd55c7ac80fcf1c76329d617e6c",
+				"byte_size": 111309
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000001425.71a37c25cdf944cf0a88b66d00a66cf899a88bd55c7ac80fcf1c76329d617e6c.json",
+					"lookup": {
+						"sha256": "71a37c25cdf944cf0a88b66d00a66cf899a88bd55c7ac80fcf1c76329d617e6c",
+						"relative_path": "photos/coco_2017/val2017/000000001425.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 512,
+				"lens_model": 159,
+				"created_at": "2010:04:17 13:42:30.30-04:00",
+				"modified_at": "2010:04:17 18:17:24-04:00",
+				"embedded_source_families": [
+					"ICC_Profile",
+					"IPTC",
+					"XMP"
+				],
+				"warning": "Non-standard header for APP1 XMP segment"
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"tool_warning_or_failure"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000001490",
+				"relative_path": "photos/coco_2017/val2017/000000001490.jpg",
+				"sha256": "a044804a0b0186a1267acae34975932f14ede96c4a2b78fcee74e6c2fbd8414d",
+				"byte_size": 101098
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000001490.a044804a0b0186a1267acae34975932f14ede96c4a2b78fcee74e6c2fbd8414d.json",
+					"lookup": {
+						"sha256": "a044804a0b0186a1267acae34975932f14ede96c4a2b78fcee74e6c2fbd8414d",
+						"relative_path": "photos/coco_2017/val2017/000000001490.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 315,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000001503",
+				"relative_path": "photos/coco_2017/val2017/000000001503.jpg",
+				"sha256": "06c721f0a62bcb9fcb2d2d0cc0b9edd63092084a8773a18c4b5a7bd6fb4f095d",
+				"byte_size": 15259
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000001503.06c721f0a62bcb9fcb2d2d0cc0b9edd63092084a8773a18c4b5a7bd6fb4f095d.json",
+					"lookup": {
+						"sha256": "06c721f0a62bcb9fcb2d2d0cc0b9edd63092084a8773a18c4b5a7bd6fb4f095d",
+						"relative_path": "photos/coco_2017/val2017/000000001503.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 320,
+				"height": 240,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000001532",
+				"relative_path": "photos/coco_2017/val2017/000000001532.jpg",
+				"sha256": "974f2af6d81f65627a680ea9f42bdee1067a0ddcdb9f8e7a945bacd21d4dc2ce",
+				"byte_size": 174022
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000001532.974f2af6d81f65627a680ea9f42bdee1067a0ddcdb9f8e7a945bacd21d4dc2ce.json",
+					"lookup": {
+						"sha256": "974f2af6d81f65627a680ea9f42bdee1067a0ddcdb9f8e7a945bacd21d4dc2ce",
+						"relative_path": "photos/coco_2017/val2017/000000001532.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 480,
+				"embedded_source_families": [
+					"XMP"
+				],
+				"warning": "[minor] Fixed incorrect URI for xmlns:MicrosoftPhoto"
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"tool_warning_or_failure"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000001584",
+				"relative_path": "photos/coco_2017/val2017/000000001584.jpg",
+				"sha256": "77131e2f74aa7e374f951a69157cf7f51e00201f81bacfa8a9ab7309b245553f",
+				"byte_size": 138202
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000001584.77131e2f74aa7e374f951a69157cf7f51e00201f81bacfa8a9ab7309b245553f.json",
+					"lookup": {
+						"sha256": "77131e2f74aa7e374f951a69157cf7f51e00201f81bacfa8a9ab7309b245553f",
+						"relative_path": "photos/coco_2017/val2017/000000001584.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 612,
+				"height": 612,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000001675",
+				"relative_path": "photos/coco_2017/val2017/000000001675.jpg",
+				"sha256": "6ba641627c08ef424b7dc3e6cee069aa0dd49615a31c54ae0de1ecd1fabd9dea",
+				"byte_size": 97643
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000001675.6ba641627c08ef424b7dc3e6cee069aa0dd49615a31c54ae0de1ecd1fabd9dea.json",
+					"lookup": {
+						"sha256": "6ba641627c08ef424b7dc3e6cee069aa0dd49615a31c54ae0de1ecd1fabd9dea",
+						"relative_path": "photos/coco_2017/val2017/000000001675.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 480,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000001761",
+				"relative_path": "photos/coco_2017/val2017/000000001761.jpg",
+				"sha256": "c06b1845c54bb886a8fb9f8a6e908b29ceb661ffda1ca8df9a27f123806de648",
+				"byte_size": 115835
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000001761.c06b1845c54bb886a8fb9f8a6e908b29ceb661ffda1ca8df9a27f123806de648.json",
+					"lookup": {
+						"sha256": "c06b1845c54bb886a8fb9f8a6e908b29ceb661ffda1ca8df9a27f123806de648",
+						"relative_path": "photos/coco_2017/val2017/000000001761.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 427,
+				"height": 640,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000001818",
+				"relative_path": "photos/coco_2017/val2017/000000001818.jpg",
+				"sha256": "e638b349929d13bb27e148f4303a576e0a964ef81c0907d36748e0adb822a8e6",
+				"byte_size": 203119
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000001818.e638b349929d13bb27e148f4303a576e0a964ef81c0907d36748e0adb822a8e6.json",
+					"lookup": {
+						"sha256": "e638b349929d13bb27e148f4303a576e0a964ef81c0907d36748e0adb822a8e6",
+						"relative_path": "photos/coco_2017/val2017/000000001818.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 425,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000001993",
+				"relative_path": "photos/coco_2017/val2017/000000001993.jpg",
+				"sha256": "039f3bfb862023bde7f835a36c32d8f59a3e66488863c2a47b7b746e78c44186",
+				"byte_size": 110450
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000001993.039f3bfb862023bde7f835a36c32d8f59a3e66488863c2a47b7b746e78c44186.json",
+					"lookup": {
+						"sha256": "039f3bfb862023bde7f835a36c32d8f59a3e66488863c2a47b7b746e78c44186",
+						"relative_path": "photos/coco_2017/val2017/000000001993.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 419,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000002006",
+				"relative_path": "photos/coco_2017/val2017/000000002006.jpg",
+				"sha256": "eda4af13818b566f8fa4f479e76286ad90cd5da2e8dfd530be0ab3637e1482ed",
+				"byte_size": 202589
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000002006.eda4af13818b566f8fa4f479e76286ad90cd5da2e8dfd530be0ab3637e1482ed.json",
+					"lookup": {
+						"sha256": "eda4af13818b566f8fa4f479e76286ad90cd5da2e8dfd530be0ab3637e1482ed",
+						"relative_path": "photos/coco_2017/val2017/000000002006.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 480,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000002149",
+				"relative_path": "photos/coco_2017/val2017/000000002149.jpg",
+				"sha256": "3ef0da375244c3fdbb45bcfe5689e8e46fb616c00250f9dce6aa34d301801ac5",
+				"byte_size": 52707
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000002149.3ef0da375244c3fdbb45bcfe5689e8e46fb616c00250f9dce6aa34d301801ac5.json",
+					"lookup": {
+						"sha256": "3ef0da375244c3fdbb45bcfe5689e8e46fb616c00250f9dce6aa34d301801ac5",
+						"relative_path": "photos/coco_2017/val2017/000000002149.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 427,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000002153",
+				"relative_path": "photos/coco_2017/val2017/000000002153.jpg",
+				"sha256": "8795ff243cf20405bd442631d5d1cb7e60665dd459c8d57f5764333808dd49fd",
+				"byte_size": 136034
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000002153.8795ff243cf20405bd442631d5d1cb7e60665dd459c8d57f5764333808dd49fd.json",
+					"lookup": {
+						"sha256": "8795ff243cf20405bd442631d5d1cb7e60665dd459c8d57f5764333808dd49fd",
+						"relative_path": "photos/coco_2017/val2017/000000002153.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 480,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000002157",
+				"relative_path": "photos/coco_2017/val2017/000000002157.jpg",
+				"sha256": "1a038609e5ceb0719105b1438d257c3d588e45384cb7ffe77b137e4d7e3ed477",
+				"byte_size": 124713
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000002157.1a038609e5ceb0719105b1438d257c3d588e45384cb7ffe77b137e4d7e3ed477.json",
+					"lookup": {
+						"sha256": "1a038609e5ceb0719105b1438d257c3d588e45384cb7ffe77b137e4d7e3ed477",
+						"relative_path": "photos/coco_2017/val2017/000000002157.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 427,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000002261",
+				"relative_path": "photos/coco_2017/val2017/000000002261.jpg",
+				"sha256": "1a0ad595a5675bdc7a5e95c04def56109c00d61168fd826158322fd538d70279",
+				"byte_size": 197814
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000002261.1a0ad595a5675bdc7a5e95c04def56109c00d61168fd826158322fd538d70279.json",
+					"lookup": {
+						"sha256": "1a0ad595a5675bdc7a5e95c04def56109c00d61168fd826158322fd538d70279",
+						"relative_path": "photos/coco_2017/val2017/000000002261.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 427,
+				"embedded_source_families": [
+					"XMP"
+				],
+				"warning": "Non-standard header for APP1 XMP segment"
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"tool_warning_or_failure"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000002299",
+				"relative_path": "photos/coco_2017/val2017/000000002299.jpg",
+				"sha256": "d53d17dd8ecded4ae25555a0b8e193445846c7db7a6199c3ea35b09b3021f99e",
+				"byte_size": 103567
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000002299.d53d17dd8ecded4ae25555a0b8e193445846c7db7a6199c3ea35b09b3021f99e.json",
+					"lookup": {
+						"sha256": "d53d17dd8ecded4ae25555a0b8e193445846c7db7a6199c3ea35b09b3021f99e",
+						"relative_path": "photos/coco_2017/val2017/000000002299.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 500,
+				"height": 302,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000002431",
+				"relative_path": "photos/coco_2017/val2017/000000002431.jpg",
+				"sha256": "fa0ce7b066c2fe7bd0892aa2c6361943148db9766de60241e69d8026a18e05ad",
+				"byte_size": 141124
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000002431.fa0ce7b066c2fe7bd0892aa2c6361943148db9766de60241e69d8026a18e05ad.json",
+					"lookup": {
+						"sha256": "fa0ce7b066c2fe7bd0892aa2c6361943148db9766de60241e69d8026a18e05ad",
+						"relative_path": "photos/coco_2017/val2017/000000002431.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 457,
+				"height": 640,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000002473",
+				"relative_path": "photos/coco_2017/val2017/000000002473.jpg",
+				"sha256": "2f1bfa7634a64f7999ba5488ec904ad1f85bbc63d0fe4b9fe35f52abbf8c5f4f",
+				"byte_size": 95783
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000002473.2f1bfa7634a64f7999ba5488ec904ad1f85bbc63d0fe4b9fe35f52abbf8c5f4f.json",
+					"lookup": {
+						"sha256": "2f1bfa7634a64f7999ba5488ec904ad1f85bbc63d0fe4b9fe35f52abbf8c5f4f",
+						"relative_path": "photos/coco_2017/val2017/000000002473.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 427,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000002532",
+				"relative_path": "photos/coco_2017/val2017/000000002532.jpg",
+				"sha256": "fc017f5308d348bdb6011f2312b10853ccd780a4a7369f48774ef67f499f2e77",
+				"byte_size": 210376
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000002532.fc017f5308d348bdb6011f2312b10853ccd780a4a7369f48774ef67f499f2e77.json",
+					"lookup": {
+						"sha256": "fc017f5308d348bdb6011f2312b10853ccd780a4a7369f48774ef67f499f2e77",
+						"relative_path": "photos/coco_2017/val2017/000000002532.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 480,
+				"height": 640,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000002587",
+				"relative_path": "photos/coco_2017/val2017/000000002587.jpg",
+				"sha256": "bc37072a4f32bc99d6b02a684dd9bc69bd63567382315e5f497c9bb4a44c7208",
+				"byte_size": 113812
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000002587.bc37072a4f32bc99d6b02a684dd9bc69bd63567382315e5f497c9bb4a44c7208.json",
+					"lookup": {
+						"sha256": "bc37072a4f32bc99d6b02a684dd9bc69bd63567382315e5f497c9bb4a44c7208",
+						"relative_path": "photos/coco_2017/val2017/000000002587.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 500,
+				"height": 375,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000002592",
+				"relative_path": "photos/coco_2017/val2017/000000002592.jpg",
+				"sha256": "ffa3d472d44184b1f48878f7b097189723e57a24f36c44c29e4bc561110fbf41",
+				"byte_size": 103017
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000002592.ffa3d472d44184b1f48878f7b097189723e57a24f36c44c29e4bc561110fbf41.json",
+					"lookup": {
+						"sha256": "ffa3d472d44184b1f48878f7b097189723e57a24f36c44c29e4bc561110fbf41",
+						"relative_path": "photos/coco_2017/val2017/000000002592.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 366,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000002685",
+				"relative_path": "photos/coco_2017/val2017/000000002685.jpg",
+				"sha256": "2430b9bffb5ff52dfbaf7b922ac8018547e233a5996a6b017bd1a206a46c5bdb",
+				"byte_size": 272650
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000002685.2430b9bffb5ff52dfbaf7b922ac8018547e233a5996a6b017bd1a206a46c5bdb.json",
+					"lookup": {
+						"sha256": "2430b9bffb5ff52dfbaf7b922ac8018547e233a5996a6b017bd1a206a46c5bdb",
+						"relative_path": "photos/coco_2017/val2017/000000002685.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 555,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000002923",
+				"relative_path": "photos/coco_2017/val2017/000000002923.jpg",
+				"sha256": "46d2a5feb3f953b59316daee47b45332f07ebde1f88eb361f29b35c1fbbb62e0",
+				"byte_size": 99783
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000002923.46d2a5feb3f953b59316daee47b45332f07ebde1f88eb361f29b35c1fbbb62e0.json",
+					"lookup": {
+						"sha256": "46d2a5feb3f953b59316daee47b45332f07ebde1f88eb361f29b35c1fbbb62e0",
+						"relative_path": "photos/coco_2017/val2017/000000002923.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 500,
+				"height": 375,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000003156",
+				"relative_path": "photos/coco_2017/val2017/000000003156.jpg",
+				"sha256": "3c929365d99581f03b70a810819df4781ac024d88dec7e592229cbea7489a779",
+				"byte_size": 127189
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000003156.3c929365d99581f03b70a810819df4781ac024d88dec7e592229cbea7489a779.json",
+					"lookup": {
+						"sha256": "3c929365d99581f03b70a810819df4781ac024d88dec7e592229cbea7489a779",
+						"relative_path": "photos/coco_2017/val2017/000000003156.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 443,
+				"height": 640,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000003255",
+				"relative_path": "photos/coco_2017/val2017/000000003255.jpg",
+				"sha256": "c075f51a798e65d23e1c65a3fcc7736aeae4e03fbdd126f6d6b82cb07957d28b",
+				"byte_size": 159111
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000003255.c075f51a798e65d23e1c65a3fcc7736aeae4e03fbdd126f6d6b82cb07957d28b.json",
+					"lookup": {
+						"sha256": "c075f51a798e65d23e1c65a3fcc7736aeae4e03fbdd126f6d6b82cb07957d28b",
+						"relative_path": "photos/coco_2017/val2017/000000003255.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 363,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000003501",
+				"relative_path": "photos/coco_2017/val2017/000000003501.jpg",
+				"sha256": "9615e4dc9099e860748ce3f839ed077fa6a1fa39a10b909c00600bf4e2b3f392",
+				"byte_size": 150713
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000003501.9615e4dc9099e860748ce3f839ed077fa6a1fa39a10b909c00600bf4e2b3f392.json",
+					"lookup": {
+						"sha256": "9615e4dc9099e860748ce3f839ed077fa6a1fa39a10b909c00600bf4e2b3f392",
+						"relative_path": "photos/coco_2017/val2017/000000003501.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 612,
+				"height": 612,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000003553",
+				"relative_path": "photos/coco_2017/val2017/000000003553.jpg",
+				"sha256": "4286197d2b6fc18809a37a4ef3035109509fcf52782fb83894835faaa5743bea",
+				"byte_size": 148040
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000003553.4286197d2b6fc18809a37a4ef3035109509fcf52782fb83894835faaa5743bea.json",
+					"lookup": {
+						"sha256": "4286197d2b6fc18809a37a4ef3035109509fcf52782fb83894835faaa5743bea",
+						"relative_path": "photos/coco_2017/val2017/000000003553.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 427,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000003661",
+				"relative_path": "photos/coco_2017/val2017/000000003661.jpg",
+				"sha256": "8746b068c166782f4b4fb7e6be9d16e5311e9c15bc867e21409b7f5d2eddefb4",
+				"byte_size": 102617
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000003661.8746b068c166782f4b4fb7e6be9d16e5311e9c15bc867e21409b7f5d2eddefb4.json",
+					"lookup": {
+						"sha256": "8746b068c166782f4b4fb7e6be9d16e5311e9c15bc867e21409b7f5d2eddefb4",
+						"relative_path": "photos/coco_2017/val2017/000000003661.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 384,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000003845",
+				"relative_path": "photos/coco_2017/val2017/000000003845.jpg",
+				"sha256": "d5c4394c712e5c24586f2531e2adf25d14e398993cc12af561ca760f20881df0",
+				"byte_size": 163593
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000003845.d5c4394c712e5c24586f2531e2adf25d14e398993cc12af561ca760f20881df0.json",
+					"lookup": {
+						"sha256": "d5c4394c712e5c24586f2531e2adf25d14e398993cc12af561ca760f20881df0",
+						"relative_path": "photos/coco_2017/val2017/000000003845.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 500,
+				"height": 375,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000003934",
+				"relative_path": "photos/coco_2017/val2017/000000003934.jpg",
+				"sha256": "c7b1180c75a332e8768a4ca76b1fe8b3e3e073e2b925d94f43fa5439535d5dcf",
+				"byte_size": 138201
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000003934.c7b1180c75a332e8768a4ca76b1fe8b3e3e073e2b925d94f43fa5439535d5dcf.json",
+					"lookup": {
+						"sha256": "c7b1180c75a332e8768a4ca76b1fe8b3e3e073e2b925d94f43fa5439535d5dcf",
+						"relative_path": "photos/coco_2017/val2017/000000003934.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 375,
+				"height": 500,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000004134",
+				"relative_path": "photos/coco_2017/val2017/000000004134.jpg",
+				"sha256": "2c922f6ec30f9c4eca2b373c8808f63979c26f4d89242754b3576bf78db1108b",
+				"byte_size": 160116
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000004134.2c922f6ec30f9c4eca2b373c8808f63979c26f4d89242754b3576bf78db1108b.json",
+					"lookup": {
+						"sha256": "2c922f6ec30f9c4eca2b373c8808f63979c26f4d89242754b3576bf78db1108b",
+						"relative_path": "photos/coco_2017/val2017/000000004134.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 425,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000004395",
+				"relative_path": "photos/coco_2017/val2017/000000004395.jpg",
+				"sha256": "14ffbd7ab7a01e0dd7fc9676a688bd2c916766e2edb6e1d12ac9ae0ed07b122a",
+				"byte_size": 77239
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000004395.14ffbd7ab7a01e0dd7fc9676a688bd2c916766e2edb6e1d12ac9ae0ed07b122a.json",
+					"lookup": {
+						"sha256": "14ffbd7ab7a01e0dd7fc9676a688bd2c916766e2edb6e1d12ac9ae0ed07b122a",
+						"relative_path": "photos/coco_2017/val2017/000000004395.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 425,
+				"height": 640,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000004495",
+				"relative_path": "photos/coco_2017/val2017/000000004495.jpg",
+				"sha256": "cf670ca35fb16e59ecce82eecf9bf1f60d2ee333be81b61c4ea390be2c7e7b2b",
+				"byte_size": 106634
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000004495.cf670ca35fb16e59ecce82eecf9bf1f60d2ee333be81b61c4ea390be2c7e7b2b.json",
+					"lookup": {
+						"sha256": "cf670ca35fb16e59ecce82eecf9bf1f60d2ee333be81b61c4ea390be2c7e7b2b",
+						"relative_path": "photos/coco_2017/val2017/000000004495.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 500,
+				"height": 375,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000004765",
+				"relative_path": "photos/coco_2017/val2017/000000004765.jpg",
+				"sha256": "90fab997d1351b1c2ae1a437689245f962dbfa58e577911c9c83991490aadc5e",
+				"byte_size": 139681
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000004765.90fab997d1351b1c2ae1a437689245f962dbfa58e577911c9c83991490aadc5e.json",
+					"lookup": {
+						"sha256": "90fab997d1351b1c2ae1a437689245f962dbfa58e577911c9c83991490aadc5e",
+						"relative_path": "photos/coco_2017/val2017/000000004765.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 612,
+				"height": 612,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000004795",
+				"relative_path": "photos/coco_2017/val2017/000000004795.jpg",
+				"sha256": "6f8994bac6aef0602d4aa4397ecd4b7d579f5b18f66058a2df021352dd22bdc6",
+				"byte_size": 165837
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000004795.6f8994bac6aef0602d4aa4397ecd4b7d579f5b18f66058a2df021352dd22bdc6.json",
+					"lookup": {
+						"sha256": "6f8994bac6aef0602d4aa4397ecd4b7d579f5b18f66058a2df021352dd22bdc6",
+						"relative_path": "photos/coco_2017/val2017/000000004795.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 480,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000005001",
+				"relative_path": "photos/coco_2017/val2017/000000005001.jpg",
+				"sha256": "99600c56dc25c72dc1cc1d1f2b09aa33b97142560b54d034fa83a38fcf3c5b0f",
+				"byte_size": 211700
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000005001.99600c56dc25c72dc1cc1d1f2b09aa33b97142560b54d034fa83a38fcf3c5b0f.json",
+					"lookup": {
+						"sha256": "99600c56dc25c72dc1cc1d1f2b09aa33b97142560b54d034fa83a38fcf3c5b0f",
+						"relative_path": "photos/coco_2017/val2017/000000005001.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 480,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000005037",
+				"relative_path": "photos/coco_2017/val2017/000000005037.jpg",
+				"sha256": "b47318f2a6f652027f6435c462fae0567d925f67ab3279d08d5da2f322322dda",
+				"byte_size": 182150
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000005037.b47318f2a6f652027f6435c462fae0567d925f67ab3279d08d5da2f322322dda.json",
+					"lookup": {
+						"sha256": "b47318f2a6f652027f6435c462fae0567d925f67ab3279d08d5da2f322322dda",
+						"relative_path": "photos/coco_2017/val2017/000000005037.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 425,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000005060",
+				"relative_path": "photos/coco_2017/val2017/000000005060.jpg",
+				"sha256": "5d3d8315695f7c718b649c06afe32c792bcce9d4a97f544fc1ba19bc592d8cd3",
+				"byte_size": 157329
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000005060.5d3d8315695f7c718b649c06afe32c792bcce9d4a97f544fc1ba19bc592d8cd3.json",
+					"lookup": {
+						"sha256": "5d3d8315695f7c718b649c06afe32c792bcce9d4a97f544fc1ba19bc592d8cd3",
+						"relative_path": "photos/coco_2017/val2017/000000005060.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 480,
+				"height": 640,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000005193",
+				"relative_path": "photos/coco_2017/val2017/000000005193.jpg",
+				"sha256": "2f0360e89d71b146cbfaee05e934303864fa61d9bf1a1f5cc0c2e508b8191b8d",
+				"byte_size": 102722
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000005193.2f0360e89d71b146cbfaee05e934303864fa61d9bf1a1f5cc0c2e508b8191b8d.json",
+					"lookup": {
+						"sha256": "2f0360e89d71b146cbfaee05e934303864fa61d9bf1a1f5cc0c2e508b8191b8d",
+						"relative_path": "photos/coco_2017/val2017/000000005193.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 425,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000005477",
+				"relative_path": "photos/coco_2017/val2017/000000005477.jpg",
+				"sha256": "3b3ed6a27e07126c2175d168405a9bffe60b0f03555d0ac4b33ec0788bd745f2",
+				"byte_size": 154975
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000005477.3b3ed6a27e07126c2175d168405a9bffe60b0f03555d0ac4b33ec0788bd745f2.json",
+					"lookup": {
+						"sha256": "3b3ed6a27e07126c2175d168405a9bffe60b0f03555d0ac4b33ec0788bd745f2",
+						"relative_path": "photos/coco_2017/val2017/000000005477.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 349,
+				"lens_model": 38,
+				"created_at": "2011:06:04 13:34:46.40+02:00",
+				"modified_at": "2011:06:06 16:14:03+02:00",
+				"embedded_source_families": [
+					"ICC_Profile",
+					"XMP"
+				],
+				"warning": "Non-standard header for APP1 XMP segment"
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"tool_warning_or_failure"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000005503",
+				"relative_path": "photos/coco_2017/val2017/000000005503.jpg",
+				"sha256": "ff95bf5ddb4bdbd7f4f0f96d963cd941a0a2b38cfcf7832f25113e8441a443c6",
+				"byte_size": 58617
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000005503.ff95bf5ddb4bdbd7f4f0f96d963cd941a0a2b38cfcf7832f25113e8441a443c6.json",
+					"lookup": {
+						"sha256": "ff95bf5ddb4bdbd7f4f0f96d963cd941a0a2b38cfcf7832f25113e8441a443c6",
+						"relative_path": "photos/coco_2017/val2017/000000005503.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 333,
+				"height": 500,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000005529",
+				"relative_path": "photos/coco_2017/val2017/000000005529.jpg",
+				"sha256": "e06b55bf935e76ac31cd8b8a56a3978e2f552d7c967ff8a0b8d0ae3b3445db0e",
+				"byte_size": 224797
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000005529.e06b55bf935e76ac31cd8b8a56a3978e2f552d7c967ff8a0b8d0ae3b3445db0e.json",
+					"lookup": {
+						"sha256": "e06b55bf935e76ac31cd8b8a56a3978e2f552d7c967ff8a0b8d0ae3b3445db0e",
+						"relative_path": "photos/coco_2017/val2017/000000005529.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 444,
+				"height": 640,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000005586",
+				"relative_path": "photos/coco_2017/val2017/000000005586.jpg",
+				"sha256": "d7c4ce5acc9c578c41ff04aa60e610423e304e66b77fff92df501c207460b349",
+				"byte_size": 36367
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000005586.d7c4ce5acc9c578c41ff04aa60e610423e304e66b77fff92df501c207460b349.json",
+					"lookup": {
+						"sha256": "d7c4ce5acc9c578c41ff04aa60e610423e304e66b77fff92df501c207460b349",
+						"relative_path": "photos/coco_2017/val2017/000000005586.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 320,
+				"height": 240,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000005600",
+				"relative_path": "photos/coco_2017/val2017/000000005600.jpg",
+				"sha256": "37e5625d5de54eb524ad2425d855e1d9d54fcb29c3475dacffc86ab48bcaec39",
+				"byte_size": 134559
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000005600.37e5625d5de54eb524ad2425d855e1d9d54fcb29c3475dacffc86ab48bcaec39.json",
+					"lookup": {
+						"sha256": "37e5625d5de54eb524ad2425d855e1d9d54fcb29c3475dacffc86ab48bcaec39",
+						"relative_path": "photos/coco_2017/val2017/000000005600.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 361,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000005992",
+				"relative_path": "photos/coco_2017/val2017/000000005992.jpg",
+				"sha256": "c33842fbbd9626843b93ede50dd4908221cb0c9bf9837f58861354eec2a4ec56",
+				"byte_size": 180732
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000005992.c33842fbbd9626843b93ede50dd4908221cb0c9bf9837f58861354eec2a4ec56.json",
+					"lookup": {
+						"sha256": "c33842fbbd9626843b93ede50dd4908221cb0c9bf9837f58861354eec2a4ec56",
+						"relative_path": "photos/coco_2017/val2017/000000005992.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 428,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000006012",
+				"relative_path": "photos/coco_2017/val2017/000000006012.jpg",
+				"sha256": "7cd0d627b15c09f373aa613d013fb2d8ae6bd20bcce0d98aa31b963e6bcca495",
+				"byte_size": 166135
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000006012.7cd0d627b15c09f373aa613d013fb2d8ae6bd20bcce0d98aa31b963e6bcca495.json",
+					"lookup": {
+						"sha256": "7cd0d627b15c09f373aa613d013fb2d8ae6bd20bcce0d98aa31b963e6bcca495",
+						"relative_path": "photos/coco_2017/val2017/000000006012.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 531,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000006040",
+				"relative_path": "photos/coco_2017/val2017/000000006040.jpg",
+				"sha256": "ac74264bbc3356e0cb87cdc2edac2e2f7e519ae2c16b0a4e2b943a695163ebf6",
+				"byte_size": 161100
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000006040.ac74264bbc3356e0cb87cdc2edac2e2f7e519ae2c16b0a4e2b943a695163ebf6.json",
+					"lookup": {
+						"sha256": "ac74264bbc3356e0cb87cdc2edac2e2f7e519ae2c16b0a4e2b943a695163ebf6",
+						"relative_path": "photos/coco_2017/val2017/000000006040.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 351,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000006213",
+				"relative_path": "photos/coco_2017/val2017/000000006213.jpg",
+				"sha256": "0f8ce814489c07920e1f3c3a08842ff832f66340a4487d49de2feb31a45b8132",
+				"byte_size": 125937
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000006213.0f8ce814489c07920e1f3c3a08842ff832f66340a4487d49de2feb31a45b8132.json",
+					"lookup": {
+						"sha256": "0f8ce814489c07920e1f3c3a08842ff832f66340a4487d49de2feb31a45b8132",
+						"relative_path": "photos/coco_2017/val2017/000000006213.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 425,
+				"created_at": "2010:09:23 11:47:01-04:00",
+				"modified_at": "2010:09:23 11:47:01-04:00",
+				"embedded_source_families": [
+					"ICC_Profile",
+					"IPTC",
+					"XMP"
+				],
+				"warning": "Non-standard header for APP1 XMP segment"
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"tool_warning_or_failure"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000006460",
+				"relative_path": "photos/coco_2017/val2017/000000006460.jpg",
+				"sha256": "2526fc01ddf5bef5c5e6e1f665d63b6bc95d8ec14eab286dc080e95f9a3642cd",
+				"byte_size": 119914
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000006460.2526fc01ddf5bef5c5e6e1f665d63b6bc95d8ec14eab286dc080e95f9a3642cd.json",
+					"lookup": {
+						"sha256": "2526fc01ddf5bef5c5e6e1f665d63b6bc95d8ec14eab286dc080e95f9a3642cd",
+						"relative_path": "photos/coco_2017/val2017/000000006460.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 427,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000006471",
+				"relative_path": "photos/coco_2017/val2017/000000006471.jpg",
+				"sha256": "67fe4f0a7b71ecee846273d654bb8387c180229dc6c4a3060152aed0a776762f",
+				"byte_size": 96115
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000006471.67fe4f0a7b71ecee846273d654bb8387c180229dc6c4a3060152aed0a776762f.json",
+					"lookup": {
+						"sha256": "67fe4f0a7b71ecee846273d654bb8387c180229dc6c4a3060152aed0a776762f",
+						"relative_path": "photos/coco_2017/val2017/000000006471.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 500,
+				"height": 333,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000006614",
+				"relative_path": "photos/coco_2017/val2017/000000006614.jpg",
+				"sha256": "5c4214d0503ea4ad699298cdca84ab631496d58d0ccdc4f6bafba9553fe067c6",
+				"byte_size": 86815
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000006614.5c4214d0503ea4ad699298cdca84ab631496d58d0ccdc4f6bafba9553fe067c6.json",
+					"lookup": {
+						"sha256": "5c4214d0503ea4ad699298cdca84ab631496d58d0ccdc4f6bafba9553fe067c6",
+						"relative_path": "photos/coco_2017/val2017/000000006614.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 500,
+				"height": 396,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000006723",
+				"relative_path": "photos/coco_2017/val2017/000000006723.jpg",
+				"sha256": "1d3ba71e9002721a2bc18791f3c86578d6de38fb61640803657276d53e73663f",
+				"byte_size": 200461
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000006723.1d3ba71e9002721a2bc18791f3c86578d6de38fb61640803657276d53e73663f.json",
+					"lookup": {
+						"sha256": "1d3ba71e9002721a2bc18791f3c86578d6de38fb61640803657276d53e73663f",
+						"relative_path": "photos/coco_2017/val2017/000000006723.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 361,
+				"lens_model": 65535,
+				"created_at": "2010:05:03 12:12:40+01:00",
+				"modified_at": "2010:05:03 19:28:58+01:00",
+				"embedded_source_families": [
+					"ICC_Profile",
+					"XMP"
+				],
+				"warning": "Non-standard header for APP1 XMP segment"
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"tool_warning_or_failure"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000006763",
+				"relative_path": "photos/coco_2017/val2017/000000006763.jpg",
+				"sha256": "e3d8430df8ae6fd8021ca48ce988bcb8a1ae648be8bd3b73b1f0cc9c37f82484",
+				"byte_size": 111031
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000006763.e3d8430df8ae6fd8021ca48ce988bcb8a1ae648be8bd3b73b1f0cc9c37f82484.json",
+					"lookup": {
+						"sha256": "e3d8430df8ae6fd8021ca48ce988bcb8a1ae648be8bd3b73b1f0cc9c37f82484",
+						"relative_path": "photos/coco_2017/val2017/000000006763.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 375,
+				"height": 500,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000006771",
+				"relative_path": "photos/coco_2017/val2017/000000006771.jpg",
+				"sha256": "b2cc81a8ab0c23da44dda4b6526515c68dbcb1abf939a371f750ffe22db15f95",
+				"byte_size": 138318
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000006771.b2cc81a8ab0c23da44dda4b6526515c68dbcb1abf939a371f750ffe22db15f95.json",
+					"lookup": {
+						"sha256": "b2cc81a8ab0c23da44dda4b6526515c68dbcb1abf939a371f750ffe22db15f95",
+						"relative_path": "photos/coco_2017/val2017/000000006771.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 427,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000006818",
+				"relative_path": "photos/coco_2017/val2017/000000006818.jpg",
+				"sha256": "99479f61ef2931ea70e161db0859e8706c6e48f13e8cb0798959f52433b01b98",
+				"byte_size": 77539
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000006818.99479f61ef2931ea70e161db0859e8706c6e48f13e8cb0798959f52433b01b98.json",
+					"lookup": {
+						"sha256": "99479f61ef2931ea70e161db0859e8706c6e48f13e8cb0798959f52433b01b98",
+						"relative_path": "photos/coco_2017/val2017/000000006818.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 427,
+				"height": 640,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000006894",
+				"relative_path": "photos/coco_2017/val2017/000000006894.jpg",
+				"sha256": "8e2059e2f11b0c3051d105255221dd1474ab9a80907de64f0908ae8234e97c8a",
+				"byte_size": 119456
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000006894.8e2059e2f11b0c3051d105255221dd1474ab9a80907de64f0908ae8234e97c8a.json",
+					"lookup": {
+						"sha256": "8e2059e2f11b0c3051d105255221dd1474ab9a80907de64f0908ae8234e97c8a",
+						"relative_path": "photos/coco_2017/val2017/000000006894.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 480,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000006954",
+				"relative_path": "photos/coco_2017/val2017/000000006954.jpg",
+				"sha256": "59471a9bed5c28ac2f3ad56af1799340d6acb90f7c87d1f60360d1a9466e89ea",
+				"byte_size": 266595
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000006954.59471a9bed5c28ac2f3ad56af1799340d6acb90f7c87d1f60360d1a9466e89ea.json",
+					"lookup": {
+						"sha256": "59471a9bed5c28ac2f3ad56af1799340d6acb90f7c87d1f60360d1a9466e89ea",
+						"relative_path": "photos/coco_2017/val2017/000000006954.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 480,
+				"embedded_source_families": [
+					"XMP"
+				],
+				"warning": "Non-standard header for APP1 XMP segment"
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"tool_warning_or_failure"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000007088",
+				"relative_path": "photos/coco_2017/val2017/000000007088.jpg",
+				"sha256": "323e51d944faa233acfa36f23598bad7f8bae8107d089949ae792267bac03770",
+				"byte_size": 263011
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000007088.323e51d944faa233acfa36f23598bad7f8bae8107d089949ae792267bac03770.json",
+					"lookup": {
+						"sha256": "323e51d944faa233acfa36f23598bad7f8bae8107d089949ae792267bac03770",
+						"relative_path": "photos/coco_2017/val2017/000000007088.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 478,
+				"height": 640,
+				"modified_at": "2011:03:29 16:25:53-07:00",
+				"embedded_source_families": [
+					"ICC_Profile",
+					"IPTC",
+					"XMP"
+				],
+				"warning": "Non-standard header for APP1 XMP segment"
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"tool_warning_or_failure"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000007108",
+				"relative_path": "photos/coco_2017/val2017/000000007108.jpg",
+				"sha256": "fe22617b02d85f3d180db14af3c300e95d259ae81035452a03f57b79e056fb78",
+				"byte_size": 161781
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000007108.fe22617b02d85f3d180db14af3c300e95d259ae81035452a03f57b79e056fb78.json",
+					"lookup": {
+						"sha256": "fe22617b02d85f3d180db14af3c300e95d259ae81035452a03f57b79e056fb78",
+						"relative_path": "photos/coco_2017/val2017/000000007108.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 426,
+				"lens_model": "80.0-200.0 mm f/2.8",
+				"created_at": "2010:06:13 14:53:12.64+03:00",
+				"modified_at": "2011:02:04 16:12:58-05:00",
+				"embedded_source_families": [
+					"ICC_Profile",
+					"IPTC",
+					"XMP"
+				],
+				"warning": "Non-standard header for APP1 XMP segment"
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"tool_warning_or_failure"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000007278",
+				"relative_path": "photos/coco_2017/val2017/000000007278.jpg",
+				"sha256": "b088f1fc8e86da21084e8c98b7dc9406c0da61d74e740925af6a7adeda3c3f34",
+				"byte_size": 291912
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000007278.b088f1fc8e86da21084e8c98b7dc9406c0da61d74e740925af6a7adeda3c3f34.json",
+					"lookup": {
+						"sha256": "b088f1fc8e86da21084e8c98b7dc9406c0da61d74e740925af6a7adeda3c3f34",
+						"relative_path": "photos/coco_2017/val2017/000000007278.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 482,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000007281",
+				"relative_path": "photos/coco_2017/val2017/000000007281.jpg",
+				"sha256": "57f3508e600d3370320487dde8665f208f11612a11caac0801c7f5fc19188ac3",
+				"byte_size": 137409
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000007281.57f3508e600d3370320487dde8665f208f11612a11caac0801c7f5fc19188ac3.json",
+					"lookup": {
+						"sha256": "57f3508e600d3370320487dde8665f208f11612a11caac0801c7f5fc19188ac3",
+						"relative_path": "photos/coco_2017/val2017/000000007281.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 361,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000007386",
+				"relative_path": "photos/coco_2017/val2017/000000007386.jpg",
+				"sha256": "1bb19f0a2a950a944d178c921fddaddda6f133df6367e9f75ffcaafe2cd43f83",
+				"byte_size": 211976
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000007386.1bb19f0a2a950a944d178c921fddaddda6f133df6367e9f75ffcaafe2cd43f83.json",
+					"lookup": {
+						"sha256": "1bb19f0a2a950a944d178c921fddaddda6f133df6367e9f75ffcaafe2cd43f83",
+						"relative_path": "photos/coco_2017/val2017/000000007386.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 600,
+				"height": 400,
+				"created_at": "2010:10:03 13:37:22-04:00",
+				"modified_at": "2010:10:03 13:37:22-04:00",
+				"embedded_source_families": [
+					"ICC_Profile",
+					"IPTC",
+					"XMP"
+				],
+				"warning": "Non-standard header for APP1 XMP segment"
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"tool_warning_or_failure"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000007511",
+				"relative_path": "photos/coco_2017/val2017/000000007511.jpg",
+				"sha256": "105e70c573b87d7e3f034e1dc08cedcced39be4e52197139f52616c920dda3d7",
+				"byte_size": 135698
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000007511.105e70c573b87d7e3f034e1dc08cedcced39be4e52197139f52616c920dda3d7.json",
+					"lookup": {
+						"sha256": "105e70c573b87d7e3f034e1dc08cedcced39be4e52197139f52616c920dda3d7",
+						"relative_path": "photos/coco_2017/val2017/000000007511.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 480,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000007574",
+				"relative_path": "photos/coco_2017/val2017/000000007574.jpg",
+				"sha256": "4f26c847c2f49574978e96733efaec720dd1d1ba95a8220d0de012b7317eed47",
+				"byte_size": 163988
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000007574.4f26c847c2f49574978e96733efaec720dd1d1ba95a8220d0de012b7317eed47.json",
+					"lookup": {
+						"sha256": "4f26c847c2f49574978e96733efaec720dd1d1ba95a8220d0de012b7317eed47",
+						"relative_path": "photos/coco_2017/val2017/000000007574.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 480,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000007784",
+				"relative_path": "photos/coco_2017/val2017/000000007784.jpg",
+				"sha256": "2b472f58ae604977c3c288320aed7fa8823043758e1b40b9cede91921d7154eb",
+				"byte_size": 65621
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000007784.2b472f58ae604977c3c288320aed7fa8823043758e1b40b9cede91921d7154eb.json",
+					"lookup": {
+						"sha256": "2b472f58ae604977c3c288320aed7fa8823043758e1b40b9cede91921d7154eb",
+						"relative_path": "photos/coco_2017/val2017/000000007784.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 500,
+				"height": 375,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000007795",
+				"relative_path": "photos/coco_2017/val2017/000000007795.jpg",
+				"sha256": "adba86ef9a0dd1557c6cd23a4833d2cec71881a3979ceff831136c367e5f2507",
+				"byte_size": 153601
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000007795.adba86ef9a0dd1557c6cd23a4833d2cec71881a3979ceff831136c367e5f2507.json",
+					"lookup": {
+						"sha256": "adba86ef9a0dd1557c6cd23a4833d2cec71881a3979ceff831136c367e5f2507",
+						"relative_path": "photos/coco_2017/val2017/000000007795.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 427,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000007816",
+				"relative_path": "photos/coco_2017/val2017/000000007816.jpg",
+				"sha256": "00132e042709fc7a66797374a42ff72d493a945d01afe2a48e5a526116a2aabe",
+				"byte_size": 171711
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000007816.00132e042709fc7a66797374a42ff72d493a945d01afe2a48e5a526116a2aabe.json",
+					"lookup": {
+						"sha256": "00132e042709fc7a66797374a42ff72d493a945d01afe2a48e5a526116a2aabe",
+						"relative_path": "photos/coco_2017/val2017/000000007816.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 427,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000007818",
+				"relative_path": "photos/coco_2017/val2017/000000007818.jpg",
+				"sha256": "1bb3ef4577a7c11c55545532c7ec81fe1336105e5f1b9f38e47129eae9365187",
+				"byte_size": 108736
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000007818.1bb3ef4577a7c11c55545532c7ec81fe1336105e5f1b9f38e47129eae9365187.json",
+					"lookup": {
+						"sha256": "1bb3ef4577a7c11c55545532c7ec81fe1336105e5f1b9f38e47129eae9365187",
+						"relative_path": "photos/coco_2017/val2017/000000007818.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 427,
+				"embedded_source_families": [
+					"ICC_Profile",
+					"IPTC",
+					"XMP"
+				],
+				"warning": "Non-standard header for APP1 XMP segment"
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"tool_warning_or_failure"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000007888",
+				"relative_path": "photos/coco_2017/val2017/000000007888.jpg",
+				"sha256": "7c735e89b3699afc510053412ddea8e0370a1a5a2c9096713a5b255567747442",
+				"byte_size": 132380
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000007888.7c735e89b3699afc510053412ddea8e0370a1a5a2c9096713a5b255567747442.json",
+					"lookup": {
+						"sha256": "7c735e89b3699afc510053412ddea8e0370a1a5a2c9096713a5b255567747442",
+						"relative_path": "photos/coco_2017/val2017/000000007888.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 638,
+				"height": 640,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000007977",
+				"relative_path": "photos/coco_2017/val2017/000000007977.jpg",
+				"sha256": "0acb919d23df8f5126d63556668272ed26d53fa97fbad958958c2bbe8164d690",
+				"byte_size": 206738
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000007977.0acb919d23df8f5126d63556668272ed26d53fa97fbad958958c2bbe8164d690.json",
+					"lookup": {
+						"sha256": "0acb919d23df8f5126d63556668272ed26d53fa97fbad958958c2bbe8164d690",
+						"relative_path": "photos/coco_2017/val2017/000000007977.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 429,
+				"height": 640,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000007991",
+				"relative_path": "photos/coco_2017/val2017/000000007991.jpg",
+				"sha256": "63c6fae2e3defd4bc1c6f346806aef03eb11ccbd7c6bda3e479d1fbafd486db1",
+				"byte_size": 194363
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000007991.63c6fae2e3defd4bc1c6f346806aef03eb11ccbd7c6bda3e479d1fbafd486db1.json",
+					"lookup": {
+						"sha256": "63c6fae2e3defd4bc1c6f346806aef03eb11ccbd7c6bda3e479d1fbafd486db1",
+						"relative_path": "photos/coco_2017/val2017/000000007991.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 359,
+				"embedded_source_families": [
+					"XMP"
+				],
+				"warning": "[minor] Fixed incorrect URI for xmlns:MicrosoftPhoto"
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"tool_warning_or_failure"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000008021",
+				"relative_path": "photos/coco_2017/val2017/000000008021.jpg",
+				"sha256": "235537407867a7b894e78b3aecb55b33b14b64cbb23ca376a00d34c62a1a63a6",
+				"byte_size": 180088
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000008021.235537407867a7b894e78b3aecb55b33b14b64cbb23ca376a00d34c62a1a63a6.json",
+					"lookup": {
+						"sha256": "235537407867a7b894e78b3aecb55b33b14b64cbb23ca376a00d34c62a1a63a6",
+						"relative_path": "photos/coco_2017/val2017/000000008021.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 480,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000008211",
+				"relative_path": "photos/coco_2017/val2017/000000008211.jpg",
+				"sha256": "8a52b7177994a207b4f463d591c3c0f1ffd00b42dcdf17cc8f8984bfae17d110",
+				"byte_size": 268366
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000008211.8a52b7177994a207b4f463d591c3c0f1ffd00b42dcdf17cc8f8984bfae17d110.json",
+					"lookup": {
+						"sha256": "8a52b7177994a207b4f463d591c3c0f1ffd00b42dcdf17cc8f8984bfae17d110",
+						"relative_path": "photos/coco_2017/val2017/000000008211.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 459,
+				"lens_model": 488,
+				"created_at": "2010:09:28 22:58:13+10:00",
+				"modified_at": "2010:09:28 22:58:13+10:00",
+				"embedded_source_families": [
+					"ICC_Profile",
+					"IPTC",
+					"XMP"
+				],
+				"warning": "Non-standard header for APP1 XMP segment"
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"tool_warning_or_failure"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000008277",
+				"relative_path": "photos/coco_2017/val2017/000000008277.jpg",
+				"sha256": "692fc5469af5fffdc0dac05e709a0ac1380dca32d4c57436903b122f3c3558dc",
+				"byte_size": 206878
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000008277.692fc5469af5fffdc0dac05e709a0ac1380dca32d4c57436903b122f3c3558dc.json",
+					"lookup": {
+						"sha256": "692fc5469af5fffdc0dac05e709a0ac1380dca32d4c57436903b122f3c3558dc",
+						"relative_path": "photos/coco_2017/val2017/000000008277.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 612,
+				"height": 612,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000008532",
+				"relative_path": "photos/coco_2017/val2017/000000008532.jpg",
+				"sha256": "237e72d5ffb557b5052b918c01a4fb15e6bb7dd2151bba9c0538de0024c941f9",
+				"byte_size": 109812
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000008532.237e72d5ffb557b5052b918c01a4fb15e6bb7dd2151bba9c0538de0024c941f9.json",
+					"lookup": {
+						"sha256": "237e72d5ffb557b5052b918c01a4fb15e6bb7dd2151bba9c0538de0024c941f9",
+						"relative_path": "photos/coco_2017/val2017/000000008532.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 426,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000008629",
+				"relative_path": "photos/coco_2017/val2017/000000008629.jpg",
+				"sha256": "cb4972816eb01ebee8f3bde47a4993972951671e990dca797ad0fa9e0f385c11",
+				"byte_size": 231097
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000008629.cb4972816eb01ebee8f3bde47a4993972951671e990dca797ad0fa9e0f385c11.json",
+					"lookup": {
+						"sha256": "cb4972816eb01ebee8f3bde47a4993972951671e990dca797ad0fa9e0f385c11",
+						"relative_path": "photos/coco_2017/val2017/000000008629.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 640,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000008690",
+				"relative_path": "photos/coco_2017/val2017/000000008690.jpg",
+				"sha256": "feca143d5e249b9fcaca7090c2400125ee19c7ad883c11fffe55e8bb451e7429",
+				"byte_size": 246519
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000008690.feca143d5e249b9fcaca7090c2400125ee19c7ad883c11fffe55e8bb451e7429.json",
+					"lookup": {
+						"sha256": "feca143d5e249b9fcaca7090c2400125ee19c7ad883c11fffe55e8bb451e7429",
+						"relative_path": "photos/coco_2017/val2017/000000008690.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 480,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000008762",
+				"relative_path": "photos/coco_2017/val2017/000000008762.jpg",
+				"sha256": "8b8aa2412ac3502dbb4b8a7d7987359d4049cf70e7177748e907e3ddfa3211ce",
+				"byte_size": 48914
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000008762.8b8aa2412ac3502dbb4b8a7d7987359d4049cf70e7177748e907e3ddfa3211ce.json",
+					"lookup": {
+						"sha256": "8b8aa2412ac3502dbb4b8a7d7987359d4049cf70e7177748e907e3ddfa3211ce",
+						"relative_path": "photos/coco_2017/val2017/000000008762.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 427,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000008844",
+				"relative_path": "photos/coco_2017/val2017/000000008844.jpg",
+				"sha256": "bd8133fe5862ea2b0b308db3c1d96b23012f2f667d43cb524d35ac1b710670a4",
+				"byte_size": 111826
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000008844.bd8133fe5862ea2b0b308db3c1d96b23012f2f667d43cb524d35ac1b710670a4.json",
+					"lookup": {
+						"sha256": "bd8133fe5862ea2b0b308db3c1d96b23012f2f667d43cb524d35ac1b710670a4",
+						"relative_path": "photos/coco_2017/val2017/000000008844.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 426,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000008899",
+				"relative_path": "photos/coco_2017/val2017/000000008899.jpg",
+				"sha256": "5643dd54684df9750a16660fcb033e3acda2eff9c809cb69acb428b1184cadd1",
+				"byte_size": 284674
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000008899.5643dd54684df9750a16660fcb033e3acda2eff9c809cb69acb428b1184cadd1.json",
+					"lookup": {
+						"sha256": "5643dd54684df9750a16660fcb033e3acda2eff9c809cb69acb428b1184cadd1",
+						"relative_path": "photos/coco_2017/val2017/000000008899.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 539,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000009378",
+				"relative_path": "photos/coco_2017/val2017/000000009378.jpg",
+				"sha256": "39ac6327aa1b887ff2ae06588576f497d642bbbf3682eb1eada4574087fcc1e5",
+				"byte_size": 117675
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000009378.39ac6327aa1b887ff2ae06588576f497d642bbbf3682eb1eada4574087fcc1e5.json",
+					"lookup": {
+						"sha256": "39ac6327aa1b887ff2ae06588576f497d642bbbf3682eb1eada4574087fcc1e5",
+						"relative_path": "photos/coco_2017/val2017/000000009378.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 600,
+				"height": 400,
+				"created_at": "2010:04:04 14:14:08.87+02:00",
+				"modified_at": "2010:04:05 11:06:44+02:00",
+				"embedded_source_families": [
+					"ICC_Profile",
+					"IPTC",
+					"XMP"
+				],
+				"warning": "Non-standard header for APP1 XMP segment"
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"tool_warning_or_failure"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000009400",
+				"relative_path": "photos/coco_2017/val2017/000000009400.jpg",
+				"sha256": "1a613f9b09db3b7bedb626af3e3951ac1709f6036d4e1405f6e8463816108222",
+				"byte_size": 104999
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000009400.1a613f9b09db3b7bedb626af3e3951ac1709f6036d4e1405f6e8463816108222.json",
+					"lookup": {
+						"sha256": "1a613f9b09db3b7bedb626af3e3951ac1709f6036d4e1405f6e8463816108222",
+						"relative_path": "photos/coco_2017/val2017/000000009400.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 480,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000009448",
+				"relative_path": "photos/coco_2017/val2017/000000009448.jpg",
+				"sha256": "bd6ac1c94ef4599bd7f9d0f43ba0dab52b0afc34a872ee3acc83a20c8e8a6f3f",
+				"byte_size": 339450
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000009448.bd6ac1c94ef4599bd7f9d0f43ba0dab52b0afc34a872ee3acc83a20c8e8a6f3f.json",
+					"lookup": {
+						"sha256": "bd6ac1c94ef4599bd7f9d0f43ba0dab52b0afc34a872ee3acc83a20c8e8a6f3f",
+						"relative_path": "photos/coco_2017/val2017/000000009448.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 551,
+				"height": 640,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000009483",
+				"relative_path": "photos/coco_2017/val2017/000000009483.jpg",
+				"sha256": "c7e6e15f4db067c3e09ab8605759be9d850e2d5c45ea4dfb9cda8f5d85308ea4",
+				"byte_size": 116766
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000009483.c7e6e15f4db067c3e09ab8605759be9d850e2d5c45ea4dfb9cda8f5d85308ea4.json",
+					"lookup": {
+						"sha256": "c7e6e15f4db067c3e09ab8605759be9d850e2d5c45ea4dfb9cda8f5d85308ea4",
+						"relative_path": "photos/coco_2017/val2017/000000009483.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 480,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000009590",
+				"relative_path": "photos/coco_2017/val2017/000000009590.jpg",
+				"sha256": "93cdd55e59cf7d32c481ca5b00b1b9c64f8b8f44020f64a97752a767fd7571ee",
+				"byte_size": 155925
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000009590.93cdd55e59cf7d32c481ca5b00b1b9c64f8b8f44020f64a97752a767fd7571ee.json",
+					"lookup": {
+						"sha256": "93cdd55e59cf7d32c481ca5b00b1b9c64f8b8f44020f64a97752a767fd7571ee",
+						"relative_path": "photos/coco_2017/val2017/000000009590.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 427,
+				"embedded_source_families": [
+					"ICC_Profile"
+				]
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000009769",
+				"relative_path": "photos/coco_2017/val2017/000000009769.jpg",
+				"sha256": "f5e6d63081ba8fbb2a59770144d7c2350de6a1a8288e15565df7dd1bd87d85bf",
+				"byte_size": 327350
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000009769.f5e6d63081ba8fbb2a59770144d7c2350de6a1a8288e15565df7dd1bd87d85bf.json",
+					"lookup": {
+						"sha256": "f5e6d63081ba8fbb2a59770144d7c2350de6a1a8288e15565df7dd1bd87d85bf",
+						"relative_path": "photos/coco_2017/val2017/000000009769.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 480,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000009772",
+				"relative_path": "photos/coco_2017/val2017/000000009772.jpg",
+				"sha256": "ab798f0ee5d1bed52376a5ee8bfbd973cb4c4fface481a9bc7a3ff5d9c57b4c7",
+				"byte_size": 245584
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000009772.ab798f0ee5d1bed52376a5ee8bfbd973cb4c4fface481a9bc7a3ff5d9c57b4c7.json",
+					"lookup": {
+						"sha256": "ab798f0ee5d1bed52376a5ee8bfbd973cb4c4fface481a9bc7a3ff5d9c57b4c7",
+						"relative_path": "photos/coco_2017/val2017/000000009772.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 550,
+				"height": 640,
+				"created_at": "2010:08:19 19:30:22+02:00",
+				"modified_at": "2011:03:08 16:52:30+01:00",
+				"embedded_source_families": [
+					"ICC_Profile",
+					"XMP"
+				],
+				"warning": "Non-standard header for APP1 XMP segment"
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"tool_warning_or_failure"
+			]
+		},
+		{
+			"source": {
+				"item_id": "coco_2017_000000009891",
+				"relative_path": "photos/coco_2017/val2017/000000009891.jpg",
+				"sha256": "dc8292c102663e64a5fcf7477e8ab5f5289660099817e7d52f40e3918784dc0e",
+				"byte_size": 131797
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/coco_2017_000000009891.dc8292c102663e64a5fcf7477e8ab5f5289660099817e7d52f40e3918784dc0e.json",
+					"lookup": {
+						"sha256": "dc8292c102663e64a5fcf7477e8ab5f5289660099817e7d52f40e3918784dc0e",
+						"relative_path": "photos/coco_2017/val2017/000000009891.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"width": 640,
+				"height": 480,
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_000",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_000.json",
+				"sha256": "ab17a98e82c9e4ded79e98e93441b71e51ef88d776ec34e4ede1d3d10fb95ff4",
+				"byte_size": 147
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_001",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_001.json",
+				"sha256": "57c55fd671afcdda8aa3f6261fed9144bf2770d3f860377559bbd03fee3e0472",
+				"byte_size": 147
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_002",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_002.json",
+				"sha256": "83fcf8605c2b054aec8e22048438e040a29ace8d6205bad9750ba99a971dff76",
+				"byte_size": 147
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_003",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_003.json",
+				"sha256": "5242449afa7785b14b1e498e915d15b1b8d2ac50399224d5bfeb9cde508441dc",
+				"byte_size": 147
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_004",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_004.json",
+				"sha256": "5e53022d5ff36662e4df83c165a1d51de8096e793d4891c499f8d9f906da043f",
+				"byte_size": 147
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_005",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_005.json",
+				"sha256": "2f795082b161e28936628c6e737396792971b3219cfb35712f0c21298f6b81af",
+				"byte_size": 147
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_006",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_006.json",
+				"sha256": "06a51e497d4140e28349a17669cd2d16df85b07935a37550361b35d4ee5034b0",
+				"byte_size": 147
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_007",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_007.json",
+				"sha256": "9e8a3b28568f03102cf4ad5d0896b7be9859bb679e6c3643fe830a4c9e0ddb3c",
+				"byte_size": 147
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_008",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_008.json",
+				"sha256": "290e15f65fbdd0845974d7883a8ca08b9a0ef287d097bc797a9fbd2673e6e0be",
+				"byte_size": 147
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_009",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_009.json",
+				"sha256": "d3c145eae95d58a8a4fca54ebd1f5d0694cf6fdadbb2e66301cc2bde6f1d21a8",
+				"byte_size": 147
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_010",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_010.json",
+				"sha256": "ee8f6222dc05090ac6956837f14a498a67f0c90eeb49a495c35f7ade8b40d55d",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_011",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_011.json",
+				"sha256": "98c489c59c855a644bb140eebef70494a5ff7d4a65568066bd9f9fea5305a861",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_012",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_012.json",
+				"sha256": "3e63471967c3e68ca474f02d485afddc0c79268e5d2e62c5bdb222b467a18f9b",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_013",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_013.json",
+				"sha256": "168da42fbb35ed4ec78a8b01da1aad1e5bdeb9581740d2fa8e271fc164b57d71",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_014",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_014.json",
+				"sha256": "6d9e2f193963ce09b66748b4ffec0e7c65dfb72c905a217e591107df206d9511",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_015",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_015.json",
+				"sha256": "bf94b5d7a59a1e7863d1a349a975a9259a46b5b71c1f64b7a2a5f9f116e08c08",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_016",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_016.json",
+				"sha256": "b89e3fe7bbfb3a1fb1b6eec2456b13b619647b43f606176dabf291227eb8722e",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_017",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_017.json",
+				"sha256": "91bbfd56416c1d1103e830a3c34e4a761f271c8b1b0be7c6b7ed631a4f9a45b9",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_018",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_018.json",
+				"sha256": "12c4ad3baed74d02e99e8d23363c7a1deffad9ffdd51437ffbadc348b0fc5d81",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_019",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_019.json",
+				"sha256": "ad02f1e6d132a82abe5517ec13d1a4bbae84d88c6d53a36a201229cbe82eb51c",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_020",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_020.json",
+				"sha256": "5e6dba15480eb3b9f0be8589d87e50f1ee6c96185f5326586d4739aa9359def8",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_021",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_021.json",
+				"sha256": "7f20ad7488324faba4081c6c5449ac952d3c84fa981f100b78975a389b1481bd",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_022",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_022.json",
+				"sha256": "5efee7c2e864600a4c08ff1dce50537226d1d82c623957e3f24a2d9f53d3fc26",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_023",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_023.json",
+				"sha256": "15ab0082383415938634606912067d7c4d03ea500b31b561b8481f30689cd062",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_024",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_024.json",
+				"sha256": "dcbe53b166bf0f353d3b4f1be45bcada7b5aa8b96376ee29d532ecdd12ee7bc2",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_025",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_025.json",
+				"sha256": "70efbca1906fb534a2706042ba92f73408c7b4e5fd9f90c85ae89f9823676c03",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_026",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_026.json",
+				"sha256": "31883bd749fcea214e80a1aacf31d17361e74e47aa7aee74c24029a6c195f32e",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_027",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_027.json",
+				"sha256": "b79cdb855bfea39612199a28676e38f373cac6f89ddbbcedcc2efbfa248f295c",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_028",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_028.json",
+				"sha256": "b7d455e1b810d261d96d1aab8a2374c8ec4fea6c571f4773415fa26bfd73a37a",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_029",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_029.json",
+				"sha256": "5e685872d0e55e3cdc4bdf6c5cb4ba5a8761e8b846d71d197d96d13b3f4de336",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_030",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_030.json",
+				"sha256": "0b4184e22d78ccfb843075798b2a1a3c479671f9cfbd87ac9dd4336a52f2ac7a",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_031",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_031.json",
+				"sha256": "0a016fb06d721e3b01b5d432556dc847eb1cbe7ea08612782de73e7550ea1985",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_032",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_032.json",
+				"sha256": "478ceaf4a4ddb4d6796b72a27e7bdbd98388d84bcc2ab683a6f67e0ac737aaf5",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_033",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_033.json",
+				"sha256": "a7c4c64bb74a607a68bff2c2e4db4f2c7c10c8268385f784501bcfce4ff928ae",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_034",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_034.json",
+				"sha256": "3ffc63dd6b51e1f56cda8ab4bccf8bf7662a3e42fa41a3bac8f0e7dccb85357e",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_035",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_035.json",
+				"sha256": "48e3c505ac7484ed52c0444012a7a60ff3fd3c49202915e11cbfa9131df40e61",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_036",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_036.json",
+				"sha256": "6fcc58848d0b582524defdc8e1a6aba3715e1ea18254da34f440c912a1e83ece",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_037",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_037.json",
+				"sha256": "33fd4b6ffd386ad2af58cf7ef6b3cedbf2f48d957435f583a1ecea4deb710a57",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_038",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_038.json",
+				"sha256": "a02eab5b3c83e89baade847f2fff5510d079041a8736e4c278672dc7ae4f481b",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_039",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_039.json",
+				"sha256": "4414dc120500b58f1229711fe84e7744523479e44792fef01dac873e9d2dc458",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_040",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_040.json",
+				"sha256": "0b1050fcace577f0a4b1a8b441ea65180004740606e5e6b497eda95314e541de",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_041",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_041.json",
+				"sha256": "c57c7bf3d54dd766e7468d61f3cb8f8d303be8e64848199c46e1a49221033366",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_042",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_042.json",
+				"sha256": "0a2ac490b116479e7d97edef25e28692dc87e51a060037afe02d71a7e31b4537",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_043",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_043.json",
+				"sha256": "f6c5cac754f02145198bdaf93f66066e79aef5be4d7c00e83df5c7653d5bf0cc",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_044",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_044.json",
+				"sha256": "20b884cf1946854cf97e3c58332ebdd9debf4135873e2d975eaa109f91432128",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_045",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_045.json",
+				"sha256": "0ce25c46244210ba1b326d7f72cd8476df5b12adec39b03fc6c917f0a32adbc5",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_046",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_046.json",
+				"sha256": "2fe732b2f7dab113c1764dcf8c9179392cc9b5f64aedeec0384fc0733542c6bf",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_047",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_047.json",
+				"sha256": "560a53a8d5ba2f7d1b44a87e965bc70a90b34674b00051237277a24d655e36c4",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_048",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_048.json",
+				"sha256": "0d561b80ac01a523c5510ed2ff40d07b718c9d9f244995c4e209dc44726347b4",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_049",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_049.json",
+				"sha256": "bf8a6ebdfd03d7f25be78c687d76c34b1c79fd757e50b97d4ba2153810fe72e3",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_050",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_050.json",
+				"sha256": "ff7af5ce5261679623524b928f546225a0c84c15fc8af300f3c5ed8528bd9e10",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_051",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_051.json",
+				"sha256": "b318047865ee2365e274aae89e1ff0c62f40fad29fc7a14a6238447334ec8109",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_052",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_052.json",
+				"sha256": "bdaf4628615d66b55398e50754dfcb1dbf862ff2e97b2e20410174f80ed35bab",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_053",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_053.json",
+				"sha256": "5d093b2fbe98ea6a7995ba0486083bb8ee32ed26df7cb8d463261a8b0635f26d",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_054",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_054.json",
+				"sha256": "41e010be7587a8d3100125f2d820008903494665699fe8d1c3c8362dd39d6fe2",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_055",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_055.json",
+				"sha256": "1b575c0600f0a5a1dfd40c181e1d3401bb65edb938022957afa01e50d70e0b72",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_056",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_056.json",
+				"sha256": "195119199292479cfb11d104050e736d20a2273a953f7bcdcf29d4c02273bf55",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_057",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_057.json",
+				"sha256": "32ef2b7d33201424176b2170cc85e157fd6fb854c1fb8a0f27845906024cede3",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_058",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_058.json",
+				"sha256": "2063174976a280cacbb6af0433207dda0e2619c3033ce9819b4839a8a3b15eec",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_059",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_059.json",
+				"sha256": "d32da8d20f04304ba4193ee0dcbcfb8352c47f4e43a8796e3d42e63df990b7d9",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_060",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_060.json",
+				"sha256": "b1dbfef759a296f9be61e378262633161433a321e6165dd506b9dd9d9914ba1f",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_061",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_061.json",
+				"sha256": "c9d03a73aa81e8159690a591e5cfaffae6a5520feaccc9b72398593266579e0a",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_062",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_062.json",
+				"sha256": "d9b9e542282271ec217d3450d60bab6a2d499cb7c3a18b11ba6ddf5c9efc1961",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_063",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_063.json",
+				"sha256": "4f10f1dcae61ab069d4352160808149a0f6c3c901ed563d7113ed038d40b601e",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_064",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_064.json",
+				"sha256": "b8074b69ba691583c73c2f96766d931f80498ffe35986e0fcd5ab2d10cfd987d",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_065",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_065.json",
+				"sha256": "7a350e5cac2d09db5358adc5bab2ce0ef5838269f083ba578914c34ac119191f",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_066",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_066.json",
+				"sha256": "42eb6bbc0876fc6a7483e43aa135ede083374441e8f2c1d6432c141501672834",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_067",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_067.json",
+				"sha256": "9217b3792cd4388977a34e19cfd6e6955d85ee2825884735ccde63dcfea52ae1",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_068",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_068.json",
+				"sha256": "5075d5dbf9a959e975544c1a0f9bf6ce0dfde851e068b229d7d61ac8b588ee8f",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_069",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_069.json",
+				"sha256": "6ebdb87db6774cde3b40aee039fbbbffd418c2a28147fe651fa5758eeec1abec",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_070",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_070.json",
+				"sha256": "a90183342874f3bd0b59ea4f86fc3549b0eaa887190a12ddbd2dc667428fae86",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_071",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_071.json",
+				"sha256": "760d6ea9b33686be887580c5fe24d398e2ada81f8a35bcd2d42b17ec12dad281",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_072",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_072.json",
+				"sha256": "d49b979ae68ef9ebb80ec528d04c4d4d5f5d84f6c94e647a459813b6f7b9026b",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_073",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_073.json",
+				"sha256": "7128699174f8fef921c77af2b39ad0fb3219d703ff2377d184c4596877d29d2c",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_074",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_074.json",
+				"sha256": "0d204d95a65d7d102c284885d470b6395d98f46fa4de0a12bc5c56658518aa54",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_075",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_075.json",
+				"sha256": "1af863b5b8009426f608ff6bd555d910c3b14eca76d78b85fc9dbd64fbc90e53",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_076",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_076.json",
+				"sha256": "34947c172d253bae609c7f05a33f1c2476c1178e178aaaf9a45aea3eb3671b93",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_077",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_077.json",
+				"sha256": "fafc7bf012030a5c2b1e8b98d1b5be3675054cca5a4292752f233aa48bf06a1c",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_078",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_078.json",
+				"sha256": "1c732ff4c992ce69c736d3de0b8e155bf2418ef4be71932a77f28f8193aa66a3",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_079",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_079.json",
+				"sha256": "301c4820f19174f26f3527b5799d7da5c2ab4ad61a8063a054531c3108e81bed",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_080",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_080.json",
+				"sha256": "493ac4e39c46fe3f2fb3224c9bd6a1811c0543f4b4f7c027f7847494d2a9028a",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_081",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_081.json",
+				"sha256": "20e1b54ab8149f5752918cb02dfbda04f34d6d37ebbf957c1155f5f5428f1025",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_082",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_082.json",
+				"sha256": "0b41e172bb881f7c25cfa0798f585f0ff72fc7556191e900eb916abf99e39ff5",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_083",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_083.json",
+				"sha256": "3930a63481c7daebf6003b0df9da5e744a8e6de7cf2a32852da8bd438c5ad32d",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_084",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_084.json",
+				"sha256": "a8c24085d00328bb728600d878f91faca053f633acb744571eb0da987d74040d",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_085",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_085.json",
+				"sha256": "d54c4d08c3cdca027e20134d3d3d9942abe1c6044600f6a562f06d80770b7d7d",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_086",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_086.json",
+				"sha256": "315bf7acde2eb88a7a20fba051a76d0c37c70d2108566d6d74519b0f91959d23",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_087",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_087.json",
+				"sha256": "7bb0ea003164c615f8a2ce211c01e8ea116b91d1b2cf68cdcf6f988f842e1028",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_088",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_088.json",
+				"sha256": "36d4b12c60d12248a2658ec27e5cd70763ca0ee5702ce14187052e507759b9b1",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_089",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_089.json",
+				"sha256": "fab679d5bd22b784773794c3d4b5425cabf8caacbce4d6f589e03c7765dcdd0c",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_090",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_090.json",
+				"sha256": "e6b47073189a83dc2b5c0b81a922ee841951bd503ec63baf09467c700a728b83",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_091",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_091.json",
+				"sha256": "264f902a587cde45fb72627f86ec03ed4d952a0542b3c468cb3a48ae55cb1494",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_092",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_092.json",
+				"sha256": "e5ed7d7529904c57ead7bc9342bd620e01a23b74c971716e5c7264474c53cd0e",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_093",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_093.json",
+				"sha256": "34dc27283723f0f65b2f7cfbd27f18ac8940b4f214fc9359b87e3384d9855ca0",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_094",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_094.json",
+				"sha256": "70668afc4277dfdcadc83688ef587233eb689d1b1c8bb1342e2a6b4465a0bc04",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_095",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_095.json",
+				"sha256": "8135f249c10c2cb0c3194bf24ac974bcc111774cf16b3dc38bd26e6f0be3edca",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_096",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_096.json",
+				"sha256": "3c566ffff26f2e44f2f973fb23c186be152a6c7a8b6a66f08ecf63c5aeacdaed",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_097",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_097.json",
+				"sha256": "c04aef967df2113124650aec2733fb135c75f9f11fff3f20cc4b93246bdf551e",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_098",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_098.json",
+				"sha256": "9c0566cc3a9c4e3690f6f07478a564e5fd22df0e2a6966cfcb66f9050e6d64c0",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "realworld_coco_sidecar_099",
+				"relative_path": "sidecars/realworld/realworld_coco_sidecar_099.json",
+				"sha256": "8c0ba4d99d495315c5c419654cd13ba0916e229fa48ddd43c76eaa9b396346d5",
+				"byte_size": 148
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"takeout_json"
+			]
+		}
+	]
+}

@@ -1,0 +1,40 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/minnex_fixtures/negative/truncated.jpg"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ExifTool:ExifToolVersion": 13.59,
+      "ExifTool:Warning": "JPEG format error",
+      "File:FileType": "JPEG",
+      "File:FileTypeExtension": "JPG",
+      "File:MIMEType": "image/jpeg",
+      "SourceFile": "photos/minnex_fixtures/negative/truncated.jpg",
+      "System:Directory": "photos/minnex_fixtures/negative",
+      "System:FileName": "truncated.jpg",
+      "System:FileSize": 13
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 13,
+    "item_id": "negative_truncated_jpeg",
+    "relative_path": "photos/minnex_fixtures/negative/truncated.jpg",
+    "sha256": "e1ed29f0dc939114471188156392e0bd75ec0e884d06ca5b472d578083be9179"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/minnex_fixtures/negative/truncated.jpg\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Warning\": \"JPEG format error\",\n    \"System:FileName\": \"truncated.jpg\",\n    \"System:Directory\": \"photos/minnex_fixtures/negative\",\n    \"System:FileSize\": 13,\n    \"File:FileType\": \"JPEG\",\n    \"File:FileTypeExtension\": \"JPG\",\n    \"File:MIMEType\": \"image/jpeg\"\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

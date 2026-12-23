@@ -1,0 +1,55 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/coco_2017/val2017/000000001532.jpg"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "640 480",
+      "Composite:Megapixels": 0.3072,
+      "ExifTool:Copy1:Warning": "Non-standard header for APP1 XMP segment",
+      "ExifTool:ExifToolVersion": 13.59,
+      "ExifTool:Warning": "[minor] Fixed incorrect URI for xmlns:MicrosoftPhoto",
+      "File:BitsPerSample": 8,
+      "File:ColorComponents": 3,
+      "File:EncodingProcess": 0,
+      "File:FileType": "JPEG",
+      "File:FileTypeExtension": "JPG",
+      "File:ImageHeight": 480,
+      "File:ImageWidth": 640,
+      "File:MIMEType": "image/jpeg",
+      "File:YCbCrSubSampling": "1 1",
+      "JFIF:JFIFVersion": "1 1",
+      "JFIF:ResolutionUnit": 1,
+      "JFIF:XResolution": 72,
+      "JFIF:YResolution": 72,
+      "SourceFile": "photos/coco_2017/val2017/000000001532.jpg",
+      "System:Directory": "photos/coco_2017/val2017",
+      "System:FileName": "000000001532.jpg",
+      "System:FileSize": 174022,
+      "XMP-microsoft:DateAcquired": "2011:07:23 08:12:25.718",
+      "XMP-rdf:About": "uuid:faf5bdd5-ba3d-11da-ad31-d33d75182f1b"
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 174022,
+    "item_id": "coco_2017_000000001532",
+    "relative_path": "photos/coco_2017/val2017/000000001532.jpg",
+    "sha256": "974f2af6d81f65627a680ea9f42bdee1067a0ddcdb9f8e7a945bacd21d4dc2ce"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/coco_2017/val2017/000000001532.jpg\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Warning\": \"[minor] Fixed incorrect URI for xmlns:MicrosoftPhoto\",\n    \"System:FileName\": \"000000001532.jpg\",\n    \"System:Directory\": \"photos/coco_2017/val2017\",\n    \"System:FileSize\": 174022,\n    \"File:FileType\": \"JPEG\",\n    \"File:FileTypeExtension\": \"JPG\",\n    \"File:MIMEType\": \"image/jpeg\",\n    \"File:ImageWidth\": 640,\n    \"File:ImageHeight\": 480,\n    \"File:EncodingProcess\": 0,\n    \"File:BitsPerSample\": 8,\n    \"File:ColorComponents\": 3,\n    \"File:YCbCrSubSampling\": \"1 1\",\n    \"JFIF:JFIFVersion\": \"1 1\",\n    \"JFIF:ResolutionUnit\": 1,\n    \"JFIF:XResolution\": 72,\n    \"JFIF:YResolution\": 72,\n    \"XMP-rdf:About\": \"uuid:faf5bdd5-ba3d-11da-ad31-d33d75182f1b\",\n    \"XMP-microsoft:DateAcquired\": \"2011:07:23 08:12:25.718\",\n    \"ExifTool:Copy1:Warning\": \"Non-standard header for APP1 XMP segment\",\n    \"Composite:ImageSize\": \"640 480\",\n    \"Composite:Megapixels\": 0.3072\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

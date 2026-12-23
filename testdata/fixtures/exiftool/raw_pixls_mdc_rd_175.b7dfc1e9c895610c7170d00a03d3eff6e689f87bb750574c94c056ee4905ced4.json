@@ -1,0 +1,37 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/raw_pixls_us/Minolta/RD 175/M001.MDC"
+  ],
+  "exit_code": 1,
+  "parsed_json": [
+    {
+      "ExifTool:Error": "Unknown file type",
+      "ExifTool:ExifToolVersion": 13.55,
+      "SourceFile": "photos/raw_pixls_us/Minolta/RD 175/M001.MDC",
+      "System:Directory": "photos/raw_pixls_us/Minolta/RD 175",
+      "System:FileName": "M001.MDC",
+      "System:FileSize": 1138688
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 1138688,
+    "item_id": "raw_pixls_mdc_rd_175",
+    "relative_path": "photos/raw_pixls_us/Minolta/RD 175/M001.MDC",
+    "sha256": "b7dfc1e9c895610c7170d00a03d3eff6e689f87bb750574c94c056ee4905ced4"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/raw_pixls_us/Minolta/RD 175/M001.MDC\",\n    \"ExifTool:ExifToolVersion\": 13.55,\n    \"ExifTool:Error\": \"Unknown file type\",\n    \"System:FileName\": \"M001.MDC\",\n    \"System:Directory\": \"photos/raw_pixls_us/Minolta/RD 175\",\n    \"System:FileSize\": 1138688\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.55"
+}

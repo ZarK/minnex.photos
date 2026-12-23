@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:26Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/hmdb51/eat/20060723sfjffdabaum_eat_h_cm_np1_fr_goo_0.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 330752,
+    "content_hash_hex": "da12b77952a5a3770e894d6ff115978f811af8d68de8581021f1d8f570408fab",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "9f35c2ab90fc15f6",
+    "fast_hash_xxh64_signed": -6974454405785709066,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "f090",
+        "index": 0,
+        "value": 61584
+      },
+      {
+        "hex": "88a1",
+        "index": 1,
+        "value": 34977
+      },
+      {
+        "hex": "4543",
+        "index": 2,
+        "value": 17731
+      },
+      {
+        "hex": "83c3",
+        "index": 3,
+        "value": 33731
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "f09088a1454383c3",
+    "perceptual_hash_phash": "95eb6654728768cc",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 330752,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 330752
+    },
+    "source": {
+      "byte_size": 330752,
+      "item_id": "hmdb51_20060723sfjffdabaum_eat_h_cm_np1_fr_goo_0",
+      "relative_path": "videos/hmdb51/eat/20060723sfjffdabaum_eat_h_cm_np1_fr_goo_0.avi",
+      "sha256": "da12b77952a5a3770e894d6ff115978f811af8d68de8581021f1d8f570408fab"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 330752,
+    "item_id": "hmdb51_20060723sfjffdabaum_eat_h_cm_np1_fr_goo_0",
+    "relative_path": "videos/hmdb51/eat/20060723sfjffdabaum_eat_h_cm_np1_fr_goo_0.avi",
+    "sha256": "da12b77952a5a3770e894d6ff115978f811af8d68de8581021f1d8f570408fab"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 330752,\n  \"content_hash_hex\": \"da12b77952a5a3770e894d6ff115978f811af8d68de8581021f1d8f570408fab\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"9f35c2ab90fc15f6\",\n  \"fast_hash_xxh64_signed\": -6974454405785709066,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"f090\",\n      \"index\": 0,\n      \"value\": 61584\n    },\n    {\n      \"hex\": \"88a1\",\n      \"index\": 1,\n      \"value\": 34977\n    },\n    {\n      \"hex\": \"4543\",\n      \"index\": 2,\n      \"value\": 17731\n    },\n    {\n      \"hex\": \"83c3\",\n      \"index\": 3,\n      \"value\": 33731\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"f09088a1454383c3\",\n  \"perceptual_hash_phash\": \"95eb6654728768cc\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 330752,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 330752\n  },\n  \"source\": {\n    \"byte_size\": 330752,\n    \"item_id\": \"hmdb51_20060723sfjffdabaum_eat_h_cm_np1_fr_goo_0\",\n    \"relative_path\": \"videos/hmdb51/eat/20060723sfjffdabaum_eat_h_cm_np1_fr_goo_0.avi\",\n    \"sha256\": \"da12b77952a5a3770e894d6ff115978f811af8d68de8581021f1d8f570408fab\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

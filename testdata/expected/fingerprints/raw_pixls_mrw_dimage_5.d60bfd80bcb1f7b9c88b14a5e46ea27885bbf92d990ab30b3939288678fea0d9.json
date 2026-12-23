@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:40:58Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/raw_pixls_us/Minolta Co., Ltd./DiMAGE 5/20250104_0010.MRW"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 6422144,
+    "content_hash_hex": "d60bfd80bcb1f7b9c88b14a5e46ea27885bbf92d990ab30b3939288678fea0d9",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "raw-preview",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "1b4a4e7b255451ea",
+    "fast_hash_xxh64_signed": 1966470478114869738,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "3d7d",
+        "index": 0,
+        "value": 15741
+      },
+      {
+        "hex": "f3ee",
+        "index": 1,
+        "value": 62446
+      },
+      {
+        "hex": "6f4f",
+        "index": 2,
+        "value": 28495
+      },
+      {
+        "hex": "4b33",
+        "index": 3,
+        "value": 19251
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "3d7df3ee6f4f4b33",
+    "perceptual_hash_phash": "d1eb070dc86d26e6",
+    "perceptual_input_artifact_class": "embedded_preview",
+    "read_evidence": {
+      "bytes_hashed": 6422144,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 6422144
+    },
+    "source": {
+      "byte_size": 6422144,
+      "item_id": "raw_pixls_mrw_dimage_5",
+      "relative_path": "photos/raw_pixls_us/Minolta Co., Ltd./DiMAGE 5/20250104_0010.MRW",
+      "sha256": "d60bfd80bcb1f7b9c88b14a5e46ea27885bbf92d990ab30b3939288678fea0d9"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 6422144,
+    "item_id": "raw_pixls_mrw_dimage_5",
+    "relative_path": "photos/raw_pixls_us/Minolta Co., Ltd./DiMAGE 5/20250104_0010.MRW",
+    "sha256": "d60bfd80bcb1f7b9c88b14a5e46ea27885bbf92d990ab30b3939288678fea0d9"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 6422144,\n  \"content_hash_hex\": \"d60bfd80bcb1f7b9c88b14a5e46ea27885bbf92d990ab30b3939288678fea0d9\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"raw-preview\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"1b4a4e7b255451ea\",\n  \"fast_hash_xxh64_signed\": 1966470478114869738,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"3d7d\",\n      \"index\": 0,\n      \"value\": 15741\n    },\n    {\n      \"hex\": \"f3ee\",\n      \"index\": 1,\n      \"value\": 62446\n    },\n    {\n      \"hex\": \"6f4f\",\n      \"index\": 2,\n      \"value\": 28495\n    },\n    {\n      \"hex\": \"4b33\",\n      \"index\": 3,\n      \"value\": 19251\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"3d7df3ee6f4f4b33\",\n  \"perceptual_hash_phash\": \"d1eb070dc86d26e6\",\n  \"perceptual_input_artifact_class\": \"embedded_preview\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 6422144,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 6422144\n  },\n  \"source\": {\n    \"byte_size\": 6422144,\n    \"item_id\": \"raw_pixls_mrw_dimage_5\",\n    \"relative_path\": \"photos/raw_pixls_us/Minolta Co., Ltd./DiMAGE 5/20250104_0010.MRW\",\n    \"sha256\": \"d60bfd80bcb1f7b9c88b14a5e46ea27885bbf92d990ab30b3939288678fea0d9\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

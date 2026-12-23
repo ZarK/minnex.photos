@@ -1,0 +1,12 @@
+Source: Labeled Faces in the Wild
+Homepage: https://vis-www.cs.umass.edu/lfw/
+License model id: lfw-research-biometric-dataset
+
+Labeled Faces in the Wild is a research face dataset. It contains
+biometric face data and is limited to opt-in local or gated CI profiles.
+Setup commands must require explicit biometric-data acceptance before
+materializing this source.
+
+Redistribution policy: download_by_script.
+Attribution required: yes.
+License acceptance flag: accept-biometric-data.

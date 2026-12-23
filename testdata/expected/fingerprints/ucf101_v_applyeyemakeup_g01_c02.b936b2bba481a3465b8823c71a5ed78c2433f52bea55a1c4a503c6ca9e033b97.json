@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:41:42Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/ucf101/ApplyEyeMakeup/v_ApplyEyeMakeup_g01_c02.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 210340,
+    "content_hash_hex": "b936b2bba481a3465b8823c71a5ed78c2433f52bea55a1c4a503c6ca9e033b97",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "dcb05850e1385835",
+    "fast_hash_xxh64_signed": -2544436685065136075,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "c1d9",
+        "index": 0,
+        "value": 49625
+      },
+      {
+        "hex": "d187",
+        "index": 1,
+        "value": 53639
+      },
+      {
+        "hex": "8717",
+        "index": 2,
+        "value": 34583
+      },
+      {
+        "hex": "1707",
+        "index": 3,
+        "value": 5895
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "c1d9d18787171707",
+    "perceptual_hash_phash": "97ac6d139bc27d40",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 210340,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 210340
+    },
+    "source": {
+      "byte_size": 210340,
+      "item_id": "ucf101_v_applyeyemakeup_g01_c02",
+      "relative_path": "videos/ucf101/ApplyEyeMakeup/v_ApplyEyeMakeup_g01_c02.avi",
+      "sha256": "b936b2bba481a3465b8823c71a5ed78c2433f52bea55a1c4a503c6ca9e033b97"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 210340,
+    "item_id": "ucf101_v_applyeyemakeup_g01_c02",
+    "relative_path": "videos/ucf101/ApplyEyeMakeup/v_ApplyEyeMakeup_g01_c02.avi",
+    "sha256": "b936b2bba481a3465b8823c71a5ed78c2433f52bea55a1c4a503c6ca9e033b97"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 210340,\n  \"content_hash_hex\": \"b936b2bba481a3465b8823c71a5ed78c2433f52bea55a1c4a503c6ca9e033b97\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"dcb05850e1385835\",\n  \"fast_hash_xxh64_signed\": -2544436685065136075,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"c1d9\",\n      \"index\": 0,\n      \"value\": 49625\n    },\n    {\n      \"hex\": \"d187\",\n      \"index\": 1,\n      \"value\": 53639\n    },\n    {\n      \"hex\": \"8717\",\n      \"index\": 2,\n      \"value\": 34583\n    },\n    {\n      \"hex\": \"1707\",\n      \"index\": 3,\n      \"value\": 5895\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"c1d9d18787171707\",\n  \"perceptual_hash_phash\": \"97ac6d139bc27d40\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 210340,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 210340\n  },\n  \"source\": {\n    \"byte_size\": 210340,\n    \"item_id\": \"ucf101_v_applyeyemakeup_g01_c02\",\n    \"relative_path\": \"videos/ucf101/ApplyEyeMakeup/v_ApplyEyeMakeup_g01_c02.avi\",\n    \"sha256\": \"b936b2bba481a3465b8823c71a5ed78c2433f52bea55a1c4a503c6ca9e033b97\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

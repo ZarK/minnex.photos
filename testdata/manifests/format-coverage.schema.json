@@ -1,0 +1,715 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://minnex.app/schemas/testdata/format-coverage.schema.json",
+  "title": "Minnex.Photos media format coverage contract",
+  "description": "Schema for testdata/manifests/format-coverage.json. The runtime validator enforces the canonical target matrix, one coverage state per extension, and exit failure when any target extension remains missing.",
+  "type": "object",
+  "required": [
+    "$schema",
+    "schema_version",
+    "coverage_id",
+    "description",
+    "apple_capture_modes",
+    "target_matrix",
+    "coverage",
+    "long_tail_research"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "const": "format-coverage.schema.json"
+    },
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "coverage_id": {
+      "type": "string",
+      "const": "format-coverage"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "apple_capture_modes": {
+      "$ref": "#/$defs/appleCaptureModes"
+    },
+    "target_matrix": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/targetFamily"
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/coverageEntry"
+      }
+    },
+    "difficult_formats": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/difficultFormat"
+      }
+    },
+    "long_tail_research": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/longTailResearchEntry"
+      }
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "extension": {
+      "type": "string",
+      "pattern": "^\\.[a-z0-9][a-z0-9-]*$"
+    },
+    "familyId": {
+      "type": "string",
+      "enum": [
+        "images_raster",
+        "images_animated",
+        "images_raw",
+        "images_vector_metafile",
+        "images_editor_authoring",
+        "videos",
+        "companion_sidecars"
+      ]
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "image",
+        "animated_image",
+        "video",
+        "sidecar"
+      ]
+    },
+    "coverageState": {
+      "type": "string",
+      "enum": [
+        "covered_native_real",
+        "covered_derived_real",
+        "covered_negative_only",
+        "blocked_external_source",
+        "missing"
+      ]
+    },
+    "nonEmptyStringArray": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "stringArray": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "appleCaptureStatus": {
+      "type": "string",
+      "enum": [
+        "accepted_real_sample",
+        "partial_public_sample",
+        "fixture_only",
+        "provider_needed"
+      ]
+    },
+    "appleCaptureMode": {
+      "type": "object",
+      "required": [
+        "id",
+        "capture_family",
+        "required_modes",
+        "status",
+        "sample_item_ids",
+        "group_ids",
+        "non_qualifying_item_ids",
+        "expected_intake_path",
+        "sources_checked",
+        "blocker",
+        "capability_expectations"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "capture_family": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required_modes": {
+          "$ref": "#/$defs/nonEmptyStringArray"
+        },
+        "status": {
+          "$ref": "#/$defs/appleCaptureStatus"
+        },
+        "sample_item_ids": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "group_ids": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "non_qualifying_item_ids": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "expected_intake_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sources_checked": {
+          "$ref": "#/$defs/nonEmptyStringArray"
+        },
+        "blocker": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capability_expectations": {
+          "$ref": "#/$defs/nonEmptyStringArray"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "appleCaptureModes": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "description",
+        "modes"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/appleCaptureMode"
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "targetFamily": {
+      "type": "object",
+      "required": [
+        "family",
+        "label",
+        "kind",
+        "extensions"
+      ],
+      "properties": {
+        "family": {
+          "$ref": "#/$defs/familyId"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "$ref": "#/$defs/kind"
+        },
+        "extensions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/extension"
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": [
+          "string",
+          "array",
+          "object",
+          "boolean",
+          "integer",
+          "number",
+          "null"
+        ]
+      }
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "command": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "derivedReal": {
+      "type": "object",
+      "required": [
+        "source_item_id",
+        "source_sha256",
+        "output_sha256",
+        "tool",
+        "tool_version",
+        "command"
+      ],
+      "properties": {
+        "source_item_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "output_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "tool": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tool_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "command": {
+          "$ref": "#/$defs/command"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "difficultFormat": {
+      "type": "object",
+      "required": [
+        "reason",
+        "sources_checked",
+        "research_trail",
+        "expected_intake_path"
+      ],
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sources_checked": {
+          "$ref": "#/$defs/nonEmptyStringArray"
+        },
+        "research_trail": {
+          "$ref": "#/$defs/nonEmptyStringArray"
+        },
+        "expected_intake_path": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "longTailDecision": {
+      "type": "string",
+      "enum": [
+        "supported_positive",
+        "recognized_negative_or_probe_only",
+        "out_of_scope"
+      ]
+    },
+    "longTailResearchEntry": {
+      "type": "object",
+      "required": [
+        "candidate_formats",
+        "decision",
+        "decoder_probe_strategy",
+        "product_reason",
+        "reason",
+        "sources_checked"
+      ],
+      "properties": {
+        "candidate_formats": {
+          "$ref": "#/$defs/nonEmptyStringArray"
+        },
+        "coverage_extensions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/extension"
+          }
+        },
+        "decision": {
+          "$ref": "#/$defs/longTailDecision"
+        },
+        "decoder_probe_strategy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "product_reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sources_checked": {
+          "$ref": "#/$defs/nonEmptyStringArray"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "coverageEntry": {
+      "type": "object",
+      "required": [
+        "family",
+        "kind",
+        "state",
+        "evidence",
+        "assertion_limits",
+        "capabilities"
+      ],
+      "properties": {
+        "family": {
+          "$ref": "#/$defs/familyId"
+        },
+        "kind": {
+          "$ref": "#/$defs/kind"
+        },
+        "state": {
+          "$ref": "#/$defs/coverageState"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        },
+        "derived_real": {
+          "$ref": "#/$defs/derivedReal"
+        },
+        "assertion_limits": {
+          "$ref": "#/$defs/nonEmptyStringArray"
+        },
+        "capabilities": {
+          "$ref": "#/$defs/capabilities"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "const": "covered_derived_real"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "derived_real"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "enum": [
+                  "covered_native_real",
+                  "covered_negative_only",
+                  "blocked_external_source",
+                  "missing"
+                ]
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "derived_real"
+              ]
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "capabilityName": {
+      "type": "string",
+      "enum": [
+        "file_discovery",
+        "magic_container_detection",
+        "kind_normalization",
+        "metadata_exiftool",
+        "metadata_ffprobe",
+        "metadata_file_magic",
+        "metadata_imagemagick_libvips",
+        "metadata_libraw_preview",
+        "metadata_codec_probe",
+        "canonical_time",
+        "camera_device_lens",
+        "gps_location",
+        "technical_dimensions",
+        "technical_orientation",
+        "technical_duration",
+        "technical_frame_count",
+        "technical_frame_rate",
+        "technical_streams_tracks",
+        "technical_color_profile",
+        "technical_bit_depth",
+        "technical_alpha_hdr_depth_gain_map",
+        "thumbnail_generation",
+        "ai_resize_input",
+        "content_hash",
+        "perceptual_hash",
+        "color_analysis",
+        "ai_object_scene",
+        "face_detection_recognition",
+        "video_keyframe_poster",
+        "animated_frame_extraction",
+        "sidecar_association",
+        "related_asset_grouping",
+        "failure_classification"
+      ]
+    },
+    "capabilityState": {
+      "type": "string",
+      "enum": [
+        "required",
+        "allowed",
+        "not_applicable",
+        "blocked"
+      ]
+    },
+    "capabilityExpectation": {
+      "type": "object",
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/capabilityState"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assertion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "strategy": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "const": "required"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "source",
+              "assertion"
+            ],
+            "not": {
+              "required": [
+                "reason"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "enum": [
+                  "allowed",
+                  "not_applicable",
+                  "blocked"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason"
+            ]
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "capabilities": {
+      "type": "object",
+      "required": [
+        "file_discovery",
+        "magic_container_detection",
+        "kind_normalization",
+        "metadata_exiftool",
+        "metadata_ffprobe",
+        "metadata_file_magic",
+        "metadata_imagemagick_libvips",
+        "metadata_libraw_preview",
+        "metadata_codec_probe",
+        "canonical_time",
+        "camera_device_lens",
+        "gps_location",
+        "technical_dimensions",
+        "technical_orientation",
+        "technical_duration",
+        "technical_frame_count",
+        "technical_frame_rate",
+        "technical_streams_tracks",
+        "technical_color_profile",
+        "technical_bit_depth",
+        "technical_alpha_hdr_depth_gain_map",
+        "thumbnail_generation",
+        "ai_resize_input",
+        "content_hash",
+        "perceptual_hash",
+        "color_analysis",
+        "ai_object_scene",
+        "face_detection_recognition",
+        "video_keyframe_poster",
+        "animated_frame_extraction",
+        "sidecar_association",
+        "related_asset_grouping",
+        "failure_classification"
+      ],
+      "properties": {
+        "file_discovery": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "magic_container_detection": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "kind_normalization": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "metadata_exiftool": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "metadata_ffprobe": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "metadata_file_magic": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "metadata_imagemagick_libvips": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "metadata_libraw_preview": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "metadata_codec_probe": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "canonical_time": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "camera_device_lens": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "gps_location": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "technical_dimensions": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "technical_orientation": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "technical_duration": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "technical_frame_count": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "technical_frame_rate": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "technical_streams_tracks": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "technical_color_profile": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "technical_bit_depth": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "technical_alpha_hdr_depth_gain_map": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "thumbnail_generation": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "ai_resize_input": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "content_hash": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "perceptual_hash": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "color_analysis": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "ai_object_scene": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "face_detection_recognition": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "video_keyframe_poster": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "animated_frame_extraction": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "sidecar_association": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "related_asset_grouping": {
+          "$ref": "#/$defs/capabilityExpectation"
+        },
+        "failure_classification": {
+          "$ref": "#/$defs/capabilityExpectation"
+        }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

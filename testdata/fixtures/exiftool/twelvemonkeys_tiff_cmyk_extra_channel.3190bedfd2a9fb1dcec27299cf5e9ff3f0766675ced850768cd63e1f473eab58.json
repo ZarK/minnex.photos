@@ -1,0 +1,62 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/twelvemonkeys/imageio/imageio-tiff/src/test/resources/tiff/cmyk-with-non-alpha-extra-channel.tiff"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "160 227",
+      "Composite:Megapixels": 0.03632,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:ExifByteOrder": "II",
+      "File:FileType": "TIFF",
+      "File:FileTypeExtension": "TIF",
+      "File:MIMEType": "image/tiff",
+      "IFD0:BitsPerSample": "8 8 8 8 8",
+      "IFD0:Compression": 1,
+      "IFD0:ExtraSamples": 0,
+      "IFD0:FillOrder": 1,
+      "IFD0:ImageHeight": 227,
+      "IFD0:ImageWidth": 160,
+      "IFD0:InkSet": 1,
+      "IFD0:Orientation": 1,
+      "IFD0:PageNumber": "0 1",
+      "IFD0:PhotometricInterpretation": 5,
+      "IFD0:PlanarConfiguration": 1,
+      "IFD0:PrimaryChromaticities": "0.6399999856 0.330000013 0.3000000118 0.6000000237 0.1500000058 0.05999999844",
+      "IFD0:ResolutionUnit": 2,
+      "IFD0:RowsPerStrip": 227,
+      "IFD0:SamplesPerPixel": 5,
+      "IFD0:StripByteCounts": 181600,
+      "IFD0:StripOffsets": 8,
+      "IFD0:WhitePoint": "0.3127000032 0.328999996",
+      "IFD0:XResolution": 96,
+      "IFD0:YResolution": 96,
+      "SourceFile": "photos/twelvemonkeys/imageio/imageio-tiff/src/test/resources/tiff/cmyk-with-non-alpha-extra-channel.tiff",
+      "System:Directory": "photos/twelvemonkeys/imageio/imageio-tiff/src/test/resources/tiff",
+      "System:FileName": "cmyk-with-non-alpha-extra-channel.tiff",
+      "System:FileSize": 181944
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 181944,
+    "item_id": "twelvemonkeys_tiff_cmyk_extra_channel",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-tiff/src/test/resources/tiff/cmyk-with-non-alpha-extra-channel.tiff",
+    "sha256": "3190bedfd2a9fb1dcec27299cf5e9ff3f0766675ced850768cd63e1f473eab58"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/twelvemonkeys/imageio/imageio-tiff/src/test/resources/tiff/cmyk-with-non-alpha-extra-channel.tiff\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"cmyk-with-non-alpha-extra-channel.tiff\",\n    \"System:Directory\": \"photos/twelvemonkeys/imageio/imageio-tiff/src/test/resources/tiff\",\n    \"System:FileSize\": 181944,\n    \"File:FileType\": \"TIFF\",\n    \"File:FileTypeExtension\": \"TIF\",\n    \"File:MIMEType\": \"image/tiff\",\n    \"File:ExifByteOrder\": \"II\",\n    \"IFD0:ImageWidth\": 160,\n    \"IFD0:ImageHeight\": 227,\n    \"IFD0:BitsPerSample\": \"8 8 8 8 8\",\n    \"IFD0:Compression\": 1,\n    \"IFD0:PhotometricInterpretation\": 5,\n    \"IFD0:FillOrder\": 1,\n    \"IFD0:StripOffsets\": 8,\n    \"IFD0:Orientation\": 1,\n    \"IFD0:SamplesPerPixel\": 5,\n    \"IFD0:RowsPerStrip\": 227,\n    \"IFD0:StripByteCounts\": 181600,\n    \"IFD0:XResolution\": 96,\n    \"IFD0:YResolution\": 96,\n    \"IFD0:PlanarConfiguration\": 1,\n    \"IFD0:ResolutionUnit\": 2,\n    \"IFD0:PageNumber\": \"0 1\",\n    \"IFD0:WhitePoint\": \"0.3127000032 0.328999996\",\n    \"IFD0:PrimaryChromaticities\": \"0.6399999856 0.330000013 0.3000000118 0.6000000237 0.1500000058 0.05999999844\",\n    \"IFD0:InkSet\": 1,\n    \"IFD0:ExtraSamples\": 0,\n    \"Composite:ImageSize\": \"160 227\",\n    \"Composite:Megapixels\": 0.03632\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

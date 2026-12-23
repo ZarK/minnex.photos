@@ -1,0 +1,40 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/PerlMagick/t/wmf/clock.wmf"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ExifTool:ExifToolVersion": 13.59,
+      "ExifTool:Warning": "Unsupported file type",
+      "File:FileType": "WMF",
+      "File:FileTypeExtension": "WMF",
+      "File:MIMEType": "application/x-wmf",
+      "SourceFile": "photos/imagemagick/PerlMagick/t/wmf/clock.wmf",
+      "System:Directory": "photos/imagemagick/PerlMagick/t/wmf",
+      "System:FileName": "clock.wmf",
+      "System:FileSize": 12406
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 12406,
+    "item_id": "imagemagick_clock_wmf",
+    "relative_path": "photos/imagemagick/PerlMagick/t/wmf/clock.wmf",
+    "sha256": "c1111dd57ec014f67c49fc27e97db1fe410e58d6460833c946dc15e31f24b054"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/PerlMagick/t/wmf/clock.wmf\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Warning\": \"Unsupported file type\",\n    \"System:FileName\": \"clock.wmf\",\n    \"System:Directory\": \"photos/imagemagick/PerlMagick/t/wmf\",\n    \"System:FileSize\": 12406,\n    \"File:FileType\": \"WMF\",\n    \"File:FileTypeExtension\": \"WMF\",\n    \"File:MIMEType\": \"application/x-wmf\"\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

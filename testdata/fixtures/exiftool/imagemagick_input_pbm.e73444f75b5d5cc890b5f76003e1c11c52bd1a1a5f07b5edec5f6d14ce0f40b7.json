@@ -1,0 +1,43 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/PerlMagick/t/input_p4.pbm"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "70 46",
+      "Composite:Megapixels": 0.00322,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "PBM",
+      "File:FileTypeExtension": "PBM",
+      "File:ImageHeight": 46,
+      "File:ImageWidth": 70,
+      "File:MIMEType": "image/x-portable-bitmap",
+      "SourceFile": "photos/imagemagick/PerlMagick/t/input_p4.pbm",
+      "System:Directory": "photos/imagemagick/PerlMagick/t",
+      "System:FileName": "input_p4.pbm",
+      "System:FileSize": 423
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 423,
+    "item_id": "imagemagick_input_pbm",
+    "relative_path": "photos/imagemagick/PerlMagick/t/input_p4.pbm",
+    "sha256": "e73444f75b5d5cc890b5f76003e1c11c52bd1a1a5f07b5edec5f6d14ce0f40b7"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/PerlMagick/t/input_p4.pbm\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"input_p4.pbm\",\n    \"System:Directory\": \"photos/imagemagick/PerlMagick/t\",\n    \"System:FileSize\": 423,\n    \"File:FileType\": \"PBM\",\n    \"File:FileTypeExtension\": \"PBM\",\n    \"File:MIMEType\": \"image/x-portable-bitmap\",\n    \"File:ImageWidth\": 70,\n    \"File:ImageHeight\": 46,\n    \"Composite:ImageSize\": \"70 46\",\n    \"Composite:Megapixels\": 0.00322\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

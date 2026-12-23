@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-12-23T19:11:06Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/wikimedia_commons/video/xacti_ac8ex_sample_video_001.ogm"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 4704555,
+    "content_hash_hex": "48207c7c84724042e9b67512d1a9790e420905477847b1541c7603b1d90906c8",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "59337f20265cf1e3",
+    "fast_hash_xxh64_signed": 6427620869247136227,
+    "generator_dependencies": {
+      "ffmpeg": "9.1",
+      "imagemagick": "7.1.2-38"
+    },
+    "hash_segments": [
+      {
+        "hex": "1083",
+        "index": 0,
+        "value": 4227
+      },
+      {
+        "hex": "c7a6",
+        "index": 1,
+        "value": 51110
+      },
+      {
+        "hex": "a335",
+        "index": 2,
+        "value": 41781
+      },
+      {
+        "hex": "23f1",
+        "index": 3,
+        "value": 9201
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "1083c7a6a33523f1",
+    "perceptual_hash_phash": "979ee4c173234c9c",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 4704555,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 4704555
+    },
+    "source": {
+      "byte_size": 4704555,
+      "item_id": "commons_xacti_ac8ex_sample_ogm_alias",
+      "relative_path": "photos/wikimedia_commons/video/xacti_ac8ex_sample_video_001.ogm",
+      "sha256": "48207c7c84724042e9b67512d1a9790e420905477847b1541c7603b1d90906c8"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 4704555,
+    "item_id": "commons_xacti_ac8ex_sample_ogm_alias",
+    "relative_path": "photos/wikimedia_commons/video/xacti_ac8ex_sample_video_001.ogm",
+    "sha256": "48207c7c84724042e9b67512d1a9790e420905477847b1541c7603b1d90906c8"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 4704555,\n  \"content_hash_hex\": \"48207c7c84724042e9b67512d1a9790e420905477847b1541c7603b1d90906c8\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"59337f20265cf1e3\",\n  \"fast_hash_xxh64_signed\": 6427620869247136227,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"9.1\",\n    \"imagemagick\": \"7.1.2-38\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"1083\",\n      \"index\": 0,\n      \"value\": 4227\n    },\n    {\n      \"hex\": \"c7a6\",\n      \"index\": 1,\n      \"value\": 51110\n    },\n    {\n      \"hex\": \"a335\",\n      \"index\": 2,\n      \"value\": 41781\n    },\n    {\n      \"hex\": \"23f1\",\n      \"index\": 3,\n      \"value\": 9201\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"1083c7a6a33523f1\",\n  \"perceptual_hash_phash\": \"979ee4c173234c9c\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 4704555,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 4704555\n  },\n  \"source\": {\n    \"byte_size\": 4704555,\n    \"item_id\": \"commons_xacti_ac8ex_sample_ogm_alias\",\n    \"relative_path\": \"photos/wikimedia_commons/video/xacti_ac8ex_sample_video_001.ogm\",\n    \"sha256\": \"48207c7c84724042e9b67512d1a9790e420905477847b1541c7603b1d90906c8\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=9.1; imagemagick=7.1.2-38"
+}

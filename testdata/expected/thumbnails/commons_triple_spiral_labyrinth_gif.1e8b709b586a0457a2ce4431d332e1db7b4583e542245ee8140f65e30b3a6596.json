@@ -1,0 +1,76 @@
+{
+  "captured_at": "2026-04-25T23:26:56Z",
+  "command": [
+    "minnex-thumbnail-artifacts",
+    "photos/wikimedia_commons/animated/triple_spiral_labyrinth.gif"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-thumbnail-expected-v1",
+    "aspect_ratio": 1.064417,
+    "decode_path": "libvips-still",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "generator_dependencies": {
+      "ffmpeg": "8.0.1",
+      "imagemagick": "7.1.2-11"
+    },
+    "orientation_applied": "auto-orient-first-frame-or-keyframe",
+    "source": {
+      "byte_size": 15685,
+      "item_id": "commons_triple_spiral_labyrinth_gif",
+      "relative_path": "photos/wikimedia_commons/animated/triple_spiral_labyrinth.gif",
+      "sha256": "1e8b709b586a0457a2ce4431d332e1db7b4583e542245ee8140f65e30b3a6596"
+    },
+    "source_dimensions": {
+      "height": 326,
+      "width": 347
+    },
+    "thumbnail_path_template": "thumbnails/co/commons_triple_spiral_labyrinth_gif_{size}.jpg",
+    "tiers": [
+      {
+        "format": "jpeg",
+        "height": 241,
+        "max_dimension": 256,
+        "name": "small",
+        "path": "thumbnails/co/commons_triple_spiral_labyrinth_gif_small.jpg",
+        "quality": 82,
+        "size": "small",
+        "width": 256
+      },
+      {
+        "format": "jpeg",
+        "height": 326,
+        "max_dimension": 512,
+        "name": "medium",
+        "path": "thumbnails/co/commons_triple_spiral_labyrinth_gif_medium.jpg",
+        "quality": 85,
+        "size": "medium",
+        "width": 347
+      },
+      {
+        "format": "jpeg",
+        "height": 326,
+        "max_dimension": 1024,
+        "name": "large",
+        "path": "thumbnails/co/commons_triple_spiral_labyrinth_gif_large.jpg",
+        "quality": 88,
+        "size": "large",
+        "width": 347
+      }
+    ]
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 15685,
+    "item_id": "commons_triple_spiral_labyrinth_gif",
+    "relative_path": "photos/wikimedia_commons/animated/triple_spiral_labyrinth.gif",
+    "sha256": "1e8b709b586a0457a2ce4431d332e1db7b4583e542245ee8140f65e30b3a6596"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-thumbnail-expected-v1\",\n  \"aspect_ratio\": 1.064417,\n  \"decode_path\": \"libvips-still\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.0.1\",\n    \"imagemagick\": \"7.1.2-11\"\n  },\n  \"orientation_applied\": \"auto-orient-first-frame-or-keyframe\",\n  \"source\": {\n    \"byte_size\": 15685,\n    \"item_id\": \"commons_triple_spiral_labyrinth_gif\",\n    \"relative_path\": \"photos/wikimedia_commons/animated/triple_spiral_labyrinth.gif\",\n    \"sha256\": \"1e8b709b586a0457a2ce4431d332e1db7b4583e542245ee8140f65e30b3a6596\"\n  },\n  \"source_dimensions\": {\n    \"height\": 326,\n    \"width\": 347\n  },\n  \"thumbnail_path_template\": \"thumbnails/co/commons_triple_spiral_labyrinth_gif_{size}.jpg\",\n  \"tiers\": [\n    {\n      \"format\": \"jpeg\",\n      \"height\": 241,\n      \"max_dimension\": 256,\n      \"name\": \"small\",\n      \"path\": \"thumbnails/co/commons_triple_spiral_labyrinth_gif_small.jpg\",\n      \"quality\": 82,\n      \"size\": \"small\",\n      \"width\": 256\n    },\n    {\n      \"format\": \"jpeg\",\n      \"height\": 326,\n      \"max_dimension\": 512,\n      \"name\": \"medium\",\n      \"path\": \"thumbnails/co/commons_triple_spiral_labyrinth_gif_medium.jpg\",\n      \"quality\": 85,\n      \"size\": \"medium\",\n      \"width\": 347\n    },\n    {\n      \"format\": \"jpeg\",\n      \"height\": 326,\n      \"max_dimension\": 1024,\n      \"name\": \"large\",\n      \"path\": \"thumbnails/co/commons_triple_spiral_labyrinth_gif_large.jpg\",\n      \"quality\": 88,\n      \"size\": \"large\",\n      \"width\": 347\n    }\n  ]\n}\n",
+  "tool": "thumbnails",
+  "tool_version": "minnex-thumbnail-expected-v1; ffmpeg=8.0.1; imagemagick=7.1.2-11"
+}

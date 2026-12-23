@@ -1,0 +1,40 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/PerlMagick/t/jbig/input.jbig"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "ICO",
+      "File:FileTypeExtension": "ICO",
+      "File:ImageCount": 0,
+      "File:MIMEType": "image/x-icon",
+      "SourceFile": "photos/imagemagick/PerlMagick/t/jbig/input.jbig",
+      "System:Directory": "photos/imagemagick/PerlMagick/t/jbig",
+      "System:FileName": "input.jbig",
+      "System:FileSize": 281
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 281,
+    "item_id": "imagemagick_input_jbig",
+    "relative_path": "photos/imagemagick/PerlMagick/t/jbig/input.jbig",
+    "sha256": "6017a5ed5992e1b1916dc13363f51d411ad7f5eadee2f4abd9fd6923ca4f050c"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/PerlMagick/t/jbig/input.jbig\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"input.jbig\",\n    \"System:Directory\": \"photos/imagemagick/PerlMagick/t/jbig\",\n    \"System:FileSize\": 281,\n    \"File:FileType\": \"ICO\",\n    \"File:FileTypeExtension\": \"ICO\",\n    \"File:MIMEType\": \"image/x-icon\",\n    \"File:ImageCount\": 0\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

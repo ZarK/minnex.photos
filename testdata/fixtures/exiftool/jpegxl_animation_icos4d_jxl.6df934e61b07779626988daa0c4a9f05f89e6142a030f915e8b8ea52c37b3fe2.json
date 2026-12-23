@@ -1,0 +1,43 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/jpegxl_conformance/testcases/animation_icos4d/input.jxl"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "128 128",
+      "Composite:Megapixels": 0.016384,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "JXL Codestream",
+      "File:FileTypeExtension": "JXL",
+      "File:ImageHeight": 128,
+      "File:ImageWidth": 128,
+      "File:MIMEType": "image/jxl",
+      "SourceFile": "photos/jpegxl_conformance/testcases/animation_icos4d/input.jxl",
+      "System:Directory": "photos/jpegxl_conformance/testcases/animation_icos4d",
+      "System:FileName": "input.jxl",
+      "System:FileSize": 352478
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 352478,
+    "item_id": "jpegxl_animation_icos4d_jxl",
+    "relative_path": "photos/jpegxl_conformance/testcases/animation_icos4d/input.jxl",
+    "sha256": "6df934e61b07779626988daa0c4a9f05f89e6142a030f915e8b8ea52c37b3fe2"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/jpegxl_conformance/testcases/animation_icos4d/input.jxl\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"input.jxl\",\n    \"System:Directory\": \"photos/jpegxl_conformance/testcases/animation_icos4d\",\n    \"System:FileSize\": 352478,\n    \"File:FileType\": \"JXL Codestream\",\n    \"File:FileTypeExtension\": \"JXL\",\n    \"File:MIMEType\": \"image/jxl\",\n    \"File:ImageWidth\": 128,\n    \"File:ImageHeight\": 128,\n    \"Composite:ImageSize\": \"128 128\",\n    \"Composite:Megapixels\": 0.016384\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

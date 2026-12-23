@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:49Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/coco_2017/val2017/000000000776.jpg"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 176410,
+    "content_hash_hex": "1dd31e9059c491992be2f562624eb4093e17aee08b4f7baf5ff9ea24543b0a33",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "libvips-still",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "e4da51634164102e",
+    "fast_hash_xxh64_signed": -1956161601398370258,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "0fee",
+        "index": 0,
+        "value": 4078
+      },
+      {
+        "hex": "f674",
+        "index": 1,
+        "value": 63092
+      },
+      {
+        "hex": "f2b2",
+        "index": 2,
+        "value": 62130
+      },
+      {
+        "hex": "e458",
+        "index": 3,
+        "value": 58456
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "0feef674f2b2e458",
+    "perceptual_hash_phash": "ead48d56840b56bd",
+    "perceptual_input_artifact_class": "source_decode",
+    "read_evidence": {
+      "bytes_hashed": 176410,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 176410
+    },
+    "source": {
+      "byte_size": 176410,
+      "item_id": "coco_2017_000000000776",
+      "relative_path": "photos/coco_2017/val2017/000000000776.jpg",
+      "sha256": "1dd31e9059c491992be2f562624eb4093e17aee08b4f7baf5ff9ea24543b0a33"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 176410,
+    "item_id": "coco_2017_000000000776",
+    "relative_path": "photos/coco_2017/val2017/000000000776.jpg",
+    "sha256": "1dd31e9059c491992be2f562624eb4093e17aee08b4f7baf5ff9ea24543b0a33"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 176410,\n  \"content_hash_hex\": \"1dd31e9059c491992be2f562624eb4093e17aee08b4f7baf5ff9ea24543b0a33\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"libvips-still\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"e4da51634164102e\",\n  \"fast_hash_xxh64_signed\": -1956161601398370258,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"0fee\",\n      \"index\": 0,\n      \"value\": 4078\n    },\n    {\n      \"hex\": \"f674\",\n      \"index\": 1,\n      \"value\": 63092\n    },\n    {\n      \"hex\": \"f2b2\",\n      \"index\": 2,\n      \"value\": 62130\n    },\n    {\n      \"hex\": \"e458\",\n      \"index\": 3,\n      \"value\": 58456\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"0feef674f2b2e458\",\n  \"perceptual_hash_phash\": \"ead48d56840b56bd\",\n  \"perceptual_input_artifact_class\": \"source_decode\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 176410,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 176410\n  },\n  \"source\": {\n    \"byte_size\": 176410,\n    \"item_id\": \"coco_2017_000000000776\",\n    \"relative_path\": \"photos/coco_2017/val2017/000000000776.jpg\",\n    \"sha256\": \"1dd31e9059c491992be2f562624eb4093e17aee08b4f7baf5ff9ea24543b0a33\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

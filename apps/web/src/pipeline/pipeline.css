@@ -1,0 +1,113 @@
+/* The live map of a job's steps (pipeline/pipeline-map.mjs): columns of steps left to right, coloured by the kind
+   of work, with lines for what each needs; the chosen step's chain lit up; its panel below. On a phone, a list. */
+@layer app {
+  .pm {
+    --k-photo: #5f6f7a; --k-model: #3f7f78; --k-lookup: #8a5a86; --k-sweep: #a9761b;
+    --pm-ok: #4f7a45; --pm-warn: #b4472f; --pm-warn-soft: rgba(180, 71, 47, 0.12);
+    display: grid; gap: 0.875rem; min-width: 0; container-type: inline-size;
+  }
+  /* The map with the chosen step's panel beside it; below it where there is no room. */
+  .pm-board { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 1rem; align-items: start; }
+  @container (max-width: 46rem) { .pm-board { grid-template-columns: minmax(0, 1fr); } }
+  .pm p { margin: 0; }
+  .pm-beta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; font-size: 0.7813rem; line-height: 1.4; color: var(--ink-3); }
+  .pm-beta-badge { display: inline-flex; align-items: center; padding: 0.1rem 0.5rem; border-radius: 999px; border: 1px solid var(--line-2); background: var(--card); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; color: var(--ink-2); }
+  .pm-top { display: grid; gap: 0.35rem; }
+  .pm-facts { font-size: 0.8125rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .pm-note { font-size: 0.875rem; line-height: 1.5; color: var(--ink-2); max-width: 70ch; }
+  .pm-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; font-size: 0.75rem; color: var(--ink-2); }
+  .pm-legend span, .pm-kindword { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .pm-sw { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 3px; background: var(--k-photo); flex: none; }
+  .pm-sw.model { background: var(--k-model); }
+  .pm-sw.lookup { background: var(--k-lookup); }
+  .pm-sw.sweep { background: var(--k-sweep); }
+  .pm-ln { display: inline-block; width: 1.5rem; height: 0; border-top: 2px solid var(--ink-3); }
+  .pm-ln.soft { border-top-style: dashed; }
+
+  /* The map: its natural size, scrolled and panned inside its box. */
+  .pm-scroll { background: var(--card); border: 1px solid var(--line); border-radius: 0.75rem; overflow: auto; max-height: 36rem; overscroll-behavior: contain; cursor: grab; }
+  .pm-scroll.panning { cursor: grabbing; user-select: none; }
+  .pm-svg { display: block; }
+  .pm-empty { padding: 1.5rem; color: var(--ink-2); font-size: 0.875rem; }
+  .pm-head { font: 500 11px var(--sans); letter-spacing: 0.06em; fill: var(--ink-3); }
+  .pm-edge { fill: none; stroke: var(--ink-3); stroke-width: 1.3; opacity: 0.55; }
+  .pm-edge.soft { stroke-dasharray: 4 4; }
+  .pm-edge.up { stroke: var(--k-model); stroke-width: 2; opacity: 1; }
+  .pm-edge.down { stroke: var(--accent); stroke-width: 2; opacity: 1; }
+  .pm-ah path { fill: var(--ink-3); }
+  .pm-ah.up path { fill: var(--k-model); }
+  .pm-ah.down path { fill: var(--accent); }
+  .pm-node { cursor: pointer; outline: none; }
+  .pm-box { fill: var(--card); stroke: var(--line-2); stroke-width: 1; }
+  .pm-kind { fill: var(--k-photo); }
+  .pm-node.model .pm-kind { fill: var(--k-model); }
+  .pm-node.lookup .pm-kind { fill: var(--k-lookup); }
+  .pm-node.sweep .pm-kind { fill: var(--k-sweep); }
+  .pm-name { font: 600 13px var(--sans); fill: var(--ink); }
+  .pm-word { font: 400 11px var(--sans); fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .pm-track { fill: var(--line); }
+  .pm-fill { fill: var(--accent); transition: width 0.5s ease; }
+  .pm-node.done .pm-word { fill: var(--pm-ok); }
+  .pm-node.done .pm-fill { fill: var(--pm-ok); }
+  .pm-node.working .pm-word { fill: var(--ink); }
+  .pm-node.stalled .pm-box { stroke: var(--pm-warn); stroke-width: 1.6; }
+  .pm-node.stalled .pm-word, .pm-node.failed .pm-word { fill: var(--pm-warn); }
+  .pm-node.paused .pm-word, .pm-node.stopped .pm-word { fill: var(--accent-ink); }
+  .pm-node.none .pm-box { stroke-dasharray: 3 3; }
+  .pm-node.sel .pm-box { stroke: var(--ink); stroke-width: 2; }
+  .pm-node:focus-visible .pm-box { stroke: var(--accent); stroke-width: 2.5; }
+  .pm-node.dim, .pm-edge.dim { opacity: 0.18; }
+  @media (prefers-reduced-motion: no-preference) { .pm-node, .pm-edge, .pm-row { transition: opacity 0.15s; } }
+  @media (prefers-reduced-motion: reduce) { .pm-fill { transition: none; } }
+
+  /* On a phone: one band per column, a row per step. */
+  .pm-list { display: none; list-style: none; margin: 0; padding: 0; }
+  .pm-band h4 { margin: 0 0 0.35rem; font: 500 0.6875rem var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+  .pm-band ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+  .pm-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 0.75rem; row-gap: 0.25rem; width: 100%; padding: 0.55rem 0.75rem 0.55rem 1rem; border: 1px solid var(--line-2); border-radius: 0.5rem; background: var(--card); text-align: left; overflow: hidden; }
+  .pm-row .pm-kind { position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--k-photo); }
+  .pm-row.model .pm-kind { background: var(--k-model); }
+  .pm-row.lookup .pm-kind { background: var(--k-lookup); }
+  .pm-row.sweep .pm-kind { background: var(--k-sweep); }
+  .pm-row .pm-name { font: 600 0.875rem var(--sans); color: var(--ink); }
+  .pm-row .pm-word { font: 400 0.75rem var(--sans); color: var(--ink-2); text-align: right; }
+  .pm-row .pm-bar { grid-column: 1 / -1; display: block; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
+  .pm-row .pm-bar i { display: block; height: 100%; background: var(--accent); }
+  .pm-row.done .pm-word { color: var(--pm-ok); }
+  .pm-row.done .pm-bar i { background: var(--pm-ok); }
+  .pm-row.stalled { border-color: var(--pm-warn); }
+  .pm-row.stalled .pm-word, .pm-row.failed .pm-word { color: var(--pm-warn); }
+  .pm-row.sel { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .pm-row.before { box-shadow: inset 0 0 0 1.5px var(--k-model); }
+  .pm-row.after { box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .pm-row.dim { opacity: 0.35; }
+  .pm-row:focus-visible { outline: none; box-shadow: var(--focus); }
+  body.mobile .pm-scroll { display: none; }
+  body.mobile .pm-list { display: grid; gap: 0.875rem; }
+
+  /* The chosen step. */
+  .pm-panel { background: var(--card); border: 1px solid var(--line); border-radius: 0.75rem; padding: 1rem 1.125rem; display: grid; gap: 0.75rem; align-content: start; }
+  .pm-panel-head { display: grid; gap: 0.35rem; }
+  .pm-panel-head h4 { margin: 0; font: 500 1.125rem var(--serif); }
+  .pm-kindword { font-size: 0.6875rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); }
+  .pm-desc { font-size: 0.875rem; color: var(--ink-2); line-height: 1.5; }
+  .pm-intro { font-size: 0.875rem; color: var(--ink-2); }
+  .pm-intro b { color: var(--ink); font-weight: 600; }
+  .pm-hint { font-size: 0.8125rem; color: var(--ink-3); }
+  .pm-state { display: grid; gap: 0.2rem; padding: 0.625rem 0.75rem; border-radius: 0.5rem; background: var(--bg); font-size: 0.8125rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .pm-state:empty { display: none; }
+  .pm-state b { font-weight: 600; font-size: 0.9375rem; color: var(--ink); }
+  .pm-state.stalled { background: var(--pm-warn-soft); }
+  .pm-state.done b { color: var(--pm-ok); }
+  .pm-links { display: grid; gap: 0.1rem; margin: 0; font-size: 0.8125rem; }
+  .pm-links:empty { display: none; }
+  .pm-links dt { color: var(--ink-3); font-size: 0.75rem; }
+  .pm-links dd { margin: 0 0 0.45rem; min-width: 0; line-height: 1.9; }
+  .pm-chip { display: inline-block; padding: 0 0.5rem; margin-right: 0.25rem; border-radius: 62rem; border: 1px solid var(--line-2); background: var(--bg); font-size: 0.75rem; line-height: 1.5; }
+  .pm-go { display: inline-block; padding: 0 0.55rem; margin: 0 0.3rem 0.2rem 0; border-radius: 62rem; border: 1px solid var(--line-2); font-size: 0.75rem; line-height: 1.5; color: var(--ink); }
+  .pm-go:hover { border-color: var(--accent); }
+  .pm-go:focus-visible, .pm-clear:focus-visible { outline: none; box-shadow: var(--focus); }
+  .pm-none { color: var(--ink-3); }
+  .pm-clear { padding: 0.2rem 0.85rem; border-radius: 62rem; border: 1px solid var(--line-2); font-size: 0.8125rem; color: var(--ink-2); }
+  .pm-clear:hover { border-color: var(--accent); color: var(--ink); }
+}

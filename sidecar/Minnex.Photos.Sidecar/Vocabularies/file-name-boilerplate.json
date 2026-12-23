@@ -1,0 +1,162 @@
+{
+  "id": "file-name-boilerplate-1",
+  "groups": [
+    {
+      "id": "camera_prefixes",
+      "words": [
+        "img",
+        "vid",
+        "mvi",
+        "mvimg",
+        "pxl",
+        "dsc",
+        "dscn",
+        "dscf",
+        "pict",
+        "dcim",
+        "cimg",
+        "imag",
+        "gopr"
+      ]
+    },
+    {
+      "id": "cameras_and_phones",
+      "words": [
+        "gopro",
+        "hero",
+        "black",
+        "silver",
+        "canon",
+        "eos",
+        "digital",
+        "samsung",
+        "galaxy",
+        "nikon",
+        "sony",
+        "apple",
+        "iphone",
+        "ipad",
+        "panasonic",
+        "dmc",
+        "olympus",
+        "fujifilm",
+        "fuji",
+        "kodak",
+        "casio",
+        "pentax",
+        "ricoh",
+        "leica",
+        "huawei",
+        "xiaomi",
+        "oneplus",
+        "motorola",
+        "nokia",
+        "lumia",
+        "microsoft",
+        "windows",
+        "htc",
+        "camera",
+        "cam"
+      ]
+    },
+    {
+      "id": "media_words",
+      "words": [
+        "photo",
+        "photos",
+        "image",
+        "images",
+        "pic",
+        "pics",
+        "picture",
+        "foto",
+        "fotos",
+        "bilde",
+        "bilder",
+        "movie",
+        "clip",
+        "video",
+        "motion",
+        "burst",
+        "cover",
+        "portrait",
+        "pano",
+        "panorama",
+        "hdr",
+        "photogrid",
+        "geo",
+        "norge"
+      ]
+    },
+    {
+      "id": "apps",
+      "words": [
+        "app",
+        "screenshot",
+        "skjermbilde",
+        "whatsapp",
+        "snapchat",
+        "instagram",
+        "facebook",
+        "messenger",
+        "signal",
+        "telegram",
+        "received",
+        "eraser"
+      ]
+    },
+    {
+      "id": "copy_and_edit_marks",
+      "words": [
+        "duplicate",
+        "edited",
+        "edit",
+        "export",
+        "resized",
+        "large",
+        "medium",
+        "small",
+        "thumb",
+        "thumbnail",
+        "original",
+        "final",
+        "copy",
+        "kopi"
+      ]
+    },
+    {
+      "id": "file_types",
+      "words": [
+        "jpg",
+        "jpeg",
+        "heic",
+        "png"
+      ]
+    },
+    {
+      "id": "months",
+      "words": [
+        "january",
+        "february",
+        "march",
+        "april",
+        "may",
+        "june",
+        "july",
+        "august",
+        "september",
+        "october",
+        "november",
+        "december",
+        "januar",
+        "februar",
+        "mars",
+        "mai",
+        "juni",
+        "juli",
+        "desember",
+        "oktober"
+      ]
+    }
+  ]
+}

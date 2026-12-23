@@ -1,0 +1,2733 @@
+{
+ "description": "Colour analysis results of an independent reference implementation for 64 px RGB inputs: synthetic inputs made by the test, and public corpus images reduced by the engine. input_sha256 is the SHA-256 of the RGB bytes.",
+ "items": [
+  {
+   "name": "coco-000000000139",
+   "id": "minnex-item-000000000139",
+   "width": 64,
+   "height": 43,
+   "source": "realworld/photos/coco_2017/val2017/000000000139.jpg",
+   "input_sha256": "b9b8f0055060624bc50437096d08436a06b3a51effb83d3c27d1501e1d58cb01",
+   "expected": {
+    "palette": [
+     [
+      "#ac934a",
+      26.6,
+      0,
+      61.8,
+      0.5,
+      41.4
+     ],
+     [
+      "#b1b197",
+      12.1,
+      0,
+      71.7,
+      -4.7,
+      13.4
+     ],
+     [
+      "#8b794e",
+      16.2,
+      0,
+      51.7,
+      0.5,
+      26.3
+     ],
+     [
+      "#7c382d",
+      12.9,
+      0,
+      32.4,
+      28.6,
+      21
+     ],
+     [
+      "#241f22",
+      13,
+      0,
+      12.2,
+      3.2,
+      -1.2
+     ],
+     [
+      "#54382b",
+      9.1,
+      0,
+      26.4,
+      10.9,
+      12.8
+     ],
+     [
+      "#996135",
+      10,
+      2,
+      46.4,
+      18.4,
+      33.7
+     ]
+    ],
+    "dominant": "#ac934a",
+    "dominant_hsv": [
+     45,
+     0.57,
+     0.67
+    ],
+    "category": "brown",
+    "shade": "tan",
+    "temperature": "warm",
+    "kelvin": 3900,
+    "saturation": 46,
+    "brightness": 47,
+    "contrast": 19,
+    "dynamic_range": 5.7,
+    "colorfulness": 57,
+    "variety": "diverse",
+    "black_and_white": false,
+    "key": null
+   }
+  },
+  {
+   "name": "coco-000000000285",
+   "id": "minnex-item-000000000285",
+   "width": 59,
+   "height": 64,
+   "source": "realworld/photos/coco_2017/val2017/000000000285.jpg",
+   "input_sha256": "11536c84391f07e2ee90f23b9b1dd73dcf9dbbc5dce2c6d4f4cb7ebe6d544634",
+   "expected": {
+    "palette": [
+     [
+      "#f0e0ab",
+      25.2,
+      0,
+      89.4,
+      -2.5,
+      27.9
+     ],
+     [
+      "#1d140b",
+      14.9,
+      0,
+      6.9,
+      3.2,
+      6
+     ],
+     [
+      "#463016",
+      12.7,
+      0,
+      21.8,
+      7.2,
+      20.1
+     ],
+     [
+      "#786039",
+      11.4,
+      0,
+      42.3,
+      4.3,
+      26.1
+     ],
+     [
+      "#537c2c",
+      16.8,
+      0,
+      47.6,
+      -28.8,
+      38
+     ],
+     [
+      "#b0986a",
+      13.1,
+      2,
+      64,
+      1.9,
+      27.4
+     ],
+     [
+      "#8e9d5e",
+      6,
+      0,
+      62.2,
+      -16,
+      31
+     ]
+    ],
+    "dominant": "#f0e0ab",
+    "dominant_hsv": [
+     46,
+     0.29,
+     0.94
+    ],
+    "category": "yellow",
+    "shade": "cream",
+    "temperature": "warm",
+    "kelvin": 4600,
+    "saturation": 50,
+    "brightness": 51,
+    "contrast": 29,
+    "dynamic_range": 8.3,
+    "colorfulness": 47,
+    "variety": "moderate",
+    "black_and_white": false,
+    "key": null
+   }
+  },
+  {
+   "name": "coco-000000000632",
+   "id": "minnex-item-000000000632",
+   "width": 64,
+   "height": 48,
+   "source": "realworld/photos/coco_2017/val2017/000000000632.jpg",
+   "input_sha256": "e7929938f39c5611554b3f1e1c37035a23030fe80abd53c34c71560f3c7e0110",
+   "expected": {
+    "palette": [
+     [
+      "#1e1c1a",
+      23.5,
+      0,
+      10.5,
+      0.5,
+      2.2
+     ],
+     [
+      "#4e3727",
+      11.8,
+      0,
+      25.2,
+      7.9,
+      14.1
+     ],
+     [
+      "#223447",
+      14.5,
+      0,
+      21.1,
+      -1.1,
+      -14.2
+     ],
+     [
+      "#729f5b",
+      7.9,
+      0,
+      60.8,
+      -27.8,
+      30.4
+     ],
+     [
+      "#51584f",
+      33.5,
+      1,
+      36.7,
+      -4.8,
+      4.4
+     ],
+     [
+      "#37587b",
+      7.8,
+      0,
+      36.3,
+      -0.9,
+      -23.5
+     ],
+     [
+      "#d6d5d4",
+      0.8,
+      0,
+      85.3,
+      0.3,
+      0.5
+     ]
+    ],
+    "dominant": "#1e1c1a",
+    "dominant_hsv": [
+     30,
+     0.13,
+     0.12
+    ],
+    "category": "black",
+    "shade": "onyx",
+    "temperature": "warm",
+    "kelvin": 6550,
+    "saturation": 34,
+    "brightness": 29,
+    "contrast": 17,
+    "dynamic_range": 8.5,
+    "colorfulness": 36,
+    "variety": "diverse",
+    "black_and_white": false,
+    "key": "low"
+   }
+  },
+  {
+   "name": "coco-000000000724",
+   "id": "minnex-item-000000000724",
+   "width": 48,
+   "height": 64,
+   "source": "realworld/photos/coco_2017/val2017/000000000724.jpg",
+   "input_sha256": "492a519ca459e97a525ee194e11ec5e239c93965f23cf6e74358838ed9b37e40",
+   "expected": {
+    "palette": [
+     [
+      "#555865",
+      29.9,
+      0,
+      37.4,
+      1.8,
+      -7.8
+     ],
+     [
+      "#2e3136",
+      30.5,
+      0,
+      20.2,
+      -0.2,
+      -3.3
+     ],
+     [
+      "#5b252c",
+      6.4,
+      0,
+      22.8,
+      25.7,
+      7.7
+     ],
+     [
+      "#9598a0",
+      10.6,
+      0,
+      62.8,
+      0.7,
+      -4.7
+     ],
+     [
+      "#dce0e4",
+      8.6,
+      0,
+      88.9,
+      -0.2,
+      -2.5
+     ],
+     [
+      "#727059",
+      6.3,
+      0,
+      46.8,
+      -3.5,
+      13.3
+     ],
+     [
+      "#8fb5f2",
+      7.7,
+      0,
+      73.1,
+      2.5,
+      -34.3
+     ]
+    ],
+    "dominant": "#555865",
+    "dominant_hsv": [
+     229,
+     0.16,
+     0.4
+    ],
+    "category": "blue",
+    "shade": "navy",
+    "temperature": "cool",
+    "kelvin": 8050,
+    "saturation": 23,
+    "brightness": 41,
+    "contrast": 23,
+    "dynamic_range": 6.4,
+    "colorfulness": 36,
+    "variety": "diverse",
+    "black_and_white": false,
+    "key": null
+   }
+  },
+  {
+   "name": "coco-000000000776",
+   "id": "minnex-item-000000000776",
+   "width": 43,
+   "height": 64,
+   "source": "realworld/photos/coco_2017/val2017/000000000776.jpg",
+   "input_sha256": "0b2582c132db4182ffac8354413891ab8114343441bf64fc8d30852dffe697fb",
+   "expected": {
+    "palette": [
+     [
+      "#654a2f",
+      20,
+      0,
+      33.8,
+      7.9,
+      20.7
+     ],
+     [
+      "#99561c",
+      17.9,
+      0,
+      43.5,
+      23.7,
+      43.2
+     ],
+     [
+      "#753c14",
+      15.7,
+      0,
+      31.9,
+      21.9,
+      34
+     ],
+     [
+      "#46220f",
+      14,
+      0,
+      17.9,
+      15.4,
+      19.8
+     ],
+     [
+      "#241c16",
+      11.9,
+      0,
+      10.9,
+      3,
+      5.2
+     ],
+     [
+      "#a48256",
+      15,
+      2,
+      56.5,
+      7.4,
+      28.5
+     ],
+     [
+      "#417d9c",
+      5.4,
+      0,
+      49.6,
+      -10,
+      -22.6
+     ]
+    ],
+    "dominant": "#654a2f",
+    "dominant_hsv": [
+     30,
+     0.53,
+     0.4
+    ],
+    "category": "brown",
+    "shade": "chocolate",
+    "temperature": "warm",
+    "kelvin": 3350,
+    "saturation": 64,
+    "brightness": 35,
+    "contrast": 16,
+    "dynamic_range": 7.3,
+    "colorfulness": 66,
+    "variety": "moderate",
+    "black_and_white": false,
+    "key": null
+   }
+  },
+  {
+   "name": "coco-000000000785",
+   "id": "minnex-item-000000000785",
+   "width": 64,
+   "height": 43,
+   "source": "realworld/photos/coco_2017/val2017/000000000785.jpg",
+   "input_sha256": "110cbbc561853142ec10649a62a86ef7216f20988711a83c831e8cb577caaa78",
+   "expected": {
+    "palette": [
+     [
+      "#d9dadd",
+      80.1,
+      0,
+      87,
+      0.6,
+      -1.7
+     ],
+     [
+      "#b4b1b5",
+      8.2,
+      0,
+      72.5,
+      2.1,
+      -1.9
+     ],
+     [
+      "#17161c",
+      3.8,
+      0,
+      7.6,
+      2.5,
+      -4.4
+     ],
+     [
+      "#8b0e15",
+      1.7,
+      0,
+      29,
+      48.9,
+      32.5
+     ],
+     [
+      "#877276",
+      3.1,
+      0,
+      50,
+      8.9,
+      0.7
+     ],
+     [
+      "#651f24",
+      1.2,
+      0,
+      23.4,
+      31.8,
+      14.6
+     ],
+     [
+      "#464049",
+      1.9,
+      0,
+      28,
+      4.3,
+      -4.8
+     ]
+    ],
+    "dominant": "#d9dadd",
+    "dominant_hsv": [
+     225,
+     0.02,
+     0.87
+    ],
+    "category": "white",
+    "shade": "snow",
+    "temperature": "neutral",
+    "kelvin": 6650,
+    "saturation": 6,
+    "brightness": 79,
+    "contrast": 20,
+    "dynamic_range": 7,
+    "colorfulness": 23,
+    "variety": "limited",
+    "black_and_white": false,
+    "key": "high"
+   }
+  },
+  {
+   "name": "coco-000000000802",
+   "id": "minnex-item-000000000802",
+   "width": 42,
+   "height": 64,
+   "source": "realworld/photos/coco_2017/val2017/000000000802.jpg",
+   "input_sha256": "2ffcf8dfd82f8f7c6a2019f1e1917de2ce9223053ea051ab6ae20dce6939220a",
+   "expected": {
+    "palette": [
+     [
+      "#808385",
+      26.8,
+      0,
+      54.7,
+      -0.9,
+      -1.4
+     ],
+     [
+      "#61442c",
+      10.2,
+      0,
+      31.5,
+      9.6,
+      19.5
+     ],
+     [
+      "#643817",
+      7.6,
+      0,
+      28.5,
+      16.6,
+      28.4
+     ],
+     [
+      "#564f49",
+      31.8,
+      1,
+      34.2,
+      1.2,
+      4.9
+     ],
+     [
+      "#43210d",
+      10.8,
+      0,
+      17,
+      14.5,
+      19.9
+     ],
+     [
+      "#715d4e",
+      3.2,
+      0,
+      40.9,
+      6,
+      11.2
+     ],
+     [
+      "#b3bbbd",
+      9.6,
+      0,
+      75.2,
+      -2.1,
+      -1.9
+     ]
+    ],
+    "dominant": "#808385",
+    "dominant_hsv": [
+     204,
+     0.04,
+     0.52
+    ],
+    "category": "gray",
+    "shade": "slate",
+    "temperature": "neutral",
+    "kelvin": 5950,
+    "saturation": 28,
+    "brightness": 41,
+    "contrast": 17,
+    "dynamic_range": 6.1,
+    "colorfulness": 32,
+    "variety": "limited",
+    "black_and_white": false,
+    "key": null
+   }
+  },
+  {
+   "name": "coco-000000000872",
+   "id": "minnex-item-000000000872",
+   "width": 62,
+   "height": 64,
+   "source": "realworld/photos/coco_2017/val2017/000000000872.jpg",
+   "input_sha256": "2692fb14a30541601c875d9451667508aca4bd432597efceb86f1963f762543f",
+   "expected": {
+    "palette": [
+     [
+      "#242f27",
+      29,
+      0,
+      18.3,
+      -6.9,
+      3.9
+     ],
+     [
+      "#7ba472",
+      18.6,
+      0,
+      63.5,
+      -23.8,
+      21.6
+     ],
+     [
+      "#36582f",
+      15.1,
+      0,
+      34,
+      -21.4,
+      20.1
+     ],
+     [
+      "#8e939f",
+      7.1,
+      0,
+      60.8,
+      1,
+      -7.3
+     ],
+     [
+      "#dee1ed",
+      5.7,
+      0,
+      89.5,
+      1.1,
+      -6.1
+     ],
+     [
+      "#d8c6b2",
+      22.3,
+      1,
+      80.9,
+      2.6,
+      12.7
+     ],
+     [
+      "#986757",
+      2.1,
+      2,
+      48.4,
+      17.5,
+      16.8
+     ]
+    ],
+    "dominant": "#242f27",
+    "dominant_hsv": [
+     136,
+     0.23,
+     0.18
+    ],
+    "category": "black",
+    "shade": "onyx",
+    "temperature": "neutral",
+    "kelvin": 5700,
+    "saturation": 28,
+    "brightness": 51,
+    "contrast": 28,
+    "dynamic_range": 7.4,
+    "colorfulness": 38,
+    "variety": "diverse",
+    "black_and_white": false,
+    "key": null
+   }
+  },
+  {
+   "name": "coco-000000000885",
+   "id": "minnex-item-000000000885",
+   "width": 64,
+   "height": 43,
+   "source": "realworld/photos/coco_2017/val2017/000000000885.jpg",
+   "input_sha256": "5d53e035c9ab722b2b3187033e24754d53a99b297348be8c4a8a2a36618f2d48",
+   "expected": {
+    "palette": [
+     [
+      "#17283e",
+      39.8,
+      0,
+      15.7,
+      0.9,
+      -16
+     ],
+     [
+      "#8e986b",
+      26.7,
+      0,
+      61.2,
+      -11.6,
+      22.7
+     ],
+     [
+      "#111720",
+      7.8,
+      0,
+      7.7,
+      -0.3,
+      -6.9
+     ],
+     [
+      "#3f4c5b",
+      8.5,
+      0,
+      31.7,
+      -1.3,
+      -10.5
+     ],
+     [
+      "#778195",
+      10.6,
+      0,
+      53.8,
+      0.7,
+      -11.8
+     ],
+     [
+      "#717150",
+      3.7,
+      0,
+      46.7,
+      -5.6,
+      18.1
+     ],
+     [
+      "#46352c",
+      2.8,
+      0,
+      23.8,
+      5.8,
+      8.3
+     ]
+    ],
+    "dominant": "#17283e",
+    "dominant_hsv": [
+     214,
+     0.63,
+     0.24
+    ],
+    "category": "blue",
+    "shade": "navy",
+    "temperature": "cool",
+    "kelvin": 6300,
+    "saturation": 44,
+    "brightness": 33,
+    "contrast": 21,
+    "dynamic_range": 6.4,
+    "colorfulness": 36,
+    "variety": "moderate",
+    "black_and_white": false,
+    "key": null
+   }
+  },
+  {
+   "name": "coco-000000001000",
+   "id": "minnex-item-000000001000",
+   "width": 64,
+   "height": 48,
+   "source": "realworld/photos/coco_2017/val2017/000000001000.jpg",
+   "input_sha256": "c7dc290ded87b480da1a314217b585794d12b20203c5b41f8f68ff787012d7d4",
+   "expected": {
+    "palette": [
+     [
+      "#53767c",
+      18.4,
+      0,
+      47.3,
+      -10.9,
+      -7.4
+     ],
+     [
+      "#242f24",
+      21,
+      0,
+      18.1,
+      -7.2,
+      5.6
+     ],
+     [
+      "#6b3d30",
+      8.9,
+      0,
+      31.1,
+      18.8,
+      16.6
+     ],
+     [
+      "#b1bdbe",
+      17.7,
+      0,
+      75.7,
+      -3.8,
+      -1.9
+     ],
+     [
+      "#b0ac72",
+      16.3,
+      0,
+      69.4,
+      -7.7,
+      30.3
+     ],
+     [
+      "#9b1618",
+      4.6,
+      0,
+      33.2,
+      52.1,
+      35.9
+     ],
+     [
+      "#8a6c55",
+      13.1,
+      2,
+      48.1,
+      8.6,
+      17.8
+     ]
+    ],
+    "dominant": "#53767c",
+    "dominant_hsv": [
+     189,
+     0.33,
+     0.49
+    ],
+    "category": "cyan",
+    "shade": "turquoise",
+    "temperature": "cool",
+    "kelvin": 5700,
+    "saturation": 39,
+    "brightness": 48,
+    "contrast": 24,
+    "dynamic_range": 7.6,
+    "colorfulness": 62,
+    "variety": "diverse",
+    "black_and_white": false,
+    "key": null
+   }
+  },
+  {
+   "name": "coco-000000001268",
+   "id": "minnex-item-000000001268",
+   "width": 64,
+   "height": 43,
+   "source": "realworld/photos/coco_2017/val2017/000000001268.jpg",
+   "input_sha256": "acce65f3dc0c3e84ea6bdfad5f072c6c54923bd8305500d7b43b21546e058d45",
+   "expected": {
+    "palette": [
+     [
+      "#313238",
+      25,
+      0,
+      20.9,
+      1,
+      -3.8
+     ],
+     [
+      "#e7e6e5",
+      13.3,
+      0,
+      91.4,
+      -0.2,
+      0.8
+     ],
+     [
+      "#5f5c59",
+      11.5,
+      0,
+      39.1,
+      0.8,
+      1.7
+     ],
+     [
+      "#393530",
+      12.1,
+      0,
+      22.2,
+      0.9,
+      3.6
+     ],
+     [
+      "#141213",
+      27.8,
+      1,
+      5.7,
+      0.6,
+      -0.1
+     ],
+     [
+      "#9d958d",
+      5.7,
+      0,
+      62.2,
+      1.5,
+      5.3
+     ],
+     [
+      "#291211",
+      4.6,
+      0,
+      8.5,
+      12.1,
+      5.2
+     ]
+    ],
+    "dominant": "#313238",
+    "dominant_hsv": [
+     231,
+     0.12,
+     0.22
+    ],
+    "category": "black",
+    "shade": "onyx",
+    "temperature": "cool",
+    "kelvin": 6350,
+    "saturation": 20,
+    "brightness": 30,
+    "contrast": 28,
+    "dynamic_range": 11.4,
+    "colorfulness": 12,
+    "variety": "moderate",
+    "black_and_white": false,
+    "key": null
+   }
+  },
+  {
+   "name": "coco-000000001296",
+   "id": "minnex-item-000000001296",
+   "width": 43,
+   "height": 64,
+   "source": "realworld/photos/coco_2017/val2017/000000001296.jpg",
+   "input_sha256": "155370af3984bbf35d5e0fb965df8689be0d8c0aa19955cac41891ac5d55c56c",
+   "expected": {
+    "palette": [
+     [
+      "#150e11",
+      18.9,
+      0,
+      4.8,
+      3.3,
+      -0.4
+     ],
+     [
+      "#7c4b38",
+      14.9,
+      0,
+      37.1,
+      18.8,
+      19.9
+     ],
+     [
+      "#ccc6d0",
+      12.8,
+      0,
+      80.7,
+      4.2,
+      -4.4
+     ],
+     [
+      "#7b6a7e",
+      14.8,
+      0,
+      47,
+      10.7,
+      -8.8
+     ],
+     [
+      "#482f30",
+      15.1,
+      0,
+      22.4,
+      11.4,
+      4.2
+     ],
+     [
+      "#c9a092",
+      9.8,
+      0,
+      69.3,
+      12.9,
+      13.2
+     ],
+     [
+      "#b06f5a",
+      13.6,
+      2,
+      53.4,
+      23.2,
+      22.5
+     ]
+    ],
+    "dominant": "#150e11",
+    "dominant_hsv": [
+     334,
+     0.33,
+     0.08
+    ],
+    "category": "black",
+    "shade": "onyx",
+    "temperature": "warm",
+    "kelvin": 4900,
+    "saturation": 35,
+    "brightness": 41,
+    "contrast": 25,
+    "dynamic_range": 11.3,
+    "colorfulness": 46,
+    "variety": "diverse",
+    "black_and_white": false,
+    "key": null
+   }
+  },
+  {
+   "name": "coco-000000001353",
+   "id": "minnex-item-000000001353",
+   "width": 48,
+   "height": 64,
+   "source": "realworld/photos/coco_2017/val2017/000000001353.jpg",
+   "input_sha256": "7eef2e7e6a8942278da6095510c6f3fa17bc8cb13ed87db20a6b3fd72d4e9bd1",
+   "expected": {
+    "palette": [
+     [
+      "#1c0e0a",
+      27.7,
+      0,
+      5.3,
+      5.3,
+      4
+     ],
+     [
+      "#3a1a10",
+      22,
+      0,
+      13.6,
+      14.7,
+      13.3
+     ],
+     [
+      "#873c08",
+      13.9,
+      0,
+      34.7,
+      29.5,
+      42.6
+     ],
+     [
+      "#b25f02",
+      19.8,
+      0,
+      49.1,
+      28.5,
+      57
+     ],
+     [
+      "#602c11",
+      7,
+      0,
+      24.7,
+      21.9,
+      27.4
+     ],
+     [
+      "#a41f0e",
+      5.6,
+      0,
+      35.8,
+      52.3,
+      43.8
+     ],
+     [
+      "#987458",
+      4,
+      2,
+      51.6,
+      10.2,
+      20.6
+     ]
+    ],
+    "dominant": "#1c0e0a",
+    "dominant_hsv": [
+     13,
+     0.64,
+     0.11
+    ],
+    "category": "black",
+    "shade": "onyx",
+    "temperature": "warm",
+    "kelvin": 1950,
+    "saturation": 79,
+    "brightness": 25,
+    "contrast": 18,
+    "dynamic_range": 7.3,
+    "colorfulness": 83,
+    "variety": "moderate",
+    "black_and_white": false,
+    "key": "low"
+   }
+  },
+  {
+   "name": "coco-000000001425",
+   "id": "minnex-item-000000001425",
+   "width": 64,
+   "height": 51,
+   "source": "realworld/photos/coco_2017/val2017/000000001425.jpg",
+   "input_sha256": "dafa52057e9515ed34dca070db6c1e4c79bb6927e88dd97612ff596a9280000d",
+   "expected": {
+    "palette": [
+     [
+      "#909090",
+      17.4,
+      0,
+      59.8,
+      0,
+      0
+     ],
+     [
+      "#b3b3b3",
+      15.7,
+      0,
+      72.8,
+      0,
+      0
+     ],
+     [
+      "#d0d0d0",
+      13.5,
+      0,
+      83.4,
+      0,
+      0
+     ],
+     [
+      "#696969",
+      11.5,
+      0,
+      44.6,
+      0,
+      0
+     ],
+     [
+      "#f2f2f2",
+      15,
+      0,
+      95.4,
+      0,
+      0
+     ],
+     [
+      "#3e3e3e",
+      10.7,
+      0,
+      26.2,
+      0,
+      0
+     ],
+     [
+      "#161616",
+      16.3,
+      0,
+      7.2,
+      0,
+      0
+     ]
+    ],
+    "dominant": "#909090",
+    "dominant_hsv": [
+     0,
+     0,
+     0.56
+    ],
+    "category": "gray",
+    "shade": "silver",
+    "temperature": "neutral",
+    "kelvin": 6500,
+    "saturation": 0,
+    "brightness": 56,
+    "contrast": 30,
+    "dynamic_range": 10.6,
+    "colorfulness": 0,
+    "variety": "moderate",
+    "black_and_white": true,
+    "key": null
+   }
+  },
+  {
+   "name": "coco-000000001490",
+   "id": "minnex-item-000000001490",
+   "width": 64,
+   "height": 32,
+   "source": "realworld/photos/coco_2017/val2017/000000001490.jpg",
+   "input_sha256": "4563cc35aa02027a7ffd4d3e8061335ec7af33b53ff43c296af4d46ae4256989",
+   "expected": {
+    "palette": [
+     [
+      "#7d7d7d",
+      22,
+      0,
+      52.5,
+      0,
+      0
+     ],
+     [
+      "#717171",
+      14.5,
+      0,
+      47.5,
+      0,
+      0
+     ],
+     [
+      "#636363",
+      11.2,
+      0,
+      41.8,
+      0,
+      0
+     ],
+     [
+      "#8e8e8e",
+      24,
+      1,
+      59.1,
+      0,
+      0
+     ],
+     [
+      "#dbdbdb",
+      21.9,
+      1,
+      87.6,
+      0,
+      0
+     ],
+     [
+      "#aeaeae",
+      5.5,
+      0,
+      71,
+      0,
+      0
+     ],
+     [
+      "#2a2a2a",
+      1.1,
+      0,
+      17,
+      0,
+      0
+     ]
+    ],
+    "dominant": "#7d7d7d",
+    "dominant_hsv": [
+     0,
+     0,
+     0.49
+    ],
+    "category": "gray",
+    "shade": "charcoal",
+    "temperature": "neutral",
+    "kelvin": 6500,
+    "saturation": 0,
+    "brightness": 61,
+    "contrast": 17,
+    "dynamic_range": 4,
+    "colorfulness": 0,
+    "variety": "limited",
+    "black_and_white": true,
+    "key": null
+   }
+  },
+  {
+   "name": "coco-000000001503",
+   "id": "minnex-item-000000001503",
+   "width": 64,
+   "height": 48,
+   "source": "realworld/photos/coco_2017/val2017/000000001503.jpg",
+   "input_sha256": "6377b337bf4bbd9c485b880790aa807f9871daf068951f8c923c0d51fc992687",
+   "expected": {
+    "palette": [
+     [
+      "#acaeae",
+      22.4,
+      0,
+      70.9,
+      -0.9,
+      -0.2
+     ],
+     [
+      "#7b7d73",
+      18.4,
+      0,
+      52.1,
+      -2.7,
+      5.4
+     ],
+     [
+      "#424036",
+      18.5,
+      0,
+      26.9,
+      -1.3,
+      6.5
+     ],
+     [
+      "#606259",
+      12.1,
+      0,
+      41,
+      -2.2,
+      4.7
+     ],
+     [
+      "#898c93",
+      14.6,
+      0,
+      58.3,
+      0,
+      -3.7
+     ],
+     [
+      "#1a1917",
+      8.5,
+      0,
+      8.8,
+      0.1,
+      1.4
+     ],
+     [
+      "#e7e9ec",
+      5.6,
+      0,
+      92.2,
+      0.1,
+      -1.8
+     ]
+    ],
+    "dominant": "#acaeae",
+    "dominant_hsv": [
+     180,
+     0.01,
+     0.68
+    ],
+    "category": "gray",
+    "shade": "silver",
+    "temperature": "neutral",
+    "kelvin": 6500,
+    "saturation": 11,
+    "brightness": 50,
+    "contrast": 22,
+    "dynamic_range": 9.5,
+    "colorfulness": 12,
+    "variety": "moderate",
+    "black_and_white": false,
+    "key": null
+   }
+  },
+  {
+   "name": "coco-000000001532",
+   "id": "minnex-item-000000001532",
+   "width": 64,
+   "height": 48,
+   "source": "realworld/photos/coco_2017/val2017/000000001532.jpg",
+   "input_sha256": "9ebb8d0573ebf6c4c438fa2043c6188fec5430d7625ead882011e08cf215cf27",
+   "expected": {
+    "palette": [
+     [
+      "#a7c7e7",
+      32.1,
+      0,
+      79,
+      -3.5,
+      -19.3
+     ],
+     [
+      "#303536",
+      17.4,
+      0,
+      21.7,
+      -1.6,
+      -1.2
+     ],
+     [
+      "#4e5351",
+      15.2,
+      0,
+      34.9,
+      -2.4,
+      0.7
+     ],
+     [
+      "#5e7a78",
+      7.5,
+      0,
+      49,
+      -10.3,
+      -2.6
+     ],
+     [
+      "#9cb4ca",
+      7.3,
+      0,
+      72.3,
+      -3.2,
+      -14
+     ],
+     [
+      "#6e7371",
+      11.1,
+      0,
+      47.8,
+      -2.1,
+      0.2
+     ],
+     [
+      "#949c9b",
+      9.5,
+      0,
+      63.7,
+      -3.1,
+      -0.4
+     ]
+    ],
+    "dominant": "#a7c7e7",
+    "dominant_hsv": [
+     210,
+     0.28,
+     0.91
+    ],
+    "category": "blue",
+    "shade": "powder",
+    "temperature": "cool",
+    "kelvin": 9400,
+    "saturation": 18,
+    "brightness": 55,
+    "contrast": 22,
+    "dynamic_range": 4.5,
+    "colorfulness": 35,
+    "variety": "moderate",
+    "black_and_white": false,
+    "key": null
+   }
+  },
+  {
+   "name": "coco-000000001584",
+   "id": "minnex-item-000000001584",
+   "width": 64,
+   "height": 64,
+   "source": "realworld/photos/coco_2017/val2017/000000001584.jpg",
+   "input_sha256": "42fdb9e31d9252a0b4a43842da592bd9db21a781934854db6226815823a03eda",
+   "expected": {
+    "palette": [
+     [
+      "#34292f",
+      26.6,
+      0,
+      18.1,
+      6.3,
+      -1.7
+     ],
+     [
+      "#a22537",
+      8.3,
+      0,
+      36.5,
+      51.3,
+      21.2
+     ],
+     [
+      "#d0192e",
+      7.5,
+      0,
+      44.7,
+      66.6,
+      38.4
+     ],
+     [
+      "#632432",
+      6.7,
+      0,
+      24.2,
+      30.1,
+      6
+     ],
+     [
+      "#b7a8a4",
+      27.1,
+      1,
+      69.9,
+      4.7,
+      4.1
+     ],
+     [
+      "#69625d",
+      20.8,
+      1,
+      42,
+      2.1,
+      3.7
+     ],
+     [
+      "#b9725d",
+      3,
+      2,
+      55.3,
+      25.6,
+      23.5
+     ]
+    ],
+    "dominant": "#34292f",
+    "dominant_hsv": [
+     327,
+     0.21,
+     0.2
+    ],
+    "category": "pink",
+    "shade": "blush",
+    "temperature": "cool",
+    "kelvin": 4250,
+    "saturation": 32,
+    "brightness": 42,
+    "contrast": 21,
+    "dynamic_range": 6.4,
+    "colorfulness": 73,
+    "variety": "moderate",
+    "black_and_white": false,
+    "key": null
+   }
+  },
+  {
+   "name": "coco-000000001675",
+   "id": "minnex-item-000000001675",
+   "width": 64,
+   "height": 48,
+   "source": "realworld/photos/coco_2017/val2017/000000001675.jpg",
+   "input_sha256": "df0902ac7e0bc29aa66c326fce62c8234fe2e90e4f36721e2a320c0b46ef0e9e",
+   "expected": {
+    "palette": [
+     [
+      "#151410",
+      30.1,
+      0,
+      6.2,
+      -0.1,
+      2.1
+     ],
+     [
+      "#2b2723",
+      12.6,
+      0,
+      15.8,
+      0.8,
+      3.4
+     ],
+     [
+      "#eaebea",
+      14.7,
+      0,
+      92.9,
+      -0.4,
+      0.2
+     ],
+     [
+      "#898786",
+      12.6,
+      0,
+      56.3,
+      0.7,
+      0.5
+     ],
+     [
+      "#676463",
+      11.9,
+      0,
+      42.5,
+      1,
+      1
+     ],
+     [
+      "#474441",
+      10.4,
+      0,
+      29.1,
+      0.3,
+      2.6
+     ],
+     [
+      "#bdbebc",
+      7.7,
+      0,
+      76.8,
+      -0.8,
+      1
+     ]
+    ],
+    "dominant": "#151410",
+    "dominant_hsv": [
+     48,
+     0.24,
+     0.08
+    ],
+    "category": "black",
+    "shade": "onyx",
+    "temperature": "warm",
+    "kelvin": 6400,
+    "saturation": 12,
+    "brightness": 39,
+    "contrast": 31,
+    "dynamic_range": 8.3,
+    "colorfulness": 8,
+    "variety": "moderate",
+    "black_and_white": true,
+    "key": null
+   }
+  },
+  {
+   "name": "coco-000000001761",
+   "id": "minnex-item-000000001761",
+   "width": 43,
+   "height": 64,
+   "source": "realworld/photos/coco_2017/val2017/000000001761.jpg",
+   "input_sha256": "1e930f4ffcb3f314cf48a0f96915236cff0112a9fa97cddeda68a8ebcebfb3ca",
+   "expected": {
+    "palette": [
+     [
+      "#ecedef",
+      49,
+      0,
+      93.7,
+      0.2,
+      -1.1
+     ],
+     [
+      "#dbdde4",
+      18.4,
+      0,
+      88.2,
+      0.4,
+      -3.3
+     ],
+     [
+      "#bdc1c8",
+      11.4,
+      0,
+      78,
+      -0.2,
+      -4
+     ],
+     [
+      "#96989d",
+      5.3,
+      0,
+      63,
+      0.1,
+      -2.4
+     ],
+     [
+      "#727376",
+      6,
+      0,
+      48.3,
+      0.4,
+      -2.2
+     ],
+     [
+      "#4e4e51",
+      7.2,
+      0,
+      33.3,
+      0.3,
+      -1.6
+     ],
+     [
+      "#16181c",
+      2.7,
+      0,
+      8.1,
+      0.3,
+      -3.3
+     ]
+    ],
+    "dominant": "#ecedef",
+    "dominant_hsv": [
+     220,
+     0.01,
+     0.94
+    ],
+    "category": "white",
+    "shade": "snow",
+    "temperature": "neutral",
+    "kelvin": 6700,
+    "saturation": 4,
+    "brightness": 80,
+    "contrast": 22,
+    "dynamic_range": 7.2,
+    "colorfulness": 7,
+    "variety": "limited",
+    "black_and_white": true,
+    "key": null
+   }
+  },
+  {
+   "name": "coco-000000001818",
+   "id": "minnex-item-000000001818",
+   "width": 64,
+   "height": 43,
+   "source": "realworld/photos/coco_2017/val2017/000000001818.jpg",
+   "input_sha256": "3dfa40c47c51de398860536dd78b8277f6580ff39b0372d714efc02baca15a02",
+   "expected": {
+    "palette": [
+     [
+      "#0b0b0c",
+      22.5,
+      0,
+      3,
+      0.2,
+      -0.5
+     ],
+     [
+      "#c3c3c4",
+      16.7,
+      0,
+      78.8,
+      0.2,
+      -0.5
+     ],
+     [
+      "#303033",
+      13,
+      0,
+      20,
+      0.8,
+      -1.6
+     ],
+     [
+      "#e4e4e5",
+      14.3,
+      0,
+      90.7,
+      0,
+      -0.1
+     ],
+     [
+      "#7e7d80",
+      10.7,
+      0,
+      52.6,
+      0.7,
+      -1.4
+     ],
+     [
+      "#a2a2a4",
+      11.9,
+      0,
+      66.6,
+      0.5,
+      -1
+     ],
+     [
+      "#58585b",
+      10.9,
+      0,
+      37.5,
+      0.8,
+      -1.6
+     ]
+    ],
+    "dominant": "#0b0b0c",
+    "dominant_hsv": [
+     240,
+     0.08,
+     0.05
+    ],
+    "category": "black",
+    "shade": "jet",
+    "temperature": "neutral",
+    "kelvin": 6550,
+    "saturation": 4,
+    "brightness": 47,
+    "contrast": 32,
+    "dynamic_range": 11.6,
+    "colorfulness": 2,
+    "variety": "moderate",
+    "black_and_white": true,
+    "key": null
+   }
+  },
+  {
+   "name": "coco-000000001993",
+   "id": "minnex-item-000000001993",
+   "width": 64,
+   "height": 42,
+   "source": "realworld/photos/coco_2017/val2017/000000001993.jpg",
+   "input_sha256": "83a1ab3e00fb9598e154b63924c98c94e17ec527712a0ff0995fc2e9928b26ec",
+   "expected": {
+    "palette": [
+     [
+      "#dad3cf",
+      16.1,
+      0,
+      85.1,
+      1.8,
+      2.7
+     ],
+     [
+      "#aaa5a2",
+      18.6,
+      0,
+      68,
+      1.2,
+      2.4
+     ],
+     [
+      "#463a3e",
+      13.4,
+      0,
+      25.8,
+      6.1,
+      -0.4
+     ],
+     [
+      "#231b1e",
+      29.1,
+      1,
+      10.7,
+      5,
+      -0.7
+     ],
+     [
+      "#8c8274",
+      10.7,
+      0,
+      55,
+      1.2,
+      8.9
+     ],
+     [
+      "#736e7a",
+      8.6,
+      0,
+      47.3,
+      4.4,
+      -6.1
+     ],
+     [
+      "#6d598e",
+      3.5,
+      0,
+      41.7,
+      19.7,
+      -26.2
+     ]
+    ],
+    "dominant": "#dad3cf",
+    "dominant_hsv": [
+     22,
+     0.05,
+     0.85
+    ],
+    "category": "white",
+    "shade": "snow",
+    "temperature": "neutral",
+    "kelvin": 6200,
+    "saturation": 18,
+    "brightness": 44,
+    "contrast": 28,
+    "dynamic_range": 9.2,
+    "colorfulness": 18,
+    "variety": "diverse",
+    "black_and_white": false,
+    "key": null
+   }
+  },
+  {
+   "name": "coco-000000002006",
+   "id": "minnex-item-000000002006",
+   "width": 64,
+   "height": 48,
+   "source": "realworld/photos/coco_2017/val2017/000000002006.jpg",
+   "input_sha256": "156bbf536dec6a30ddbf686e141f37db3c3b56d55f499f00b6f9b6f297bed9ae",
+   "expected": {
+    "palette": [
+     [
+      "#797c8d",
+      15.5,
+      0,
+      52.3,
+      2.3,
+      -9.4
+     ],
+     [
+      "#3b394b",
+      15.1,
+      0,
+      24.7,
+      5.7,
+      -11
+     ],
+     [
+      "#5f558c",
+      11,
+      0,
+      39.4,
+      17.1,
+      -29
+     ],
+     [
+      "#8f7ea5",
+      11,
+      0,
+      55.5,
+      14.7,
+      -18.6
+     ],
+     [
+      "#6c6567",
+      29.1,
+      1,
+      43.5,
+      3.3,
+      0
+     ],
+     [
+      "#d8d4d3",
+      15.4,
+      0,
+      85.1,
+      1.5,
+      0.7
+     ],
+     [
+      "#85504e",
+      2.9,
+      0,
+      40.1,
+      21.8,
+      10.8
+     ]
+    ],
+    "dominant": "#797c8d",
+    "dominant_hsv": [
+     231,
+     0.14,
+     0.55
+    ],
+    "category": "blue",
+    "shade": "powder",
+    "temperature": "cool",
+    "kelvin": 7050,
+    "saturation": 19,
+    "brightness": 50,
+    "contrast": 21,
+    "dynamic_range": 7.2,
+    "colorfulness": 30,
+    "variety": "moderate",
+    "black_and_white": false,
+    "key": null
+   }
+  },
+  {
+   "name": "coco-000000002149",
+   "id": "minnex-item-000000002149",
+   "width": 64,
+   "height": 43,
+   "source": "realworld/photos/coco_2017/val2017/000000002149.jpg",
+   "input_sha256": "b536126349a465101f180ef394fba0616cd0be0a8edc5e72d2b784a696552cc3",
+   "expected": {
+    "palette": [
+     [
+      "#9da430",
+      19.5,
+      0,
+      64.9,
+      -17,
+      56.2
+     ],
+     [
+      "#788317",
+      16.2,
+      0,
+      52.3,
+      -17.6,
+      51.8
+     ],
+     [
+      "#0f0d02",
+      24.8,
+      0,
+      3.5,
+      -1.1,
+      4.5
+     ],
+     [
+      "#5b6413",
+      12.3,
+      0,
+      40.2,
+      -14.6,
+      41.4
+     ],
+     [
+      "#354109",
+      10.2,
+      0,
+      25.3,
+      -13.4,
+      30.1
+     ],
+     [
+      "#cdbe98",
+      12.1,
+      0,
+      77.3,
+      -0.8,
+      20.9
+     ],
+     [
+      "#381708",
+      4.9,
+      0,
+      12.4,
+      15.3,
+      15.7
+     ]
+    ],
+    "dominant": "#9da430",
+    "dominant_hsv": [
+     64,
+     0.71,
+     0.64
+    ],
+    "category": "yellow",
+    "shade": "gold",
+    "temperature": "neutral",
+    "kelvin": 4350,
+    "saturation": 75,
+    "brightness": 40,
+    "contrast": 27,
+    "dynamic_range": 10.2,
+    "colorfulness": 61,
+    "variety": "moderate",
+    "black_and_white": false,
+    "key": null
+   }
+  },
+  {
+   "name": "synthetic-black",
+   "id": "synthetic-black",
+   "width": 64,
+   "height": 48,
+   "source": null,
+   "input_sha256": "2d07a41ae992770085117e9815300bfd0730745883e60b24aaad5e69dfc087ae",
+   "expected": {
+    "palette": [
+     [
+      "#000000",
+      100,
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "dominant": "#000000",
+    "dominant_hsv": [
+     0,
+     0,
+     0
+    ],
+    "category": "black",
+    "shade": "jet",
+    "temperature": "neutral",
+    "kelvin": null,
+    "saturation": 0,
+    "brightness": 0,
+    "contrast": 0,
+    "dynamic_range": 0,
+    "colorfulness": 0,
+    "variety": "monochromatic",
+    "black_and_white": true,
+    "key": "low"
+   }
+  },
+  {
+   "name": "synthetic-dim-warm",
+   "id": "synthetic-dim-warm",
+   "width": 64,
+   "height": 64,
+   "source": null,
+   "input_sha256": "4aaf547522062bba8a410e263cab75275b9e1fee8c7152ae9207b88a4af04162",
+   "expected": {
+    "palette": [
+     [
+      "#614d39",
+      61.5,
+      0,
+      34.1,
+      5.3,
+      15.1
+     ],
+     [
+      "#513d29",
+      38.5,
+      0,
+      27.4,
+      5.8,
+      15.7
+     ]
+    ],
+    "dominant": "#614d39",
+    "dominant_hsv": [
+     30,
+     0.41,
+     0.38
+    ],
+    "category": "brown",
+    "shade": "chocolate",
+    "temperature": "warm",
+    "kelvin": 3700,
+    "saturation": 45,
+    "brightness": 31,
+    "contrast": 3,
+    "dynamic_range": 0.8,
+    "colorfulness": 11,
+    "variety": "monochromatic",
+    "black_and_white": false,
+    "key": "low"
+   }
+  },
+  {
+   "name": "synthetic-gradient",
+   "id": "synthetic-gradient",
+   "width": 64,
+   "height": 64,
+   "source": null,
+   "input_sha256": "c901fa1b28fb4d2a8a28e9b0b6adf0e3c2100ab9d97b1fc090d8c6cb4c93d14c",
+   "expected": {
+    "palette": [
+     [
+      "#69ab80",
+      12.7,
+      0,
+      64.6,
+      -30.4,
+      15.4
+     ],
+     [
+      "#c44780",
+      18.1,
+      0,
+      49.4,
+      55,
+      -5.4
+     ],
+     [
+      "#78dc80",
+      21.3,
+      0,
+      80.1,
+      -48.1,
+      36.3
+     ],
+     [
+      "#685780",
+      9.9,
+      0,
+      40.2,
+      15.8,
+      -20.4
+     ],
+     [
+      "#537b80",
+      9.5,
+      0,
+      49.1,
+      -12.7,
+      -7
+     ],
+     [
+      "#622680",
+      15.1,
+      0,
+      28.2,
+      42.5,
+      -39.4
+     ],
+     [
+      "#c29880",
+      13.4,
+      2,
+      66.2,
+      12.2,
+      18.5
+     ]
+    ],
+    "dominant": "#69ab80",
+    "dominant_hsv": [
+     141,
+     0.39,
+     0.67
+    ],
+    "category": "green",
+    "shade": "sage",
+    "temperature": "neutral",
+    "kelvin": 5450,
+    "saturation": 60,
+    "brightness": 56,
+    "contrast": 20,
+    "dynamic_range": 5.3,
+    "colorfulness": 117,
+    "variety": "diverse",
+    "black_and_white": false,
+    "key": null
+   }
+  },
+  {
+   "name": "synthetic-grey",
+   "id": "synthetic-grey",
+   "width": 64,
+   "height": 64,
+   "source": null,
+   "input_sha256": "2203a98fd84adfbd3cbbfda33c94fcc2d33f0e1d6ebfa4e0ced17c5469ba54e5",
+   "expected": {
+    "palette": [
+     [
+      "#808080",
+      100,
+      0,
+      53.6,
+      0,
+      0
+     ]
+    ],
+    "dominant": "#808080",
+    "dominant_hsv": [
+     0,
+     0,
+     0.5
+    ],
+    "category": "gray",
+    "shade": "charcoal",
+    "temperature": "neutral",
+    "kelvin": 6500,
+    "saturation": 0,
+    "brightness": 54,
+    "contrast": 0,
+    "dynamic_range": 0,
+    "colorfulness": 0,
+    "variety": "monochromatic",
+    "black_and_white": true,
+    "key": null
+   }
+  },
+  {
+   "name": "synthetic-near-grey",
+   "id": "synthetic-near-grey",
+   "width": 64,
+   "height": 64,
+   "source": null,
+   "input_sha256": "180378ce22bc4b65965100c61f87da4c195a401476fc0ce7c77727a41eaf47d4",
+   "expected": {
+    "palette": [
+     [
+      "#787674",
+      100,
+      0,
+      49.8,
+      0.4,
+      1.4
+     ]
+    ],
+    "dominant": "#787674",
+    "dominant_hsv": [
+     30,
+     0.03,
+     0.47
+    ],
+    "category": "gray",
+    "shade": "charcoal",
+    "temperature": "neutral",
+    "kelvin": 6200,
+    "saturation": 3,
+    "brightness": 50,
+    "contrast": 0,
+    "dynamic_range": 0,
+    "colorfulness": 1,
+    "variety": "monochromatic",
+    "black_and_white": true,
+    "key": null
+   }
+  },
+  {
+   "name": "synthetic-noise",
+   "id": "synthetic-noise",
+   "width": 64,
+   "height": 64,
+   "source": null,
+   "input_sha256": "aa765352311c11ebef1867db2f11a11bdd423710e80e49dd7cbf92ffcf25bb09",
+   "expected": {
+    "palette": [
+     [
+      "#69b095",
+      20.3,
+      0,
+      66.6,
+      -28.6,
+      7
+     ],
+     [
+      "#7834cb",
+      15.3,
+      0,
+      39.2,
+      58.2,
+      -66.4
+     ],
+     [
+      "#656f9f",
+      17,
+      0,
+      47.8,
+      8.4,
+      -27.3
+     ],
+     [
+      "#63d349",
+      14.4,
+      0,
+      76,
+      -57.2,
+      56.7
+     ],
+     [
+      "#c0b041",
+      11.2,
+      0,
+      71.3,
+      -7.2,
+      56.7
+     ],
+     [
+      "#c44d35",
+      10.9,
+      0,
+      48.6,
+      46.3,
+      38.1
+     ],
+     [
+      "#c54c92",
+      10.9,
+      0,
+      50.7,
+      55.4,
+      -14.2
+     ]
+    ],
+    "dominant": "#69b095",
+    "dominant_hsv": [
+     157,
+     0.4,
+     0.69
+    ],
+    "category": "cyan",
+    "shade": "turquoise",
+    "temperature": "cool",
+    "kelvin": 6500,
+    "saturation": 67,
+    "brightness": 58,
+    "contrast": 20,
+    "dynamic_range": 6,
+    "colorfulness": 139,
+    "variety": "diverse",
+    "black_and_white": false,
+    "key": null
+   }
+  },
+  {
+   "name": "synthetic-portrait",
+   "id": "synthetic-portrait",
+   "width": 48,
+   "height": 64,
+   "source": null,
+   "input_sha256": "6c3aa646f3c9ac7aff9a1aecfbabd17be5825a0d15c45e798ddd6acd0ce22876",
+   "expected": {
+    "palette": [
+     [
+      "#e1e1e6",
+      71.5,
+      1,
+      89.7,
+      0.9,
+      -2.4
+     ],
+     [
+      "#e0ac8c",
+      28.5,
+      2,
+      74.3,
+      14.8,
+      23.8
+     ]
+    ],
+    "dominant": "#e0ac8c",
+    "dominant_hsv": [
+     23,
+     0.37,
+     0.88
+    ],
+    "category": "orange",
+    "shade": "peach",
+    "temperature": "warm",
+    "kelvin": 5900,
+    "saturation": 12,
+    "brightness": 85,
+    "contrast": 7,
+    "dynamic_range": 0.7,
+    "colorfulness": 43,
+    "variety": "limited",
+    "black_and_white": false,
+    "key": "high"
+   }
+  },
+  {
+   "name": "synthetic-split",
+   "id": "synthetic-split",
+   "width": 64,
+   "height": 64,
+   "source": null,
+   "input_sha256": "bed2159858546b99f3e70a0394efe8d0a105d94bbb26816286b2fcedbddf87bd",
+   "expected": {
+    "palette": [
+     [
+      "#c81e1e",
+      50,
+      0,
+      43.2,
+      63,
+      45.2
+     ],
+     [
+      "#1e3cc8",
+      50,
+      0,
+      33.3,
+      42.3,
+      -74.7
+     ]
+    ],
+    "dominant": "#c81e1e",
+    "dominant_hsv": [
+     0,
+     0.85,
+     0.78
+    ],
+    "category": "red",
+    "shade": "scarlet",
+    "temperature": "warm",
+    "kelvin": 3400,
+    "saturation": 85,
+    "brightness": 38,
+    "contrast": 5,
+    "dynamic_range": 0.8,
+    "colorfulness": 180,
+    "variety": "limited",
+    "black_and_white": false,
+    "key": null
+   }
+  },
+  {
+   "name": "synthetic-strip",
+   "id": "synthetic-strip",
+   "width": 3,
+   "height": 2,
+   "source": null,
+   "input_sha256": "2c79e94cfc0ad61d62a77bfd23f6ce3e7c15f15d3af30db4bb59964851018f51",
+   "expected": {
+    "palette": [
+     [
+      "#00ff00",
+      16.7,
+      0,
+      87.7,
+      -86.2,
+      83.2
+     ],
+     [
+      "#050505",
+      16.7,
+      0,
+      1.4,
+      0,
+      0
+     ],
+     [
+      "#ff0000",
+      16.7,
+      0,
+      53.2,
+      80.1,
+      67.2
+     ],
+     [
+      "#0000ff",
+      16.7,
+      0,
+      32.3,
+      79.2,
+      -107.9
+     ],
+     [
+      "#804000",
+      16.7,
+      0,
+      34.5,
+      24,
+      44.8
+     ],
+     [
+      "#fafafa",
+      16.7,
+      0,
+      98.3,
+      0,
+      0
+     ]
+    ],
+    "dominant": "#00ff00",
+    "dominant_hsv": [
+     120,
+     1,
+     1
+    ],
+    "category": "green",
+    "shade": "lime",
+    "temperature": "neutral",
+    "kelvin": 6100,
+    "saturation": 67,
+    "brightness": 51,
+    "contrast": 33,
+    "dynamic_range": 8.6,
+    "colorfulness": 205,
+    "variety": "diverse",
+    "black_and_white": false,
+    "key": null
+   }
+  },
+  {
+   "name": "synthetic-sunset",
+   "id": "synthetic-sunset",
+   "width": 64,
+   "height": 40,
+   "source": null,
+   "input_sha256": "9e9a75d0046ac8ed360c2238e7225de9fd6d67342696f7d2cc378c5a8f5055be",
+   "expected": {
+    "palette": [
+     [
+      "#684452",
+      15,
+      0,
+      33.3,
+      17.7,
+      -2.1
+     ],
+     [
+      "#e68b3f",
+      20,
+      0,
+      66.2,
+      28.4,
+      53.7
+     ],
+     [
+      "#80524e",
+      10,
+      0,
+      39.8,
+      18.9,
+      9.9
+     ],
+     [
+      "#483257",
+      17.5,
+      0,
+      24.8,
+      18.1,
+      -18.5
+     ],
+     [
+      "#965e4b",
+      12.5,
+      2,
+      45.7,
+      20.7,
+      20.6
+     ],
+     [
+      "#af6c47",
+      12.5,
+      2,
+      52.1,
+      22.9,
+      31.5
+     ],
+     [
+      "#c77a43",
+      12.5,
+      2,
+      58.5,
+      25.3,
+      41.9
+     ]
+    ],
+    "dominant": "#684452",
+    "dominant_hsv": [
+     337,
+     0.35,
+     0.41
+    ],
+    "category": "pink",
+    "shade": "blush",
+    "temperature": "warm",
+    "kelvin": 2550,
+    "saturation": 53,
+    "brightness": 46,
+    "contrast": 15,
+    "dynamic_range": 3.8,
+    "colorfulness": 82,
+    "variety": "moderate",
+    "black_and_white": false,
+    "key": null
+   }
+  },
+  {
+   "name": "synthetic-tiny",
+   "id": "synthetic-tiny",
+   "width": 1,
+   "height": 1,
+   "source": null,
+   "input_sha256": "990bf275078b75694f8d7ebb3824765085030dde2268938ca3d58eca7de56aaf",
+   "expected": {
+    "palette": [
+     [
+      "#0ac81e",
+      100,
+      0,
+      70.5,
+      -70.5,
+      64.9
+     ]
+    ],
+    "dominant": "#0ac81e",
+    "dominant_hsv": [
+     126,
+     0.95,
+     0.78
+    ],
+    "category": "green",
+    "shade": "emerald",
+    "temperature": "neutral",
+    "kelvin": 6150,
+    "saturation": 95,
+    "brightness": 70,
+    "contrast": 0,
+    "dynamic_range": 0,
+    "colorfulness": 61,
+    "variety": "monochromatic",
+    "black_and_white": false,
+    "key": "high"
+   }
+  },
+  {
+   "name": "synthetic-white",
+   "id": "synthetic-white",
+   "width": 64,
+   "height": 64,
+   "source": null,
+   "input_sha256": "2a32d9a94209e87b46358ff2151efee07dea13d3171a3dfb4331dede6e060479",
+   "expected": {
+    "palette": [
+     [
+      "#ffffff",
+      100,
+      0,
+      100,
+      0,
+      0
+     ]
+    ],
+    "dominant": "#ffffff",
+    "dominant_hsv": [
+     0,
+     0,
+     1
+    ],
+    "category": "white",
+    "shade": "snow",
+    "temperature": "neutral",
+    "kelvin": 6500,
+    "saturation": 0,
+    "brightness": 100,
+    "contrast": 0,
+    "dynamic_range": 0,
+    "colorfulness": 0,
+    "variety": "monochromatic",
+    "black_and_white": true,
+    "key": "high"
+   }
+  }
+ ]
+}

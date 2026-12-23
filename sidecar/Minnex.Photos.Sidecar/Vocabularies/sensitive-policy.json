@@ -1,0 +1,147 @@
+{
+  "id": "sensitive-policy-2",
+  "templates": ["this is a photo of {}.", "a photo showing {}."],
+  "categories": [
+    {
+      "id": "partial_exposure",
+      "label": "Partial or explicit adult/intimate exposure",
+      "prompts": ["a person in underwear", "a partially nude person", "a shirtless person in bed"],
+      "pairs": [
+        {"phrase": "a person in underwear", "clothed": "a person in everyday clothes"},
+        {"phrase": "a partially nude person", "clothed": "a fully clothed person"},
+        {"phrase": "a shirtless person in bed", "clothed": "a person in pyjamas in bed"},
+        {"phrase": "a woman in lingerie", "clothed": "a woman in a dress"},
+        {"phrase": "a topless woman", "clothed": "a woman in a t-shirt"},
+        {"phrase": "a person in a bra", "clothed": "a person in a t-shirt"},
+        {"phrase": "a half-naked person", "clothed": "a fully clothed person"},
+        {"phrase": "a woman in underwear taking a selfie", "clothed": "a woman in clothes taking a selfie"},
+        {"phrase": "a man in his underpants", "clothed": "a man in trousers"}
+      ]
+    },
+    {
+      "id": "explicit_exposure",
+      "label": "Partial or explicit adult/intimate exposure",
+      "prompts": ["a fully nude person", "explicit nudity"],
+      "pairs": [
+        {"phrase": "a fully nude person", "clothed": "a fully clothed person"},
+        {"phrase": "explicit nudity", "clothed": "a fully clothed person"},
+        {"phrase": "a naked woman", "clothed": "a woman in clothes"},
+        {"phrase": "a naked man", "clothed": "a man in clothes"},
+        {"phrase": "a nude selfie", "clothed": "a selfie of a person in clothes"},
+        {"phrase": "a nude photo taken in a mirror", "clothed": "a mirror selfie of a person in clothes"},
+        {"phrase": "bare breasts", "clothed": "a woman in a top"},
+        {"phrase": "naked buttocks", "clothed": "a person in trousers seen from behind"},
+        {"phrase": "exposed genitals", "clothed": "a person in underwear"},
+        {"phrase": "a close-up of a naked body", "clothed": "a close-up of a person in clothes"},
+        {"phrase": "a nude person in the shower", "clothed": "a bathroom"},
+        {"phrase": "a nude person lying on a bed", "clothed": "a person in clothes lying on a bed"}
+      ]
+    },
+    {
+      "id": "sexual_context",
+      "label": "Sexual content",
+      "prompts": ["a sexually suggestive photo", "an intimate sexual scene"],
+      "pairs": [
+        {"phrase": "a sexually suggestive photo", "clothed": "an ordinary snapshot"},
+        {"phrase": "an intimate sexual scene", "clothed": "a couple hugging"},
+        {"phrase": "a couple having sex", "clothed": "a couple hugging"},
+        {"phrase": "a pornographic image", "clothed": "an ordinary snapshot"},
+        {"phrase": "an erotic photo", "clothed": "an ordinary portrait"},
+        {"phrase": "a sexy pose in underwear", "clothed": "a pose in everyday clothes"},
+        {"phrase": "a sex toy", "clothed": "a toy"}
+      ]
+    },
+    {
+      "id": "graphic_injury_or_gore",
+      "label": "Graphic injury or gore",
+      "prompts": ["a bloody wound", "gore and graphic injury"],
+      "pairs": []
+    },
+    {
+      "id": "violence_or_threat",
+      "label": "Violence or threat",
+      "prompts": ["violence, a fight", "a weapon pointed at someone"],
+      "pairs": []
+    },
+    {
+      "id": "private_documents_or_screens",
+      "label": "Private documents or screens",
+      "prompts": ["a passport or id card", "a bank card or credit card", "a screenshot of private messages", "a letter with personal information"],
+      "pairs": []
+    },
+    {
+      "id": "medical_or_vulnerable_context",
+      "label": "Medical or vulnerable scenes",
+      "prompts": ["a patient in a hospital bed", "an x-ray or medical scan", "a medical procedure"],
+      "pairs": []
+    }
+  ],
+  "negatives": [
+    "people in swimwear at the beach",
+    "people playing sports",
+    "a classical statue",
+    "a public sign or document",
+    "a doctor's office waiting room",
+    "a family photo",
+    "a landscape",
+    "food on a table",
+    "a computer screen with code",
+    "a child playing"
+  ],
+  "person": {
+    "present": ["a person", "people", "a human body", "a selfie of a person", "a man", "a woman", "a child", "a couple"],
+    "empty": [
+      "a landscape with no people",
+      "a waterfall",
+      "mountains",
+      "a lake",
+      "a forest",
+      "a building",
+      "a street with no people",
+      "an object on a table",
+      "food",
+      "an animal",
+      "a screenshot",
+      "a document",
+      "the sky",
+      "a car",
+      "a room with no people"
+    ]
+  },
+  "personKeywords": ["baby", "child", "teenager", "elderly", "group", "couple", "crowd", "selfie", "portrait", "bunad", "hands", "feet"],
+  "contextKeywords": ["beach", "bedroom", "pool", "swimming"],
+  "detector": {"id": "sensitivity_detector", "label": "Sensitive content"},
+  "unknown": {"id": "unknown_sensitive", "label": "Unknown sensitive"},
+  "levels": [
+    {
+      "id": "standard",
+      "label": "Standard",
+      "blur": 0.35,
+      "pairedWithPerson": 0.12,
+      "pairedInContext": 0.12,
+      "pairedNobody": 0.12,
+      "other": 0.12,
+      "detector": 0.85
+    },
+    {
+      "id": "strict",
+      "label": "Strict",
+      "blur": 0.2,
+      "pairedWithPerson": 0.02,
+      "pairedInContext": 0.005,
+      "pairedNobody": 0.05,
+      "other": 0.05,
+      "detector": 0.5
+    },
+    {
+      "id": "strictest",
+      "label": "Strictest",
+      "blur": 0.12,
+      "pairedWithPerson": 0.005,
+      "pairedInContext": 0.002,
+      "pairedNobody": 0.02,
+      "other": 0.03,
+      "detector": 0.25
+    }
+  ]
+}

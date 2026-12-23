@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "kind": "fingerprint-storage-lookup",
+  "schema_migration_id": "0001",
+  "units": {
+    "elapsed": "milliseconds",
+    "throughput": "rows_per_second",
+    "size": "bytes",
+    "latency": "milliseconds"
+  },
+  "machine": {
+    "operating_system": "Microsoft Windows 10.0.26200",
+    "processor_count": 32,
+    "runtime": ".NET 10.0.10",
+    "storage_profile": "Fixed"
+  },
+  "targets": {
+    "min_write_rows_per_second": 50,
+    "max_exact_lookup_p99_ms10k": 50,
+    "max_exact_lookup_p99_ms100k": 20,
+    "max_exact_lookup_p99_ms1m": 5
+  },
+  "import_shape": {
+    "profile": "pinned-fingerprint-fixtures",
+    "fixture_count": 617,
+    "complete_count": 617,
+    "partial_count": 0,
+    "write_elapsed_ms": 20.3196,
+    "write_rows_per_second": 30364.770960058268,
+    "byte_identical_group_count": 3
+  },
+  "scales": [
+    {
+      "profile": "synthetic-10000",
+      "requested_rows": 10000,
+      "achieved_fingerprint_rows": 10000,
+      "write_elapsed_ms": 179.4692,
+      "write_rows_per_second": 55719.86725298826,
+      "exact_lookup": {
+        "min_ms": 0.0107,
+        "p50_ms": 0.012,
+        "p99_ms": 0.0347,
+        "max_ms": 0.0347,
+        "match_count": 1,
+        "query_plan": "SEARCH fingerprints USING INDEX idx_fingerprints_content_hash (content_hash=?)"
+      },
+      "storage": {
+        "database_bytes": 19759104,
+        "fingerprint_table_bytes": 1863680,
+        "index_bytes": {
+          "idx_fingerprints_content_hash": 1925120,
+          "idx_fingerprints_fast_hash": 421888
+        }
+      },
+      "index_variants": []
+    },
+    {
+      "profile": "synthetic-100000",
+      "requested_rows": 100000,
+      "achieved_fingerprint_rows": 100000,
+      "write_elapsed_ms": 3565.6194,
+      "write_rows_per_second": 28045.61810494973,
+      "exact_lookup": {
+        "min_ms": 0.0104,
+        "p50_ms": 0.0112,
+        "p99_ms": 0.0272,
+        "max_ms": 0.0272,
+        "match_count": 1,
+        "query_plan": "SEARCH fingerprints USING INDEX idx_fingerprints_content_hash (content_hash=?)"
+      },
+      "storage": {
+        "database_bytes": 196169728,
+        "fingerprint_table_bytes": 18628608,
+        "index_bytes": {
+          "idx_fingerprints_content_hash": 19628032,
+          "idx_fingerprints_fast_hash": 4206592
+        }
+      },
+      "index_variants": []
+    },
+    {
+      "profile": "synthetic-1000000",
+      "requested_rows": 1000000,
+      "achieved_fingerprint_rows": 1000000,
+      "write_elapsed_ms": 32068.4818,
+      "write_rows_per_second": 31183.266056580203,
+      "exact_lookup": {
+        "min_ms": 0.0179,
+        "p50_ms": 0.0198,
+        "p99_ms": 0.0381,
+        "max_ms": 0.0381,
+        "match_count": 1,
+        "query_plan": "SEARCH fingerprints USING INDEX idx_fingerprints_content_hash (content_hash=?)"
+      },
+      "storage": {
+        "database_bytes": 1967271936,
+        "fingerprint_table_bytes": 186195968,
+        "index_bytes": {
+          "idx_fingerprints_content_hash": 198017024,
+          "idx_fingerprints_fast_hash": 42254336
+        }
+      },
+      "index_variants": []
+    }
+  ]
+}

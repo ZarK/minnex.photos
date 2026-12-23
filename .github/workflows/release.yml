@@ -1,0 +1,846 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      runner-profile:
+        description: "Runner profile (github, avrea, blacksmith)"
+        required: false
+        default: ""
+      macos-runner:
+        description: "macOS runner mode (github or self-hosted)"
+        required: false
+        default: "github"
+      release-stage:
+        description: "Release stage (0 = evaluation updates:null, 1 = public auto-updates)"
+        required: false
+        default: "0"
+      version:
+        description: "Optional version override within the committed Major.Minor series (for example 0.8.1 or 0.8.1-rc.1)"
+        required: false
+        default: ""
+      publish-draft:
+        description: "Create v<version> tag and draft GitHub release on workflow_dispatch"
+        required: false
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan six-architecture release matrix
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      tag: ${{ steps.plan.outputs.tag }}
+      is-tag-release: ${{ steps.plan.outputs.is-tag-release }}
+      is-prerelease: ${{ steps.plan.outputs.is-prerelease }}
+      publish-draft: ${{ steps.plan.outputs.publish-draft }}
+      runner-profile: ${{ steps.plan.outputs.runner-profile }}
+      release-stage: ${{ steps.plan.outputs.release-stage }}
+      desktop-matrix: ${{ steps.plan.outputs.desktop-matrix }}
+      server-matrix: ${{ steps.plan.outputs.server-matrix }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - id: plan
+        env:
+          INPUT_RUNNER_PROFILE: ${{ inputs.runner-profile }}
+          VAR_RUNNER_PROFILE: ${{ vars.RUNNER_PROFILE }}
+          INPUT_MACOS_RUNNER: ${{ inputs.macos-runner }}
+          INPUT_RELEASE_STAGE: ${{ inputs.release-stage }}
+          VAR_RELEASE_STAGE: ${{ vars.MINNEX_RELEASE_STAGE }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_PUBLISH_DRAFT: ${{ inputs.publish-draft }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          GITHUB_REF_TYPE: ${{ github.ref_type }}
+        run: |
+          set -euo pipefail
+          profile="${INPUT_RUNNER_PROFILE:-${VAR_RUNNER_PROFILE:-github}}"
+          macos_runner="${INPUT_MACOS_RUNNER:-github}"
+          stage="${INPUT_RELEASE_STAGE:-${VAR_RELEASE_STAGE:-0}}"
+          publish_draft="false"
+          if [ "${INPUT_PUBLISH_DRAFT:-false}" = "true" ]; then
+            publish_draft="true"
+          fi
+          resolve_args=(resolve --ref-type "${GITHUB_REF_TYPE:-}" --ref-name "${GITHUB_REF_NAME:-}" --json)
+          if [ -n "${INPUT_VERSION:-}" ]; then
+            resolve_args+=(--version "$INPUT_VERSION")
+          fi
+          if [ "$publish_draft" = "true" ]; then
+            resolve_args+=(--publish-draft)
+          fi
+          resolved_json="$(node scripts/release/release-version.mjs "${resolve_args[@]}")"
+          version="$(node -e 'console.log(JSON.parse(process.argv[1]).version)' "$resolved_json")"
+          tag="$(node -e 'console.log(JSON.parse(process.argv[1]).tag)' "$resolved_json")"
+          is_tag="$(node -e 'console.log(String(JSON.parse(process.argv[1]).isTagRelease))' "$resolved_json")"
+          is_prerelease="$(node -e 'console.log(String(JSON.parse(process.argv[1]).isPrerelease))' "$resolved_json")"
+          if [ "$is_tag" = "true" ]; then
+            publish_draft="true"
+          fi
+          matrix_json="$(node scripts/release/runner-profiles.mjs --profile "$profile" --macos-runner "$macos_runner" $([ "$is_tag" = "true" ] && echo "--tag-release" || true))"
+          desktop_matrix="$(node -e 'const m = JSON.parse(process.argv[1]); console.log(JSON.stringify({ include: m.buildDesktop }));' "$matrix_json")"
+          server_matrix="$(node -e 'const m = JSON.parse(process.argv[1]); console.log(JSON.stringify({ include: m.buildServer }));' "$matrix_json")"
+          {
+            echo "version=$version"
+            echo "tag=$tag"
+            echo "is-tag-release=$is_tag"
+            echo "is-prerelease=$is_prerelease"
+            echo "publish-draft=$publish_draft"
+            echo "runner-profile=$profile"
+            echo "release-stage=$stage"
+            echo "desktop-matrix=$desktop_matrix"
+            echo "server-matrix=$server_matrix"
+          } >> "$GITHUB_OUTPUT"
+
+  gates:
+    name: Publish rules, license check, and unit tests
+    needs: plan
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          version: "11.13.1"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          dotnet-version: "10.0.301"
+      - name: Checkout minnex.core tools (pinned SHA)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: ${{ github.repository_owner }}/minnex.core
+          ref: d03a1d60d306486b8db48a7f81b37fa6b235f56a
+          path: .minnex-core
+          persist-credentials: false
+      - name: Restore, build, run tests, and enforce @tjalve/minnex-licenses check
+        env:
+          MINNEX_CORE_DIR: ${{ github.workspace }}/.minnex-core
+        run: |
+          set -euo pipefail
+          (cd .minnex-core && pnpm install --frozen-lockfile --ignore-scripts && pnpm --filter "@tjalve/minnex-licenses..." build)
+          npm run deps:install
+          npm run build
+          npm run test:web
+          npm run licenses:check
+
+  build-desktop:
+    name: Build desktop (${{ matrix.id }})
+    needs: [plan, gates]
+    runs-on: ${{ matrix.runsOn }}
+    permissions:
+      contents: read
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.desktop-matrix) }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Guard self-hosted macOS runner to pushed release tags
+        if: needs.plan.outputs.runner-profile == 'github' && runner.environment != 'github-hosted'
+        env:
+          IS_TAG: ${{ needs.plan.outputs.is-tag-release }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$IS_TAG" != "true" ] || [ "$EVENT" != "push" ]; then
+            echo "::error::Self-hosted release runner accepts only pushed v<X.Y.Z> tags."
+            exit 1
+          fi
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install Linux packaging tools (rpmbuild, zstd, xz-utils, bsdtar, patchelf, g++, zlib1g-dev)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends rpm zstd xz-utils libarchive-tools patchelf g++ zlib1g-dev
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          version: "11.13.1"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          dotnet-version: "10.0.301"
+      - name: Checkout minnex.core packaging tools (pinned SHA)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: ${{ github.repository_owner }}/minnex.core
+          ref: d03a1d60d306486b8db48a7f81b37fa6b235f56a
+          path: .minnex-core
+          persist-credentials: false
+      - name: Checkout minnex.node for carried service (pinned SHA)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: ${{ github.repository_owner }}/minnex.node
+          ref: 432b126dcd56ffbcae1f1ddd13b79140424e97e9
+          path: .minnex-node
+          persist-credentials: false
+      - name: Checkout minnex.user for carried service (pinned SHA)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: ${{ github.repository_owner }}/minnex.user
+          ref: 31ae77cd56273929c9f7e132de0310d3070075c6
+          path: .minnex-user
+          persist-credentials: false
+      - name: Build @tjalve/minnex-desktop and @tjalve/minnex-licenses tools
+        run: |
+          set -euo pipefail
+          (cd .minnex-core && pnpm install --frozen-lockfile --ignore-scripts && pnpm --filter "@tjalve/minnex-licenses..." --filter "@tjalve/minnex-desktop..." build)
+          test -f .minnex-core/packages/desktop/dist/bin.js
+          test -f .minnex-core/packages/licenses/dist/bin.js
+      - name: Set up macOS signing keychain
+        if: runner.os == 'macOS'
+        env:
+          APPLE_CERT_P12_B64: ${{ secrets.APPLE_CERT_P12_B64 }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          if [ -n "${APPLE_CERT_P12_B64:-}" ]; then
+            node .minnex-core/packages/desktop/dist/bin.js mac-keychain setup
+          else
+            echo "APPLE_CERT_P12_B64 not set; building ad-hoc signed macOS installer."
+          fi
+      - name: Publish sidecar, generate notices, fetch verified Electron, and pack installers
+        env:
+          TARGET_ID: ${{ matrix.id }}
+          TARGET_OS: ${{ matrix.os }}
+          TARGET_ARCH: ${{ matrix.arch }}
+          TARGET_RID: ${{ matrix.rid }}
+          RELEASE_VERSION: ${{ needs.plan.outputs.version }}
+          MINNEX_RELEASE_STAGE: ${{ needs.plan.outputs.release-stage }}
+          IS_TAG_RELEASE: ${{ needs.plan.outputs.is-tag-release }}
+          PUBLISH_DRAFT: ${{ needs.plan.outputs.publish-draft }}
+          MINNEX_CORE_DIR: ${{ github.workspace }}/.minnex-core
+          APPLE_API_KEY_B64: ${{ secrets.APPLE_API_KEY_B64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile --ignore-scripts
+          node scripts/release/release-version.mjs stamp --version "$RELEASE_VERSION"
+          onnx_args=()
+          if [ "$TARGET_RID" = "osx-x64" ]; then
+            ort_pin="f2c39fe2f838cf35ce7da92824f5a5e3ee6e88a7"
+            ort_work="$RUNNER_TEMP/minnex-ort-osx-x64"
+            ort_src="$ort_work/src"
+            ort_out="build/onnxruntime-osx-x64"
+            rm -rf "$ort_work" "$ort_out"
+            mkdir -p "$ort_src" "$ort_out"
+            git init "$ort_src"
+            git -C "$ort_src" remote add origin https://github.com/microsoft/onnxruntime.git
+            git -C "$ort_src" fetch --depth 1 origin "$ort_pin"
+            git -C "$ort_src" checkout --detach "$ort_pin"
+            test "$(git -C "$ort_src" rev-parse HEAD)" = "$ort_pin"
+            (
+              export CMAKE_POLICY_VERSION_MINIMUM=3.5
+              "$ort_src/build.sh" \
+                --config Release \
+                --build_shared_lib \
+                --use_coreml \
+                --osx_arch x86_64 \
+                --no_kleidiai \
+                --no_sve \
+                --cmake_extra_defines CMAKE_OSX_DEPLOYMENT_TARGET=13.0 CMAKE_POLICY_VERSION_MINIMUM=3.5 \
+                --skip_tests \
+                --compile_no_warning_as_error \
+                --parallel
+            )
+            ort_dylib="$(find "$ort_src/build/MacOS/Release" -maxdepth 2 -type f -name 'libonnxruntime.*.dylib' | head -n 1)"
+            if [ -z "$ort_dylib" ] || [ ! -f "$ort_dylib" ]; then
+              ort_dylib="$ort_src/build/MacOS/Release/libonnxruntime.dylib"
+            fi
+            test -f "$ort_dylib"
+            lipo -info "$ort_dylib" | grep -q "x86_64"
+            cp "$ort_dylib" "$ort_out/libonnxruntime.dylib"
+            chmod 0755 "$ort_out/libonnxruntime.dylib"
+            install_name_tool -id "@rpath/libonnxruntime.dylib" "$ort_out/libonnxruntime.dylib"
+            ort_sha="$(shasum -a 256 "$ort_out/libonnxruntime.dylib" | awk '{print $1}')"
+            onnx_args=(--osx-x64-onnx-source "$ort_out" --osx-x64-onnx-sha256 "$ort_sha")
+          fi
+          node_ort_args=()
+          if [ "$TARGET_RID" = "osx-x64" ]; then
+            node_ort_args=(--osx-x64-ort "build/onnxruntime-osx-x64/libonnxruntime.dylib" --osx-x64-ort-sha256 "$ort_sha")
+          fi
+          rm -rf build/carried-node build/carried-user build/user-runtime-cache
+          node .minnex-node/tools/package.mjs \
+            --target "$TARGET_RID" \
+            --out build/carried-node \
+            ${node_ort_args[@]+"${node_ort_args[@]}"}
+          (
+            cd .minnex-user
+            pnpm install --frozen-lockfile --ignore-scripts
+            pnpm build
+            node scripts/package.mjs \
+              --target "$TARGET_RID" \
+              --out ../build/carried-user \
+              --cache ../build/user-runtime-cache
+          )
+          node scripts/release/stage-carried-services.mjs \
+            --target "$TARGET_RID" \
+            --node-dir build/carried-node \
+            --user-dir build/carried-user
+          node scripts/sidecar/fetch-tools.mjs \
+            --rid "$TARGET_RID" \
+            --out "build/fetched-tools/$TARGET_RID" \
+            --digests-out "build/tools-digests-$TARGET_RID.json" \
+            --skip-stage \
+            --cache .cache/media-tools
+          node scripts/sidecar/publish-sidecar.mjs \
+            --rid "$TARGET_RID" \
+            --out apps/desktop/build/sidecar \
+            --tools-source "build/fetched-tools/$TARGET_RID" \
+            --tools-digests "build/tools-digests-$TARGET_RID.json" \
+            ${onnx_args[@]+"${onnx_args[@]}"}
+          node scripts/licenses/run-licenses.mjs notices --clean --out apps/desktop/build/notices
+          export MINNEX_REQUIRE_CARRIED_SERVICES=1
+          export MINNEX_SERVICES_PINS=build/services.json
+          export MINNEX_SERVICES_ARCHIVES_DIR=build/services-archives
+          export MINNEX_SERVICES_TARGET="$TARGET_RID"
+          node -e '
+            import("./apps/desktop/minnex-desktop.config.mjs").then((m) => {
+              const cfg = m.createDesktopReleaseConfig(process.env);
+              if (process.env.MINNEX_RELEASE_STAGE === "0" && cfg.updates !== null) {
+                throw new Error("Stage 0 build must keep updates: null.");
+              }
+              if (process.env.MINNEX_RELEASE_STAGE === "1" && !cfg.updates) {
+                throw new Error("Stage 1 build must enable updates configuration.");
+              }
+              console.log("Verified desktop update config:", JSON.stringify(cfg.updates));
+              console.log("Verified carried services config:", JSON.stringify(cfg.services));
+            });
+          '
+          (
+            cd apps/desktop
+            node "$MINNEX_CORE_DIR/packages/desktop/dist/bin.js" fetch-electron --arch "$TARGET_ARCH"
+            if [ "$IS_TAG_RELEASE" = "true" ] || [ "$PUBLISH_DRAFT" = "true" ]; then
+              MINNEX_RELEASE_TAG="v${RELEASE_VERSION}" node "$MINNEX_CORE_DIR/packages/desktop/dist/bin.js" pack --arch "$TARGET_ARCH" --require-tag
+            else
+              node "$MINNEX_CORE_DIR/packages/desktop/dist/bin.js" pack --arch "$TARGET_ARCH"
+            fi
+          )
+          out="dist/desktop/${TARGET_ID}"
+          mkdir -p "$out"
+          case "$TARGET_OS" in
+            windows)
+              cp "apps/desktop/release/Minnex.Photos-${RELEASE_VERSION}-windows-${TARGET_ARCH}.exe" "$out/"
+              ;;
+            macos)
+              cp "apps/desktop/release/Minnex.Photos-${RELEASE_VERSION}-macos-${TARGET_ARCH}.dmg" "$out/"
+              ;;
+            linux)
+              cp "apps/desktop/release/Minnex.Photos-${RELEASE_VERSION}-linux-${TARGET_ARCH}.AppImage" "$out/"
+              cp "apps/desktop/release/Minnex.Photos-${RELEASE_VERSION}-linux-${TARGET_ARCH}.deb" "$out/"
+              cp "apps/desktop/release/Minnex.Photos-${RELEASE_VERSION}-linux-${TARGET_ARCH}.rpm" "$out/"
+              cp "apps/desktop/release/Minnex.Photos-${RELEASE_VERSION}-linux-${TARGET_ARCH}.pkg.tar.zst" "$out/"
+              ;;
+            *)
+              echo "::error::Unsupported TARGET_OS: $TARGET_OS"
+              exit 1
+              ;;
+          esac
+          if [ -f apps/desktop/release/UPDATE-FILES.txt ]; then
+            cp apps/desktop/release/UPDATE-FILES.txt "$out/UPDATE-FILES-${TARGET_ID}.txt"
+            while IFS= read -r ufile; do
+              [ -n "$ufile" ] && [ -f "apps/desktop/release/$ufile" ] && cp "apps/desktop/release/$ufile" "$out/"
+            done < apps/desktop/release/UPDATE-FILES.txt
+          fi
+          node scripts/release/merge-checksums.mjs build "$out"
+          node scripts/release/merge-checksums.mjs verify "$out"
+          mv "$out/SHA256SUMS.txt" "$out/SHA256SUMS-${TARGET_ID}.txt"
+          ls -la "$out"
+      - name: Clean up macOS signing keychain
+        if: always() && runner.os == 'macOS'
+        run: node .minnex-core/packages/desktop/dist/bin.js mac-keychain cleanup
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-${{ matrix.id }}
+          path: dist/desktop/${{ matrix.id }}
+          if-no-files-found: error
+
+  build-server:
+    name: Build Electron-free Linux server (${{ matrix.id }})
+    needs: [plan, gates]
+    runs-on: ${{ matrix.runsOn }}
+    permissions:
+      contents: read
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.server-matrix) }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          dotnet-version: "10.0.301"
+      - name: Install Linux packaging tools (dpkg, rpm, zstd, xz-utils, patchelf, g++, zlib1g-dev)
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends dpkg rpm zstd xz-utils patchelf g++ zlib1g-dev
+      - name: Publish headless sidecar and build .deb, .rpm, and .pkg.tar.zst server packages
+        env:
+          TARGET_ID: ${{ matrix.id }}
+          TARGET_ARCH: ${{ matrix.arch }}
+          TARGET_RID: ${{ matrix.rid }}
+          RELEASE_VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          set -euo pipefail
+          node scripts/release/release-version.mjs stamp --version "$RELEASE_VERSION"
+          payload="build/server-payload/${TARGET_RID}"
+          desc="build/server-desc/${TARGET_RID}"
+          out="dist/server/${TARGET_ID}"
+          mkdir -p "$out"
+          node scripts/sidecar/publish-sidecar.mjs --rid "$TARGET_RID" --out "$payload"
+          node scripts/sidecar/fetch-tools.mjs --rid "$TARGET_RID" --out "$payload" --cache .cache/media-tools
+          node scripts/release/package-linux-server.mjs --version "$RELEASE_VERSION" --rid "$TARGET_RID" --out "$desc"
+
+          # Build .deb (zero Electron/GTK/X11 dependencies, with sysusers.d and postinst creating minnex user)
+          debroot="build/deb-${TARGET_RID}"
+          rm -rf "$debroot"
+          mkdir -p "$debroot/DEBIAN" "$debroot/opt/minnex/photos-server" "$debroot/usr/bin" "$debroot/usr/lib/systemd/system" "$debroot/usr/lib/sysusers.d"
+          cp "$desc/DEBIAN.control" "$debroot/DEBIAN/control"
+          install -m 0755 "$desc/DEBIAN.postinst" "$debroot/DEBIAN/postinst"
+          cp -a "$payload/." "$debroot/opt/minnex/photos-server/"
+          ln -sf /opt/minnex/photos-server/minnex-photos "$debroot/usr/bin/minnex-photos"
+          install -m 0644 "$desc/minnex-photos-server.service" "$debroot/usr/lib/systemd/system/minnex-photos-server.service"
+          install -m 0644 "$desc/minnex-photos-server.conf" "$debroot/usr/lib/sysusers.d/minnex-photos-server.conf"
+          dpkg-deb --root-owner-group --build "$debroot" "$out/Minnex.Photos.Server-${RELEASE_VERSION}-linux-${TARGET_ARCH}.deb"
+          if dpkg-deb -f "$out/Minnex.Photos.Server-${RELEASE_VERSION}-linux-${TARGET_ARCH}.deb" Depends | grep -iE 'electron|gtk|libx11|xorg|wayland'; then
+            echo "::error::Headless server .deb declares forbidden GUI dependency."
+            exit 1
+          fi
+
+          # Build .rpm (with firewalld XML, sysusers.d, %pre user creation, and systemd unit, zero GUI deps)
+          rpmtop="$PWD/build/rpm-${TARGET_RID}"
+          rm -rf "$rpmtop"
+          mkdir -p "$rpmtop"/{BUILD,RPMS,SOURCES/payload,SPECS,SRPMS}
+          cp -a "$payload/." "$rpmtop/SOURCES/payload/"
+          cp "$desc/minnex-photos-server.service" "$rpmtop/SOURCES/"
+          cp "$desc/minnex-photos-server.conf" "$rpmtop/SOURCES/"
+          cp "$desc/minnex-photos.xml" "$rpmtop/SOURCES/"
+          cp "$desc/minnex-photos-server.spec" "$rpmtop/SPECS/"
+          rpmbuild --define "_topdir $rpmtop" -bb "$rpmtop/SPECS/minnex-photos-server.spec"
+          rpm_file="$(find "$rpmtop/RPMS" -name '*.rpm' | head -n 1)"
+          cp "$rpm_file" "$out/Minnex.Photos.Server-${RELEASE_VERSION}-linux-${TARGET_ARCH}.rpm"
+          if rpm -qpR "$out/Minnex.Photos.Server-${RELEASE_VERSION}-linux-${TARGET_ARCH}.rpm" | grep -iE 'electron|gtk|libx11|xorg|wayland'; then
+            echo "::error::Headless server .rpm declares forbidden GUI dependency."
+            exit 1
+          fi
+
+          # Build Arch / Omarchy .pkg.tar.zst (with .INSTALL user creation and sysusers.d, zero Electron/GTK/X11 deps)
+          archroot="build/arch-${TARGET_RID}"
+          rm -rf "$archroot"
+          mkdir -p "$archroot/opt/minnex/photos-server" "$archroot/usr/bin" "$archroot/usr/lib/systemd/system" "$archroot/usr/lib/sysusers.d"
+          cp "$desc/PKGINFO" "$archroot/.PKGINFO"
+          cp "$desc/INSTALL" "$archroot/.INSTALL"
+          cp -a "$payload/." "$archroot/opt/minnex/photos-server/"
+          ln -sf /opt/minnex/photos-server/minnex-photos "$archroot/usr/bin/minnex-photos"
+          install -m 0644 "$desc/minnex-photos-server.service" "$archroot/usr/lib/systemd/system/minnex-photos-server.service"
+          install -m 0644 "$desc/minnex-photos-server.conf" "$archroot/usr/lib/sysusers.d/minnex-photos-server.conf"
+          tar --zstd -cf "$out/Minnex.Photos.Server-${RELEASE_VERSION}-linux-${TARGET_ARCH}.pkg.tar.zst" -C "$archroot" .PKGINFO .INSTALL opt usr
+          if grep -iE '^depend = .*(electron|gtk|libx11|xorg|wayland)' "$archroot/.PKGINFO"; then
+            echo "::error::Headless server .pkg.tar.zst declares forbidden GUI dependency."
+            exit 1
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.id }}
+          path: dist/server/${{ matrix.id }}
+          if-no-files-found: error
+
+  lgpl-sources:
+    name: Build verified LGPL source archives
+    needs: [plan, gates]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Generate and verify libvips and FFmpeg LGPL source tarballs
+        run: |
+          set -euo pipefail
+          node scripts/licenses/lgpl-source-archive.mjs --out dist/lgpl-sources
+          ls -la dist/lgpl-sources
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lgpl-sources
+          path: dist/lgpl-sources
+          if-no-files-found: error
+
+  smoke-test:
+    name: Clean-runner & container smoke test (${{ matrix.id }})
+    needs: [plan, build-desktop, build-server]
+    runs-on: ${{ matrix.smokeRunsOn }}
+    permissions:
+      contents: read
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.desktop-matrix) }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          version: "11.13.1"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Checkout minnex.core smoke runner (pinned SHA)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: ${{ github.repository_owner }}/minnex.core
+          ref: d03a1d60d306486b8db48a7f81b37fa6b235f56a
+          path: .minnex-core
+          persist-credentials: false
+      - name: Build @tjalve/minnex-desktop smoke runner
+        run: |
+          set -euo pipefail
+          (cd .minnex-core && pnpm install --frozen-lockfile --ignore-scripts && pnpm --filter "@tjalve/minnex-desktop..." build)
+          test -f .minnex-core/packages/desktop/dist/bin.js
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: desktop-${{ matrix.id }}
+          path: smoke-desktop
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: matrix.os == 'linux'
+        with:
+          name: server-${{ matrix.id }}
+          path: smoke-server
+      - name: Install Linux smoke session tools (Xvfb, D-Bus, zstd)
+        if: matrix.os == 'linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends xvfb xauth dbus dbus-user-session zstd
+      - name: Verify desktop checksums
+        working-directory: smoke-desktop
+        env:
+          TARGET_ID: ${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum -c "SHA256SUMS-${TARGET_ID}.txt"
+          else
+            shasum -a 256 -c "SHA256SUMS-${TARGET_ID}.txt"
+          fi
+      - name: Windows clean-runner install, zero-space path, first-run GUI boot, and offline bundled media-tool doctor
+        if: matrix.os == 'windows'
+        env:
+          RELEASE_VERSION: ${{ needs.plan.outputs.version }}
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/smoke-win"
+          target="$work/installed"
+          scratch="$work/scratch"
+          mkdir -p "$target" "$scratch"
+          exe="$PWD/smoke-desktop/Minnex.Photos-${RELEASE_VERSION}-windows-${TARGET_ARCH}.exe"
+          test -f "$exe"
+          MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*' "$exe" /S "/D=$(cygpath -w "$target")"
+          program="$(find "$target" -maxdepth 1 -name '*.exe' ! -iname 'Uninstall*' | head -n 1)"
+          test -n "$program"
+          case "$(basename "$program")" in
+            *" "*) echo "::error::Windows executable name contains a space: $(basename "$program")"; exit 1 ;;
+          esac
+          for v in MINNEX_HOME MINNEX_ARCHIVE_HOME MINNEX_APPS_DIR MINNEX_PHOTOS_HOME MINNEX_PACKS_DIR MINNEX_LOCAL_ROOT MINNEX_SERVICES_DIR; do
+            export "$v=$(cygpath -w "$scratch/$v")"
+          done
+          export MINNEX_DISABLE_NETWORK=1
+          export MINNEX_DISABLE_OS_AUTOSTART=1
+          node .minnex-core/packages/desktop/dist/bin.js smoke \
+            --program "$(cygpath -w "$program")" \
+            --out "$(cygpath -w "$work/result")" \
+            --arch "$TARGET_ARCH" \
+            --timeout 90 \
+            --expect "Minnex Photos"
+          cat "$work/result/result.json"
+          sidecar="$(find "$target/resources" -name 'minnex-photos.exe' | head -n 1)"
+          test -n "$sidecar"
+          "$sidecar" doctor --require-bundled-tools
+      - name: macOS clean-runner DMG mount, codesign verification, GUI boot, and offline media-tool doctor
+        if: matrix.os == 'macos'
+        env:
+          RELEASE_VERSION: ${{ needs.plan.outputs.version }}
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/smoke-macos"
+          mount="$work/dmg"
+          scratch="$work/scratch"
+          mkdir -p "$mount" "$work/installed" "$scratch"
+          dmg="$PWD/smoke-desktop/Minnex.Photos-${RELEASE_VERSION}-macos-${TARGET_ARCH}.dmg"
+          test -f "$dmg"
+          hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mount"
+          app_src="$(find "$mount" -maxdepth 1 -name '*.app' | head -n 1)"
+          test -n "$app_src"
+          ditto "$app_src" "$work/installed/$(basename "$app_src")"
+          hdiutil detach "$mount"
+          app="$work/installed/$(basename "$app_src")"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign_info="$(codesign -dv "$app" 2>&1)"
+          printf '%s\n' "$codesign_info" | grep -E '^(Identifier|Signature|Authority|CodeDirectory|Runtime)' || true
+          if printf '%s\n' "$codesign_info" | grep -q '^Authority=Developer ID Application:'; then
+            xcrun stapler validate "$dmg"
+            spctl --assess --type execute -vvv "$app"
+          fi
+          exec_name="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Contents/Info.plist")"
+          program="$app/Contents/MacOS/$exec_name"
+          test -x "$program"
+          if [ "$TARGET_ARCH" = "x64" ] && [ ! -f /Library/Apple/usr/share/rosetta/rosetta ]; then
+            softwareupdate --install-rosetta --agree-to-license || true
+          fi
+          for v in MINNEX_HOME MINNEX_ARCHIVE_HOME MINNEX_APPS_DIR MINNEX_PHOTOS_HOME MINNEX_PACKS_DIR MINNEX_LOCAL_ROOT MINNEX_SERVICES_DIR; do
+            export "$v=$scratch/$v"
+          done
+          export MINNEX_DISABLE_NETWORK=1
+          export MINNEX_DISABLE_OS_AUTOSTART=1
+          node .minnex-core/packages/desktop/dist/bin.js smoke \
+            --program "$program" \
+            --out "$work/result" \
+            --arch "$TARGET_ARCH" \
+            --timeout 90 \
+            --expect "Minnex Photos"
+          cat "$work/result/result.json"
+          sidecar="$(find "$app/Contents/Resources" -name 'minnex-photos' -type f | head -n 1)"
+          test -n "$sidecar"
+          "$sidecar" doctor --require-bundled-tools
+      - name: Linux clean-runner .deb + .AppImage desktop smoke and fedora:latest + archlinux:latest container tests
+        if: matrix.os == 'linux'
+        env:
+          RELEASE_VERSION: ${{ needs.plan.outputs.version }}
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/smoke-linux"
+          scratch="$work/scratch"
+          mkdir -p "$scratch"
+          deb_desktop="$PWD/smoke-desktop/Minnex.Photos-${RELEASE_VERSION}-linux-${TARGET_ARCH}.deb"
+          appimage_desktop="$PWD/smoke-desktop/Minnex.Photos-${RELEASE_VERSION}-linux-${TARGET_ARCH}.AppImage"
+          rpm_desktop="$PWD/smoke-desktop/Minnex.Photos-${RELEASE_VERSION}-linux-${TARGET_ARCH}.rpm"
+          arch_desktop="$PWD/smoke-desktop/Minnex.Photos-${RELEASE_VERSION}-linux-${TARGET_ARCH}.pkg.tar.zst"
+          rpm_server="$PWD/smoke-server/Minnex.Photos.Server-${RELEASE_VERSION}-linux-${TARGET_ARCH}.rpm"
+          arch_server="$PWD/smoke-server/Minnex.Photos.Server-${RELEASE_VERSION}-linux-${TARGET_ARCH}.pkg.tar.zst"
+
+          # Desktop .deb smoke
+          sudo apt-get install -y -q "$deb_desktop"
+          entry="$(dpkg -L "$(dpkg-deb -f "$deb_desktop" Package)" | grep '\.desktop$' | head -n 1)"
+          grep -q -- '--ozone-platform-hint=auto' "$entry"
+          grep -qE '^StartupWMClass=minnex-' "$entry"
+          program="$(sed -n 's/^Exec=\("[^"]*"\|[^ ]*\).*/\1/p' "$entry" | head -n 1 | tr -d '"')"
+          case "$program" in
+            /opt/minnex/*) ;;
+            *) echo "::error::Desktop .deb Exec path is not zero-space /opt/minnex/: $program"; exit 1 ;;
+          esac
+          for v in MINNEX_HOME MINNEX_ARCHIVE_HOME MINNEX_APPS_DIR MINNEX_PHOTOS_HOME MINNEX_PACKS_DIR MINNEX_LOCAL_ROOT MINNEX_SERVICES_DIR; do
+            export "$v=$scratch/deb/$v"
+          done
+          export MINNEX_DISABLE_NETWORK=1
+          export MINNEX_DISABLE_OS_AUTOSTART=1
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" \
+            node .minnex-core/packages/desktop/dist/bin.js smoke \
+            --program "$program" --out "$work/deb-result" --arch "$TARGET_ARCH" --timeout 90 --expect "Minnex Photos" -- --disable-gpu
+          cat "$work/deb-result/result.json"
+
+          # Desktop .AppImage smoke
+          cp "$appimage_desktop" "$work/MinnexPhotos.AppImage"
+          chmod +x "$work/MinnexPhotos.AppImage"
+          export APPIMAGE_EXTRACT_AND_RUN=1
+          for v in MINNEX_HOME MINNEX_ARCHIVE_HOME MINNEX_APPS_DIR MINNEX_PHOTOS_HOME MINNEX_PACKS_DIR MINNEX_LOCAL_ROOT MINNEX_SERVICES_DIR; do
+            export "$v=$scratch/appimage/$v"
+          done
+          dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" \
+            node .minnex-core/packages/desktop/dist/bin.js smoke \
+            --program "$work/MinnexPhotos.AppImage" --out "$work/appimage-result" --arch "$TARGET_ARCH" --timeout 90 --expect "Minnex Photos" -- --disable-gpu
+          cat "$work/appimage-result/result.json"
+
+          # Headless server .deb install, minnex user creation, systemd unit check, offline doctor & pair CLI
+          deb_server="$PWD/smoke-server/Minnex.Photos.Server-${RELEASE_VERSION}-linux-${TARGET_ARCH}.deb"
+          sudo apt-get install -y -q "$deb_server"
+          id minnex
+          test -x /usr/bin/minnex-photos
+          test -f /usr/lib/systemd/system/minnex-photos-server.service
+          test -f /usr/lib/sysusers.d/minnex-photos-server.conf
+          systemd-analyze verify /usr/lib/systemd/system/minnex-photos-server.service
+          minnex-photos doctor --require-bundled-tools
+          minnex-photos pair --help
+
+          # Fedora container smoke: desktop .rpm path check + headless server .rpm install, minnex user, firewalld XML, systemd unit, offline doctor & pair CLI
+          docker run --rm \
+            -v "$PWD/smoke-desktop:/desktop:ro" \
+            -v "$PWD/smoke-server:/server:ro" \
+            -e RPM_DESKTOP="/desktop/$(basename "$rpm_desktop")" \
+            -e RPM_SERVER="/server/$(basename "$rpm_server")" \
+            fedora:latest bash -euo pipefail -c '
+              rpm_files=$(rpm -qlp "$RPM_DESKTOP")
+              entry=$(printf "%s\n" "$rpm_files" | grep "\.desktop$" | head -n 1)
+              test -n "$entry"
+              dnf install -y -q shadow-utils "$RPM_SERVER"
+              id minnex
+              test -x /usr/bin/minnex-photos
+              test -f /usr/lib/systemd/system/minnex-photos-server.service
+              test -f /usr/lib/sysusers.d/minnex-photos-server.conf
+              test -f /usr/lib/firewalld/services/minnex-photos.xml
+              export MINNEX_HOME=/tmp/minnex-smoke MINNEX_LOCAL_ROOT=/tmp/minnex-smoke-local MINNEX_DISABLE_NETWORK=1 MINNEX_DISABLE_OS_AUTOSTART=1
+              minnex-photos doctor --require-bundled-tools
+              minnex-photos pair --help
+            '
+
+          # Arch / Omarchy container smoke: desktop .pkg.tar.zst path check + headless server .pkg.tar.zst install, minnex user, systemd unit, offline doctor & pair CLI
+          docker run --rm \
+            -v "$PWD/smoke-desktop:/desktop:ro" \
+            -v "$PWD/smoke-server:/server:ro" \
+            -e PKG_DESKTOP="/desktop/$(basename "$arch_desktop")" \
+            -e PKG_SERVER="/server/$(basename "$arch_server")" \
+            archlinux:latest bash -euo pipefail -c '
+              tar --zstd -tf "$PKG_DESKTOP" | grep -q "^opt/minnex/"
+              pacman -U --noconfirm "$PKG_SERVER"
+              id minnex
+              test -x /usr/bin/minnex-photos
+              test -f /usr/lib/systemd/system/minnex-photos-server.service
+              test -f /usr/lib/sysusers.d/minnex-photos-server.conf
+              export MINNEX_HOME=/tmp/minnex-smoke MINNEX_LOCAL_ROOT=/tmp/minnex-smoke-local MINNEX_DISABLE_NETWORK=1 MINNEX_DISABLE_OS_AUTOSTART=1
+              minnex-photos doctor --require-bundled-tools
+              minnex-photos pair --help
+            '
+
+  finalize-release:
+    name: Generate PKGBUILDs, verify complete SHA256SUMS.txt, attest, and draft release
+    needs: [plan, build-desktop, build-server, lgpl-sources, smoke-test]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: collected-artifacts
+      - name: Stage complete release bundle, generate PKGBUILDs, and strictly verify SHA256SUMS.txt
+        env:
+          RELEASE_VERSION: ${{ needs.plan.outputs.version }}
+          REPO_SLUG: ${{ github.repository }}
+          SERVER_URL: ${{ github.server_url }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-bundle
+          while IFS= read -r -d '' src; do
+            base="$(basename "$src")"
+            dest="release-bundle/$base"
+            if [ -e "$dest" ]; then
+              echo "::error::Artifact filename collision while staging release bundle: $base ($src)"
+              exit 1
+            fi
+            cp "$src" "$dest"
+          done < <(find collected-artifacts -type f ! -name 'SHA256SUMS-*.txt' ! -name 'UPDATE-FILES-*.txt' -print0)
+          # Strictly require every desktop installer, server package, and LGPL source archive before PKGBUILD generation
+          node scripts/release/merge-checksums.mjs build release-bundle \
+            --version "$RELEASE_VERSION" \
+            --strict-manifest \
+            --without-pkgbuilds
+          node scripts/release/generate-pkgbuilds.mjs \
+            --out release-bundle \
+            --version "$RELEASE_VERSION" \
+            --base-url "${SERVER_URL}/${REPO_SLUG}/releases/download/v${RELEASE_VERSION}" \
+            --sums release-bundle/SHA256SUMS.txt
+          # Rebuild and strictly verify merged SHA256SUMS.txt including both PKGBUILDs
+          node scripts/release/merge-checksums.mjs build release-bundle \
+            --version "$RELEASE_VERSION" \
+            --strict-manifest
+          node scripts/release/merge-checksums.mjs verify release-bundle \
+            --version "$RELEASE_VERSION" \
+            --strict-manifest
+          cat release-bundle/SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-bundle-${{ needs.plan.outputs.version }}
+          path: release-bundle
+          if-no-files-found: error
+      - name: Claim or verify release tag ref before provenance attestation
+        if: needs.plan.outputs.publish-draft == 'true' && needs.plan.outputs.is-tag-release != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO_SLUG: ${{ github.repository }}
+          TARGET_SHA: ${{ github.sha }}
+          RELEASE_TAG: v${{ needs.plan.outputs.version }}
+        run: |
+          set -euo pipefail
+          if existing_sha="$(gh api "repos/${REPO_SLUG}/git/ref/tags/${RELEASE_TAG}" --jq '.object.sha' 2>/dev/null)"; then
+            if [ "$existing_sha" != "$TARGET_SHA" ]; then
+              echo "::error::Tag ${RELEASE_TAG} already exists at ${existing_sha}, expected ${TARGET_SHA}."
+              exit 1
+            fi
+            echo "Verified existing tag ${RELEASE_TAG} points at ${TARGET_SHA}."
+          else
+            gh api "repos/${REPO_SLUG}/git/refs" \
+              -f "ref=refs/tags/${RELEASE_TAG}" \
+              -f "sha=${TARGET_SHA}"
+          fi
+      - name: Attest build provenance on public releases
+        if: (needs.plan.outputs.is-tag-release == 'true' || needs.plan.outputs.publish-draft == 'true') && github.event.repository.private == false
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: release-bundle/SHA256SUMS.txt
+      - name: Create draft GitHub release with all installers, server packages, PKGBUILDs, SHA256SUMS.txt, and LGPL sources
+        if: needs.plan.outputs.is-tag-release == 'true' || needs.plan.outputs.publish-draft == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_SHA: ${{ github.sha }}
+          RELEASE_TAG: v${{ needs.plan.outputs.version }}
+          IS_PRERELEASE: ${{ needs.plan.outputs.is-prerelease }}
+          RELEASE_STAGE: ${{ needs.plan.outputs.release-stage }}
+        run: |
+          set -euo pipefail
+          prerelease_flag=""
+          if [ "$IS_PRERELEASE" = "true" ]; then
+            prerelease_flag="--prerelease"
+          fi
+          gh release create "$RELEASE_TAG" release-bundle/* \
+            --draft \
+            --target "$TARGET_SHA" \
+            $prerelease_flag \
+            --title "Minnex Photos ${RELEASE_TAG}" \
+            --notes "Six-architecture desktop and headless server release bundle (Stage ${RELEASE_STAGE}). Verify downloads against SHA256SUMS.txt. Matching LGPL source archives (libvips and FFmpeg) are attached."

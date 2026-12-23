@@ -1,0 +1,512 @@
+/* The photo view: the photo on a dark wall, its caption, its strips and its controls of glass, the details on paper
+   in a drawer, their forms, and the compare and provenance sheets. The wall's colours belong to the photo view
+   alone: the rest of the app stays light. Where things go is worked out in stage.mjs; this says how they look. */
+@layer app {
+	/* ---------- The wall ---------- */
+	.viewer {
+		--wall: #13100d;
+		--on-wall: #f5f0e7;
+		--on-wall-2: #d2c7b6;
+		--on-wall-3: #ab9f8c;
+		--glass: rgba(255, 249, 238, 0.1);
+		--glass-hi: rgba(255, 249, 238, 0.18);
+		--glass-line: rgba(255, 249, 238, 0.17);
+		--glass-dark: rgba(19, 16, 13, 0.5);
+		--gold: #e4b862;
+		--ring: 0 0 0 2px var(--wall), 0 0 0 4px var(--gold);
+		/* Over the phone's tab bar; under the sheets it opens and the status line. */
+		position: fixed; inset: 0; z-index: 62; overflow: hidden; outline: none;
+		background: var(--wall); color: var(--on-wall); color-scheme: dark; animation: fade 160ms ease;
+	}
+	.viewer [hidden] { display: none !important; }
+	/* A little of the photo's own colour in the middle of the wall, darker to the edges. */
+	.pv-wall {
+		position: absolute; inset: 0; pointer-events: none;
+		background:
+			radial-gradient(ellipse 70% 65% at var(--cx, 50%) 45%, rgba(19, 16, 13, 0.05) 0%, rgba(19, 16, 13, 0.6) 62%, rgba(19, 16, 13, 0.94) 100%),
+			radial-gradient(ellipse 60% 55% at var(--cx, 50%) 45%, color-mix(in srgb, var(--wall-tile, transparent) 34%, transparent) 0%, transparent 100%);
+	}
+	.viewer[data-details="open"]:not([data-size="phone"]) .pv-wall { --cx: 36%; }
+	.viewer .pic { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+	.viewer button:focus-visible { outline: none; box-shadow: var(--ring); }
+
+	/* ---------- The photo: its box is exactly the photo ---------- */
+	.viewer .picbox {
+		position: absolute; border-radius: 3px; background: var(--tile, #2a241d);
+		box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55), 0 3px 10px rgba(0, 0, 0, 0.35);
+	}
+	.viewer:not([data-arrangement]) .picbox { visibility: hidden; }
+	.viewer.zoomed .picbox { background: none; box-shadow: none; }
+	.viewer .pvphoto { position: absolute; inset: 0; transform-origin: center; will-change: transform; }
+	.viewer .pvphoto > img, .viewer .pvphoto > .vmain {
+		display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 3px;
+		user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+	}
+	/* The display picture of a photo the user turned, turned here (the thumbnails come turned). */
+	.viewer .pvphoto > img.turned, .viewer .pvphoto > .vmain.turned { position: absolute; left: 50%; top: 50%; object-fit: cover; }
+	.viewer .pvphoto > .vmain { background: #000; }
+	.viewer .picbox.veiled { overflow: hidden; }
+	.viewer .picbox.veiled .pvphoto > img, .viewer .picbox.veiled .pvphoto > video { filter: blur(28px) saturate(0.5); }
+	.viewer .picbox.veiled .vmain { pointer-events: none; }
+	.viewer .veil-show {
+		position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; padding: 0.6rem 1.35rem; border-radius: 999px;
+		background: var(--on-wall); color: var(--wall); font: 600 0.875rem/1 var(--sans); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+	}
+	.viewer .pv-placeholder {
+		position: absolute; inset: 0; display: grid; place-items: center; border-radius: 3px;
+		background: var(--tile, #2a241d); color: var(--on-wall-2); font: 600 1.4rem/1 var(--sans); letter-spacing: 0.08em;
+	}
+	.viewer .pv-picnote {
+		position: absolute; left: 50%; bottom: 0.75rem; transform: translateX(-50%); z-index: 3; margin: 0; padding: 0.3rem 0.8rem; border-radius: 999px;
+		background: var(--glass-dark); color: var(--on-wall); font-size: 0.75rem; white-space: nowrap;
+	}
+
+	/* A Live Photo: its icon on the photo's corner plays the clip in the photo's own frame, with a ring while it plays.
+	   The icon is over the caption and the strip, so they never hide it. */
+	.viewer .vlive {
+		position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; transform: translate(-50%, -50%);
+		object-fit: cover; opacity: 0; transition: opacity 240ms ease; pointer-events: none; border-radius: 3px;
+	}
+	.viewer .vlive.on { opacity: 1; }
+	.viewer .livebtn {
+		position: absolute; left: 0.75rem; top: 0.75rem; z-index: 4; display: inline-flex; align-items: center; gap: 0.375rem;
+		height: 1.75rem; padding: 0 0.6875rem 0 0.4375rem; border-radius: 0.875rem;
+		background: rgba(20, 16, 12, 0.5); border: 1px solid rgba(255, 249, 238, 0.22); color: var(--on-wall);
+		font: 600 0.6875rem/1 var(--sans); letter-spacing: 0.06em; text-transform: uppercase;
+		backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+	}
+	.viewer .livebtn .glyph { width: 1rem; height: 1rem; }
+	.viewer .livebtn.playing { background: var(--on-wall); color: var(--wall); border-color: var(--on-wall); }
+	.viewer .live-ring {
+		display: none; position: absolute; left: 0.3125rem; top: 50%; width: 1.125rem; height: 1.125rem; margin-top: -0.5625rem; border-radius: 50%;
+		background: conic-gradient(var(--accent) 0 38%, transparent 38% 100%);
+		-webkit-mask: radial-gradient(circle, transparent 0.4375rem, #000 0.46875rem); mask: radial-gradient(circle, transparent 0.4375rem, #000 0.46875rem);
+		animation: pv-ring 1.2s linear infinite;
+	}
+	.viewer .livebtn.playing .live-ring { display: block; }
+	@keyframes pv-ring { to { transform: rotate(1turn); } }
+	.viewer.zoomed .livebtn { visibility: hidden; }
+
+	/* ---------- The controls of glass ---------- */
+	.pv-i { display: block; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+	/* The controls stand in a row; on the photo the row is one pane of darker glass that blurs what is under it. */
+	.pv-tools {
+		position: absolute; top: 0.8125rem; right: 0.8125rem; z-index: 5; display: flex; align-items: center; gap: 0.375rem;
+		padding: 0.25rem; border: 1px solid transparent; border-radius: 999px;
+	}
+	.pv-sep { width: 1px; height: 1.375rem; margin: 0 0.3125rem; background: var(--glass-line); }
+	.pv-tb, .pv-pill, .pv-edge { background: var(--glass); border: 1px solid var(--glass-line); color: var(--on-wall); }
+	.pv-tb:hover, .pv-pill:hover, .pv-edge:hover { background: var(--glass-hi); }
+	.pv-tb { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; }
+	.pv-tb[aria-pressed="true"] { background: var(--on-wall); color: var(--wall); border-color: var(--on-wall); }
+	.pv-tb.pv-fav[aria-pressed="true"] { background: rgba(255, 95, 122, 0.18); border-color: rgba(255, 95, 122, 0.52); color: #ff5f7a; }
+	.pv-pill { display: inline-flex; align-items: center; gap: 0.4375rem; height: 2.5rem; padding: 0 0.9375rem 0 0.6875rem; border-radius: 1.25rem; font: 500 0.84375rem/1 var(--sans); }
+	.pv-pill[aria-pressed="true"] { background: var(--on-wall); color: var(--wall); border-color: var(--on-wall); }
+	.viewer[data-arrangement="float"]:not([data-size="phone"]) .pv-tools {
+		background: rgba(19, 16, 13, 0.42); border-color: rgba(255, 249, 238, 0.2); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+	}
+	.viewer[data-arrangement="float"]:not([data-size="phone"]) .pv-tools > button:not([aria-pressed="true"], :hover) { background: none; border-color: transparent; }
+	.pv-edge { position: absolute; left: 1.375rem; z-index: 4; display: grid; place-items: center; width: 3.375rem; height: 3.375rem; margin-top: -1.6875rem; border-radius: 50%; }
+	.pv-edge.next { left: auto; right: 1.375rem; }
+	.viewer[data-details="open"] .pv-edge.prev { left: 0.875rem; }
+	.pv-edge .pv-i { width: 1.5rem; height: 1.5rem; stroke-width: 1.8; }
+	.pv-edge:disabled { visibility: hidden; }
+	@media (pointer: coarse) { .pv-edge { display: none; } }
+
+	/* ---------- The caption: the day, the place and the chips, where the room is ---------- */
+	.pv-caption { position: absolute; z-index: 3; color: var(--on-wall); }
+	.viewer[data-details="open"] .pv-caption { display: none; }
+	.pv-ctitle { margin: 0 0 0.25rem; font: italic 500 1.0625rem/1.3 var(--serif); color: var(--on-wall-2); }
+	.pv-day { margin: 0; font: 500 1.5625rem/1.2 var(--serif); letter-spacing: -0.01em; }
+	.pv-dtime { margin-left: 0.1875rem; font: 500 0.9375rem/1 var(--sans); color: var(--on-wall-2); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+	.pv-where { margin: 0.3125rem 0 0; font-size: 0.90625rem; line-height: 1.4; }
+	.pv-wtime { font-variant-numeric: tabular-nums; }
+	.pv-region { display: block; color: var(--on-wall-2); }
+	.pv-place { color: inherit; font: inherit; }
+	button.pv-place { text-decoration: underline; text-decoration-color: rgba(245, 240, 231, 0.3); text-underline-offset: 0.25rem; }
+	button.pv-place:hover { text-decoration-color: var(--on-wall); }
+	.pv-chips { display: flex; flex-wrap: wrap; gap: 0.4375rem; }
+	.pv-chip {
+		display: inline-flex; align-items: center; gap: 0.5rem; max-width: 100%; height: 2rem; padding: 0 0.8125rem 0 0.3125rem; border-radius: 1rem;
+		background: var(--glass); border: 1px solid var(--glass-line); color: var(--on-wall); font: 500 0.8125rem/1 var(--sans); white-space: nowrap;
+	}
+	.pv-chip.noface { padding-left: 0.6875rem; }
+	.pv-chip.ask { border-style: dashed; border-color: rgba(228, 184, 98, 0.65); }
+	button.pv-chip:hover { background: var(--glass-hi); }
+	.pv-face { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; overflow: hidden; background: #2b251f; }
+	.pv-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+	.pv-cfaces { display: flex; }
+	.pv-cfaces .pv-face { box-shadow: 0 0 0 2px #2b251f; }
+	.pv-cfaces .pv-face + .pv-face { margin-left: -0.4375rem; }
+	.pv-ci { flex: none; width: 1rem; height: 1rem; fill: none; stroke: var(--on-wall-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+	/* Beside the photo: the day; the time and the place, the region under it; the chips. */
+	.pv-caption[data-form="side"] .pv-dtime, .pv-caption[data-form="side"] .pv-wtrip { display: none; }
+	.pv-caption[data-form="side"] .pv-chips { margin-top: 0.875rem; }
+	/* Under the photo: the day with its time, the place and the region under it; the chips at the right. */
+	.pv-caption[data-form="wide"] .pv-capbody { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.125rem; align-items: end; }
+	.pv-caption[data-form="wide"] :is(.pv-wtime, .pv-wsep, .pv-wtrip), .pv-caption[data-form="wide"] .pv-where.bare { display: none; }
+	.pv-caption[data-form="wide"] .pv-where { margin-top: 0.4375rem; }
+	.pv-caption[data-form="wide"] .pv-chips { justify-content: flex-end; }
+	/* On the photo: a card of glass with the day, the time, the place and the trip, and the people. */
+	.pv-caption[data-form="card"] {
+		padding: 0.6875rem 1rem 0.75rem; border-radius: 0.75rem; background: var(--glass-dark); border: 1px solid rgba(255, 249, 238, 0.16);
+		backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+	}
+	.pv-caption[data-form="card"] .pv-day { font-size: 1.3125rem; }
+	.pv-caption[data-form="card"] .pv-where { margin-top: 0.1875rem; font-size: 0.84375rem; color: var(--on-wall-2); }
+	.pv-caption[data-form="card"] :is(.pv-dtime, .pv-region, .pv-chip.trip) { display: none; }
+	.pv-caption[data-form="card"] .pv-chips { margin-top: 0.5625rem; gap: 0.375rem; }
+	.pv-caption[data-form="card"] .pv-chips:not(:has(.pv-chip:not(.trip))) { display: none; }
+	.pv-caption[data-form="card"] .pv-chip { background: rgba(19, 16, 13, 0.42); border-color: rgba(255, 249, 238, 0.2); }
+	.viewer[data-size="phone"] .pv-day { font-size: 1.375rem; }
+	.viewer[data-size="phone"] .pv-caption[data-form="side"] .pv-chips { margin-top: 0.625rem; }
+
+	/* ---------- The film strip and Looks like ---------- */
+	.viewer .film, .viewer .simstrip { position: absolute; z-index: 3; display: flex; align-items: center; justify-content: safe center; gap: 4px; overflow: hidden; }
+	/* The size of a frame (--f) is set with the number of frames that fit, by the strip itself. */
+	.viewer .film { --f: 44px; }
+	/* Look-alikes that do not all fit scroll sideways. */
+	.viewer .simstrip { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+	.viewer .film-l, .viewer .sim-t { flex: none; margin-right: 0.625rem; font: 400 0.78125rem/1.3 var(--sans); color: var(--on-wall-2); white-space: nowrap; }
+	.viewer .film-l b { font-weight: 500; color: var(--on-wall); }
+	.viewer .film-l .pv-link { font: inherit; color: var(--gold); text-decoration: underline; text-decoration-color: rgba(228, 184, 98, 0.45); text-underline-offset: 3px; }
+	.viewer .film-f { position: relative; flex: none; width: var(--f); height: var(--f); padding: 0; border-radius: 4px; opacity: 0.5; }
+	.viewer .film-f:hover { opacity: 0.85; }
+	.viewer .film-f.on { opacity: 1; }
+	.viewer .film-f img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
+	.viewer .film-f.on img { box-shadow: var(--ring); }
+	.viewer .film-f.cover::after { content: ""; position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 1.5px var(--wall); }
+	.viewer .film-f.shut::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #c26a4c; border-radius: 0 0 4px 4px; z-index: 1; }
+	.viewer .film-f.veiled { overflow: hidden; }
+	.viewer .film-f .film-e { display: block; width: 100%; height: 100%; border-radius: 4px; background: rgba(255, 255, 255, 0.12); }
+	.viewer .film-more { flex: none; padding: 0 0.375rem; color: var(--on-wall-2); font: 500 0.75rem/1 var(--sans); font-variant-numeric: tabular-nums; }
+	/* In the caption: up to two rows of frames, each count of more in a frame's place, the label under them. On a
+	   phone: the frames that fit, the label under them. */
+	.viewer .film[data-place="caption"] { position: static; flex-wrap: wrap; justify-content: flex-start; row-gap: 0.5rem; margin-top: 1.125rem; overflow: visible; }
+	.viewer .film[data-place="caption"] .film-more { width: var(--f); padding: 0; text-align: center; }
+	.viewer .film[data-place="stack"] { flex-wrap: wrap; row-gap: 0.375rem; }
+	.viewer .film[data-place="caption"] .film-l { order: 1; flex-basis: 100%; margin: 0.125rem 0 0; white-space: normal; }
+	/* Anywhere else the label is one line, the room the photo view keeps for it: a label too long for its line cuts
+	   its words short, never its link. */
+	.viewer .film:not([data-place="caption"]) .film-l { display: flex; align-items: baseline; column-gap: 0.3125em; min-width: 0; }
+	.viewer .film:not([data-place="caption"]) .film-w { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+	.viewer .film:not([data-place="caption"]) .film-l .pv-link { flex: none; }
+	.viewer .film[data-place="stack"] .film-l { order: 1; flex-basis: 100%; justify-content: center; margin: 0.125rem 0 0; }
+	/* A label that would leave no room for a frame and the counts beside it goes under the frames, close enough to
+	   keep its line in the strip's row. */
+	.viewer .film[data-label="under"] { flex-wrap: wrap; row-gap: 0.25rem; }
+	.viewer .film[data-label="under"] .film-l { order: 1; flex-basis: 100%; justify-content: center; margin: 0; }
+	/* A strip the photo view has no room for does not show. */
+	.viewer :is(.film, .simstrip)[data-place="none"] { display: none; }
+	/* On the photo: a tray of glass over its bottom edge. */
+	.viewer .film[data-place="tray"] {
+		padding: 0.625rem 0.875rem; border-radius: 0.875rem; background: var(--glass-dark); border: 1px solid rgba(255, 249, 238, 0.16);
+		backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+	}
+	.viewer[data-details="closed"] .simstrip { display: none; }
+	.viewer .sim-f { flex: none; padding: 0; border-radius: 6px; overflow: hidden; opacity: 0.92; }
+	.viewer .sim-f:hover { opacity: 1; box-shadow: var(--ring); }
+	.viewer .sim-f img { display: block; width: 52px; height: 52px; object-fit: cover; }
+	.viewer .sim-more {
+		flex: none; height: 2rem; margin-left: 0.5rem; padding: 0 0.8125rem; border-radius: 1rem; white-space: nowrap;
+		background: var(--glass); border: 1px solid var(--glass-line); color: var(--on-wall); font: 500 0.78125rem/1 var(--sans);
+	}
+	.viewer .sim-more:hover { background: var(--glass-hi); }
+	.viewer .film-f.veiled img, .viewer .sim-f.veiled img, .viewer .pv-fthumb.veiled img { filter: blur(8px) saturate(0.5); transform: scale(1.2); }
+	/* Zoomed or chromeless, the photo has the screen to itself. */
+	.viewer :is(.pv-caption, .film, .simstrip, .pv-edge, .pv-tools, .pv-dock, .livebtn) { transition: opacity 150ms ease; }
+	.viewer.zoomed :is(.pv-caption, .film, .simstrip, .pv-edge) { opacity: 0; pointer-events: none; }
+	.viewer[data-chrome="hidden"] :is(.pv-tools, .pv-dock, .pv-caption, .film, .simstrip, .pv-edge, .livebtn) { opacity: 0; pointer-events: none; }
+	.viewer[data-chrome="hidden"] .picbox { border-radius: 0; box-shadow: none; }
+	@media (pointer: coarse) { .viewer .sim-more { min-height: 2.75rem; } }
+
+	/* ---------- The phone: the close button above the photo, the other controls in a dock under it ---------- */
+	.pv-dock { display: none; }
+	.pv-safe { position: absolute; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+	.viewer[data-size="phone"] .pv-edge { display: none; }
+	.viewer[data-size="phone"] .pv-tools { left: calc(0.875rem + env(safe-area-inset-left)); right: auto; top: calc(0.875rem + env(safe-area-inset-top)); padding: 0; border: 0; }
+	.viewer[data-size="phone"] .pv-tools > :not(.close) { display: none; }
+	.viewer[data-size="phone"] .pv-tools .close { width: 2.75rem; height: 2.75rem; }
+	.viewer[data-size="phone"] .pv-dock {
+		position: absolute; left: calc(1rem + env(safe-area-inset-left)); right: calc(1rem + env(safe-area-inset-right)); bottom: calc(1.375rem + env(safe-area-inset-bottom)); z-index: 5;
+		display: flex; align-items: center; justify-content: space-between; height: 4rem; padding: 0 0.625rem; border-radius: 2rem;
+		background: var(--glass); border: 1px solid var(--glass-line);
+	}
+	.viewer[data-size="phone"][data-details="open"] .pv-dock { display: none; }
+	/* Every control of the dock keeps a whole 44-pixel target: none is squeezed to make room. */
+	.pv-dock > * { flex: none; }
+	.pv-dock .pv-tb { width: 2.75rem; height: 2.75rem; background: none; border: 0; }
+	.pv-dock .pv-tb:disabled { opacity: 0.35; }
+	.pv-dock .pv-pill { height: 2.75rem; padding: 0 1.125rem 0 0.875rem; border-radius: 1.375rem; background: var(--on-wall); color: var(--wall); border-color: var(--on-wall); font-size: 0.9375rem; }
+	/* A narrow phone has no room for the word: the Details button is its icon, the word still its name. */
+	@media (max-width: 28rem) {
+		.pv-dock .pv-pill { justify-content: center; width: 2.75rem; padding: 0; }
+		.pv-dock .pv-pill span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+	}
+	.viewer[data-size="phone"] .sim-f img { width: 40px; height: 40px; }
+	@media (pointer: coarse) { .viewer[data-size="phone"] .sim-f img { width: 48px; height: 48px; } }
+	.pv-sheet-head { display: none; }
+	.viewer[data-size="phone"][data-details="open"] .pv-sheet-head {
+		display: flex; align-items: center; justify-content: center;
+		position: absolute; left: 0; right: 0; top: 50%; height: 2.75rem; z-index: 7;
+		padding: 0 0.75rem; border-radius: 1.375rem 1.375rem 0 0;
+		background: var(--card); border-bottom: 1px solid var(--line);
+		touch-action: none;
+	}
+	.pv-grab { flex: 1; height: 2.75rem; display: grid; place-items: center; touch-action: none; }
+	.pv-grab::before { content: ""; display: block; width: 2.75rem; height: 5px; border-radius: 3px; background: var(--line-2); }
+	.pv-sheet-done {
+		position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%);
+		min-width: 2.75rem; min-height: 2.25rem; padding: 0 0.75rem; border-radius: 999px;
+		background: var(--bg-2); color: var(--ink); font: 600 0.8125rem/1 var(--sans);
+	}
+	@media (pointer: coarse) { .pv-sheet-done { min-height: 2.75rem; } }
+	.pv-sheet-done:hover { background: var(--line); }
+	.viewer .pv-sheet-head button:focus-visible { box-shadow: var(--focus); }
+
+	/* Compact touch landscape viewer: icon-only top toolbar, safe-area aware, sleek floating card & side drawer. */
+	.viewer[data-landscape="compact"]:not([data-size="phone"]) .pv-tools {
+		top: calc(0.5rem + env(safe-area-inset-top));
+		right: calc(0.75rem + env(safe-area-inset-right));
+		gap: 0.25rem;
+		padding: 0.2rem;
+	}
+	.viewer[data-landscape="compact"]:not([data-size="phone"]) .pv-tools .pv-tb { width: 2.5rem; height: 2.5rem; }
+	.viewer[data-landscape="compact"]:not([data-size="phone"]) .pv-tools .pv-pill { width: 2.5rem; height: 2.5rem; padding: 0; justify-content: center; border-radius: 50%; }
+	.viewer[data-landscape="compact"]:not([data-size="phone"]) .pv-tools .pv-pill span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+	.viewer[data-landscape="compact"]:not([data-size="phone"]) .pv-caption[data-form="card"] { padding: 0.4375rem 0.75rem; }
+	.viewer[data-landscape="compact"]:not([data-size="phone"]) .pv-caption[data-form="card"] .pv-day { font-size: 1.0625rem; }
+	.viewer[data-landscape="compact"]:not([data-size="phone"]) .pv-caption[data-form="card"] .pv-where { font-size: 0.75rem; }
+	.viewer[data-landscape="compact"]:not([data-size="phone"]) aside {
+		top: calc(0.5rem + env(safe-area-inset-top));
+		bottom: calc(0.5rem + env(safe-area-inset-bottom));
+		right: calc(0.5rem + env(safe-area-inset-right));
+		width: min(21rem, 46vw);
+		padding: 1rem 1rem 1rem 1.375rem;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.viewer, .viewer .live-ring { animation: none; }
+	}
+
+	/* ---------- The details: the app's paper, in a drawer beside the photo; a sheet from the bottom on a phone ---------- */
+	.viewer aside {
+		display: none; position: absolute; top: 0.75rem; right: 0.75rem; bottom: 0.75rem; z-index: 6; width: 25.75rem;
+		padding: 1.375rem 1.5rem 1.125rem 1.875rem; overflow: auto; overscroll-behavior: contain; border-radius: 0.875rem;
+		background: var(--card); color: var(--ink); color-scheme: light; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+	}
+	.viewer[data-details="open"] aside { display: block; }
+	.viewer aside button:focus-visible { box-shadow: var(--focus); }
+	.viewer[data-size="phone"] aside {
+		top: 50%; left: 0; right: 0; bottom: 0; width: auto; border-radius: 1.375rem 1.375rem 0 0;
+		padding: 3.125rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.45);
+	}
+	.viewer aside .vtitle { font: italic 500 1.0625rem/1.35 var(--serif); color: var(--ink); margin: 0 0 0.35rem; }
+
+	/* The sections: a heading that opens and closes each, one line while closed, and a quiet grip in the margin that
+	   moves it (drag it, or the arrow keys). */
+	.pv-sec { position: relative; border-top: 1px solid var(--line); padding: 0.625rem 0 0.6875rem; }
+	.pv-sec:first-of-type { margin-top: 0.5rem; }
+	.pv-sech { position: relative; }
+	.pv-sech h3 { margin: 0; font: inherit; }
+	.pv-secbtn { display: flex; align-items: baseline; gap: 0.625rem; width: 100%; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+	.pv-secname { flex: none; font: 600 0.96875rem/1.3 var(--serif); }
+	.pv-line { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); font-size: 0.8125rem; }
+	.pv-chev { flex: none; align-self: center; width: 1rem; height: 1rem; margin-left: auto; fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform 160ms ease; }
+	.pv-sec.closed .pv-chev { transform: rotate(-90deg); }
+	.pv-secbtn:hover .pv-chev { stroke: var(--ink); }
+	.pv-sec > dl { margin-top: 0.5625rem; }
+	.viewer aside dl.solo { grid-template-columns: minmax(0, 1fr); }
+	.viewer aside dl.solo > dt { display: none; }
+	.pv-grip {
+		position: absolute; left: -1.0625rem; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 0.875rem; height: 1.375rem;
+		padding: 0; border: 0; border-radius: 0.25rem; background: none; color: var(--ink-3); opacity: 0.55; cursor: grab; touch-action: none;
+	}
+	.pv-grip svg { width: 0.4375rem; height: 0.6875rem; }
+	.pv-grip:hover, .pv-grip:focus-visible { opacity: 1; color: var(--ink); }
+	.viewer aside.dragging { cursor: grabbing; user-select: none; }
+	.viewer aside.dragging .pv-grip { opacity: 0.9; }
+	.pv-sec.lifted {
+		z-index: 5; margin-left: -0.75rem; margin-right: -0.75rem; padding-left: 0.75rem; padding-right: 0.75rem; border-radius: 0.625rem; border-top-color: transparent;
+		background: var(--card); box-shadow: 0 0.75rem 1.875rem rgba(42, 33, 24, 0.24), 0 0 0 1px var(--line); opacity: 0.97;
+	}
+	.pv-sec.lifted .pv-grip { left: -0.3125rem; opacity: 1; color: var(--ink); background: var(--accent-soft); }
+	.pv-sec.lifted .pv-sech h3 { margin-left: 0.875rem; }
+	/* Where the section would land: a line with a ring at its start, above or under the section pointed at. */
+	.pv-sec.drop-before { border-top-color: transparent; box-shadow: inset 0 2.5px 0 var(--accent); }
+	.pv-sec.drop-after { box-shadow: inset 0 -2.5px 0 var(--accent); }
+	.pv-sec:is(.drop-before, .drop-after)::before { content: ""; position: absolute; left: -0.4375rem; top: -0.1875rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 2.5px var(--accent); }
+	.pv-sec.drop-after::before { top: auto; bottom: -0.1875rem; }
+	@media (pointer: coarse) {
+		.pv-sec { padding: 0.125rem 0 0.25rem; }
+		.pv-sech { display: flex; align-items: center; }
+		.pv-sech h3 { flex: 1; min-width: 0; }
+		.pv-grip { position: static; flex: none; transform: none; width: 2.75rem; height: 2.75rem; margin-left: -0.875rem; opacity: 0.8; }
+		.pv-secbtn { min-height: 2.75rem; align-items: center; }
+	}
+	@media (prefers-reduced-motion: reduce) { .pv-chev { transition: none; } }
+	.viewer aside .pv-loading { margin: 0.5rem 0; color: var(--ink-3); }
+	.viewer aside .pv-loading .btn { margin-left: 0.4rem; }
+	.viewer dd .btn { text-decoration: none; }
+	.viewer dd .pv-link { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.1875rem; }
+	.viewer dd .pv-link:hover { text-decoration-color: var(--ink); }
+	.viewer dd .vnote .pv-link { color: var(--ink-2); font-size: inherit; }
+	.viewer dd .pv-edit { margin-left: 0.35rem; font-size: 0.72rem; color: var(--accent-ink); text-decoration: none; }
+	.viewer dd .pv-edit:hover { text-decoration: underline; }
+	.viewer dd .pv-add { font-size: 0.75rem; color: var(--ink-3); text-decoration: none; border-bottom: 1px dashed var(--line-2); }
+	.viewer dd .pv-add:hover { color: var(--ink); border-color: var(--ink); }
+	.viewer dd .pv-acts { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.3rem; }
+	.viewer dd .pv-acts .pv-edit { margin-left: 0; }
+	.viewer dd .pv-people-acts { margin-top: 0.35rem; }
+	.viewer dd .pv-edit-faces { font-size: 0.75rem; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.1875rem; }
+	.viewer dd .pv-edit-faces:hover { color: var(--ink); text-decoration-color: var(--ink); }
+	.viewer dd .pv-why { width: 1rem; height: 1rem; margin-left: 0.3rem; border-radius: 50%; border: 1px solid var(--line-2); color: var(--ink-3); font: italic 600 0.62rem/1 var(--serif); text-decoration: none; vertical-align: 0.05em; }
+	.viewer dd .pv-why:hover { color: var(--ink); border-color: var(--ink); }
+	.viewer dd.vtext, .viewer dd .pv-text { line-height: 1.45; }
+	.viewer dd .pv-text summary { cursor: pointer; }
+	.viewer aside summary:focus-visible, .viewer aside textarea:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 0.375rem; }
+
+	/* Keywords: the user's own, and the AI's with a way to take each away */
+	.viewer dd.kws { display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; }
+	.viewer dd.kws > .vnote { flex-basis: 100%; }
+	.viewer .kwchip { display: inline-flex; align-items: center; gap: 0.15rem; padding-right: 0.2rem; }
+	.viewer .kwchip > button { font: inherit; text-decoration: none; }
+	.viewer .kwchip > button[data-act="kwnot"], .viewer .kwchip > button[data-act="kwremove"] { width: 1rem; height: 1rem; border-radius: 50%; display: grid; place-items: center; color: var(--ink-3); font-size: 0.75rem; opacity: 0; transition: opacity 120ms ease; }
+	.viewer .kwchip:hover > button[data-act], .viewer .kwchip > button[data-act]:focus-visible { opacity: 1; }
+	.viewer .kwchip > button[data-act]:hover { background: var(--ink); color: var(--bg); }
+	.viewer .kwchip.mine { background: var(--accent-soft); border-color: var(--accent-bar); }
+	.viewer .kwchip.mine > button[data-act] { opacity: 1; }
+	@media (pointer: coarse) { .viewer .kwchip > button[data-act="kwnot"] { opacity: 1; width: 1.5rem; height: 1.5rem; } }
+
+	/* The sensitive actions and the colour swatches */
+	.viewer .sensacts { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.35rem; }
+	.viewer .sensacts button { font-size: 0.7rem; padding: 0.15rem 0.55rem; border-radius: 999px; border: 1px solid var(--line-2); text-decoration: none; }
+	.viewer .sensacts button:hover { border-color: var(--ink); }
+	.viewer dd .vsw { text-decoration: none; }
+	@media (pointer: coarse) {
+		.viewer dd button, .viewer dd .btn { min-height: 2.75rem; }
+		.viewer dd .vsw { width: 2.75rem; height: 2.75rem; }
+		.viewer dd .pv-why { width: 1.75rem; height: 1.75rem; }
+	}
+
+	/* ---------- Changing a value, where it is ---------- */
+	.pv-form { display: grid; gap: 0.45rem; margin: 0.2rem 0 0.4rem; padding: 0.55rem 0.6rem; border-radius: 0.5rem; background: var(--bg-2); }
+	.pv-form input:not([type="checkbox"]), .pv-form textarea { width: 100%; padding: 0.3rem 0.45rem; border: 1px solid var(--line-2); border-radius: 0.35rem; background: var(--card); font: inherit; }
+	.pv-form textarea { resize: vertical; font: 0.8125rem/1.45 var(--sans); }
+	.pv-frow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+	.pv-frow .dp-field { flex: 1 1 8rem; min-width: 0; }
+	.pv-frow .dp-field input { width: 100%; }
+	.pv-frow input[type="time"] { width: auto; flex: 0 0 auto; }
+	.pv-frow button[disabled] { opacity: 0.45; cursor: default; }
+	.pv-check { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.75rem; color: var(--ink-2); }
+	.pv-cands { display: grid; gap: 0.2rem; }
+	.pv-cands > span { font-size: 0.7rem; color: var(--ink-3); }
+	.viewer dd .pv-cands button, .viewer dd .pv-sugg button { display: block; width: 100%; text-align: left; padding: 0.25rem 0.4rem; border-radius: 0.3rem; background: var(--card); border: 1px solid var(--line); text-decoration: none; }
+	.viewer dd .pv-cands button:hover, .viewer dd .pv-sugg button:hover { border-color: var(--accent); }
+	.pv-cands i, .pv-sugg i { display: block; font-style: normal; font-size: 0.68rem; color: var(--ink-3); }
+	.pv-cands-err { margin: 0; font-size: 0.75rem; color: var(--ink-2); }
+	.pv-sugg { display: grid; gap: 0.15rem; max-height: 14rem; overflow: auto; }
+	.pv-kwform { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; margin-top: 0.35rem; flex-basis: 100%; }
+	.pv-kwform .pv-sugg { grid-column: 1 / -1; grid-row: 2; }
+
+	/* ---------- The files a photo is in ---------- */
+	.pv-flist { display: grid; gap: 0.3rem; margin-bottom: 0.2rem; }
+	.pv-fl { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.5rem; align-items: center; padding: 0.25rem; border-radius: 0.4rem; }
+	.pv-fl.shown { background: var(--bg-2); }
+	.pv-fthumb { position: relative; display: block; width: 2.5rem; height: 2.5rem; border-radius: 0.3rem; overflow: hidden; background: var(--bar); }
+	.pv-fthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+	.pv-fthumb:focus-visible { outline: none; box-shadow: var(--focus); }
+	.pv-fn { display: grid; min-width: 0; }
+	.pv-fn b { font-weight: 500; font-size: 0.78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.pv-fn > span { font-size: 0.7rem; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.pv-fn > .pv-ftags { color: var(--ink-2); }
+	.pv-ftags b { font-weight: 600; font-size: inherit; color: var(--accent-ink); }
+	.pv-hist { display: grid; gap: 0.2rem; }
+	.pv-hist > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; font-size: 0.75rem; }
+	.pv-hist > div > span:first-child { flex: 1; min-width: 8rem; }
+	.viewer dd.pv-hist .pv-link { text-decoration: none; color: var(--accent-ink); }
+
+	/* A stack: which photo shows it and why, and what each face does in this one */
+	.pv-faces { display: grid; gap: 0.1rem; margin-top: 0.3rem; font-size: 0.75rem; color: var(--ink-2); }
+	.pv-faces b { font-weight: 600; color: var(--ink); }
+	.pv-faces .pv-fbad { color: #a0563f; }
+
+	/* ---------- Comparing the files side by side ---------- */
+	.pv-compare .app-modal-box { width: min(96vw, 92rem); height: min(92vh, 60rem); }
+	.pv-compare .app-modal-body { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+	.pv-compare .cp-top { padding: 0.6rem 1.125rem 0; }
+	.pv-compare .cp-error { margin: 0; padding: 0.5rem 1.125rem; color: #a0563f; }
+	.pv-compare .cp-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0.75rem 1.125rem 1rem; overscroll-behavior: contain; }
+	.pv-compare .cp-grid { display: grid; column-gap: 0.75rem; align-items: stretch; }
+	.pv-compare .cp-corner, .pv-compare .cp-label { position: sticky; left: 0; z-index: 1; background: var(--bg); }
+	.pv-compare .cp-label { padding: 0.45rem 0; color: var(--ink-3); font-size: 0.75rem; border-top: 1px solid var(--line); }
+	.pv-compare .cp-head { display: grid; gap: 0.35rem; align-content: end; padding-bottom: 0.5rem; }
+	.pv-compare .cp-img { display: block; width: 100%; max-height: 15rem; border-radius: 0.5rem; overflow: hidden; background: var(--bar); }
+	.pv-compare .cp-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+	.pv-compare .cp-img.veiled img { filter: blur(14px) saturate(0.5); transform: scale(1.15); }
+	.pv-compare .cp-head.shown .cp-img { box-shadow: 0 0 0 2.5px var(--accent); }
+	.pv-compare .cp-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; min-height: 1.2rem; }
+	.pv-compare .cp-tags b { padding: 0.05rem 0.45rem; border-radius: 999px; font-size: 0.68rem; font-weight: 600; }
+	.pv-compare .cp-shown { background: var(--accent); color: var(--card); }
+	.pv-compare .cp-tag { background: var(--bar); color: var(--ink-2); }
+	.pv-compare .cp-cell { position: relative; padding: 0.45rem 0.5rem; border-top: 1px solid var(--line); font-size: 0.8125rem; min-width: 0; overflow-wrap: anywhere; }
+	.pv-compare .cp-cell b { font-weight: 500; }
+	.pv-compare .cp-cell i { display: block; font-style: normal; font-size: 0.7rem; color: var(--ink-3); }
+	.pv-compare .cp-cell.used { background: var(--accent-soft); }
+	.pv-compare .cp-cell.differs { background: rgba(181, 86, 106, 0.08); }
+	.pv-compare .cp-used { position: absolute; top: 0.4rem; right: 0.45rem; font-size: 0.62rem; font-weight: 600; color: var(--accent-ink); text-transform: uppercase; letter-spacing: 0.04em; }
+	.pv-compare .cp-none { color: var(--ink-3); }
+	.pv-compare .cp-cell .linkbtn { display: inline-block; margin-top: 0.2rem; color: var(--accent-ink); }
+	.pv-compare .cp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding: 0.6rem 0 0.2rem; border-top: 1px solid var(--line); }
+	.pv-compare .cp-img:focus-visible { outline: none; box-shadow: var(--focus); }
+	body.mobile .pv-compare .cp-grid { grid-template-columns: 5.5rem repeat(auto-fill, minmax(12rem, 1fr)); }
+	@media (pointer: coarse) { .pv-compare .cp-foot button { min-height: 2.75rem; } }
+
+	/* ---------- Where a value comes from ---------- */
+	.app-modal.narrow.pv-prov.pv-prov-many .app-modal-box { width: min(46rem, 100%); }
+	.pv-prov .pv-provvalue { font: 500 1.05rem/1.4 var(--serif); margin: 0 0 0.75rem; }
+	.pv-prov p { margin: 0 0 0.6rem; }
+	.pv-prov .vnote { font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+	.pv-prov-summary { font-size: 0.875rem; color: var(--ink-2); }
+	.pv-prov-err { padding: 0.5rem 0.75rem; border-radius: 0.45rem; background: rgba(160, 86, 63, 0.12); color: #8c3d26; font-size: 0.8125rem; }
+	.pv-prov-list { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+	.pv-prov-row {
+		display: flex; align-items: center; justify-content: space-between; gap: 0.875rem;
+		padding: 0.7rem 0.85rem; border-radius: 0.55rem; background: var(--card); border: 1px solid var(--line);
+	}
+	.pv-prov-row.chosen { background: var(--accent-soft); border-color: var(--accent-bar); }
+	.pv-prov-row.invalid { background: var(--bg-2); border-style: dashed; }
+	.pv-prov-main { display: grid; gap: 0.2rem; min-width: 0; flex: 1; }
+	.pv-prov-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+	.pv-prov-cval { font: 600 0.9375rem/1.3 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+	.pv-prov-badges { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; }
+	.pv-prov-badge {
+		display: inline-flex; align-items: center; padding: 0.12rem 0.48rem; border-radius: 999px;
+		font: 600 0.6875rem/1.2 var(--sans); letter-spacing: 0.02em; background: var(--bar); color: var(--ink-2);
+	}
+	.pv-prov-badge.chosen { background: var(--accent-ink); color: var(--card); }
+	.pv-prov-badge.conflict { background: rgba(160, 86, 63, 0.15); color: #8c3d26; }
+	.pv-prov-badge.age-match { background: rgba(61, 122, 86, 0.14); color: #28593d; }
+	.pv-prov-badge.age-conflict { background: rgba(176, 114, 24, 0.16); color: #7c4d08; }
+	.pv-prov-badge.filedate { background: rgba(107, 94, 76, 0.14); color: var(--ink-2); }
+	.pv-prov-badge.invalid { background: rgba(42, 33, 24, 0.12); color: var(--ink-2); }
+	.pv-prov-csrc { font-size: 0.8125rem; color: var(--ink-2); }
+	.pv-prov-ctag {
+		display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.6rem;
+		font-size: 0.75rem; color: var(--ink-2);
+	}
+	.pv-prov-ctag code { font-family: ui-monospace, Consolas, monospace; font-size: 0.72rem; color: var(--ink-2); overflow-wrap: anywhere; }
+	.pv-prov-ctag span { overflow-wrap: anywhere; }
+	.pv-prov-act { flex: none; }
+	.pv-prov-use { white-space: nowrap; font-size: 0.8125rem; padding: 0.4rem 0.75rem; }
+	.pv-prov-use:disabled { opacity: 0.55; cursor: default; }
+	@media (max-width: 34rem) {
+		.pv-prov-row { flex-direction: column; align-items: stretch; gap: 0.55rem; }
+		.pv-prov-use { width: 100%; }
+	}
+	body.mobile .pv-prov-row { flex-direction: column; align-items: stretch; gap: 0.55rem; }
+	body.mobile .pv-prov-use { width: 100%; }
+	@media (pointer: coarse) {
+		.pv-prov-use { min-height: 2.75rem; }
+	}
+}

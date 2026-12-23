@@ -1,0 +1,76 @@
+{
+  "captured_at": "2026-12-13T16:54:03Z",
+  "command": [
+    "minnex-thumbnail-artifacts",
+    "photos/fusion_sets/names_sync_service/Trip/2019-06-15 14.32.10.JPG"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-thumbnail-expected-v1",
+    "aspect_ratio": 1.505882,
+    "decode_path": "libvips-still",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "generator_dependencies": {
+      "ffmpeg": "8.1.2-full_build-www.gyan.dev",
+      "imagemagick": "7.1.2-30"
+    },
+    "orientation_applied": "auto-orient-first-frame-or-keyframe",
+    "source": {
+      "byte_size": 119521,
+      "item_id": "fusion_names_sync_service_1",
+      "relative_path": "photos/fusion_sets/names_sync_service/Trip/2019-06-15 14.32.10.JPG",
+      "sha256": "5bfec85c40197744fc7fa8262a0a0e14ad1a6fc0e11cee4b7b0c5df97a146107"
+    },
+    "source_dimensions": {
+      "height": 425,
+      "width": 640
+    },
+    "thumbnail_path_template": "thumbnails/fu/fusion_names_sync_service_1_{size}.jpg",
+    "tiers": [
+      {
+        "format": "jpeg",
+        "height": 170,
+        "max_dimension": 256,
+        "name": "small",
+        "path": "thumbnails/fu/fusion_names_sync_service_1_small.jpg",
+        "quality": 82,
+        "size": "small",
+        "width": 256
+      },
+      {
+        "format": "jpeg",
+        "height": 340,
+        "max_dimension": 512,
+        "name": "medium",
+        "path": "thumbnails/fu/fusion_names_sync_service_1_medium.jpg",
+        "quality": 85,
+        "size": "medium",
+        "width": 512
+      },
+      {
+        "format": "jpeg",
+        "height": 425,
+        "max_dimension": 1024,
+        "name": "large",
+        "path": "thumbnails/fu/fusion_names_sync_service_1_large.jpg",
+        "quality": 88,
+        "size": "large",
+        "width": 640
+      }
+    ]
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 119521,
+    "item_id": "fusion_names_sync_service_1",
+    "relative_path": "photos/fusion_sets/names_sync_service/Trip/2019-06-15 14.32.10.JPG",
+    "sha256": "5bfec85c40197744fc7fa8262a0a0e14ad1a6fc0e11cee4b7b0c5df97a146107"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-thumbnail-expected-v1\",\n  \"aspect_ratio\": 1.505882,\n  \"decode_path\": \"libvips-still\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.2-full_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-30\"\n  },\n  \"orientation_applied\": \"auto-orient-first-frame-or-keyframe\",\n  \"source\": {\n    \"byte_size\": 119521,\n    \"item_id\": \"fusion_names_sync_service_1\",\n    \"relative_path\": \"photos/fusion_sets/names_sync_service/Trip/2019-06-15 14.32.10.JPG\",\n    \"sha256\": \"5bfec85c40197744fc7fa8262a0a0e14ad1a6fc0e11cee4b7b0c5df97a146107\"\n  },\n  \"source_dimensions\": {\n    \"height\": 425,\n    \"width\": 640\n  },\n  \"thumbnail_path_template\": \"thumbnails/fu/fusion_names_sync_service_1_{size}.jpg\",\n  \"tiers\": [\n    {\n      \"format\": \"jpeg\",\n      \"height\": 170,\n      \"max_dimension\": 256,\n      \"name\": \"small\",\n      \"path\": \"thumbnails/fu/fusion_names_sync_service_1_small.jpg\",\n      \"quality\": 82,\n      \"size\": \"small\",\n      \"width\": 256\n    },\n    {\n      \"format\": \"jpeg\",\n      \"height\": 340,\n      \"max_dimension\": 512,\n      \"name\": \"medium\",\n      \"path\": \"thumbnails/fu/fusion_names_sync_service_1_medium.jpg\",\n      \"quality\": 85,\n      \"size\": \"medium\",\n      \"width\": 512\n    },\n    {\n      \"format\": \"jpeg\",\n      \"height\": 425,\n      \"max_dimension\": 1024,\n      \"name\": \"large\",\n      \"path\": \"thumbnails/fu/fusion_names_sync_service_1_large.jpg\",\n      \"quality\": 88,\n      \"size\": \"large\",\n      \"width\": 640\n    }\n  ]\n}\n",
+  "tool": "thumbnails",
+  "tool_version": "minnex-thumbnail-expected-v1; ffmpeg=8.1.2-full_build-www.gyan.dev; imagemagick=7.1.2-30"
+}

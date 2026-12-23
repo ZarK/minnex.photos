@@ -1,0 +1,52 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/PerlMagick/t/jng/input_rose.jng"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "70 46",
+      "Composite:Megapixels": 0.00322,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "JNG",
+      "File:FileTypeExtension": "JNG",
+      "File:MIMEType": "image/jng",
+      "MNG:AlphaBitDepth": 8,
+      "MNG:AlphaCompression": 0,
+      "MNG:AlphaFilter": 0,
+      "MNG:AlphaInterlace": 0,
+      "MNG:BitDepth": 8,
+      "MNG:ColorType": 10,
+      "MNG:Compression": 8,
+      "MNG:ImageHeight": 46,
+      "MNG:ImageWidth": 70,
+      "MNG:Interlace": 0,
+      "PNG:SRGBRendering": 1,
+      "SourceFile": "photos/imagemagick/PerlMagick/t/jng/input_rose.jng",
+      "System:Directory": "photos/imagemagick/PerlMagick/t/jng",
+      "System:FileName": "input_rose.jng",
+      "System:FileSize": 1325
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 1325,
+    "item_id": "imagemagick_jng_input_rose",
+    "relative_path": "photos/imagemagick/PerlMagick/t/jng/input_rose.jng",
+    "sha256": "2fbee2c8dc51d3d89dbc12cb5bf38c2f588f3cf13f3d778d15daaa14938ec786"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/PerlMagick/t/jng/input_rose.jng\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"input_rose.jng\",\n    \"System:Directory\": \"photos/imagemagick/PerlMagick/t/jng\",\n    \"System:FileSize\": 1325,\n    \"File:FileType\": \"JNG\",\n    \"File:FileTypeExtension\": \"JNG\",\n    \"File:MIMEType\": \"image/jng\",\n    \"MNG:ImageWidth\": 70,\n    \"MNG:ImageHeight\": 46,\n    \"MNG:ColorType\": 10,\n    \"MNG:BitDepth\": 8,\n    \"MNG:Compression\": 8,\n    \"MNG:Interlace\": 0,\n    \"MNG:AlphaBitDepth\": 8,\n    \"MNG:AlphaCompression\": 0,\n    \"MNG:AlphaFilter\": 0,\n    \"MNG:AlphaInterlace\": 0,\n    \"PNG:SRGBRendering\": 1,\n    \"Composite:ImageSize\": \"70 46\",\n    \"Composite:Megapixels\": 0.00322\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

@@ -1,0 +1,37 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/libreoffice/emfio/qa/cppunit/emf/data/TestDrawLine.emf"
+  ],
+  "exit_code": 1,
+  "parsed_json": [
+    {
+      "ExifTool:Error": "Unknown file type",
+      "ExifTool:ExifToolVersion": 13.59,
+      "SourceFile": "photos/libreoffice/emfio/qa/cppunit/emf/data/TestDrawLine.emf",
+      "System:Directory": "photos/libreoffice/emfio/qa/cppunit/emf/data",
+      "System:FileName": "TestDrawLine.emf",
+      "System:FileSize": 2032
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 2032,
+    "item_id": "libreoffice_test_draw_line_emf",
+    "relative_path": "photos/libreoffice/emfio/qa/cppunit/emf/data/TestDrawLine.emf",
+    "sha256": "2a23a0f5105bfdb9fa1e489a206981eab37bdb301669808eec4dc4bf55c79570"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/libreoffice/emfio/qa/cppunit/emf/data/TestDrawLine.emf\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Error\": \"Unknown file type\",\n    \"System:FileName\": \"TestDrawLine.emf\",\n    \"System:Directory\": \"photos/libreoffice/emfio/qa/cppunit/emf/data\",\n    \"System:FileSize\": 2032\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

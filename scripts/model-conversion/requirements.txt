@@ -1,0 +1,16 @@
+# Build-time only: the float16 conversion of model files (convert-float16.py). Nothing here ships.
+# Install in an isolated virtual environment, wheels only, hashes enforced, dependencies as listed:
+#   python -m venv <venv>
+#   <venv>/Scripts/python -m pip install --require-hashes --only-binary=:all: --no-deps -r scripts/model-conversion/requirements.txt
+onnx==1.22.0 \
+    --hash=sha256:72ccebab3bac07215c204ce8848d42e78eaaa666badbf72d25cd359b9f269e3a
+numpy==2.3.3 \
+    --hash=sha256:497d7cad08e7092dba36e3d296fe4c97708c93daf26643a1ae4b03f6294d30eb
+protobuf==6.33.6 \
+    --hash=sha256:77179e006c476e69bf8e8ce866640091ec42e1beb80b213c3900006ecfba6901
+typing_extensions==4.15.0 \
+    --hash=sha256:f0fa19c6845758ab08074a0cfa8b7aecb71c999ca73d62883bc25cc018c4e548
+ml_dtypes==0.5.4 \
+    --hash=sha256:c1a953995cccb9e25a4ae19e34316671e4e2edaebe4cf538229b1fc7109087b7
+packaging==25.0 \
+    --hash=sha256:29572ef2b1f17581046b3a2227d5c611fb25ec70ca1ba8554b24b0e69331a484

@@ -1,0 +1,22 @@
+LZFSE test streams with the SHA-256 of their decoded bytes.
+Source: https://github.com/shampoofactory/lzfse_rust at commit 9919a0bf3cec5c16a784422b002b22ee830efd50
+(data/mutate and data/special). Licence: MIT or Apache-2.0, either one; see LICENSE-MIT and LICENSE-APACHE.
+Each <name>.hash holds the 32 raw bytes of the SHA-256 of the bytes <name>.lzfse decodes to.
+
+SHA-256 of each file:
+490b8ffc9682f45d14d21a7c3b0ea8cb1c7849c81e7b4e027bf8dc12dcc967e9  mutate/raw.hash
+063c59412f6daeb371ceb8d9657a187ee87a78322f99be643cedd25349ca55e5  mutate/raw.lzfse
+929e44d3cd894e7b4d48cd6739b86d0227e0e3c7d2d4d01a822374aed90d9050  mutate/vx1.hash
+bfc3619739f0ee50de267d6c91dea00a570eee74f85d0a6d717639f090cd25aa  mutate/vx1.lzfse
+929e44d3cd894e7b4d48cd6739b86d0227e0e3c7d2d4d01a822374aed90d9050  mutate/vx2.hash
+d76c49eb0483edd626774f97cdcc759c934daa7762b914f2b03b6361ede4221f  mutate/vx2.lzfse
+f1b2cc97be904a54607d508093483d8111aacef9a9ed33aaa4af1d02a54836d5  mutate/vxn.hash
+dd52a56cde89d827f5e3c2b832071e07fd8c1654b5198f1a34ee9161b9d147a5  mutate/vxn.lzfse
+4e7f1d2b6171f814514419e9022df73eddcbd262cee419bdcb06bf68c1c24fea  special/compound.hash
+5557560c5f89a0b8bdc8abafecf906279bb9e98e150c137a9e22fc9f1a5ba8ff  special/compound.lzfse
+5df6e0e2761359d30a8275058e299fcc0381534545f55cf43e41983f5d4c9456  special/null.hash
+9502b7226136d6e97cbe78c04ac9ea572595fc7b25ae1394759d45a1796b86ff  special/null.lzfse
+5df6e0e2761359d30a8275058e299fcc0381534545f55cf43e41983f5d4c9456  special/null.vx2.hash
+30f148a68368966496cb8309158cf94cdc1c3dffae789d92293639d637bc7245  special/null.vx2.lzfse
+65c4315bc9f8a9a2ec6b55b14dbe8bdb8fcec977174b4c4e5cf756af67de9bae  LICENSE-APACHE
+f2e24c28f980fe2e6db17159a86d01fe60638fb5821e02587ecd70f0a652921e  LICENSE-MIT

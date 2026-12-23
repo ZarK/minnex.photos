@@ -1,0 +1,87 @@
+# OS / editor
+.DS_Store
+._*
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local env
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+.bun/
+dist/
+build/
+release/
+!scripts/release/
+out/
+.cache/
+coverage/
+*.log
+__pycache__/
+*.py[cod]
+
+# .NET / backend build output
+bin/
+obj/
+TestResults/
+*.trx
+*.nupkg
+
+# Test and browser artifacts
+test-results/
+.playwright-mcp/
+
+# Minnex.Photos local/generated data
+testdata/corpora/
+testdata/incoming/
+testdata/fixtures/*
+!testdata/fixtures/exiftool/
+testdata/fixtures/exiftool/*
+!testdata/fixtures/exiftool/*.json
+!testdata/fixtures/ffprobe/
+testdata/fixtures/ffprobe/*
+!testdata/fixtures/ffprobe/*.json
+!testdata/fixtures/image-identify/
+testdata/fixtures/image-identify/*
+!testdata/fixtures/image-identify/*.json
+!testdata/fixtures/timezones/
+!testdata/fixtures/lzfse/
+testdata/expected/fingerprints/*
+!testdata/expected/fingerprints/*.json
+testdata/expected/thumbnails/*
+!testdata/expected/thumbnails/*.json
+testdata/expected/generated/
+.cache/minnex-testdata/
+.issue-cache/
+*.db
+*.db-*
+/thumbnails/
+cache/
+models/
+
+# Local scratch
+tmp/
+.tmp/
+.umpire/
+
+# Local agent and tool state (the agent instructions and QUBE's configuration are in the tree)
+.claude/
+.opencode/package-lock.json
+.qube/aie/audits/
+.qube/aie/gates/
+.qube/aie/review-input/
+.qube/aie/reviews/
+.qube/*/out/
+.qube/*/cache/
+.qube/*/tmp/
+.qube/*/progress.json
+.qube/*/state/
+.qube/*/locks/
+.qube/*/logs/
+/design/

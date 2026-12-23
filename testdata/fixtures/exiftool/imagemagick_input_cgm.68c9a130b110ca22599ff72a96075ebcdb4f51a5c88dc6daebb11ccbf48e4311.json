@@ -1,0 +1,37 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/PerlMagick/t/cgm/input.cgm"
+  ],
+  "exit_code": 1,
+  "parsed_json": [
+    {
+      "ExifTool:Error": "Unknown file type",
+      "ExifTool:ExifToolVersion": 13.59,
+      "SourceFile": "photos/imagemagick/PerlMagick/t/cgm/input.cgm",
+      "System:Directory": "photos/imagemagick/PerlMagick/t/cgm",
+      "System:FileName": "input.cgm",
+      "System:FileSize": 50880
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 50880,
+    "item_id": "imagemagick_input_cgm",
+    "relative_path": "photos/imagemagick/PerlMagick/t/cgm/input.cgm",
+    "sha256": "68c9a130b110ca22599ff72a96075ebcdb4f51a5c88dc6daebb11ccbf48e4311"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/PerlMagick/t/cgm/input.cgm\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Error\": \"Unknown file type\",\n    \"System:FileName\": \"input.cgm\",\n    \"System:Directory\": \"photos/imagemagick/PerlMagick/t/cgm\",\n    \"System:FileSize\": 50880\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

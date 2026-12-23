@@ -1,0 +1,52 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/coco_2017/val2017/000000009448.jpg"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "551 640",
+      "Composite:Megapixels": 0.35264,
+      "Ducky:Quality": 60,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:BitsPerSample": 8,
+      "File:ColorComponents": 3,
+      "File:EncodingProcess": 0,
+      "File:FileType": "JPEG",
+      "File:FileTypeExtension": "JPG",
+      "File:ImageHeight": 640,
+      "File:ImageWidth": 551,
+      "File:MIMEType": "image/jpeg",
+      "File:YCbCrSubSampling": "1 1",
+      "JFIF:JFIFVersion": "1 1",
+      "JFIF:ResolutionUnit": 1,
+      "JFIF:XResolution": 100,
+      "JFIF:YResolution": 100,
+      "SourceFile": "photos/coco_2017/val2017/000000009448.jpg",
+      "System:Directory": "photos/coco_2017/val2017",
+      "System:FileName": "000000009448.jpg",
+      "System:FileSize": 339450
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 339450,
+    "item_id": "coco_2017_000000009448",
+    "relative_path": "photos/coco_2017/val2017/000000009448.jpg",
+    "sha256": "bd6ac1c94ef4599bd7f9d0f43ba0dab52b0afc34a872ee3acc83a20c8e8a6f3f"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/coco_2017/val2017/000000009448.jpg\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"000000009448.jpg\",\n    \"System:Directory\": \"photos/coco_2017/val2017\",\n    \"System:FileSize\": 339450,\n    \"File:FileType\": \"JPEG\",\n    \"File:FileTypeExtension\": \"JPG\",\n    \"File:MIMEType\": \"image/jpeg\",\n    \"File:ImageWidth\": 551,\n    \"File:ImageHeight\": 640,\n    \"File:EncodingProcess\": 0,\n    \"File:BitsPerSample\": 8,\n    \"File:ColorComponents\": 3,\n    \"File:YCbCrSubSampling\": \"1 1\",\n    \"JFIF:JFIFVersion\": \"1 1\",\n    \"JFIF:ResolutionUnit\": 1,\n    \"JFIF:XResolution\": 100,\n    \"JFIF:YResolution\": 100,\n    \"Ducky:Quality\": 60,\n    \"Composite:ImageSize\": \"551 640\",\n    \"Composite:Megapixels\": 0.35264\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

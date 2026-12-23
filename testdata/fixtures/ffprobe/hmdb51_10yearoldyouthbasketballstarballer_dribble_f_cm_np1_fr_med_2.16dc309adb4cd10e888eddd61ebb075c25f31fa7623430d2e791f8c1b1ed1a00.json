@@ -1,0 +1,96 @@
+{
+  "command": [
+    "ffprobe",
+    "-v",
+    "quiet",
+    "-print_format",
+    "json",
+    "-show_format",
+    "-show_streams",
+    "videos/hmdb51/dribble/10YearOldYouthBasketballStarBaller_dribble_f_cm_np1_fr_med_2.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "format": {
+      "bit_rate": "897024",
+      "duration": "3.333333",
+      "filename": "videos/hmdb51/dribble/10YearOldYouthBasketballStarBaller_dribble_f_cm_np1_fr_med_2.avi",
+      "format_long_name": "AVI (Audio Video Interleaved)",
+      "format_name": "avi",
+      "nb_programs": 0,
+      "nb_stream_groups": 0,
+      "nb_streams": 1,
+      "probe_score": 100,
+      "size": "373760",
+      "start_time": "0.000000"
+    },
+    "streams": [
+      {
+        "avg_frame_rate": "30/1",
+        "bit_rate": "894914",
+        "chroma_location": "left",
+        "codec_long_name": "MPEG-4 part 2",
+        "codec_name": "mpeg4",
+        "codec_tag": "0x30355844",
+        "codec_tag_string": "DX50",
+        "codec_type": "video",
+        "coded_height": 240,
+        "coded_width": 320,
+        "display_aspect_ratio": "4:3",
+        "disposition": {
+          "attached_pic": 0,
+          "captions": 0,
+          "clean_effects": 0,
+          "comment": 0,
+          "default": 0,
+          "dependent": 0,
+          "descriptions": 0,
+          "dub": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "karaoke": 0,
+          "lyrics": 0,
+          "metadata": 0,
+          "multilayer": 0,
+          "non_diegetic": 0,
+          "original": 0,
+          "still_image": 0,
+          "timed_thumbnails": 0,
+          "visual_impaired": 0
+        },
+        "divx_packed": "true",
+        "duration": "3.333333",
+        "duration_ts": 100,
+        "extradata_size": 47,
+        "has_b_frames": 1,
+        "height": 240,
+        "index": 0,
+        "level": -99,
+        "mime_codec_string": "mp4v.20",
+        "nb_frames": "100",
+        "pix_fmt": "yuv420p",
+        "quarter_sample": "false",
+        "r_frame_rate": "30/1",
+        "sample_aspect_ratio": "1:1",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "tags": {
+          "title": "E:\\HumanActionDB\\MotionClips\\hmdb51_30fps_wBrd_10off_divx\\dribbl??"
+        },
+        "time_base": "1/30",
+        "width": 320
+      }
+    ]
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 373760,
+    "item_id": "hmdb51_10yearoldyouthbasketballstarballer_dribble_f_cm_np1_fr_med_2",
+    "relative_path": "videos/hmdb51/dribble/10YearOldYouthBasketballStarBaller_dribble_f_cm_np1_fr_med_2.avi",
+    "sha256": "16dc309adb4cd10e888eddd61ebb075c25f31fa7623430d2e791f8c1b1ed1a00"
+  },
+  "stderr": "",
+  "stdout": "{\n    \"streams\": [\n        {\n            \"index\": 0,\n            \"codec_name\": \"mpeg4\",\n            \"codec_long_name\": \"MPEG-4 part 2\",\n            \"codec_type\": \"video\",\n            \"codec_tag_string\": \"DX50\",\n            \"codec_tag\": \"0x30355844\",\n            \"mime_codec_string\": \"mp4v.20\",\n            \"width\": 320,\n            \"height\": 240,\n            \"coded_width\": 320,\n            \"coded_height\": 240,\n            \"has_b_frames\": 1,\n            \"sample_aspect_ratio\": \"1:1\",\n            \"display_aspect_ratio\": \"4:3\",\n            \"pix_fmt\": \"yuv420p\",\n            \"level\": -99,\n            \"chroma_location\": \"left\",\n            \"quarter_sample\": \"false\",\n            \"divx_packed\": \"true\",\n            \"r_frame_rate\": \"30/1\",\n            \"avg_frame_rate\": \"30/1\",\n            \"time_base\": \"1/30\",\n            \"start_pts\": 0,\n            \"start_time\": \"0.000000\",\n            \"duration_ts\": 100,\n            \"duration\": \"3.333333\",\n            \"bit_rate\": \"894914\",\n            \"nb_frames\": \"100\",\n            \"extradata_size\": 47,\n            \"disposition\": {\n                \"default\": 0,\n                \"dub\": 0,\n                \"original\": 0,\n                \"comment\": 0,\n                \"lyrics\": 0,\n                \"karaoke\": 0,\n                \"forced\": 0,\n                \"hearing_impaired\": 0,\n                \"visual_impaired\": 0,\n                \"clean_effects\": 0,\n                \"attached_pic\": 0,\n                \"timed_thumbnails\": 0,\n                \"non_diegetic\": 0,\n                \"captions\": 0,\n                \"descriptions\": 0,\n                \"metadata\": 0,\n                \"dependent\": 0,\n                \"still_image\": 0,\n                \"multilayer\": 0\n            },\n            \"tags\": {\n                \"title\": \"E:\\\\HumanActionDB\\\\MotionClips\\\\hmdb51_30fps_wBrd_10off_divx\\\\dribbl??\"\n            }\n        }\n    ],\n    \"format\": {\n        \"filename\": \"videos/hmdb51/dribble/10YearOldYouthBasketballStarBaller_dribble_f_cm_np1_fr_med_2.avi\",\n        \"nb_streams\": 1,\n        \"nb_programs\": 0,\n        \"nb_stream_groups\": 0,\n        \"format_name\": \"avi\",\n        \"format_long_name\": \"AVI (Audio Video Interleaved)\",\n        \"start_time\": \"0.000000\",\n        \"duration\": \"3.333333\",\n        \"size\": \"373760\",\n        \"bit_rate\": \"897024\",\n        \"probe_score\": 100\n    }\n}\n",
+  "tool": "ffprobe",
+  "tool_version": "8.1.1-essentials_build-www.gyan.dev"
+}

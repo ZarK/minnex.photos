@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:41:27Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict/MARBLES.PCT"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 3743422,
+    "content_hash_hex": "6683d66c57b105c02830b22ffe7d2394744d4f1df9bbe84fe56cc542773a8042",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "image-prep",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "c15573131bbe2005",
+    "fast_hash_xxh64_signed": -4515576525462036475,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "c56c",
+        "index": 0,
+        "value": 50540
+      },
+      {
+        "hex": "45c1",
+        "index": 1,
+        "value": 17857
+      },
+      {
+        "hex": "1939",
+        "index": 2,
+        "value": 6457
+      },
+      {
+        "hex": "3399",
+        "index": 3,
+        "value": 13209
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "c56c45c119393399",
+    "perceptual_hash_phash": "95f86946dd162fc0",
+    "perceptual_input_artifact_class": "rendered_proxy",
+    "read_evidence": {
+      "bytes_hashed": 3743422,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 3743422
+    },
+    "source": {
+      "byte_size": 3743422,
+      "item_id": "twelvemonkeys_pct_marbles",
+      "relative_path": "photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict/MARBLES.PCT",
+      "sha256": "6683d66c57b105c02830b22ffe7d2394744d4f1df9bbe84fe56cc542773a8042"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 3743422,
+    "item_id": "twelvemonkeys_pct_marbles",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict/MARBLES.PCT",
+    "sha256": "6683d66c57b105c02830b22ffe7d2394744d4f1df9bbe84fe56cc542773a8042"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 3743422,\n  \"content_hash_hex\": \"6683d66c57b105c02830b22ffe7d2394744d4f1df9bbe84fe56cc542773a8042\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"image-prep\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"c15573131bbe2005\",\n  \"fast_hash_xxh64_signed\": -4515576525462036475,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"c56c\",\n      \"index\": 0,\n      \"value\": 50540\n    },\n    {\n      \"hex\": \"45c1\",\n      \"index\": 1,\n      \"value\": 17857\n    },\n    {\n      \"hex\": \"1939\",\n      \"index\": 2,\n      \"value\": 6457\n    },\n    {\n      \"hex\": \"3399\",\n      \"index\": 3,\n      \"value\": 13209\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"c56c45c119393399\",\n  \"perceptual_hash_phash\": \"95f86946dd162fc0\",\n  \"perceptual_input_artifact_class\": \"rendered_proxy\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 3743422,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 3743422\n  },\n  \"source\": {\n    \"byte_size\": 3743422,\n    \"item_id\": \"twelvemonkeys_pct_marbles\",\n    \"relative_path\": \"photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict/MARBLES.PCT\",\n    \"sha256\": \"6683d66c57b105c02830b22ffe7d2394744d4f1df9bbe84fe56cc542773a8042\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

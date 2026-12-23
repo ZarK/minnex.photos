@@ -1,0 +1,56 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/wikimedia_commons/animated/triple_spiral_labyrinth.gif"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "347 326",
+      "Composite:Megapixels": 0.113122,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "GIF",
+      "File:FileTypeExtension": "GIF",
+      "File:MIMEType": "image/gif",
+      "GIF:AnimationIterations": 0,
+      "GIF:BackgroundColor": 11,
+      "GIF:BitsPerPixel": 4,
+      "GIF:ColorResolutionDepth": 4,
+      "GIF:Copy1:TransparentColor": 11,
+      "GIF:Copy2:TransparentColor": 11,
+      "GIF:Copy3:TransparentColor": 11,
+      "GIF:Copy4:TransparentColor": 11,
+      "GIF:Duration": 7,
+      "GIF:FrameCount": 5,
+      "GIF:GIFVersion": "89a",
+      "GIF:HasColorMap": 1,
+      "GIF:ImageHeight": 326,
+      "GIF:ImageWidth": 347,
+      "GIF:TransparentColor": 11,
+      "SourceFile": "photos/wikimedia_commons/animated/triple_spiral_labyrinth.gif",
+      "System:Directory": "photos/wikimedia_commons/animated",
+      "System:FileName": "triple_spiral_labyrinth.gif",
+      "System:FileSize": 15685
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 15685,
+    "item_id": "commons_triple_spiral_labyrinth_gif",
+    "relative_path": "photos/wikimedia_commons/animated/triple_spiral_labyrinth.gif",
+    "sha256": "1e8b709b586a0457a2ce4431d332e1db7b4583e542245ee8140f65e30b3a6596"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/wikimedia_commons/animated/triple_spiral_labyrinth.gif\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"triple_spiral_labyrinth.gif\",\n    \"System:Directory\": \"photos/wikimedia_commons/animated\",\n    \"System:FileSize\": 15685,\n    \"File:FileType\": \"GIF\",\n    \"File:FileTypeExtension\": \"GIF\",\n    \"File:MIMEType\": \"image/gif\",\n    \"GIF:GIFVersion\": \"89a\",\n    \"GIF:ImageWidth\": 347,\n    \"GIF:ImageHeight\": 326,\n    \"GIF:HasColorMap\": 1,\n    \"GIF:ColorResolutionDepth\": 4,\n    \"GIF:BitsPerPixel\": 4,\n    \"GIF:BackgroundColor\": 11,\n    \"GIF:AnimationIterations\": 0,\n    \"GIF:TransparentColor\": 11,\n    \"GIF:FrameCount\": 5,\n    \"GIF:Duration\": 7,\n    \"GIF:Copy1:TransparentColor\": 11,\n    \"GIF:Copy2:TransparentColor\": 11,\n    \"GIF:Copy3:TransparentColor\": 11,\n    \"GIF:Copy4:TransparentColor\": 11,\n    \"Composite:ImageSize\": \"347 326\",\n    \"Composite:Megapixels\": 0.113122\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

@@ -1,0 +1,12 @@
+Source: GNU Image Manipulation Program
+Homepage: https://www.gimp.org/
+License model id: gimp-gpl-3-or-later
+
+GIMP source-tree test fixtures are released under the GNU General Public
+License v3.0 or later (GPL-3.0-or-later). Corpus selections download pinned
+Git commit files and retain file-level attribution, license, and source
+URL metadata.
+
+Redistribution policy: download_by_script.
+Attribution required: yes.
+License acceptance flag: none.

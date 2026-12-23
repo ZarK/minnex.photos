@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:41:43Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/ucf101/ApplyLipstick/v_ApplyLipstick_g01_c03.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 387886,
+    "content_hash_hex": "53543aab8088a7b14f8fcfc2faf1d1fa838a0bad0f9da6b364b45f903cac2f09",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "1c23c61f2e7da894",
+    "fast_hash_xxh64_signed": 2027682094473128084,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "7161",
+        "index": 0,
+        "value": 29025
+      },
+      {
+        "hex": "6969",
+        "index": 1,
+        "value": 26985
+      },
+      {
+        "hex": "6dcd",
+        "index": 2,
+        "value": 28109
+      },
+      {
+        "hex": "cccc",
+        "index": 3,
+        "value": 52428
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "716169696dcdcccc",
+    "perceptual_hash_phash": "fda10ade035f4299",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 387886,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 387886
+    },
+    "source": {
+      "byte_size": 387886,
+      "item_id": "ucf101_v_applylipstick_g01_c03",
+      "relative_path": "videos/ucf101/ApplyLipstick/v_ApplyLipstick_g01_c03.avi",
+      "sha256": "53543aab8088a7b14f8fcfc2faf1d1fa838a0bad0f9da6b364b45f903cac2f09"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 387886,
+    "item_id": "ucf101_v_applylipstick_g01_c03",
+    "relative_path": "videos/ucf101/ApplyLipstick/v_ApplyLipstick_g01_c03.avi",
+    "sha256": "53543aab8088a7b14f8fcfc2faf1d1fa838a0bad0f9da6b364b45f903cac2f09"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 387886,\n  \"content_hash_hex\": \"53543aab8088a7b14f8fcfc2faf1d1fa838a0bad0f9da6b364b45f903cac2f09\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"1c23c61f2e7da894\",\n  \"fast_hash_xxh64_signed\": 2027682094473128084,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"7161\",\n      \"index\": 0,\n      \"value\": 29025\n    },\n    {\n      \"hex\": \"6969\",\n      \"index\": 1,\n      \"value\": 26985\n    },\n    {\n      \"hex\": \"6dcd\",\n      \"index\": 2,\n      \"value\": 28109\n    },\n    {\n      \"hex\": \"cccc\",\n      \"index\": 3,\n      \"value\": 52428\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"716169696dcdcccc\",\n  \"perceptual_hash_phash\": \"fda10ade035f4299\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 387886,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 387886\n  },\n  \"source\": {\n    \"byte_size\": 387886,\n    \"item_id\": \"ucf101_v_applylipstick_g01_c03\",\n    \"relative_path\": \"videos/ucf101/ApplyLipstick/v_ApplyLipstick_g01_c03.avi\",\n    \"sha256\": \"53543aab8088a7b14f8fcfc2faf1d1fa838a0bad0f9da6b364b45f903cac2f09\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

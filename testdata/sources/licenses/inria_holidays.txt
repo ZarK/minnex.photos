@@ -1,0 +1,12 @@
+Source: INRIA Holidays and Copydays
+Homepage: https://lear.inrialpes.fr/~jegou/data.php.html
+License model id: inria-research-dataset
+
+INRIA is the copyright holder for the dataset images. The corpus setup
+scripts may download selected files for local test use, but checked-in
+manifests must preserve the dataset name, landing URL, selected file URL
+where available, attribution, and citation key.
+
+Redistribution policy: download_by_script.
+Attribution required: yes.
+License acceptance flag: none.

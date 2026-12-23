@@ -1,0 +1,485 @@
+{
+	"$schema": "expected-output-manifest.schema.json",
+	"schema_version": 1,
+	"corpus_id": "import-10k",
+	"family": "metadata",
+	"generated_at": "2026-06-22T00:00:00Z",
+	"description": "Expected metadata extraction coverage for import-10k using scale-template expectations instead of duplicated per-clone raw fixture rows.",
+	"source_manifest": "testdata/manifests/import-10k.manifest.json",
+	"summary": {
+		"item_count": 12351,
+		"by_kind": {
+			"animated_image": 9,
+			"image": 12018,
+			"sidecar": 111,
+			"video": 213
+		},
+		"exiftool_items": 0,
+		"ffprobe_items": 0,
+		"sidecar_count": 111,
+		"fixture_lookup_order": ["sha256", "relative_path"],
+		"representative_coverage": {
+			"template_backed_expectations": [
+				"coco_2017_000000000139",
+				"coco_2017_000000000285",
+				"coco_2017_000000000632",
+				"coco_2017_000000000724",
+				"coco_2017_000000000776"
+			],
+			"high_volume_images": [
+				"coco_2017_000000000139",
+				"coco_2017_000000000285",
+				"coco_2017_000000000632",
+				"coco_2017_000000000724",
+				"coco_2017_000000000776"
+			],
+			"high_volume_videos": [
+				"ucf101_v_applyeyemakeup_g01_c01",
+				"ucf101_v_applyeyemakeup_g01_c02",
+				"ucf101_v_applyeyemakeup_g01_c03",
+				"ucf101_v_applyeyemakeup_g01_c04",
+				"ucf101_v_applylipstick_g01_c01"
+			],
+			"high_volume_sidecars": [
+				"realworld_coco_sidecar_000",
+				"realworld_coco_sidecar_001",
+				"realworld_coco_sidecar_002",
+				"realworld_coco_sidecar_003",
+				"realworld_coco_sidecar_004"
+			]
+		},
+		"template_fixture_strategy": "scale_template_expectation_ref",
+		"template_reference_count": 18,
+		"template_item_count": 12198,
+		"template_references": {
+			"template_face_jpg": 1000,
+			"template_geotagged_jpeg": 5,
+			"template_geotagged_jpg": 293,
+			"template_geotagged_png": 2,
+			"template_image_gpr": 14,
+			"template_image_hdr": 20,
+			"template_image_jpg": 10503,
+			"template_raw_arw": 1,
+			"template_raw_cr2": 1,
+			"template_raw_cr3": 1,
+			"template_raw_crw": 12,
+			"template_raw_dng": 17,
+			"template_raw_mrw": 2,
+			"template_raw_nef": 13,
+			"template_raw_raw": 10,
+			"template_raw_rw2": 4,
+			"template_sidecar_json": 100,
+			"template_video_avi": 200
+		}
+	},
+	"template_expectations": [
+		{
+			"item_id": "template_face_jpg",
+			"relative_path": "photos/templates/template_face_jpg.jpg",
+			"metadata_sources_required": [
+				"exiftool",
+				"file_magic",
+				"image_metadata_probe"
+			],
+			"required_metadata_capabilities": [
+				"metadata_exiftool",
+				"metadata_file_magic",
+				"metadata_imagemagick_libvips"
+			],
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"template_backed"
+			]
+		},
+		{
+			"item_id": "template_geotagged_jpeg",
+			"relative_path": "photos/templates/template_geotagged_jpeg.jpeg",
+			"metadata_sources_required": [
+				"exiftool",
+				"file_magic",
+				"image_metadata_probe"
+			],
+			"required_metadata_capabilities": [
+				"metadata_exiftool",
+				"metadata_file_magic",
+				"metadata_imagemagick_libvips"
+			],
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"template_backed"
+			]
+		},
+		{
+			"item_id": "template_geotagged_jpg",
+			"relative_path": "photos/templates/template_geotagged_jpg.jpg",
+			"metadata_sources_required": [
+				"exiftool",
+				"file_magic",
+				"image_metadata_probe"
+			],
+			"required_metadata_capabilities": [
+				"metadata_exiftool",
+				"metadata_file_magic",
+				"metadata_imagemagick_libvips"
+			],
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"template_backed"
+			]
+		},
+		{
+			"item_id": "template_geotagged_png",
+			"relative_path": "photos/templates/template_geotagged_png.png",
+			"metadata_sources_required": [
+				"exiftool",
+				"file_magic",
+				"image_metadata_probe"
+			],
+			"required_metadata_capabilities": [
+				"metadata_exiftool",
+				"metadata_file_magic",
+				"metadata_imagemagick_libvips"
+			],
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"template_backed"
+			]
+		},
+		{
+			"item_id": "template_image_gpr",
+			"relative_path": "photos/templates/template_image_gpr.gpr",
+			"metadata_sources_required": [
+				"exiftool",
+				"file_magic",
+				"image_metadata_probe",
+				"libraw_preview"
+			],
+			"required_metadata_capabilities": [
+				"metadata_exiftool",
+				"metadata_file_magic",
+				"metadata_imagemagick_libvips",
+				"metadata_libraw_preview"
+			],
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"raw",
+				"template_backed"
+			]
+		},
+		{
+			"item_id": "template_image_hdr",
+			"relative_path": "photos/templates/template_image_hdr.hdr",
+			"metadata_sources_required": [
+				"exiftool",
+				"file_magic",
+				"image_metadata_probe"
+			],
+			"required_metadata_capabilities": [
+				"metadata_exiftool",
+				"metadata_file_magic",
+				"metadata_imagemagick_libvips"
+			],
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"template_backed"
+			]
+		},
+		{
+			"item_id": "template_image_jpg",
+			"relative_path": "photos/templates/template_image_jpg.jpg",
+			"metadata_sources_required": [
+				"exiftool",
+				"file_magic",
+				"image_metadata_probe"
+			],
+			"required_metadata_capabilities": [
+				"metadata_exiftool",
+				"metadata_file_magic",
+				"metadata_imagemagick_libvips"
+			],
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"template_backed"
+			]
+		},
+		{
+			"item_id": "template_raw_arw",
+			"relative_path": "photos/templates/template_raw_arw.arw",
+			"metadata_sources_required": [
+				"exiftool",
+				"file_magic",
+				"image_metadata_probe",
+				"libraw_preview"
+			],
+			"required_metadata_capabilities": [
+				"metadata_exiftool",
+				"metadata_file_magic",
+				"metadata_imagemagick_libvips",
+				"metadata_libraw_preview"
+			],
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"raw",
+				"template_backed"
+			]
+		},
+		{
+			"item_id": "template_raw_cr2",
+			"relative_path": "photos/templates/template_raw_cr2.cr2",
+			"metadata_sources_required": [
+				"exiftool",
+				"file_magic",
+				"image_metadata_probe",
+				"libraw_preview"
+			],
+			"required_metadata_capabilities": [
+				"metadata_exiftool",
+				"metadata_file_magic",
+				"metadata_imagemagick_libvips",
+				"metadata_libraw_preview"
+			],
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"raw",
+				"template_backed"
+			]
+		},
+		{
+			"item_id": "template_raw_cr3",
+			"relative_path": "photos/templates/template_raw_cr3.cr3",
+			"metadata_sources_required": [
+				"exiftool",
+				"file_magic",
+				"image_metadata_probe",
+				"libraw_preview"
+			],
+			"required_metadata_capabilities": [
+				"metadata_exiftool",
+				"metadata_file_magic",
+				"metadata_imagemagick_libvips",
+				"metadata_libraw_preview"
+			],
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"raw",
+				"template_backed"
+			]
+		},
+		{
+			"item_id": "template_raw_crw",
+			"relative_path": "photos/templates/template_raw_crw.crw",
+			"metadata_sources_required": [
+				"exiftool",
+				"file_magic",
+				"image_metadata_probe",
+				"libraw_preview"
+			],
+			"required_metadata_capabilities": [
+				"metadata_exiftool",
+				"metadata_file_magic",
+				"metadata_imagemagick_libvips",
+				"metadata_libraw_preview"
+			],
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"raw",
+				"template_backed"
+			]
+		},
+		{
+			"item_id": "template_raw_dng",
+			"relative_path": "photos/templates/template_raw_dng.dng",
+			"metadata_sources_required": [
+				"exiftool",
+				"file_magic",
+				"image_metadata_probe",
+				"libraw_preview"
+			],
+			"required_metadata_capabilities": [
+				"metadata_exiftool",
+				"metadata_file_magic",
+				"metadata_imagemagick_libvips",
+				"metadata_libraw_preview"
+			],
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"raw",
+				"template_backed"
+			]
+		},
+		{
+			"item_id": "template_raw_mrw",
+			"relative_path": "photos/templates/template_raw_mrw.mrw",
+			"metadata_sources_required": [
+				"exiftool",
+				"file_magic",
+				"image_metadata_probe",
+				"libraw_preview"
+			],
+			"required_metadata_capabilities": [
+				"metadata_exiftool",
+				"metadata_file_magic",
+				"metadata_imagemagick_libvips",
+				"metadata_libraw_preview"
+			],
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"raw",
+				"template_backed"
+			]
+		},
+		{
+			"item_id": "template_raw_nef",
+			"relative_path": "photos/templates/template_raw_nef.nef",
+			"metadata_sources_required": [
+				"exiftool",
+				"file_magic",
+				"image_metadata_probe",
+				"libraw_preview"
+			],
+			"required_metadata_capabilities": [
+				"metadata_exiftool",
+				"metadata_file_magic",
+				"metadata_imagemagick_libvips",
+				"metadata_libraw_preview"
+			],
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"raw",
+				"template_backed"
+			]
+		},
+		{
+			"item_id": "template_raw_raw",
+			"relative_path": "photos/templates/template_raw_raw.raw",
+			"metadata_sources_required": [
+				"exiftool",
+				"file_magic",
+				"image_metadata_probe",
+				"libraw_preview"
+			],
+			"required_metadata_capabilities": [
+				"metadata_exiftool",
+				"metadata_file_magic",
+				"metadata_imagemagick_libvips",
+				"metadata_libraw_preview"
+			],
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"raw",
+				"template_backed"
+			]
+		},
+		{
+			"item_id": "template_raw_rw2",
+			"relative_path": "photos/templates/template_raw_rw2.rw2",
+			"metadata_sources_required": [
+				"exiftool",
+				"file_magic",
+				"image_metadata_probe",
+				"libraw_preview"
+			],
+			"required_metadata_capabilities": [
+				"metadata_exiftool",
+				"metadata_file_magic",
+				"metadata_imagemagick_libvips",
+				"metadata_libraw_preview"
+			],
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"raw",
+				"template_backed"
+			]
+		},
+		{
+			"item_id": "template_sidecar_json",
+			"relative_path": "photos/templates/template_sidecar_json.json",
+			"metadata_sources_required": ["exiftool", "file_magic"],
+			"required_metadata_capabilities": [
+				"metadata_exiftool",
+				"metadata_file_magic"
+			],
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"sidecar",
+				"template_backed"
+			]
+		},
+		{
+			"item_id": "template_video_avi",
+			"relative_path": "photos/templates/template_video_avi.avi",
+			"metadata_sources_required": [
+				"exiftool",
+				"ffprobe",
+				"file_magic",
+				"image_metadata_probe"
+			],
+			"required_metadata_capabilities": [
+				"metadata_exiftool",
+				"metadata_ffprobe",
+				"metadata_file_magic",
+				"metadata_imagemagick_libvips"
+			],
+			"source_categories": [
+				"exiftool",
+				"ffprobe",
+				"filename",
+				"filesystem",
+				"folder",
+				"template_backed",
+				"video_container"
+			]
+		}
+	]
+}

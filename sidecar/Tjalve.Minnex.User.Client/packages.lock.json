@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "Minnex.Node.Client": {
+        "type": "Project",
+        "dependencies": {
+          "Tjalve.Minnex.Storage": "[1.0.0, )"
+        }
+      },
+      "tjalve.minnex.storage": {
+        "type": "Project"
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+Source: ImageMagick test fixtures
+Homepage: https://github.com/ImageMagick/ImageMagick
+Pinned revision used by Minnex.Photos test media corpus: 428e5dab717cba697017d75effce671b8a482b12
+License model id: imagemagick-license
+
+Selected files are source-tree test fixtures downloaded by setup scripts from
+pinned GitHub raw URLs. Per-item manifest entries retain each fixture path,
+landing URL, source URL, SHA-256, byte size, and attribution.
+
+ImageMagick is distributed under the ImageMagick License, published at
+https://imagemagick.org/license/. The license permits use, reproduction, and
+distribution with attribution and inclusion of the license text in
+redistributions. Corpus selections use download_by_script and do not require an
+additional acceptance flag.
+
+Redistribution policy: download_by_script.
+Attribution required: yes.
+License acceptance flag: none.

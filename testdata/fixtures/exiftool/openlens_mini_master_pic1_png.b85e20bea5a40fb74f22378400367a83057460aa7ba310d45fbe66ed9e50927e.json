@@ -1,0 +1,48 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/aperture/openlens/Mini.aplibrary/Masters/2020/01/01/imp/pic1.png"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "64 48",
+      "Composite:Megapixels": 0.003072,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "PNG",
+      "File:FileTypeExtension": "PNG",
+      "File:MIMEType": "image/png",
+      "PNG:BitDepth": 8,
+      "PNG:ColorType": 2,
+      "PNG:Compression": 0,
+      "PNG:Filter": 0,
+      "PNG:ImageHeight": 48,
+      "PNG:ImageWidth": 64,
+      "PNG:Interlace": 0,
+      "SourceFile": "photos/aperture/openlens/Mini.aplibrary/Masters/2020/01/01/imp/pic1.png",
+      "System:Directory": "photos/aperture/openlens/Mini.aplibrary/Masters/2020/01/01/imp",
+      "System:FileName": "pic1.png",
+      "System:FileSize": 124
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 124,
+    "item_id": "openlens_mini_master_pic1_png",
+    "relative_path": "photos/aperture/openlens/Mini.aplibrary/Masters/2020/01/01/imp/pic1.png",
+    "sha256": "b85e20bea5a40fb74f22378400367a83057460aa7ba310d45fbe66ed9e50927e"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/aperture/openlens/Mini.aplibrary/Masters/2020/01/01/imp/pic1.png\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"pic1.png\",\n    \"System:Directory\": \"photos/aperture/openlens/Mini.aplibrary/Masters/2020/01/01/imp\",\n    \"System:FileSize\": 124,\n    \"File:FileType\": \"PNG\",\n    \"File:FileTypeExtension\": \"PNG\",\n    \"File:MIMEType\": \"image/png\",\n    \"PNG:ImageWidth\": 64,\n    \"PNG:ImageHeight\": 48,\n    \"PNG:BitDepth\": 8,\n    \"PNG:ColorType\": 2,\n    \"PNG:Compression\": 0,\n    \"PNG:Filter\": 0,\n    \"PNG:Interlace\": 0,\n    \"Composite:ImageSize\": \"64 48\",\n    \"Composite:Megapixels\": 0.003072\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-12-23T19:10:59Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/raw_pixls_us/Sony/DSC-R1/_DSC1477.SR2"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 21035488,
+    "content_hash_hex": "921c5f2513dd1671a9089e73fc778fc3573bc4cb70a3a555d0414661d0e62274",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "raw-preview",
+    "decode_source": {
+      "fixture_backend": "exiftool-preview",
+      "frame": "PreviewImage"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "75ecef4cc237b9d6",
+    "fast_hash_xxh64_signed": 8497429709896268246,
+    "generator_dependencies": {
+      "ffmpeg": "9.1",
+      "imagemagick": "7.1.2-38"
+    },
+    "hash_segments": [
+      {
+        "hex": "7060",
+        "index": 0,
+        "value": 28768
+      },
+      {
+        "hex": "4695",
+        "index": 1,
+        "value": 18069
+      },
+      {
+        "hex": "a3a7",
+        "index": 2,
+        "value": 41895
+      },
+      {
+        "hex": "337f",
+        "index": 3,
+        "value": 13183
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "70604695a3a7337f",
+    "perceptual_hash_phash": "b1296067e687da9c",
+    "perceptual_input_artifact_class": "embedded_preview",
+    "read_evidence": {
+      "bytes_hashed": 21035488,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 21035488
+    },
+    "source": {
+      "byte_size": 21035488,
+      "item_id": "raw_pixls_sr2_dsc_r1",
+      "relative_path": "photos/raw_pixls_us/Sony/DSC-R1/_DSC1477.SR2",
+      "sha256": "921c5f2513dd1671a9089e73fc778fc3573bc4cb70a3a555d0414661d0e62274"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 21035488,
+    "item_id": "raw_pixls_sr2_dsc_r1",
+    "relative_path": "photos/raw_pixls_us/Sony/DSC-R1/_DSC1477.SR2",
+    "sha256": "921c5f2513dd1671a9089e73fc778fc3573bc4cb70a3a555d0414661d0e62274"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 21035488,\n  \"content_hash_hex\": \"921c5f2513dd1671a9089e73fc778fc3573bc4cb70a3a555d0414661d0e62274\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"raw-preview\",\n  \"decode_source\": {\n    \"fixture_backend\": \"exiftool-preview\",\n    \"frame\": \"PreviewImage\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"75ecef4cc237b9d6\",\n  \"fast_hash_xxh64_signed\": 8497429709896268246,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"9.1\",\n    \"imagemagick\": \"7.1.2-38\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"7060\",\n      \"index\": 0,\n      \"value\": 28768\n    },\n    {\n      \"hex\": \"4695\",\n      \"index\": 1,\n      \"value\": 18069\n    },\n    {\n      \"hex\": \"a3a7\",\n      \"index\": 2,\n      \"value\": 41895\n    },\n    {\n      \"hex\": \"337f\",\n      \"index\": 3,\n      \"value\": 13183\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"70604695a3a7337f\",\n  \"perceptual_hash_phash\": \"b1296067e687da9c\",\n  \"perceptual_input_artifact_class\": \"embedded_preview\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 21035488,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 21035488\n  },\n  \"source\": {\n    \"byte_size\": 21035488,\n    \"item_id\": \"raw_pixls_sr2_dsc_r1\",\n    \"relative_path\": \"photos/raw_pixls_us/Sony/DSC-R1/_DSC1477.SR2\",\n    \"sha256\": \"921c5f2513dd1671a9089e73fc778fc3573bc4cb70a3a555d0414661d0e62274\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=9.1; imagemagick=7.1.2-38"
+}

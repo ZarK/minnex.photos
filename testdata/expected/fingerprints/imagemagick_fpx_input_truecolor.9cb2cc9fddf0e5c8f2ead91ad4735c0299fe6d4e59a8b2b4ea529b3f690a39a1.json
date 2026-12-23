@@ -1,0 +1,59 @@
+{
+  "captured_at": "2026-07-10T09:41:27Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/imagemagick/PerlMagick/t/fpx/input_truecolor.fpx"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 80384,
+    "content_hash_hex": "9cb2cc9fddf0e5c8f2ead91ad4735c0299fe6d4e59a8b2b4ea529b3f690a39a1",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_error": "artifact helper failed (magick photos/imagemagick/PerlMagick/t/fpx/input_truecolor.fpx[0] -auto-orient -colorspace sRGB -colorspace Gray -filter Triangle -resize 9x8! -depth 8 gray:-): magick.EXE: no decode delegate for this image format `photos/imagemagick/PerlMagick/t/fpx/input_truecolor.fpx' @ error/constitute.c/ReadImage/755.",
+    "decode_path": "none",
+    "expected_warnings": [
+      "undecodable_media"
+    ],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "164b3618365af597",
+    "fast_hash_xxh64_signed": 1606437169706759575,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": null,
+    "hash_status": "content_only",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": null,
+    "perceptual_hash_phash": null,
+    "perceptual_input_artifact_class": "none",
+    "read_evidence": {
+      "bytes_hashed": 80384,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 80384
+    },
+    "source": {
+      "byte_size": 80384,
+      "item_id": "imagemagick_fpx_input_truecolor",
+      "relative_path": "photos/imagemagick/PerlMagick/t/fpx/input_truecolor.fpx",
+      "sha256": "9cb2cc9fddf0e5c8f2ead91ad4735c0299fe6d4e59a8b2b4ea529b3f690a39a1"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 80384,
+    "item_id": "imagemagick_fpx_input_truecolor",
+    "relative_path": "photos/imagemagick/PerlMagick/t/fpx/input_truecolor.fpx",
+    "sha256": "9cb2cc9fddf0e5c8f2ead91ad4735c0299fe6d4e59a8b2b4ea529b3f690a39a1"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 80384,\n  \"content_hash_hex\": \"9cb2cc9fddf0e5c8f2ead91ad4735c0299fe6d4e59a8b2b4ea529b3f690a39a1\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_error\": \"artifact helper failed (magick photos/imagemagick/PerlMagick/t/fpx/input_truecolor.fpx[0] -auto-orient -colorspace sRGB -colorspace Gray -filter Triangle -resize 9x8! -depth 8 gray:-): magick.EXE: no decode delegate for this image format `photos/imagemagick/PerlMagick/t/fpx/input_truecolor.fpx' @ error/constitute.c/ReadImage/755.\",\n  \"decode_path\": \"none\",\n  \"expected_warnings\": [\n    \"undecodable_media\"\n  ],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"164b3618365af597\",\n  \"fast_hash_xxh64_signed\": 1606437169706759575,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": null,\n  \"hash_status\": \"content_only\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": null,\n  \"perceptual_hash_phash\": null,\n  \"perceptual_input_artifact_class\": \"none\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 80384,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 80384\n  },\n  \"source\": {\n    \"byte_size\": 80384,\n    \"item_id\": \"imagemagick_fpx_input_truecolor\",\n    \"relative_path\": \"photos/imagemagick/PerlMagick/t/fpx/input_truecolor.fpx\",\n    \"sha256\": \"9cb2cc9fddf0e5c8f2ead91ad4735c0299fe6d4e59a8b2b4ea529b3f690a39a1\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

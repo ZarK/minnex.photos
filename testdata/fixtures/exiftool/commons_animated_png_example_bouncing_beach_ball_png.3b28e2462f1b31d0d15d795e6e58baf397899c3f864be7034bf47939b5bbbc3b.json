@@ -1,0 +1,50 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/wikimedia_commons/animated/animated_png_example_bouncing_beach_ball.png"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "100 100",
+      "Composite:Megapixels": 0.01,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "APNG",
+      "File:FileTypeExtension": "PNG",
+      "File:MIMEType": "image/apng",
+      "PNG:AnimationFrames": 20,
+      "PNG:AnimationPlays": 0,
+      "PNG:BitDepth": 8,
+      "PNG:ColorType": 6,
+      "PNG:Compression": 0,
+      "PNG:Filter": 0,
+      "PNG:ImageHeight": 100,
+      "PNG:ImageWidth": 100,
+      "PNG:Interlace": 0,
+      "SourceFile": "photos/wikimedia_commons/animated/animated_png_example_bouncing_beach_ball.png",
+      "System:Directory": "photos/wikimedia_commons/animated",
+      "System:FileName": "animated_png_example_bouncing_beach_ball.png",
+      "System:FileSize": 61968
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 61968,
+    "item_id": "commons_animated_png_example_bouncing_beach_ball_png",
+    "relative_path": "photos/wikimedia_commons/animated/animated_png_example_bouncing_beach_ball.png",
+    "sha256": "3b28e2462f1b31d0d15d795e6e58baf397899c3f864be7034bf47939b5bbbc3b"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/wikimedia_commons/animated/animated_png_example_bouncing_beach_ball.png\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"animated_png_example_bouncing_beach_ball.png\",\n    \"System:Directory\": \"photos/wikimedia_commons/animated\",\n    \"System:FileSize\": 61968,\n    \"File:FileType\": \"APNG\",\n    \"File:FileTypeExtension\": \"PNG\",\n    \"File:MIMEType\": \"image/apng\",\n    \"PNG:ImageWidth\": 100,\n    \"PNG:ImageHeight\": 100,\n    \"PNG:BitDepth\": 8,\n    \"PNG:ColorType\": 6,\n    \"PNG:Compression\": 0,\n    \"PNG:Filter\": 0,\n    \"PNG:Interlace\": 0,\n    \"PNG:AnimationFrames\": 20,\n    \"PNG:AnimationPlays\": 0,\n    \"Composite:ImageSize\": \"100 100\",\n    \"Composite:Megapixels\": 0.01\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

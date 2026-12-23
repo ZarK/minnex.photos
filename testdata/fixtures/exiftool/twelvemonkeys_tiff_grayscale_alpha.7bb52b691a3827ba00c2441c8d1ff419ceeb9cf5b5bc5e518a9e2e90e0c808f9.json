@@ -1,0 +1,60 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/twelvemonkeys/imageio/imageio-tiff/src/test/resources/tiff/grayscale-alpha.tiff"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "248 351",
+      "Composite:Megapixels": 0.087048,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:ExifByteOrder": "II",
+      "File:FileType": "TIFF",
+      "File:FileTypeExtension": "TIF",
+      "File:MIMEType": "image/tiff",
+      "IFD0:BitsPerSample": "8 8",
+      "IFD0:Compression": 1,
+      "IFD0:DocumentName": "C:\\Users\\roman.stange\\Desktop\\TestData_02\\ValidFile_GreyScaled.tiff",
+      "IFD0:ExtraSamples": 2,
+      "IFD0:ImageDescription": "Roman Stange",
+      "IFD0:ImageHeight": 351,
+      "IFD0:ImageWidth": 248,
+      "IFD0:Orientation": 1,
+      "IFD0:PhotometricInterpretation": 1,
+      "IFD0:PlanarConfiguration": 1,
+      "IFD0:ResolutionUnit": 2,
+      "IFD0:RowsPerStrip": 64,
+      "IFD0:SamplesPerPixel": 2,
+      "IFD0:StripByteCounts": "(Binary data 35 bytes, use -b option to extract)",
+      "IFD0:StripOffsets": "(Binary data 33 bytes, use -b option to extract)",
+      "IFD0:SubfileType": 0,
+      "IFD0:XResolution": 300,
+      "IFD0:YResolution": 300,
+      "SourceFile": "photos/twelvemonkeys/imageio/imageio-tiff/src/test/resources/tiff/grayscale-alpha.tiff",
+      "System:Directory": "photos/twelvemonkeys/imageio/imageio-tiff/src/test/resources/tiff",
+      "System:FileName": "grayscale-alpha.tiff",
+      "System:FileSize": 174471
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 174471,
+    "item_id": "twelvemonkeys_tiff_grayscale_alpha",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-tiff/src/test/resources/tiff/grayscale-alpha.tiff",
+    "sha256": "7bb52b691a3827ba00c2441c8d1ff419ceeb9cf5b5bc5e518a9e2e90e0c808f9"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/twelvemonkeys/imageio/imageio-tiff/src/test/resources/tiff/grayscale-alpha.tiff\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"grayscale-alpha.tiff\",\n    \"System:Directory\": \"photos/twelvemonkeys/imageio/imageio-tiff/src/test/resources/tiff\",\n    \"System:FileSize\": 174471,\n    \"File:FileType\": \"TIFF\",\n    \"File:FileTypeExtension\": \"TIF\",\n    \"File:MIMEType\": \"image/tiff\",\n    \"File:ExifByteOrder\": \"II\",\n    \"IFD0:SubfileType\": 0,\n    \"IFD0:ImageWidth\": 248,\n    \"IFD0:ImageHeight\": 351,\n    \"IFD0:BitsPerSample\": \"8 8\",\n    \"IFD0:Compression\": 1,\n    \"IFD0:PhotometricInterpretation\": 1,\n    \"IFD0:DocumentName\": \"C:\\\\Users\\\\roman.stange\\\\Desktop\\\\TestData_02\\\\ValidFile_GreyScaled.tiff\",\n    \"IFD0:ImageDescription\": \"Roman Stange\",\n    \"IFD0:StripOffsets\": \"(Binary data 33 bytes, use -b option to extract)\",\n    \"IFD0:Orientation\": 1,\n    \"IFD0:SamplesPerPixel\": 2,\n    \"IFD0:RowsPerStrip\": 64,\n    \"IFD0:StripByteCounts\": \"(Binary data 35 bytes, use -b option to extract)\",\n    \"IFD0:XResolution\": 300,\n    \"IFD0:YResolution\": 300,\n    \"IFD0:PlanarConfiguration\": 1,\n    \"IFD0:ResolutionUnit\": 2,\n    \"IFD0:ExtraSamples\": 2,\n    \"Composite:ImageSize\": \"248 351\",\n    \"Composite:Megapixels\": 0.087048\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

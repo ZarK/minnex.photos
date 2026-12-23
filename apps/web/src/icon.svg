@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Minnex.Photos app icon</title>
+  <rect width="512" height="512" rx="116" fill="#f7f2e4"/>
+  <g transform="translate(88 88) scale(14)">
+    <path d="M2.5 15.6 L8 8.8 L12.6 14.6 L14.6 13 L21.5 18.2 Q21 19.8 19 19.8 H5 Q2.5 19.8 2.5 17.2 V6.6 Q2.5 4 5 4 H19 Q21.5 4 21.5 6.6 V8.0" fill="none" stroke="#2a2118" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="21.5" cy="12.8" r="2.0" fill="#a9761b"/>
+  </g>
+</svg>

@@ -1,0 +1,97 @@
+{
+  "command": [
+    "ffprobe",
+    "-v",
+    "quiet",
+    "-print_format",
+    "json",
+    "-show_format",
+    "-show_streams",
+    "videos/ucf101/Basketball/v_Basketball_g01_c03.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "format": {
+      "bit_rate": "443728",
+      "duration": "6.873533",
+      "filename": "videos/ucf101/Basketball/v_Basketball_g01_c03.avi",
+      "format_long_name": "AVI (Audio Video Interleaved)",
+      "format_name": "avi",
+      "nb_programs": 0,
+      "nb_stream_groups": 0,
+      "nb_streams": 1,
+      "probe_score": 100,
+      "size": "381248",
+      "start_time": "0.000000",
+      "tags": {
+        "software": "Lavf52.31.1"
+      }
+    },
+    "streams": [
+      {
+        "avg_frame_rate": "30000/1001",
+        "bit_rate": "433256",
+        "chroma_location": "left",
+        "codec_long_name": "MPEG-4 part 2",
+        "codec_name": "mpeg4",
+        "codec_tag": "0x64697678",
+        "codec_tag_string": "xvid",
+        "codec_type": "video",
+        "coded_height": 240,
+        "coded_width": 320,
+        "display_aspect_ratio": "4:3",
+        "disposition": {
+          "attached_pic": 0,
+          "captions": 0,
+          "clean_effects": 0,
+          "comment": 0,
+          "default": 0,
+          "dependent": 0,
+          "descriptions": 0,
+          "dub": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "karaoke": 0,
+          "lyrics": 0,
+          "metadata": 0,
+          "multilayer": 0,
+          "non_diegetic": 0,
+          "original": 0,
+          "still_image": 0,
+          "timed_thumbnails": 0,
+          "visual_impaired": 0
+        },
+        "divx_packed": "false",
+        "duration": "6.873533",
+        "duration_ts": 206,
+        "extradata_size": 44,
+        "has_b_frames": 0,
+        "height": 240,
+        "index": 0,
+        "level": 3,
+        "mime_codec_string": "mp4v.20",
+        "nb_frames": "206",
+        "pix_fmt": "yuv420p",
+        "profile": "Simple Profile",
+        "quarter_sample": "false",
+        "r_frame_rate": "30000/1001",
+        "sample_aspect_ratio": "1:1",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "time_base": "1001/30000",
+        "width": 320
+      }
+    ]
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 381248,
+    "item_id": "ucf101_v_basketball_g01_c03",
+    "relative_path": "videos/ucf101/Basketball/v_Basketball_g01_c03.avi",
+    "sha256": "aa542e3986de6b42b13e7ebfe6e3a520bc598e093839028b81c8a20a55e16b99"
+  },
+  "stderr": "",
+  "stdout": "{\n    \"streams\": [\n        {\n            \"index\": 0,\n            \"codec_name\": \"mpeg4\",\n            \"codec_long_name\": \"MPEG-4 part 2\",\n            \"profile\": \"Simple Profile\",\n            \"codec_type\": \"video\",\n            \"codec_tag_string\": \"xvid\",\n            \"codec_tag\": \"0x64697678\",\n            \"mime_codec_string\": \"mp4v.20\",\n            \"width\": 320,\n            \"height\": 240,\n            \"coded_width\": 320,\n            \"coded_height\": 240,\n            \"has_b_frames\": 0,\n            \"sample_aspect_ratio\": \"1:1\",\n            \"display_aspect_ratio\": \"4:3\",\n            \"pix_fmt\": \"yuv420p\",\n            \"level\": 3,\n            \"chroma_location\": \"left\",\n            \"quarter_sample\": \"false\",\n            \"divx_packed\": \"false\",\n            \"r_frame_rate\": \"30000/1001\",\n            \"avg_frame_rate\": \"30000/1001\",\n            \"time_base\": \"1001/30000\",\n            \"start_pts\": 0,\n            \"start_time\": \"0.000000\",\n            \"duration_ts\": 206,\n            \"duration\": \"6.873533\",\n            \"bit_rate\": \"433256\",\n            \"nb_frames\": \"206\",\n            \"extradata_size\": 44,\n            \"disposition\": {\n                \"default\": 0,\n                \"dub\": 0,\n                \"original\": 0,\n                \"comment\": 0,\n                \"lyrics\": 0,\n                \"karaoke\": 0,\n                \"forced\": 0,\n                \"hearing_impaired\": 0,\n                \"visual_impaired\": 0,\n                \"clean_effects\": 0,\n                \"attached_pic\": 0,\n                \"timed_thumbnails\": 0,\n                \"non_diegetic\": 0,\n                \"captions\": 0,\n                \"descriptions\": 0,\n                \"metadata\": 0,\n                \"dependent\": 0,\n                \"still_image\": 0,\n                \"multilayer\": 0\n            }\n        }\n    ],\n    \"format\": {\n        \"filename\": \"videos/ucf101/Basketball/v_Basketball_g01_c03.avi\",\n        \"nb_streams\": 1,\n        \"nb_programs\": 0,\n        \"nb_stream_groups\": 0,\n        \"format_name\": \"avi\",\n        \"format_long_name\": \"AVI (Audio Video Interleaved)\",\n        \"start_time\": \"0.000000\",\n        \"duration\": \"6.873533\",\n        \"size\": \"381248\",\n        \"bit_rate\": \"443728\",\n        \"probe_score\": 100,\n        \"tags\": {\n            \"software\": \"Lavf52.31.1\"\n        }\n    }\n}\n",
+  "tool": "ffprobe",
+  "tool_version": "8.1.1-essentials_build-www.gyan.dev"
+}

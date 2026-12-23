@@ -1,0 +1,38 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/minnex_fixtures/negative/unsupported.cr2"
+  ],
+  "exit_code": 1,
+  "parsed_json": [
+    {
+      "ExifTool:Error": "File format error",
+      "ExifTool:ExifToolVersion": 13.59,
+      "ExifTool:Warning": "Processing TIFF-like data after unknown 0-byte header",
+      "SourceFile": "photos/minnex_fixtures/negative/unsupported.cr2",
+      "System:Directory": "photos/minnex_fixtures/negative",
+      "System:FileName": "unsupported.cr2",
+      "System:FileSize": 7
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 7,
+    "item_id": "negative_unsupported_raw",
+    "relative_path": "photos/minnex_fixtures/negative/unsupported.cr2",
+    "sha256": "440f6373db4da5d25260919235e6b01861b69e73d0d703789983c302ae4daff6"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/minnex_fixtures/negative/unsupported.cr2\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Warning\": \"Processing TIFF-like data after unknown 0-byte header\",\n    \"ExifTool:Error\": \"File format error\",\n    \"System:FileName\": \"unsupported.cr2\",\n    \"System:Directory\": \"photos/minnex_fixtures/negative\",\n    \"System:FileSize\": 7\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

@@ -1,0 +1,43 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/jpegxl_conformance/testcases/progressive/input.jxl"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "4064 2704",
+      "Composite:Megapixels": 10.989056,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "JXL Codestream",
+      "File:FileTypeExtension": "JXL",
+      "File:ImageHeight": 2704,
+      "File:ImageWidth": 4064,
+      "File:MIMEType": "image/jxl",
+      "SourceFile": "photos/jpegxl_conformance/testcases/progressive/input.jxl",
+      "System:Directory": "photos/jpegxl_conformance/testcases/progressive",
+      "System:FileName": "input.jxl",
+      "System:FileSize": 467605
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 467605,
+    "item_id": "jpegxl_progressive_jxl",
+    "relative_path": "photos/jpegxl_conformance/testcases/progressive/input.jxl",
+    "sha256": "bb4722ab780dce609a7b007fe7fe235962b351691f60ffb2cde7b4808c8601e1"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/jpegxl_conformance/testcases/progressive/input.jxl\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"input.jxl\",\n    \"System:Directory\": \"photos/jpegxl_conformance/testcases/progressive\",\n    \"System:FileSize\": 467605,\n    \"File:FileType\": \"JXL Codestream\",\n    \"File:FileTypeExtension\": \"JXL\",\n    \"File:MIMEType\": \"image/jxl\",\n    \"File:ImageWidth\": 4064,\n    \"File:ImageHeight\": 2704,\n    \"Composite:ImageSize\": \"4064 2704\",\n    \"Composite:Megapixels\": 10.989056\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-12-23T19:11:03Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/raw_pixls_us/Sigma/DP1/RAW_SIGMA_DP1.X3F"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 10317264,
+    "content_hash_hex": "44508f7df4191aacaecb6461e1841dae002e5b71a4f95a00aa3f52d1c6d6bc5f",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "raw-preview",
+    "decode_source": {
+      "fixture_backend": "exiftool-preview",
+      "frame": "PreviewImage"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "99d4b44eecae8261",
+    "fast_hash_xxh64_signed": -7362061239772609951,
+    "generator_dependencies": {
+      "ffmpeg": "9.1",
+      "imagemagick": "7.1.2-38"
+    },
+    "hash_segments": [
+      {
+        "hex": "0f0f",
+        "index": 0,
+        "value": 3855
+      },
+      {
+        "hex": "0706",
+        "index": 1,
+        "value": 1798
+      },
+      {
+        "hex": "165a",
+        "index": 2,
+        "value": 5722
+      },
+      {
+        "hex": "1607",
+        "index": 3,
+        "value": 5639
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "0f0f0706165a1607",
+    "perceptual_hash_phash": "8295756e2b136c6b",
+    "perceptual_input_artifact_class": "embedded_preview",
+    "read_evidence": {
+      "bytes_hashed": 10317264,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 10317264
+    },
+    "source": {
+      "byte_size": 10317264,
+      "item_id": "raw_pixls_x3f_dp1",
+      "relative_path": "photos/raw_pixls_us/Sigma/DP1/RAW_SIGMA_DP1.X3F",
+      "sha256": "44508f7df4191aacaecb6461e1841dae002e5b71a4f95a00aa3f52d1c6d6bc5f"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 10317264,
+    "item_id": "raw_pixls_x3f_dp1",
+    "relative_path": "photos/raw_pixls_us/Sigma/DP1/RAW_SIGMA_DP1.X3F",
+    "sha256": "44508f7df4191aacaecb6461e1841dae002e5b71a4f95a00aa3f52d1c6d6bc5f"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 10317264,\n  \"content_hash_hex\": \"44508f7df4191aacaecb6461e1841dae002e5b71a4f95a00aa3f52d1c6d6bc5f\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"raw-preview\",\n  \"decode_source\": {\n    \"fixture_backend\": \"exiftool-preview\",\n    \"frame\": \"PreviewImage\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"99d4b44eecae8261\",\n  \"fast_hash_xxh64_signed\": -7362061239772609951,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"9.1\",\n    \"imagemagick\": \"7.1.2-38\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"0f0f\",\n      \"index\": 0,\n      \"value\": 3855\n    },\n    {\n      \"hex\": \"0706\",\n      \"index\": 1,\n      \"value\": 1798\n    },\n    {\n      \"hex\": \"165a\",\n      \"index\": 2,\n      \"value\": 5722\n    },\n    {\n      \"hex\": \"1607\",\n      \"index\": 3,\n      \"value\": 5639\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"0f0f0706165a1607\",\n  \"perceptual_hash_phash\": \"8295756e2b136c6b\",\n  \"perceptual_input_artifact_class\": \"embedded_preview\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 10317264,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 10317264\n  },\n  \"source\": {\n    \"byte_size\": 10317264,\n    \"item_id\": \"raw_pixls_x3f_dp1\",\n    \"relative_path\": \"photos/raw_pixls_us/Sigma/DP1/RAW_SIGMA_DP1.X3F\",\n    \"sha256\": \"44508f7df4191aacaecb6461e1841dae002e5b71a4f95a00aa3f52d1c6d6bc5f\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=9.1; imagemagick=7.1.2-38"
+}

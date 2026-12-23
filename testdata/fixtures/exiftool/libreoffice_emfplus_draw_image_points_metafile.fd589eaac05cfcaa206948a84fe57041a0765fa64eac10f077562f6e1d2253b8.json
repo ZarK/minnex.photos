@@ -1,0 +1,37 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/libreoffice/emfio/qa/cppunit/emf/data/TestEmfPlusDrawImagePointsWithMetafile.emf"
+  ],
+  "exit_code": 1,
+  "parsed_json": [
+    {
+      "ExifTool:Error": "Unknown file type",
+      "ExifTool:ExifToolVersion": 13.59,
+      "SourceFile": "photos/libreoffice/emfio/qa/cppunit/emf/data/TestEmfPlusDrawImagePointsWithMetafile.emf",
+      "System:Directory": "photos/libreoffice/emfio/qa/cppunit/emf/data",
+      "System:FileName": "TestEmfPlusDrawImagePointsWithMetafile.emf",
+      "System:FileSize": 251316
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 251316,
+    "item_id": "libreoffice_emfplus_draw_image_points_metafile",
+    "relative_path": "photos/libreoffice/emfio/qa/cppunit/emf/data/TestEmfPlusDrawImagePointsWithMetafile.emf",
+    "sha256": "fd589eaac05cfcaa206948a84fe57041a0765fa64eac10f077562f6e1d2253b8"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/libreoffice/emfio/qa/cppunit/emf/data/TestEmfPlusDrawImagePointsWithMetafile.emf\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Error\": \"Unknown file type\",\n    \"System:FileName\": \"TestEmfPlusDrawImagePointsWithMetafile.emf\",\n    \"System:Directory\": \"photos/libreoffice/emfio/qa/cppunit/emf/data\",\n    \"System:FileSize\": 251316\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

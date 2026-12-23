@@ -1,0 +1,49 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/minnex_fixtures/negative/truncated.gif"
+  ],
+  "exit_code": 1,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "1 1",
+      "Composite:Megapixels": 1e-06,
+      "ExifTool:Error": "File format error",
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "GIF",
+      "File:FileTypeExtension": "GIF",
+      "File:MIMEType": "image/gif",
+      "GIF:BackgroundColor": 0,
+      "GIF:BitsPerPixel": 1,
+      "GIF:ColorResolutionDepth": 1,
+      "GIF:GIFVersion": "89a",
+      "GIF:HasColorMap": 1,
+      "GIF:ImageHeight": 1,
+      "GIF:ImageWidth": 1,
+      "SourceFile": "photos/minnex_fixtures/negative/truncated.gif",
+      "System:Directory": "photos/minnex_fixtures/negative",
+      "System:FileName": "truncated.gif",
+      "System:FileSize": 13
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 13,
+    "item_id": "negative_truncated_gif",
+    "relative_path": "photos/minnex_fixtures/negative/truncated.gif",
+    "sha256": "b725675ab08b318313d113c67bf427c181a2a7104c1e54a58c8bc680464b8f0c"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/minnex_fixtures/negative/truncated.gif\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Error\": \"File format error\",\n    \"System:FileName\": \"truncated.gif\",\n    \"System:Directory\": \"photos/minnex_fixtures/negative\",\n    \"System:FileSize\": 13,\n    \"File:FileType\": \"GIF\",\n    \"File:FileTypeExtension\": \"GIF\",\n    \"File:MIMEType\": \"image/gif\",\n    \"GIF:GIFVersion\": \"89a\",\n    \"GIF:ImageWidth\": 1,\n    \"GIF:ImageHeight\": 1,\n    \"GIF:HasColorMap\": 1,\n    \"GIF:ColorResolutionDepth\": 1,\n    \"GIF:BitsPerPixel\": 1,\n    \"GIF:BackgroundColor\": 0,\n    \"Composite:ImageSize\": \"1 1\",\n    \"Composite:Megapixels\": 1e-06\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

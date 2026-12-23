@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-12-13T16:54:09Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/fusion_sets/folders_sync_root_synology/Synology/Rome trip/IMG_6004 (1).JPG"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 232993,
+    "content_hash_hex": "a3115bd6b2d9e14b9805482da784c35eeca0a2dd628ac18c59b1a69a21d40277",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "libvips-still",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "1b2ae0983ed65568",
+    "fast_hash_xxh64_signed": 1957623932539786600,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.2-full_build-www.gyan.dev",
+      "imagemagick": "7.1.2-30"
+    },
+    "hash_segments": [
+      {
+        "hex": "0c89",
+        "index": 0,
+        "value": 3209
+      },
+      {
+        "hex": "498c",
+        "index": 1,
+        "value": 18828
+      },
+      {
+        "hex": "0143",
+        "index": 2,
+        "value": 323
+      },
+      {
+        "hex": "c541",
+        "index": 3,
+        "value": 50497
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "0c89498c0143c541",
+    "perceptual_hash_phash": "9cce1d9822f99a63",
+    "perceptual_input_artifact_class": "source_decode",
+    "read_evidence": {
+      "bytes_hashed": 232993,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 232993
+    },
+    "source": {
+      "byte_size": 232993,
+      "item_id": "fusion_folders_sync_root_synology_2",
+      "relative_path": "photos/fusion_sets/folders_sync_root_synology/Synology/Rome trip/IMG_6004 (1).JPG",
+      "sha256": "a3115bd6b2d9e14b9805482da784c35eeca0a2dd628ac18c59b1a69a21d40277"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 232993,
+    "item_id": "fusion_folders_sync_root_synology_2",
+    "relative_path": "photos/fusion_sets/folders_sync_root_synology/Synology/Rome trip/IMG_6004 (1).JPG",
+    "sha256": "a3115bd6b2d9e14b9805482da784c35eeca0a2dd628ac18c59b1a69a21d40277"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 232993,\n  \"content_hash_hex\": \"a3115bd6b2d9e14b9805482da784c35eeca0a2dd628ac18c59b1a69a21d40277\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"libvips-still\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"1b2ae0983ed65568\",\n  \"fast_hash_xxh64_signed\": 1957623932539786600,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.2-full_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-30\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"0c89\",\n      \"index\": 0,\n      \"value\": 3209\n    },\n    {\n      \"hex\": \"498c\",\n      \"index\": 1,\n      \"value\": 18828\n    },\n    {\n      \"hex\": \"0143\",\n      \"index\": 2,\n      \"value\": 323\n    },\n    {\n      \"hex\": \"c541\",\n      \"index\": 3,\n      \"value\": 50497\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"0c89498c0143c541\",\n  \"perceptual_hash_phash\": \"9cce1d9822f99a63\",\n  \"perceptual_input_artifact_class\": \"source_decode\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 232993,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 232993\n  },\n  \"source\": {\n    \"byte_size\": 232993,\n    \"item_id\": \"fusion_folders_sync_root_synology_2\",\n    \"relative_path\": \"photos/fusion_sets/folders_sync_root_synology/Synology/Rome trip/IMG_6004 (1).JPG\",\n    \"sha256\": \"a3115bd6b2d9e14b9805482da784c35eeca0a2dd628ac18c59b1a69a21d40277\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.2-full_build-www.gyan.dev; imagemagick=7.1.2-30"
+}

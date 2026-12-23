@@ -1,0 +1,59 @@
+{
+  "captured_at": "2026-07-10T09:41:26Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/gopro_gpr/data/samples/Fusion/GPBK7066.GPR"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 3056384,
+    "content_hash_hex": "c03eccdc334dc5b35cf6385799b219f4c9a0bc18ccbe70fe433237d98f352247",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_error": "artifact helper failed (magick photos/gopro_gpr/data/samples/Fusion/GPBK7066.GPR[0] -auto-orient -colorspace sRGB -colorspace Gray -filter Triangle -resize 9x8! -depth 8 gray:-): magick.EXE: Nonstandard tile length 3000, convert file. `photos/gopro_gpr/data/samples/Fusion/GPBK7066.GPR' @ warning/tiff.c/TIFFWarnings/924.\r\nmagick.EXE: Unsupported file format or not RAW file `photos/gopro_gpr/data/samples/Fusion/GPBK7066.GPR' @ error/dng.c/ReadDNGImage/536.",
+    "decode_path": "none",
+    "expected_warnings": [
+      "undecodable_media"
+    ],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "f9d283816692efa5",
+    "fast_hash_xxh64_signed": -445148821361332315,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": null,
+    "hash_status": "content_only",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": null,
+    "perceptual_hash_phash": null,
+    "perceptual_input_artifact_class": "none",
+    "read_evidence": {
+      "bytes_hashed": 3056384,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 3056384
+    },
+    "source": {
+      "byte_size": 3056384,
+      "item_id": "gopro_gpr_fusion_gpbk7066",
+      "relative_path": "photos/gopro_gpr/data/samples/Fusion/GPBK7066.GPR",
+      "sha256": "c03eccdc334dc5b35cf6385799b219f4c9a0bc18ccbe70fe433237d98f352247"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 3056384,
+    "item_id": "gopro_gpr_fusion_gpbk7066",
+    "relative_path": "photos/gopro_gpr/data/samples/Fusion/GPBK7066.GPR",
+    "sha256": "c03eccdc334dc5b35cf6385799b219f4c9a0bc18ccbe70fe433237d98f352247"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 3056384,\n  \"content_hash_hex\": \"c03eccdc334dc5b35cf6385799b219f4c9a0bc18ccbe70fe433237d98f352247\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_error\": \"artifact helper failed (magick photos/gopro_gpr/data/samples/Fusion/GPBK7066.GPR[0] -auto-orient -colorspace sRGB -colorspace Gray -filter Triangle -resize 9x8! -depth 8 gray:-): magick.EXE: Nonstandard tile length 3000, convert file. `photos/gopro_gpr/data/samples/Fusion/GPBK7066.GPR' @ warning/tiff.c/TIFFWarnings/924.\\r\\nmagick.EXE: Unsupported file format or not RAW file `photos/gopro_gpr/data/samples/Fusion/GPBK7066.GPR' @ error/dng.c/ReadDNGImage/536.\",\n  \"decode_path\": \"none\",\n  \"expected_warnings\": [\n    \"undecodable_media\"\n  ],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"f9d283816692efa5\",\n  \"fast_hash_xxh64_signed\": -445148821361332315,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": null,\n  \"hash_status\": \"content_only\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": null,\n  \"perceptual_hash_phash\": null,\n  \"perceptual_input_artifact_class\": \"none\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 3056384,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 3056384\n  },\n  \"source\": {\n    \"byte_size\": 3056384,\n    \"item_id\": \"gopro_gpr_fusion_gpbk7066\",\n    \"relative_path\": \"photos/gopro_gpr/data/samples/Fusion/GPBK7066.GPR\",\n    \"sha256\": \"c03eccdc334dc5b35cf6385799b219f4c9a0bc18ccbe70fe433237d98f352247\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

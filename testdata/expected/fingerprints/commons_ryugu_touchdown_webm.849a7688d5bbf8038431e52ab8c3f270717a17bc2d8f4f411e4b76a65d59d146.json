@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:40:06Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/wikimedia_commons/video/ryugu_touchdown_cam_h.webm"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 6010736,
+    "content_hash_hex": "849a7688d5bbf8038431e52ab8c3f270717a17bc2d8f4f411e4b76a65d59d146",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "b07c6c4347bc2a90",
+    "fast_hash_xxh64_signed": -5729585589699990896,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "31d3",
+        "index": 0,
+        "value": 12755
+      },
+      {
+        "hex": "d36b",
+        "index": 1,
+        "value": 54123
+      },
+      {
+        "hex": "2b07",
+        "index": 2,
+        "value": 11015
+      },
+      {
+        "hex": "1f07",
+        "index": 3,
+        "value": 7943
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "31d3d36b2b071f07",
+    "perceptual_hash_phash": "d46623c3e154da9b",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 6010736,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 6010736
+    },
+    "source": {
+      "byte_size": 6010736,
+      "item_id": "commons_ryugu_touchdown_webm",
+      "relative_path": "photos/wikimedia_commons/video/ryugu_touchdown_cam_h.webm",
+      "sha256": "849a7688d5bbf8038431e52ab8c3f270717a17bc2d8f4f411e4b76a65d59d146"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 6010736,
+    "item_id": "commons_ryugu_touchdown_webm",
+    "relative_path": "photos/wikimedia_commons/video/ryugu_touchdown_cam_h.webm",
+    "sha256": "849a7688d5bbf8038431e52ab8c3f270717a17bc2d8f4f411e4b76a65d59d146"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 6010736,\n  \"content_hash_hex\": \"849a7688d5bbf8038431e52ab8c3f270717a17bc2d8f4f411e4b76a65d59d146\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"b07c6c4347bc2a90\",\n  \"fast_hash_xxh64_signed\": -5729585589699990896,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"31d3\",\n      \"index\": 0,\n      \"value\": 12755\n    },\n    {\n      \"hex\": \"d36b\",\n      \"index\": 1,\n      \"value\": 54123\n    },\n    {\n      \"hex\": \"2b07\",\n      \"index\": 2,\n      \"value\": 11015\n    },\n    {\n      \"hex\": \"1f07\",\n      \"index\": 3,\n      \"value\": 7943\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"31d3d36b2b071f07\",\n  \"perceptual_hash_phash\": \"d46623c3e154da9b\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 6010736,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 6010736\n  },\n  \"source\": {\n    \"byte_size\": 6010736,\n    \"item_id\": \"commons_ryugu_touchdown_webm\",\n    \"relative_path\": \"photos/wikimedia_commons/video/ryugu_touchdown_cam_h.webm\",\n    \"sha256\": \"849a7688d5bbf8038431e52ab8c3f270717a17bc2d8f4f411e4b76a65d59d146\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

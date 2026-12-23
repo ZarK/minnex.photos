@@ -1,0 +1,632 @@
+{
+  "schema_version": 1,
+  "source_id": "lfw",
+  "selection_id": "lfw_faces_v1",
+  "profile": "faces",
+  "description": "Pinned Labeled Faces in the Wild original-image subset selected for opt-in test media corpus face-detection and small identity-group assertions. LFW contains biometric face data, so materialization requires --accept-biometric-data and the repository stores metadata only, not image bytes.",
+  "generated_from": {
+    "homepage": "https://vis-www.cs.umass.edu/lfw/",
+    "official_archive_url": "http://vis-www.cs.umass.edu/lfw/lfw.tgz",
+    "sklearn_figshare_archive_url": "https://ndownloader.figshare.com/files/5976018",
+    "archive_filename": "lfw.tgz",
+    "archive_kind": "original",
+    "archive_root": "lfw/",
+    "archive_sha256": "055f7d9c632d7370e6fb4afc7468d40f970c34a80d4c6f50ffec63f5a8d536c0",
+    "archive_byte_size": 180566744,
+    "sklearn_reference": "https://scikit-learn.org/stable/modules/generated/sklearn.datasets.fetch_lfw_people.html"
+  },
+  "selection_requirements": {
+    "min_items": 12,
+    "min_identities": 7,
+    "min_clustered_identities": 5,
+    "min_singleton_identities": 2,
+    "require_hash_pins": true,
+    "require_archive_member_pins": true,
+    "require_research_dataset_license": true,
+    "require_biometric_acceptance": true
+  },
+  "selection_stats": {
+    "item_count": 12,
+    "identity_count": 7,
+    "clustered_identity_count": 5,
+    "singleton_identity_count": 2,
+    "biometric_items": 12,
+    "research_dataset_licensed": 12,
+    "total_byte_size": 162037
+  },
+  "groups": [
+    {
+      "id": "lfw_identity_aaron_eckhart",
+      "type": "identity",
+      "identity_name": "Aaron_Eckhart",
+      "members": [
+        "lfw_aaron_eckhart_0001"
+      ],
+      "expected_cluster": false,
+      "source_ground_truth": "LFW directory and filename identity label"
+    },
+    {
+      "id": "lfw_identity_aaron_guiel",
+      "type": "identity",
+      "identity_name": "Aaron_Guiel",
+      "members": [
+        "lfw_aaron_guiel_0001"
+      ],
+      "expected_cluster": false,
+      "source_ground_truth": "LFW directory and filename identity label"
+    },
+    {
+      "id": "lfw_identity_abdullah_gul",
+      "type": "identity",
+      "identity_name": "Abdullah_Gul",
+      "members": [
+        "lfw_abdullah_gul_0001",
+        "lfw_abdullah_gul_0002"
+      ],
+      "expected_cluster": true,
+      "source_ground_truth": "LFW directory and filename identity label"
+    },
+    {
+      "id": "lfw_identity_adrien_brody",
+      "type": "identity",
+      "identity_name": "Adrien_Brody",
+      "members": [
+        "lfw_adrien_brody_0001",
+        "lfw_adrien_brody_0002"
+      ],
+      "expected_cluster": true,
+      "source_ground_truth": "LFW directory and filename identity label"
+    },
+    {
+      "id": "lfw_identity_colin_powell",
+      "type": "identity",
+      "identity_name": "Colin_Powell",
+      "members": [
+        "lfw_colin_powell_0001",
+        "lfw_colin_powell_0002"
+      ],
+      "expected_cluster": true,
+      "source_ground_truth": "LFW directory and filename identity label"
+    },
+    {
+      "id": "lfw_identity_george_w_bush",
+      "type": "identity",
+      "identity_name": "George_W_Bush",
+      "members": [
+        "lfw_george_w_bush_0001",
+        "lfw_george_w_bush_0002"
+      ],
+      "expected_cluster": true,
+      "source_ground_truth": "LFW directory and filename identity label"
+    },
+    {
+      "id": "lfw_identity_serena_williams",
+      "type": "identity",
+      "identity_name": "Serena_Williams",
+      "members": [
+        "lfw_serena_williams_0001",
+        "lfw_serena_williams_0002"
+      ],
+      "expected_cluster": true,
+      "source_ground_truth": "LFW directory and filename identity label"
+    }
+  ],
+  "items": [
+    {
+      "id": "lfw_aaron_eckhart_0001",
+      "media_kind": "image",
+      "file_name": "Aaron_Eckhart_0001.jpg",
+      "relative_path": "photos/lfw/Aaron_Eckhart/Aaron_Eckhart_0001.jpg",
+      "download": {
+        "archive_url": "https://ndownloader.figshare.com/files/5976018",
+        "archive_member": "lfw/Aaron_Eckhart/Aaron_Eckhart_0001.jpg",
+        "archive_sha256": "055f7d9c632d7370e6fb4afc7468d40f970c34a80d4c6f50ffec63f5a8d536c0",
+        "archive_byte_size": 180566744,
+        "sha256": "b68ed8d50ba85209d826b962987077bc8e1826f7f2f325469f20738e1bc8bad2",
+        "byte_size": 10828
+      },
+      "source": {
+        "dataset": "lfw",
+        "source_url": "https://ndownloader.figshare.com/files/5976018#lfw/Aaron_Eckhart/Aaron_Eckhart_0001.jpg",
+        "landing_url": "https://vis-www.cs.umass.edu/lfw/",
+        "license": "lfw-research-biometric-dataset",
+        "license_name": "LFW research biometric dataset terms",
+        "attribution": "Labeled Faces in the Wild; Huang et al., 2007; UMass Amherst",
+        "citation_key": "huang2007lfw",
+        "redistribution": "download_by_script"
+      },
+      "lfw": {
+        "person_name": "Aaron_Eckhart",
+        "image_index": 1,
+        "identity_group": "lfw_identity_aaron_eckhart",
+        "archive_kind": "original",
+        "data_sensitivity": "biometric",
+        "usage_gate": "accept-biometric-data"
+      },
+      "groups": {
+        "identity_group": "lfw_identity_aaron_eckhart"
+      },
+      "selection_reasons": [
+        "face_present",
+        "identity_label",
+        "singleton_identity",
+        "research_dataset",
+        "biometric_opt_in_required",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "lfw_aaron_guiel_0001",
+      "media_kind": "image",
+      "file_name": "Aaron_Guiel_0001.jpg",
+      "relative_path": "photos/lfw/Aaron_Guiel/Aaron_Guiel_0001.jpg",
+      "download": {
+        "archive_url": "https://ndownloader.figshare.com/files/5976018",
+        "archive_member": "lfw/Aaron_Guiel/Aaron_Guiel_0001.jpg",
+        "archive_sha256": "055f7d9c632d7370e6fb4afc7468d40f970c34a80d4c6f50ffec63f5a8d536c0",
+        "archive_byte_size": 180566744,
+        "sha256": "156f5428fad30c420ef01d9b0a3ab73e98aa6a1e5a2f0b0e259d8223603d0a30",
+        "byte_size": 14911
+      },
+      "source": {
+        "dataset": "lfw",
+        "source_url": "https://ndownloader.figshare.com/files/5976018#lfw/Aaron_Guiel/Aaron_Guiel_0001.jpg",
+        "landing_url": "https://vis-www.cs.umass.edu/lfw/",
+        "license": "lfw-research-biometric-dataset",
+        "license_name": "LFW research biometric dataset terms",
+        "attribution": "Labeled Faces in the Wild; Huang et al., 2007; UMass Amherst",
+        "citation_key": "huang2007lfw",
+        "redistribution": "download_by_script"
+      },
+      "lfw": {
+        "person_name": "Aaron_Guiel",
+        "image_index": 1,
+        "identity_group": "lfw_identity_aaron_guiel",
+        "archive_kind": "original",
+        "data_sensitivity": "biometric",
+        "usage_gate": "accept-biometric-data"
+      },
+      "groups": {
+        "identity_group": "lfw_identity_aaron_guiel"
+      },
+      "selection_reasons": [
+        "face_present",
+        "identity_label",
+        "singleton_identity",
+        "research_dataset",
+        "biometric_opt_in_required",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "lfw_abdullah_gul_0001",
+      "media_kind": "image",
+      "file_name": "Abdullah_Gul_0001.jpg",
+      "relative_path": "photos/lfw/Abdullah_Gul/Abdullah_Gul_0001.jpg",
+      "download": {
+        "archive_url": "https://ndownloader.figshare.com/files/5976018",
+        "archive_member": "lfw/Abdullah_Gul/Abdullah_Gul_0001.jpg",
+        "archive_sha256": "055f7d9c632d7370e6fb4afc7468d40f970c34a80d4c6f50ffec63f5a8d536c0",
+        "archive_byte_size": 180566744,
+        "sha256": "5110ed859679fbf81447d67d593d8680274ab1735ccea72153e67c5b14681d61",
+        "byte_size": 12649
+      },
+      "source": {
+        "dataset": "lfw",
+        "source_url": "https://ndownloader.figshare.com/files/5976018#lfw/Abdullah_Gul/Abdullah_Gul_0001.jpg",
+        "landing_url": "https://vis-www.cs.umass.edu/lfw/",
+        "license": "lfw-research-biometric-dataset",
+        "license_name": "LFW research biometric dataset terms",
+        "attribution": "Labeled Faces in the Wild; Huang et al., 2007; UMass Amherst",
+        "citation_key": "huang2007lfw",
+        "redistribution": "download_by_script"
+      },
+      "lfw": {
+        "person_name": "Abdullah_Gul",
+        "image_index": 1,
+        "identity_group": "lfw_identity_abdullah_gul",
+        "archive_kind": "original",
+        "data_sensitivity": "biometric",
+        "usage_gate": "accept-biometric-data"
+      },
+      "groups": {
+        "identity_group": "lfw_identity_abdullah_gul"
+      },
+      "selection_reasons": [
+        "face_present",
+        "identity_label",
+        "clustering_seed",
+        "research_dataset",
+        "biometric_opt_in_required",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "lfw_abdullah_gul_0002",
+      "media_kind": "image",
+      "file_name": "Abdullah_Gul_0002.jpg",
+      "relative_path": "photos/lfw/Abdullah_Gul/Abdullah_Gul_0002.jpg",
+      "download": {
+        "archive_url": "https://ndownloader.figshare.com/files/5976018",
+        "archive_member": "lfw/Abdullah_Gul/Abdullah_Gul_0002.jpg",
+        "archive_sha256": "055f7d9c632d7370e6fb4afc7468d40f970c34a80d4c6f50ffec63f5a8d536c0",
+        "archive_byte_size": 180566744,
+        "sha256": "b4c57d30dc4b44a1a4b75404866acc400781ae745ca9052d00a1799a31dade2c",
+        "byte_size": 12326
+      },
+      "source": {
+        "dataset": "lfw",
+        "source_url": "https://ndownloader.figshare.com/files/5976018#lfw/Abdullah_Gul/Abdullah_Gul_0002.jpg",
+        "landing_url": "https://vis-www.cs.umass.edu/lfw/",
+        "license": "lfw-research-biometric-dataset",
+        "license_name": "LFW research biometric dataset terms",
+        "attribution": "Labeled Faces in the Wild; Huang et al., 2007; UMass Amherst",
+        "citation_key": "huang2007lfw",
+        "redistribution": "download_by_script"
+      },
+      "lfw": {
+        "person_name": "Abdullah_Gul",
+        "image_index": 2,
+        "identity_group": "lfw_identity_abdullah_gul",
+        "archive_kind": "original",
+        "data_sensitivity": "biometric",
+        "usage_gate": "accept-biometric-data"
+      },
+      "groups": {
+        "identity_group": "lfw_identity_abdullah_gul"
+      },
+      "selection_reasons": [
+        "face_present",
+        "identity_label",
+        "clustering_seed",
+        "research_dataset",
+        "biometric_opt_in_required",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "lfw_adrien_brody_0001",
+      "media_kind": "image",
+      "file_name": "Adrien_Brody_0001.jpg",
+      "relative_path": "photos/lfw/Adrien_Brody/Adrien_Brody_0001.jpg",
+      "download": {
+        "archive_url": "https://ndownloader.figshare.com/files/5976018",
+        "archive_member": "lfw/Adrien_Brody/Adrien_Brody_0001.jpg",
+        "archive_sha256": "055f7d9c632d7370e6fb4afc7468d40f970c34a80d4c6f50ffec63f5a8d536c0",
+        "archive_byte_size": 180566744,
+        "sha256": "e5136062715d56cbcd082215eeee6ca68b6735a44c849749f71ab252e8280c17",
+        "byte_size": 12356
+      },
+      "source": {
+        "dataset": "lfw",
+        "source_url": "https://ndownloader.figshare.com/files/5976018#lfw/Adrien_Brody/Adrien_Brody_0001.jpg",
+        "landing_url": "https://vis-www.cs.umass.edu/lfw/",
+        "license": "lfw-research-biometric-dataset",
+        "license_name": "LFW research biometric dataset terms",
+        "attribution": "Labeled Faces in the Wild; Huang et al., 2007; UMass Amherst",
+        "citation_key": "huang2007lfw",
+        "redistribution": "download_by_script"
+      },
+      "lfw": {
+        "person_name": "Adrien_Brody",
+        "image_index": 1,
+        "identity_group": "lfw_identity_adrien_brody",
+        "archive_kind": "original",
+        "data_sensitivity": "biometric",
+        "usage_gate": "accept-biometric-data"
+      },
+      "groups": {
+        "identity_group": "lfw_identity_adrien_brody"
+      },
+      "selection_reasons": [
+        "face_present",
+        "identity_label",
+        "clustering_seed",
+        "research_dataset",
+        "biometric_opt_in_required",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "lfw_adrien_brody_0002",
+      "media_kind": "image",
+      "file_name": "Adrien_Brody_0002.jpg",
+      "relative_path": "photos/lfw/Adrien_Brody/Adrien_Brody_0002.jpg",
+      "download": {
+        "archive_url": "https://ndownloader.figshare.com/files/5976018",
+        "archive_member": "lfw/Adrien_Brody/Adrien_Brody_0002.jpg",
+        "archive_sha256": "055f7d9c632d7370e6fb4afc7468d40f970c34a80d4c6f50ffec63f5a8d536c0",
+        "archive_byte_size": 180566744,
+        "sha256": "d4c9f78d16dc67d0a3563f9588315ed2e1ffe3712ca9375629c1156bfa62d9b9",
+        "byte_size": 16617
+      },
+      "source": {
+        "dataset": "lfw",
+        "source_url": "https://ndownloader.figshare.com/files/5976018#lfw/Adrien_Brody/Adrien_Brody_0002.jpg",
+        "landing_url": "https://vis-www.cs.umass.edu/lfw/",
+        "license": "lfw-research-biometric-dataset",
+        "license_name": "LFW research biometric dataset terms",
+        "attribution": "Labeled Faces in the Wild; Huang et al., 2007; UMass Amherst",
+        "citation_key": "huang2007lfw",
+        "redistribution": "download_by_script"
+      },
+      "lfw": {
+        "person_name": "Adrien_Brody",
+        "image_index": 2,
+        "identity_group": "lfw_identity_adrien_brody",
+        "archive_kind": "original",
+        "data_sensitivity": "biometric",
+        "usage_gate": "accept-biometric-data"
+      },
+      "groups": {
+        "identity_group": "lfw_identity_adrien_brody"
+      },
+      "selection_reasons": [
+        "face_present",
+        "identity_label",
+        "clustering_seed",
+        "research_dataset",
+        "biometric_opt_in_required",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "lfw_colin_powell_0001",
+      "media_kind": "image",
+      "file_name": "Colin_Powell_0001.jpg",
+      "relative_path": "photos/lfw/Colin_Powell/Colin_Powell_0001.jpg",
+      "download": {
+        "archive_url": "https://ndownloader.figshare.com/files/5976018",
+        "archive_member": "lfw/Colin_Powell/Colin_Powell_0001.jpg",
+        "archive_sha256": "055f7d9c632d7370e6fb4afc7468d40f970c34a80d4c6f50ffec63f5a8d536c0",
+        "archive_byte_size": 180566744,
+        "sha256": "7d5c7ded953def8c2ed1fceb99198c62800006cca08867c7e2e9abb7575323d2",
+        "byte_size": 12111
+      },
+      "source": {
+        "dataset": "lfw",
+        "source_url": "https://ndownloader.figshare.com/files/5976018#lfw/Colin_Powell/Colin_Powell_0001.jpg",
+        "landing_url": "https://vis-www.cs.umass.edu/lfw/",
+        "license": "lfw-research-biometric-dataset",
+        "license_name": "LFW research biometric dataset terms",
+        "attribution": "Labeled Faces in the Wild; Huang et al., 2007; UMass Amherst",
+        "citation_key": "huang2007lfw",
+        "redistribution": "download_by_script"
+      },
+      "lfw": {
+        "person_name": "Colin_Powell",
+        "image_index": 1,
+        "identity_group": "lfw_identity_colin_powell",
+        "archive_kind": "original",
+        "data_sensitivity": "biometric",
+        "usage_gate": "accept-biometric-data"
+      },
+      "groups": {
+        "identity_group": "lfw_identity_colin_powell"
+      },
+      "selection_reasons": [
+        "face_present",
+        "identity_label",
+        "clustering_seed",
+        "research_dataset",
+        "biometric_opt_in_required",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "lfw_colin_powell_0002",
+      "media_kind": "image",
+      "file_name": "Colin_Powell_0002.jpg",
+      "relative_path": "photos/lfw/Colin_Powell/Colin_Powell_0002.jpg",
+      "download": {
+        "archive_url": "https://ndownloader.figshare.com/files/5976018",
+        "archive_member": "lfw/Colin_Powell/Colin_Powell_0002.jpg",
+        "archive_sha256": "055f7d9c632d7370e6fb4afc7468d40f970c34a80d4c6f50ffec63f5a8d536c0",
+        "archive_byte_size": 180566744,
+        "sha256": "87699d2006c069fe3770870724a9bdd38642d5b1d94a2dc8c7040aaec400d44b",
+        "byte_size": 15695
+      },
+      "source": {
+        "dataset": "lfw",
+        "source_url": "https://ndownloader.figshare.com/files/5976018#lfw/Colin_Powell/Colin_Powell_0002.jpg",
+        "landing_url": "https://vis-www.cs.umass.edu/lfw/",
+        "license": "lfw-research-biometric-dataset",
+        "license_name": "LFW research biometric dataset terms",
+        "attribution": "Labeled Faces in the Wild; Huang et al., 2007; UMass Amherst",
+        "citation_key": "huang2007lfw",
+        "redistribution": "download_by_script"
+      },
+      "lfw": {
+        "person_name": "Colin_Powell",
+        "image_index": 2,
+        "identity_group": "lfw_identity_colin_powell",
+        "archive_kind": "original",
+        "data_sensitivity": "biometric",
+        "usage_gate": "accept-biometric-data"
+      },
+      "groups": {
+        "identity_group": "lfw_identity_colin_powell"
+      },
+      "selection_reasons": [
+        "face_present",
+        "identity_label",
+        "clustering_seed",
+        "research_dataset",
+        "biometric_opt_in_required",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "lfw_george_w_bush_0001",
+      "media_kind": "image",
+      "file_name": "George_W_Bush_0001.jpg",
+      "relative_path": "photos/lfw/George_W_Bush/George_W_Bush_0001.jpg",
+      "download": {
+        "archive_url": "https://ndownloader.figshare.com/files/5976018",
+        "archive_member": "lfw/George_W_Bush/George_W_Bush_0001.jpg",
+        "archive_sha256": "055f7d9c632d7370e6fb4afc7468d40f970c34a80d4c6f50ffec63f5a8d536c0",
+        "archive_byte_size": 180566744,
+        "sha256": "b559818d8704954f81e2df57e9fb5dc0962dd8811cc4ff27cbbd2afc7c12a576",
+        "byte_size": 11984
+      },
+      "source": {
+        "dataset": "lfw",
+        "source_url": "https://ndownloader.figshare.com/files/5976018#lfw/George_W_Bush/George_W_Bush_0001.jpg",
+        "landing_url": "https://vis-www.cs.umass.edu/lfw/",
+        "license": "lfw-research-biometric-dataset",
+        "license_name": "LFW research biometric dataset terms",
+        "attribution": "Labeled Faces in the Wild; Huang et al., 2007; UMass Amherst",
+        "citation_key": "huang2007lfw",
+        "redistribution": "download_by_script"
+      },
+      "lfw": {
+        "person_name": "George_W_Bush",
+        "image_index": 1,
+        "identity_group": "lfw_identity_george_w_bush",
+        "archive_kind": "original",
+        "data_sensitivity": "biometric",
+        "usage_gate": "accept-biometric-data"
+      },
+      "groups": {
+        "identity_group": "lfw_identity_george_w_bush"
+      },
+      "selection_reasons": [
+        "face_present",
+        "identity_label",
+        "clustering_seed",
+        "research_dataset",
+        "biometric_opt_in_required",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "lfw_george_w_bush_0002",
+      "media_kind": "image",
+      "file_name": "George_W_Bush_0002.jpg",
+      "relative_path": "photos/lfw/George_W_Bush/George_W_Bush_0002.jpg",
+      "download": {
+        "archive_url": "https://ndownloader.figshare.com/files/5976018",
+        "archive_member": "lfw/George_W_Bush/George_W_Bush_0002.jpg",
+        "archive_sha256": "055f7d9c632d7370e6fb4afc7468d40f970c34a80d4c6f50ffec63f5a8d536c0",
+        "archive_byte_size": 180566744,
+        "sha256": "f04d53698da366ca8562b2d24ad9ed058116621b8fd0d51fcb46a6e5e470e0f3",
+        "byte_size": 12457
+      },
+      "source": {
+        "dataset": "lfw",
+        "source_url": "https://ndownloader.figshare.com/files/5976018#lfw/George_W_Bush/George_W_Bush_0002.jpg",
+        "landing_url": "https://vis-www.cs.umass.edu/lfw/",
+        "license": "lfw-research-biometric-dataset",
+        "license_name": "LFW research biometric dataset terms",
+        "attribution": "Labeled Faces in the Wild; Huang et al., 2007; UMass Amherst",
+        "citation_key": "huang2007lfw",
+        "redistribution": "download_by_script"
+      },
+      "lfw": {
+        "person_name": "George_W_Bush",
+        "image_index": 2,
+        "identity_group": "lfw_identity_george_w_bush",
+        "archive_kind": "original",
+        "data_sensitivity": "biometric",
+        "usage_gate": "accept-biometric-data"
+      },
+      "groups": {
+        "identity_group": "lfw_identity_george_w_bush"
+      },
+      "selection_reasons": [
+        "face_present",
+        "identity_label",
+        "clustering_seed",
+        "research_dataset",
+        "biometric_opt_in_required",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "lfw_serena_williams_0001",
+      "media_kind": "image",
+      "file_name": "Serena_Williams_0001.jpg",
+      "relative_path": "photos/lfw/Serena_Williams/Serena_Williams_0001.jpg",
+      "download": {
+        "archive_url": "https://ndownloader.figshare.com/files/5976018",
+        "archive_member": "lfw/Serena_Williams/Serena_Williams_0001.jpg",
+        "archive_sha256": "055f7d9c632d7370e6fb4afc7468d40f970c34a80d4c6f50ffec63f5a8d536c0",
+        "archive_byte_size": 180566744,
+        "sha256": "92e9b07a752aad15c5c733d6dd16539034288bf9764eb2b4f6046e355cac2a9f",
+        "byte_size": 15655
+      },
+      "source": {
+        "dataset": "lfw",
+        "source_url": "https://ndownloader.figshare.com/files/5976018#lfw/Serena_Williams/Serena_Williams_0001.jpg",
+        "landing_url": "https://vis-www.cs.umass.edu/lfw/",
+        "license": "lfw-research-biometric-dataset",
+        "license_name": "LFW research biometric dataset terms",
+        "attribution": "Labeled Faces in the Wild; Huang et al., 2007; UMass Amherst",
+        "citation_key": "huang2007lfw",
+        "redistribution": "download_by_script"
+      },
+      "lfw": {
+        "person_name": "Serena_Williams",
+        "image_index": 1,
+        "identity_group": "lfw_identity_serena_williams",
+        "archive_kind": "original",
+        "data_sensitivity": "biometric",
+        "usage_gate": "accept-biometric-data"
+      },
+      "groups": {
+        "identity_group": "lfw_identity_serena_williams"
+      },
+      "selection_reasons": [
+        "face_present",
+        "identity_label",
+        "clustering_seed",
+        "research_dataset",
+        "biometric_opt_in_required",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "lfw_serena_williams_0002",
+      "media_kind": "image",
+      "file_name": "Serena_Williams_0002.jpg",
+      "relative_path": "photos/lfw/Serena_Williams/Serena_Williams_0002.jpg",
+      "download": {
+        "archive_url": "https://ndownloader.figshare.com/files/5976018",
+        "archive_member": "lfw/Serena_Williams/Serena_Williams_0002.jpg",
+        "archive_sha256": "055f7d9c632d7370e6fb4afc7468d40f970c34a80d4c6f50ffec63f5a8d536c0",
+        "archive_byte_size": 180566744,
+        "sha256": "e19936d3fd40236b45849ea521c830b28d7aa70b854cf8e70d1d63f8003fc15d",
+        "byte_size": 14448
+      },
+      "source": {
+        "dataset": "lfw",
+        "source_url": "https://ndownloader.figshare.com/files/5976018#lfw/Serena_Williams/Serena_Williams_0002.jpg",
+        "landing_url": "https://vis-www.cs.umass.edu/lfw/",
+        "license": "lfw-research-biometric-dataset",
+        "license_name": "LFW research biometric dataset terms",
+        "attribution": "Labeled Faces in the Wild; Huang et al., 2007; UMass Amherst",
+        "citation_key": "huang2007lfw",
+        "redistribution": "download_by_script"
+      },
+      "lfw": {
+        "person_name": "Serena_Williams",
+        "image_index": 2,
+        "identity_group": "lfw_identity_serena_williams",
+        "archive_kind": "original",
+        "data_sensitivity": "biometric",
+        "usage_gate": "accept-biometric-data"
+      },
+      "groups": {
+        "identity_group": "lfw_identity_serena_williams"
+      },
+      "selection_reasons": [
+        "face_present",
+        "identity_label",
+        "clustering_seed",
+        "research_dataset",
+        "biometric_opt_in_required",
+        "hash_pinned"
+      ]
+    }
+  ]
+}

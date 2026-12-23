@@ -1,0 +1,52 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/bmp/blauesglas_32.bmp"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "301 331",
+      "Composite:Megapixels": 0.099631,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:BMPVersion": 40,
+      "File:BitDepth": 32,
+      "File:Compression": 0,
+      "File:FileType": "BMP",
+      "File:FileTypeExtension": "BMP",
+      "File:ImageHeight": 331,
+      "File:ImageLength": 398526,
+      "File:ImageWidth": 301,
+      "File:MIMEType": "image/bmp",
+      "File:NumColors": 0,
+      "File:NumImportantColors": 0,
+      "File:PixelsPerMeterX": 2834,
+      "File:PixelsPerMeterY": 2834,
+      "File:Planes": 1,
+      "SourceFile": "photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/bmp/blauesglas_32.bmp",
+      "System:Directory": "photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/bmp",
+      "System:FileName": "blauesglas_32.bmp",
+      "System:FileSize": 398580
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 398580,
+    "item_id": "twelvemonkeys_bmp_blauesglas_32",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/bmp/blauesglas_32.bmp",
+    "sha256": "46fa01d65d52afbea3a7ecc42f6627bfbd8e470709fdeb2d293879d7200c177f"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/bmp/blauesglas_32.bmp\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"blauesglas_32.bmp\",\n    \"System:Directory\": \"photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/bmp\",\n    \"System:FileSize\": 398580,\n    \"File:FileType\": \"BMP\",\n    \"File:FileTypeExtension\": \"BMP\",\n    \"File:MIMEType\": \"image/bmp\",\n    \"File:BMPVersion\": 40,\n    \"File:ImageWidth\": 301,\n    \"File:ImageHeight\": 331,\n    \"File:Planes\": 1,\n    \"File:BitDepth\": 32,\n    \"File:Compression\": 0,\n    \"File:ImageLength\": 398526,\n    \"File:PixelsPerMeterX\": 2834,\n    \"File:PixelsPerMeterY\": 2834,\n    \"File:NumColors\": 0,\n    \"File:NumImportantColors\": 0,\n    \"Composite:ImageSize\": \"301 331\",\n    \"Composite:Megapixels\": 0.099631\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

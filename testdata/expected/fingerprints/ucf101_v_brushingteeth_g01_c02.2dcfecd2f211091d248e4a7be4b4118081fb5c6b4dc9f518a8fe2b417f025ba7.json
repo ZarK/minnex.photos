@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:05Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/ucf101/BrushingTeeth/v_BrushingTeeth_g01_c02.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 330866,
+    "content_hash_hex": "2dcfecd2f211091d248e4a7be4b4118081fb5c6b4dc9f518a8fe2b417f025ba7",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "2281c09d1e7838b4",
+    "fast_hash_xxh64_signed": 2486480250338818228,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "86c6",
+        "index": 0,
+        "value": 34502
+      },
+      {
+        "hex": "868c",
+        "index": 1,
+        "value": 34444
+      },
+      {
+        "hex": "bc83",
+        "index": 2,
+        "value": 48259
+      },
+      {
+        "hex": "8787",
+        "index": 3,
+        "value": 34695
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "86c6868cbc838787",
+    "perceptual_hash_phash": "df6b10946a93356a",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 330866,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 330866
+    },
+    "source": {
+      "byte_size": 330866,
+      "item_id": "ucf101_v_brushingteeth_g01_c02",
+      "relative_path": "videos/ucf101/BrushingTeeth/v_BrushingTeeth_g01_c02.avi",
+      "sha256": "2dcfecd2f211091d248e4a7be4b4118081fb5c6b4dc9f518a8fe2b417f025ba7"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 330866,
+    "item_id": "ucf101_v_brushingteeth_g01_c02",
+    "relative_path": "videos/ucf101/BrushingTeeth/v_BrushingTeeth_g01_c02.avi",
+    "sha256": "2dcfecd2f211091d248e4a7be4b4118081fb5c6b4dc9f518a8fe2b417f025ba7"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 330866,\n  \"content_hash_hex\": \"2dcfecd2f211091d248e4a7be4b4118081fb5c6b4dc9f518a8fe2b417f025ba7\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"2281c09d1e7838b4\",\n  \"fast_hash_xxh64_signed\": 2486480250338818228,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"86c6\",\n      \"index\": 0,\n      \"value\": 34502\n    },\n    {\n      \"hex\": \"868c\",\n      \"index\": 1,\n      \"value\": 34444\n    },\n    {\n      \"hex\": \"bc83\",\n      \"index\": 2,\n      \"value\": 48259\n    },\n    {\n      \"hex\": \"8787\",\n      \"index\": 3,\n      \"value\": 34695\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"86c6868cbc838787\",\n  \"perceptual_hash_phash\": \"df6b10946a93356a\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 330866,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 330866\n  },\n  \"source\": {\n    \"byte_size\": 330866,\n    \"item_id\": \"ucf101_v_brushingteeth_g01_c02\",\n    \"relative_path\": \"videos/ucf101/BrushingTeeth/v_BrushingTeeth_g01_c02.avi\",\n    \"sha256\": \"2dcfecd2f211091d248e4a7be4b4118081fb5c6b4dc9f518a8fe2b417f025ba7\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

@@ -1,0 +1,48 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/ico/favicon.ico"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "32 32",
+      "Composite:Megapixels": 0.001024,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:BitsPerPixel": 0,
+      "File:ColorPlanes": 0,
+      "File:FileType": "ICO",
+      "File:FileTypeExtension": "ICO",
+      "File:ImageCount": 1,
+      "File:ImageHeight": 32,
+      "File:ImageLength": 744,
+      "File:ImageWidth": 32,
+      "File:MIMEType": "image/x-icon",
+      "File:NumColors": 16,
+      "SourceFile": "photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/ico/favicon.ico",
+      "System:Directory": "photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/ico",
+      "System:FileName": "favicon.ico",
+      "System:FileSize": 766
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 766,
+    "item_id": "twelvemonkeys_favicon_ico",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/ico/favicon.ico",
+    "sha256": "3872e73c663d6c258523cd221e0039f7d89309aabf3f221d22e08ab384a1f921"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/ico/favicon.ico\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"favicon.ico\",\n    \"System:Directory\": \"photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/ico\",\n    \"System:FileSize\": 766,\n    \"File:FileType\": \"ICO\",\n    \"File:FileTypeExtension\": \"ICO\",\n    \"File:MIMEType\": \"image/x-icon\",\n    \"File:ImageCount\": 1,\n    \"File:ImageWidth\": 32,\n    \"File:ImageHeight\": 32,\n    \"File:NumColors\": 16,\n    \"File:ColorPlanes\": 0,\n    \"File:BitsPerPixel\": 0,\n    \"File:ImageLength\": 744,\n    \"Composite:ImageSize\": \"32 32\",\n    \"Composite:Megapixels\": 0.001024\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

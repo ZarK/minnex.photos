@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:03Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/ucf101/BoxingSpeedBag/v_BoxingSpeedBag_g01_c02.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 240516,
+    "content_hash_hex": "0f736214f7f60e2ca8dd7eb03ff94d46a2ddbe2faf8f36e70015237ea85d12d7",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "3d0f0efc7fbd196e",
+    "fast_hash_xxh64_signed": 4399751838601910638,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "7849",
+        "index": 0,
+        "value": 30793
+      },
+      {
+        "hex": "41c3",
+        "index": 1,
+        "value": 16835
+      },
+      {
+        "hex": "c3c3",
+        "index": 2,
+        "value": 50115
+      },
+      {
+        "hex": "df1b",
+        "index": 3,
+        "value": 57115
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "784941c3c3c3df1b",
+    "perceptual_hash_phash": "b4a465ab67439b26",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 240516,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 240516
+    },
+    "source": {
+      "byte_size": 240516,
+      "item_id": "ucf101_v_boxingspeedbag_g01_c02",
+      "relative_path": "videos/ucf101/BoxingSpeedBag/v_BoxingSpeedBag_g01_c02.avi",
+      "sha256": "0f736214f7f60e2ca8dd7eb03ff94d46a2ddbe2faf8f36e70015237ea85d12d7"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 240516,
+    "item_id": "ucf101_v_boxingspeedbag_g01_c02",
+    "relative_path": "videos/ucf101/BoxingSpeedBag/v_BoxingSpeedBag_g01_c02.avi",
+    "sha256": "0f736214f7f60e2ca8dd7eb03ff94d46a2ddbe2faf8f36e70015237ea85d12d7"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 240516,\n  \"content_hash_hex\": \"0f736214f7f60e2ca8dd7eb03ff94d46a2ddbe2faf8f36e70015237ea85d12d7\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"3d0f0efc7fbd196e\",\n  \"fast_hash_xxh64_signed\": 4399751838601910638,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"7849\",\n      \"index\": 0,\n      \"value\": 30793\n    },\n    {\n      \"hex\": \"41c3\",\n      \"index\": 1,\n      \"value\": 16835\n    },\n    {\n      \"hex\": \"c3c3\",\n      \"index\": 2,\n      \"value\": 50115\n    },\n    {\n      \"hex\": \"df1b\",\n      \"index\": 3,\n      \"value\": 57115\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"784941c3c3c3df1b\",\n  \"perceptual_hash_phash\": \"b4a465ab67439b26\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 240516,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 240516\n  },\n  \"source\": {\n    \"byte_size\": 240516,\n    \"item_id\": \"ucf101_v_boxingspeedbag_g01_c02\",\n    \"relative_path\": \"videos/ucf101/BoxingSpeedBag/v_BoxingSpeedBag_g01_c02.avi\",\n    \"sha256\": \"0f736214f7f60e2ca8dd7eb03ff94d46a2ddbe2faf8f36e70015237ea85d12d7\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

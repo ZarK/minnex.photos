@@ -1,0 +1,355 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://minnex.app/schemas/testdata/expected-output-manifest.schema.json",
+	"title": "Minnex.Photos expected output manifest",
+	"description": "Schema for testdata/expected/<family>/<profile>.expected.json files. These profile-level golden manifests describe deterministic Minnex-owned outputs for later discovery through browsing assertions. Cross-file checks such as item IDs resolving to corpus manifests, counts matching source manifests, group outputs matching group manifests, and fixture references existing on disk are enforced by runtime validators.",
+	"type": "object",
+	"required": [
+		"$schema",
+		"schema_version",
+		"corpus_id",
+		"family",
+		"generated_at",
+		"source_manifest",
+		"summary"
+	],
+	"properties": {
+		"$schema": {
+			"type": "string",
+			"const": "expected-output-manifest.schema.json"
+		},
+		"schema_version": {
+			"type": "integer",
+			"const": 1
+		},
+		"corpus_id": {
+			"$ref": "#/$defs/corpusProfile"
+		},
+		"family": {
+			"$ref": "#/$defs/expectedFamily"
+		},
+		"generated_at": {
+			"type": "string",
+			"format": "date-time"
+		},
+		"description": {
+			"type": "string",
+			"minLength": 1
+		},
+		"source_manifest": {
+			"$ref": "#/$defs/safeRelativePath"
+		},
+		"source_group_manifest": {
+			"$ref": "#/$defs/safeRelativePath"
+		},
+		"summary": {
+			"type": "object",
+			"minProperties": 1
+		},
+		"items": {
+			"type": "array",
+			"items": {
+				"$ref": "#/$defs/itemExpectedOutput"
+			}
+		},
+		"template_expectations": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"minProperties": 1
+			}
+		},
+		"excluded_profiles": {
+			"type": "object",
+			"properties": {
+				"faces": { "type": "string", "minLength": 1 }
+			},
+			"additionalProperties": true
+		},
+		"invalid_value_expectations": {
+			"type": "array",
+			"items": { "$ref": "#/$defs/resolutionInvalidValue" }
+		},
+		"conflict_expectations": {
+			"type": "array",
+			"items": { "$ref": "#/$defs/resolutionConflict" }
+		},
+		"isolation_expectations": {
+			"type": "array",
+			"items": {
+				"oneOf": [
+					{ "$ref": "#/$defs/resolutionIsolation" },
+					{ "$ref": "#/$defs/thumbnailIsolation" }
+				]
+			}
+		},
+		"groups": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"minProperties": 1
+			}
+		},
+		"facets": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"minProperties": 1
+			}
+		},
+		"views": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"minProperties": 1
+			}
+		},
+		"hierarchy_nodes": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"minProperties": 1
+			}
+		},
+		"default_grid": {
+			"type": "object",
+			"minProperties": 1
+		}
+	},
+	"unevaluatedProperties": false,
+	"$defs": {
+		"corpusProfile": {
+			"type": "string",
+			"enum": [
+				"smoke",
+				"standard",
+				"extended-formats",
+				"retrieval",
+				"faces",
+				"video",
+				"realworld",
+				"import-10k",
+				"scale",
+				"negative"
+			]
+		},
+		"expectedFamily": {
+			"type": "string",
+			"enum": [
+				"discovery",
+				"metadata",
+				"resolution",
+				"thumbnails",
+				"duplicates",
+				"fusion",
+				"similarity",
+				"facets",
+				"browsing"
+			]
+		},
+		"itemId": {
+			"type": "string",
+			"pattern": "^[a-z0-9][a-z0-9_-]*$"
+		},
+		"sha256": {
+			"type": "string",
+			"pattern": "^[0-9a-f]{64}$"
+		},
+		"safeRelativePath": {
+			"type": "string",
+			"minLength": 1,
+			"pattern": "^(?!/)(?!.*\\\\)(?!.*(?:^|/)\\.\\.?(?:/|$))(?!.*//)(?!.*/$)[^\\u0000-\\u001f]+$"
+		},
+		"toolName": {
+			"type": "string",
+			"enum": ["exiftool", "ffprobe", "image-identify"]
+		},
+		"metadataFixtureLookup": {
+			"type": "object",
+			"required": ["sha256", "relative_path"],
+			"properties": {
+				"sha256": {
+					"$ref": "#/$defs/sha256"
+				},
+				"relative_path": {
+					"$ref": "#/$defs/safeRelativePath"
+				}
+			},
+			"unevaluatedProperties": false
+		},
+		"rawToolFixtureRef": {
+			"type": "object",
+			"required": ["path", "lookup", "lookup_order"],
+			"properties": {
+				"path": {
+					"$ref": "#/$defs/safeRelativePath"
+				},
+				"lookup": {
+					"$ref": "#/$defs/metadataFixtureLookup"
+				},
+				"lookup_order": {
+					"type": "array",
+					"minItems": 2,
+					"maxItems": 2,
+					"items": {
+						"type": "string",
+						"enum": ["sha256", "relative_path"]
+					}
+				}
+			},
+			"unevaluatedProperties": false
+		},
+		"sourceRef": {
+			"type": "object",
+			"required": ["item_id", "relative_path", "sha256", "byte_size"],
+			"properties": {
+				"item_id": {
+					"$ref": "#/$defs/itemId"
+				},
+				"relative_path": {
+					"$ref": "#/$defs/safeRelativePath"
+				},
+				"sha256": {
+					"$ref": "#/$defs/sha256"
+				},
+				"byte_size": {
+					"type": "integer",
+					"minimum": 0
+				}
+			},
+			"unevaluatedProperties": false
+		},
+		"itemExpectedOutput": {
+			"type": "object",
+			"required": ["source"],
+			"properties": {
+				"source": {
+					"$ref": "#/$defs/sourceRef"
+				},
+				"expected_tools": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/toolName"
+					}
+				},
+				"raw_tool_fixture_refs": {
+					"type": "object",
+					"additionalProperties": {
+						"$ref": "#/$defs/rawToolFixtureRef"
+					}
+				},
+				"normalized_field_expectations": {
+					"type": "object"
+				},
+				"source_categories": {
+					"type": "array",
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				}
+				,
+				"canonical_fields": { "type": "object" },
+				"resolution_expectations": { "type": "object" },
+				"thumbnail_status": {
+					"type": "string",
+					"enum": ["generated", "failed", "not_applicable"]
+				},
+				"decode_path": {
+					"type": ["string", "null"]
+				},
+				"encode_path": {
+					"type": ["string", "null"]
+				},
+				"artifact_class": {
+					"type": ["string", "null"]
+				},
+				"corrected_aspect_ratio": {
+					"type": ["number", "null"]
+				},
+				"source_dimensions": {
+					"type": ["object", "null"]
+				},
+				"corrected_dimensions": {
+					"type": ["object", "null"]
+				},
+				"orientation_applied": {
+					"type": ["string", "null"]
+				},
+				"orientation_case": {
+					"type": ["string", "null"]
+				},
+				"thumbnail_path_template": {
+					"type": ["string", "null"]
+				},
+				"failure_reason": {
+					"type": ["string", "null"]
+				},
+				"warning_expectations": {
+					"type": "array",
+					"items": { "type": "string" }
+				},
+				"artifacts": {
+					"type": "array"
+				}
+			},
+			"additionalProperties": true
+		},
+		"resolutionInvalidValue": {
+			"type": "object",
+			"required": ["field", "reason", "outcome"],
+			"properties": {
+				"field": { "type": "string", "minLength": 1 },
+				"reason": { "type": "string", "minLength": 1 },
+				"outcome": { "type": "string", "enum": ["reject", "reject_pair"] }
+			},
+			"additionalProperties": true
+		},
+		"resolutionConflict": {
+			"type": "object",
+			"required": ["id", "field", "selected_rule", "rejected_rule", "warning"],
+			"properties": {
+				"id": { "$ref": "#/$defs/itemId" },
+				"field": { "type": "string", "minLength": 1 },
+				"selected_rule": { "type": "string", "minLength": 1 },
+				"rejected_rule": { "type": "string", "minLength": 1 },
+				"warning": { "type": "string", "minLength": 1 }
+			},
+			"unevaluatedProperties": false
+		},
+		"resolutionIsolation": {
+			"type": "object",
+			"required": ["group_id", "library_items_per_source_file", "cross_file_value_harvesting"],
+			"properties": {
+				"group_id": { "$ref": "#/$defs/itemId" },
+				"library_items_per_source_file": { "const": true },
+				"cross_file_value_harvesting": { "const": false }
+			},
+			"unevaluatedProperties": false
+		},
+		"thumbnailIsolation": {
+			"type": "object",
+			"required": [
+				"group_id",
+				"library_items_per_source_file",
+				"cross_file_value_harvesting",
+				"distinct_thumbnail_artifacts"
+			],
+			"properties": {
+				"group_id": { "$ref": "#/$defs/itemId" },
+				"library_items_per_source_file": { "const": true },
+				"cross_file_value_harvesting": { "const": false },
+				"distinct_thumbnail_artifacts": { "const": true },
+				"member_ids": {
+					"type": "array",
+					"items": { "$ref": "#/$defs/itemId" }
+				},
+				"artifact_id_prefixes": {
+					"type": "array",
+					"items": { "type": "string", "minLength": 1 }
+				}
+			},
+			"unevaluatedProperties": false
+		}
+	}
+}

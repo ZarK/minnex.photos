@@ -1,0 +1,37 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/twelvemonkeys/imageio/imageio-tga/src/test/resources/tga/CTC32.TGA"
+  ],
+  "exit_code": 1,
+  "parsed_json": [
+    {
+      "ExifTool:Error": "Unknown file type",
+      "ExifTool:ExifToolVersion": 13.59,
+      "SourceFile": "photos/twelvemonkeys/imageio/imageio-tga/src/test/resources/tga/CTC32.TGA",
+      "System:Directory": "photos/twelvemonkeys/imageio/imageio-tga/src/test/resources/tga",
+      "System:FileName": "CTC32.TGA",
+      "System:FileSize": 27191
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 27191,
+    "item_id": "twelvemonkeys_tga_ctc32",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-tga/src/test/resources/tga/CTC32.TGA",
+    "sha256": "070414bea8f6f6148606bd31f1197637d0faff183dbd0d5be26a99a22b5c5dea"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/twelvemonkeys/imageio/imageio-tga/src/test/resources/tga/CTC32.TGA\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Error\": \"Unknown file type\",\n    \"System:FileName\": \"CTC32.TGA\",\n    \"System:Directory\": \"photos/twelvemonkeys/imageio/imageio-tga/src/test/resources/tga\",\n    \"System:FileSize\": 27191\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

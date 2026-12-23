@@ -1,0 +1,42 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/minnex_fixtures/sidecars/raw_conflict_a.xmp"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "XMP",
+      "File:FileTypeExtension": "XMP",
+      "File:MIMEType": "application/rdf+xml",
+      "SourceFile": "photos/minnex_fixtures/sidecars/raw_conflict_a.xmp",
+      "System:Directory": "photos/minnex_fixtures/sidecars",
+      "System:FileName": "raw_conflict_a.xmp",
+      "System:FileSize": 488,
+      "XMP-dc:Title": "Conflict A",
+      "XMP-x:XMPToolkit": "XMP Core 4.4.0",
+      "XMP-xmp:CreateDate": "2024:01:15 10:30:00"
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 488,
+    "item_id": "minnex_fixture_xmp_conflict_a",
+    "relative_path": "photos/minnex_fixtures/sidecars/raw_conflict_a.xmp",
+    "sha256": "5ff767872173f7e44e7cf0a6953a1e4745023eff3647d4121707f27edb936b05"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/minnex_fixtures/sidecars/raw_conflict_a.xmp\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"raw_conflict_a.xmp\",\n    \"System:Directory\": \"photos/minnex_fixtures/sidecars\",\n    \"System:FileSize\": 488,\n    \"File:FileType\": \"XMP\",\n    \"File:FileTypeExtension\": \"XMP\",\n    \"File:MIMEType\": \"application/rdf+xml\",\n    \"XMP-x:XMPToolkit\": \"XMP Core 4.4.0\",\n    \"XMP-dc:Title\": \"Conflict A\",\n    \"XMP-xmp:CreateDate\": \"2024:01:15 10:30:00\"\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

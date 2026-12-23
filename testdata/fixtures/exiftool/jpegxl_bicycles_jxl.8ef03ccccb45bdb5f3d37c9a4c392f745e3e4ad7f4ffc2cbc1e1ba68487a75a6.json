@@ -1,0 +1,43 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/jpegxl_conformance/testcases/bicycles/input.jxl"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "1024 631",
+      "Composite:Megapixels": 0.646144,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "JXL Codestream",
+      "File:FileTypeExtension": "JXL",
+      "File:ImageHeight": 631,
+      "File:ImageWidth": 1024,
+      "File:MIMEType": "image/jxl",
+      "SourceFile": "photos/jpegxl_conformance/testcases/bicycles/input.jxl",
+      "System:Directory": "photos/jpegxl_conformance/testcases/bicycles",
+      "System:FileName": "input.jxl",
+      "System:FileSize": 73501
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 73501,
+    "item_id": "jpegxl_bicycles_jxl",
+    "relative_path": "photos/jpegxl_conformance/testcases/bicycles/input.jxl",
+    "sha256": "8ef03ccccb45bdb5f3d37c9a4c392f745e3e4ad7f4ffc2cbc1e1ba68487a75a6"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/jpegxl_conformance/testcases/bicycles/input.jxl\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"input.jxl\",\n    \"System:Directory\": \"photos/jpegxl_conformance/testcases/bicycles\",\n    \"System:FileSize\": 73501,\n    \"File:FileType\": \"JXL Codestream\",\n    \"File:FileTypeExtension\": \"JXL\",\n    \"File:MIMEType\": \"image/jxl\",\n    \"File:ImageWidth\": 1024,\n    \"File:ImageHeight\": 631,\n    \"Composite:ImageSize\": \"1024 631\",\n    \"Composite:Megapixels\": 0.646144\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

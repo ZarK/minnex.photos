@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:43:23Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/inria_holidays/holidays/100000.jpg"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 4035977,
+    "content_hash_hex": "979529d52133eea5c8815329118cbd3912b1663475472dc093e3d4caa5f48263",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "libvips-still",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "a48962e8ff09c57d",
+    "fast_hash_xxh64_signed": -6590627826829245059,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "0303",
+        "index": 0,
+        "value": 771
+      },
+      {
+        "hex": "de17",
+        "index": 1,
+        "value": 56855
+      },
+      {
+        "hex": "0e04",
+        "index": 2,
+        "value": 3588
+      },
+      {
+        "hex": "9292",
+        "index": 3,
+        "value": 37522
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "0303de170e049292",
+    "perceptual_hash_phash": "8bf0a70c4b52ea9d",
+    "perceptual_input_artifact_class": "source_decode",
+    "read_evidence": {
+      "bytes_hashed": 4035977,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 4035977
+    },
+    "source": {
+      "byte_size": 4035977,
+      "item_id": "inria_holidays_100000",
+      "relative_path": "photos/inria_holidays/holidays/100000.jpg",
+      "sha256": "979529d52133eea5c8815329118cbd3912b1663475472dc093e3d4caa5f48263"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 4035977,
+    "item_id": "inria_holidays_100000",
+    "relative_path": "photos/inria_holidays/holidays/100000.jpg",
+    "sha256": "979529d52133eea5c8815329118cbd3912b1663475472dc093e3d4caa5f48263"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 4035977,\n  \"content_hash_hex\": \"979529d52133eea5c8815329118cbd3912b1663475472dc093e3d4caa5f48263\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"libvips-still\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"a48962e8ff09c57d\",\n  \"fast_hash_xxh64_signed\": -6590627826829245059,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"0303\",\n      \"index\": 0,\n      \"value\": 771\n    },\n    {\n      \"hex\": \"de17\",\n      \"index\": 1,\n      \"value\": 56855\n    },\n    {\n      \"hex\": \"0e04\",\n      \"index\": 2,\n      \"value\": 3588\n    },\n    {\n      \"hex\": \"9292\",\n      \"index\": 3,\n      \"value\": 37522\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"0303de170e049292\",\n  \"perceptual_hash_phash\": \"8bf0a70c4b52ea9d\",\n  \"perceptual_input_artifact_class\": \"source_decode\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 4035977,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 4035977\n  },\n  \"source\": {\n    \"byte_size\": 4035977,\n    \"item_id\": \"inria_holidays_100000\",\n    \"relative_path\": \"photos/inria_holidays/holidays/100000.jpg\",\n    \"sha256\": \"979529d52133eea5c8815329118cbd3912b1663475472dc093e3d4caa5f48263\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

@@ -1,0 +1,59 @@
+{
+  "captured_at": "2026-07-10T09:43:15Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/minnex_fixtures/negative/noise.bin"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 14,
+    "content_hash_hex": "0ad70922907a65ddadd2ada6b3444c2950ace2a7417c1b02d0c3d6f4eda5737d",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_error": "artifact helper failed (magick photos/minnex_fixtures/negative/noise.bin[0] -auto-orient -colorspace sRGB -colorspace Gray -filter Triangle -resize 9x8! -depth 8 gray:-): magick.EXE: no decode delegate for this image format `photos/minnex_fixtures/negative/noise.bin' @ error/constitute.c/ReadImage/755.",
+    "decode_path": "none",
+    "expected_warnings": [
+      "undecodable_media"
+    ],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "767755c44293f3db",
+    "fast_hash_xxh64_signed": 8536385920123007963,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": null,
+    "hash_status": "content_only",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": null,
+    "perceptual_hash_phash": null,
+    "perceptual_input_artifact_class": "none",
+    "read_evidence": {
+      "bytes_hashed": 14,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 14
+    },
+    "source": {
+      "byte_size": 14,
+      "item_id": "negative_unsupported_noise_bin",
+      "relative_path": "photos/minnex_fixtures/negative/noise.bin",
+      "sha256": "0ad70922907a65ddadd2ada6b3444c2950ace2a7417c1b02d0c3d6f4eda5737d"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 14,
+    "item_id": "negative_unsupported_noise_bin",
+    "relative_path": "photos/minnex_fixtures/negative/noise.bin",
+    "sha256": "0ad70922907a65ddadd2ada6b3444c2950ace2a7417c1b02d0c3d6f4eda5737d"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 14,\n  \"content_hash_hex\": \"0ad70922907a65ddadd2ada6b3444c2950ace2a7417c1b02d0c3d6f4eda5737d\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_error\": \"artifact helper failed (magick photos/minnex_fixtures/negative/noise.bin[0] -auto-orient -colorspace sRGB -colorspace Gray -filter Triangle -resize 9x8! -depth 8 gray:-): magick.EXE: no decode delegate for this image format `photos/minnex_fixtures/negative/noise.bin' @ error/constitute.c/ReadImage/755.\",\n  \"decode_path\": \"none\",\n  \"expected_warnings\": [\n    \"undecodable_media\"\n  ],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"767755c44293f3db\",\n  \"fast_hash_xxh64_signed\": 8536385920123007963,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": null,\n  \"hash_status\": \"content_only\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": null,\n  \"perceptual_hash_phash\": null,\n  \"perceptual_input_artifact_class\": \"none\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 14,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 14\n  },\n  \"source\": {\n    \"byte_size\": 14,\n    \"item_id\": \"negative_unsupported_noise_bin\",\n    \"relative_path\": \"photos/minnex_fixtures/negative/noise.bin\",\n    \"sha256\": \"0ad70922907a65ddadd2ada6b3444c2950ace2a7417c1b02d0c3d6f4eda5737d\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

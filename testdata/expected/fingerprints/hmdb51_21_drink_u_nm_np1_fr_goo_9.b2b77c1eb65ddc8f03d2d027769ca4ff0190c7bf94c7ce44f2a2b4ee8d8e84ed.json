@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:25Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/hmdb51/drink/21_drink_u_nm_np1_fr_goo_9.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 143872,
+    "content_hash_hex": "b2b77c1eb65ddc8f03d2d027769ca4ff0190c7bf94c7ce44f2a2b4ee8d8e84ed",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "ebe641df01f10e7d",
+    "fast_hash_xxh64_signed": -1448397804086948227,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "3070",
+        "index": 0,
+        "value": 12400
+      },
+      {
+        "hex": "7039",
+        "index": 1,
+        "value": 28729
+      },
+      {
+        "hex": "d9cb",
+        "index": 2,
+        "value": 55755
+      },
+      {
+        "hex": "ab3b",
+        "index": 3,
+        "value": 43835
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "30707039d9cbab3b",
+    "perceptual_hash_phash": "e1e1e11cc1e3cb1e",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 143872,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 143872
+    },
+    "source": {
+      "byte_size": 143872,
+      "item_id": "hmdb51_21_drink_u_nm_np1_fr_goo_9",
+      "relative_path": "videos/hmdb51/drink/21_drink_u_nm_np1_fr_goo_9.avi",
+      "sha256": "b2b77c1eb65ddc8f03d2d027769ca4ff0190c7bf94c7ce44f2a2b4ee8d8e84ed"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 143872,
+    "item_id": "hmdb51_21_drink_u_nm_np1_fr_goo_9",
+    "relative_path": "videos/hmdb51/drink/21_drink_u_nm_np1_fr_goo_9.avi",
+    "sha256": "b2b77c1eb65ddc8f03d2d027769ca4ff0190c7bf94c7ce44f2a2b4ee8d8e84ed"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 143872,\n  \"content_hash_hex\": \"b2b77c1eb65ddc8f03d2d027769ca4ff0190c7bf94c7ce44f2a2b4ee8d8e84ed\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"ebe641df01f10e7d\",\n  \"fast_hash_xxh64_signed\": -1448397804086948227,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"3070\",\n      \"index\": 0,\n      \"value\": 12400\n    },\n    {\n      \"hex\": \"7039\",\n      \"index\": 1,\n      \"value\": 28729\n    },\n    {\n      \"hex\": \"d9cb\",\n      \"index\": 2,\n      \"value\": 55755\n    },\n    {\n      \"hex\": \"ab3b\",\n      \"index\": 3,\n      \"value\": 43835\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"30707039d9cbab3b\",\n  \"perceptual_hash_phash\": \"e1e1e11cc1e3cb1e\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 143872,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 143872\n  },\n  \"source\": {\n    \"byte_size\": 143872,\n    \"item_id\": \"hmdb51_21_drink_u_nm_np1_fr_goo_9\",\n    \"relative_path\": \"videos/hmdb51/drink/21_drink_u_nm_np1_fr_goo_9.avi\",\n    \"sha256\": \"b2b77c1eb65ddc8f03d2d027769ca4ff0190c7bf94c7ce44f2a2b4ee8d8e84ed\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

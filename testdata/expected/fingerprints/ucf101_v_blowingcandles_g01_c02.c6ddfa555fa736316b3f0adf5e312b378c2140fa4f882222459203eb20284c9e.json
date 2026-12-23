@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:41:58Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/ucf101/BlowingCandles/v_BlowingCandles_g01_c02.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 285312,
+    "content_hash_hex": "c6ddfa555fa736316b3f0adf5e312b378c2140fa4f882222459203eb20284c9e",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "764840cc294b0cc5",
+    "fast_hash_xxh64_signed": 8523133540408954053,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "c9c9",
+        "index": 0,
+        "value": 51657
+      },
+      {
+        "hex": "cbc7",
+        "index": 1,
+        "value": 52167
+      },
+      {
+        "hex": "a3bb",
+        "index": 2,
+        "value": 41915
+      },
+      {
+        "hex": "f3f6",
+        "index": 3,
+        "value": 62454
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "c9c9cbc7a3bbf3f6",
+    "perceptual_hash_phash": "f43d2fe70bd200a3",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 285312,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 285312
+    },
+    "source": {
+      "byte_size": 285312,
+      "item_id": "ucf101_v_blowingcandles_g01_c02",
+      "relative_path": "videos/ucf101/BlowingCandles/v_BlowingCandles_g01_c02.avi",
+      "sha256": "c6ddfa555fa736316b3f0adf5e312b378c2140fa4f882222459203eb20284c9e"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 285312,
+    "item_id": "ucf101_v_blowingcandles_g01_c02",
+    "relative_path": "videos/ucf101/BlowingCandles/v_BlowingCandles_g01_c02.avi",
+    "sha256": "c6ddfa555fa736316b3f0adf5e312b378c2140fa4f882222459203eb20284c9e"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 285312,\n  \"content_hash_hex\": \"c6ddfa555fa736316b3f0adf5e312b378c2140fa4f882222459203eb20284c9e\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"764840cc294b0cc5\",\n  \"fast_hash_xxh64_signed\": 8523133540408954053,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"c9c9\",\n      \"index\": 0,\n      \"value\": 51657\n    },\n    {\n      \"hex\": \"cbc7\",\n      \"index\": 1,\n      \"value\": 52167\n    },\n    {\n      \"hex\": \"a3bb\",\n      \"index\": 2,\n      \"value\": 41915\n    },\n    {\n      \"hex\": \"f3f6\",\n      \"index\": 3,\n      \"value\": 62454\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"c9c9cbc7a3bbf3f6\",\n  \"perceptual_hash_phash\": \"f43d2fe70bd200a3\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 285312,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 285312\n  },\n  \"source\": {\n    \"byte_size\": 285312,\n    \"item_id\": \"ucf101_v_blowingcandles_g01_c02\",\n    \"relative_path\": \"videos/ucf101/BlowingCandles/v_BlowingCandles_g01_c02.avi\",\n    \"sha256\": \"c6ddfa555fa736316b3f0adf5e312b378c2140fa4f882222459203eb20284c9e\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

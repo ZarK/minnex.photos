@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:33Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/hmdb51/handstand/3-er_handstand_aua_handstand_u_cm_np3_ba_med_0.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 393728,
+    "content_hash_hex": "df48878a15502048818505651d64d4bf84b0cb6e5f141ee3dec4066bfc72edb4",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "775d4cb592111135",
+    "fast_hash_xxh64_signed": 8601115206070898997,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "3116",
+        "index": 0,
+        "value": 12566
+      },
+      {
+        "hex": "8c8f",
+        "index": 1,
+        "value": 35983
+      },
+      {
+        "hex": "4647",
+        "index": 2,
+        "value": 17991
+      },
+      {
+        "hex": "4766",
+        "index": 3,
+        "value": 18278
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "31168c8f46474766",
+    "perceptual_hash_phash": "d98664d09fcda5a2",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 393728,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 393728
+    },
+    "source": {
+      "byte_size": 393728,
+      "item_id": "hmdb51_3_er_handstand_aua_handstand_u_cm_np3_ba_med_0",
+      "relative_path": "videos/hmdb51/handstand/3-er_handstand_aua_handstand_u_cm_np3_ba_med_0.avi",
+      "sha256": "df48878a15502048818505651d64d4bf84b0cb6e5f141ee3dec4066bfc72edb4"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 393728,
+    "item_id": "hmdb51_3_er_handstand_aua_handstand_u_cm_np3_ba_med_0",
+    "relative_path": "videos/hmdb51/handstand/3-er_handstand_aua_handstand_u_cm_np3_ba_med_0.avi",
+    "sha256": "df48878a15502048818505651d64d4bf84b0cb6e5f141ee3dec4066bfc72edb4"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 393728,\n  \"content_hash_hex\": \"df48878a15502048818505651d64d4bf84b0cb6e5f141ee3dec4066bfc72edb4\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"775d4cb592111135\",\n  \"fast_hash_xxh64_signed\": 8601115206070898997,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"3116\",\n      \"index\": 0,\n      \"value\": 12566\n    },\n    {\n      \"hex\": \"8c8f\",\n      \"index\": 1,\n      \"value\": 35983\n    },\n    {\n      \"hex\": \"4647\",\n      \"index\": 2,\n      \"value\": 17991\n    },\n    {\n      \"hex\": \"4766\",\n      \"index\": 3,\n      \"value\": 18278\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"31168c8f46474766\",\n  \"perceptual_hash_phash\": \"d98664d09fcda5a2\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 393728,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 393728\n  },\n  \"source\": {\n    \"byte_size\": 393728,\n    \"item_id\": \"hmdb51_3_er_handstand_aua_handstand_u_cm_np3_ba_med_0\",\n    \"relative_path\": \"videos/hmdb51/handstand/3-er_handstand_aua_handstand_u_cm_np3_ba_med_0.avi\",\n    \"sha256\": \"df48878a15502048818505651d64d4bf84b0cb6e5f141ee3dec4066bfc72edb4\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

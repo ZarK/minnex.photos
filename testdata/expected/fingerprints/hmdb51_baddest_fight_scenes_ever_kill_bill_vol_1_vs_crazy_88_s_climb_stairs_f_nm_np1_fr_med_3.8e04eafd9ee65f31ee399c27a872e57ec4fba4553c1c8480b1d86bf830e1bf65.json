@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:21Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/hmdb51/climb_stairs/Baddest_Fight_Scenes_EVER!_-_Kill_Bill__Vol___1_-_vs__Crazy_88_s_climb_stairs_f_nm_np1_fr_med_3.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 370176,
+    "content_hash_hex": "8e04eafd9ee65f31ee399c27a872e57ec4fba4553c1c8480b1d86bf830e1bf65",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "3cde76c70bb48f1a",
+    "fast_hash_xxh64_signed": 4386073684372393754,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "0058",
+        "index": 0,
+        "value": 88
+      },
+      {
+        "hex": "3330",
+        "index": 1,
+        "value": 13104
+      },
+      {
+        "hex": "0503",
+        "index": 2,
+        "value": 1283
+      },
+      {
+        "hex": "4300",
+        "index": 3,
+        "value": 17152
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "0058333005034300",
+    "perceptual_hash_phash": "956a7a956bc2946c",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 370176,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 370176
+    },
+    "source": {
+      "byte_size": 370176,
+      "item_id": "hmdb51_baddest_fight_scenes_ever_kill_bill_vol_1_vs_crazy_88_s_climb_stairs_f_nm_np1_fr_med_3",
+      "relative_path": "videos/hmdb51/climb_stairs/Baddest_Fight_Scenes_EVER!_-_Kill_Bill__Vol___1_-_vs__Crazy_88_s_climb_stairs_f_nm_np1_fr_med_3.avi",
+      "sha256": "8e04eafd9ee65f31ee399c27a872e57ec4fba4553c1c8480b1d86bf830e1bf65"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 370176,
+    "item_id": "hmdb51_baddest_fight_scenes_ever_kill_bill_vol_1_vs_crazy_88_s_climb_stairs_f_nm_np1_fr_med_3",
+    "relative_path": "videos/hmdb51/climb_stairs/Baddest_Fight_Scenes_EVER!_-_Kill_Bill__Vol___1_-_vs__Crazy_88_s_climb_stairs_f_nm_np1_fr_med_3.avi",
+    "sha256": "8e04eafd9ee65f31ee399c27a872e57ec4fba4553c1c8480b1d86bf830e1bf65"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 370176,\n  \"content_hash_hex\": \"8e04eafd9ee65f31ee399c27a872e57ec4fba4553c1c8480b1d86bf830e1bf65\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"3cde76c70bb48f1a\",\n  \"fast_hash_xxh64_signed\": 4386073684372393754,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"0058\",\n      \"index\": 0,\n      \"value\": 88\n    },\n    {\n      \"hex\": \"3330\",\n      \"index\": 1,\n      \"value\": 13104\n    },\n    {\n      \"hex\": \"0503\",\n      \"index\": 2,\n      \"value\": 1283\n    },\n    {\n      \"hex\": \"4300\",\n      \"index\": 3,\n      \"value\": 17152\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"0058333005034300\",\n  \"perceptual_hash_phash\": \"956a7a956bc2946c\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 370176,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 370176\n  },\n  \"source\": {\n    \"byte_size\": 370176,\n    \"item_id\": \"hmdb51_baddest_fight_scenes_ever_kill_bill_vol_1_vs_crazy_88_s_climb_stairs_f_nm_np1_fr_med_3\",\n    \"relative_path\": \"videos/hmdb51/climb_stairs/Baddest_Fight_Scenes_EVER!_-_Kill_Bill__Vol___1_-_vs__Crazy_88_s_climb_stairs_f_nm_np1_fr_med_3.avi\",\n    \"sha256\": \"8e04eafd9ee65f31ee399c27a872e57ec4fba4553c1c8480b1d86bf830e1bf65\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

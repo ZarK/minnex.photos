@@ -1,0 +1,46 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/wikimedia_commons/video/sintel_webm_extract.mpeg"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "640 360",
+      "Composite:Megapixels": 0.2304,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "MPEG",
+      "File:FileTypeExtension": "MPG",
+      "File:MIMEType": "video/mpeg",
+      "MPEG:AspectRatio": 0.7031,
+      "MPEG:FrameRate": 24,
+      "MPEG:ImageHeight": 360,
+      "MPEG:ImageWidth": 640,
+      "MPEG:VideoBitrate": "Variable",
+      "SourceFile": "photos/wikimedia_commons/video/sintel_webm_extract.mpeg",
+      "System:Directory": "photos/wikimedia_commons/video",
+      "System:FileName": "sintel_webm_extract.mpeg",
+      "System:FileSize": 79872
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 79872,
+    "item_id": "commons_sintel_extract_mpeg_transcode",
+    "relative_path": "photos/wikimedia_commons/video/sintel_webm_extract.mpeg",
+    "sha256": "a30f873e137c346fe5f98d24f3ea79ee5c40a5455b77afb3098df44627bc1692"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/wikimedia_commons/video/sintel_webm_extract.mpeg\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"sintel_webm_extract.mpeg\",\n    \"System:Directory\": \"photos/wikimedia_commons/video\",\n    \"System:FileSize\": 79872,\n    \"File:FileType\": \"MPEG\",\n    \"File:FileTypeExtension\": \"MPG\",\n    \"File:MIMEType\": \"video/mpeg\",\n    \"MPEG:ImageWidth\": 640,\n    \"MPEG:ImageHeight\": 360,\n    \"MPEG:AspectRatio\": 0.7031,\n    \"MPEG:FrameRate\": 24,\n    \"MPEG:VideoBitrate\": \"Variable\",\n    \"Composite:ImageSize\": \"640 360\",\n    \"Composite:Megapixels\": 0.2304\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

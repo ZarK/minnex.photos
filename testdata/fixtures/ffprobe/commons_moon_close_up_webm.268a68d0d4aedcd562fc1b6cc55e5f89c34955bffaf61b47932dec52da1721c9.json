@@ -1,0 +1,99 @@
+{
+  "command": [
+    "ffprobe",
+    "-v",
+    "quiet",
+    "-print_format",
+    "json",
+    "-show_format",
+    "-show_streams",
+    "photos/wikimedia_commons/video/moon_close_up.webm"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "format": {
+      "bit_rate": "466595",
+      "duration": "33.033000",
+      "filename": "photos/wikimedia_commons/video/moon_close_up.webm",
+      "format_long_name": "Matroska / WebM",
+      "format_name": "matroska,webm",
+      "nb_programs": 0,
+      "nb_stream_groups": 0,
+      "nb_streams": 1,
+      "probe_score": 100,
+      "size": "1926630",
+      "start_time": "0.000000",
+      "tags": {
+        "ENCODER": "Lavf58.76.100"
+      }
+    },
+    "streams": [
+      {
+        "avg_frame_rate": "24000/1001",
+        "chroma_location": "left",
+        "codec_long_name": "Google VP9",
+        "codec_name": "vp9",
+        "codec_tag": "0x0000",
+        "codec_tag_string": "[0][0][0][0]",
+        "codec_type": "video",
+        "coded_height": 720,
+        "coded_width": 1280,
+        "color_primaries": "bt709",
+        "color_range": "tv",
+        "color_space": "bt709",
+        "color_transfer": "bt709",
+        "display_aspect_ratio": "16:9",
+        "disposition": {
+          "attached_pic": 0,
+          "captions": 0,
+          "clean_effects": 0,
+          "comment": 0,
+          "default": 1,
+          "dependent": 0,
+          "descriptions": 0,
+          "dub": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "karaoke": 0,
+          "lyrics": 0,
+          "metadata": 0,
+          "multilayer": 0,
+          "non_diegetic": 0,
+          "original": 0,
+          "still_image": 0,
+          "timed_thumbnails": 0,
+          "visual_impaired": 0
+        },
+        "field_order": "progressive",
+        "has_b_frames": 0,
+        "height": 720,
+        "index": 0,
+        "level": -99,
+        "mime_codec_string": "vp09.00.31.08",
+        "pix_fmt": "yuv420p",
+        "profile": "Profile 0",
+        "r_frame_rate": "24000/1001",
+        "sample_aspect_ratio": "1:1",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "tags": {
+          "DURATION": "00:00:33.033000000",
+          "ENCODER": "Lavc58.134.100 libvpx-vp9"
+        },
+        "time_base": "1/1000",
+        "width": 1280
+      }
+    ]
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 1926630,
+    "item_id": "commons_moon_close_up_webm",
+    "relative_path": "photos/wikimedia_commons/video/moon_close_up.webm",
+    "sha256": "268a68d0d4aedcd562fc1b6cc55e5f89c34955bffaf61b47932dec52da1721c9"
+  },
+  "stderr": "",
+  "stdout": "{\n    \"streams\": [\n        {\n            \"index\": 0,\n            \"codec_name\": \"vp9\",\n            \"codec_long_name\": \"Google VP9\",\n            \"profile\": \"Profile 0\",\n            \"codec_type\": \"video\",\n            \"codec_tag_string\": \"[0][0][0][0]\",\n            \"codec_tag\": \"0x0000\",\n            \"mime_codec_string\": \"vp09.00.31.08\",\n            \"width\": 1280,\n            \"height\": 720,\n            \"coded_width\": 1280,\n            \"coded_height\": 720,\n            \"has_b_frames\": 0,\n            \"sample_aspect_ratio\": \"1:1\",\n            \"display_aspect_ratio\": \"16:9\",\n            \"pix_fmt\": \"yuv420p\",\n            \"level\": -99,\n            \"color_range\": \"tv\",\n            \"color_space\": \"bt709\",\n            \"color_transfer\": \"bt709\",\n            \"color_primaries\": \"bt709\",\n            \"chroma_location\": \"left\",\n            \"field_order\": \"progressive\",\n            \"r_frame_rate\": \"24000/1001\",\n            \"avg_frame_rate\": \"24000/1001\",\n            \"time_base\": \"1/1000\",\n            \"start_pts\": 0,\n            \"start_time\": \"0.000000\",\n            \"disposition\": {\n                \"default\": 1,\n                \"dub\": 0,\n                \"original\": 0,\n                \"comment\": 0,\n                \"lyrics\": 0,\n                \"karaoke\": 0,\n                \"forced\": 0,\n                \"hearing_impaired\": 0,\n                \"visual_impaired\": 0,\n                \"clean_effects\": 0,\n                \"attached_pic\": 0,\n                \"timed_thumbnails\": 0,\n                \"non_diegetic\": 0,\n                \"captions\": 0,\n                \"descriptions\": 0,\n                \"metadata\": 0,\n                \"dependent\": 0,\n                \"still_image\": 0,\n                \"multilayer\": 0\n            },\n            \"tags\": {\n                \"ENCODER\": \"Lavc58.134.100 libvpx-vp9\",\n                \"DURATION\": \"00:00:33.033000000\"\n            }\n        }\n    ],\n    \"format\": {\n        \"filename\": \"photos/wikimedia_commons/video/moon_close_up.webm\",\n        \"nb_streams\": 1,\n        \"nb_programs\": 0,\n        \"nb_stream_groups\": 0,\n        \"format_name\": \"matroska,webm\",\n        \"format_long_name\": \"Matroska / WebM\",\n        \"start_time\": \"0.000000\",\n        \"duration\": \"33.033000\",\n        \"size\": \"1926630\",\n        \"bit_rate\": \"466595\",\n        \"probe_score\": 100,\n        \"tags\": {\n            \"ENCODER\": \"Lavf58.76.100\"\n        }\n    }\n}\n",
+  "tool": "ffprobe",
+  "tool_version": "8.1.1-essentials_build-www.gyan.dev"
+}

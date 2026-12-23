@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-12-13T00:01:48Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/raw_pixls_us/Mamiya/ZD/RAW_MAMIYA_ZD.MEF"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 36575308,
+    "content_hash_hex": "bcd63507c3c4cc3ea1bad2945e3f88cb4677a1a3c762e1acc38df4445714eb7c",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "raw-preview",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "b5a2f7806f58f99b",
+    "fast_hash_xxh64_signed": -5358448475621492325,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.2-full_build-www.gyan.dev",
+      "imagemagick": "7.1.2-30"
+    },
+    "hash_segments": [
+      {
+        "hex": "2323",
+        "index": 0,
+        "value": 8995
+      },
+      {
+        "hex": "0747",
+        "index": 1,
+        "value": 1863
+      },
+      {
+        "hex": "cbe3",
+        "index": 2,
+        "value": 52195
+      },
+      {
+        "hex": "a329",
+        "index": 3,
+        "value": 41769
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "23230747cbe3a329",
+    "perceptual_hash_phash": "d4d0b1727b72d08d",
+    "perceptual_input_artifact_class": "embedded_preview",
+    "read_evidence": {
+      "bytes_hashed": 36575308,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 36575308
+    },
+    "source": {
+      "byte_size": 36575308,
+      "item_id": "raw_pixls_mef_zd",
+      "relative_path": "photos/raw_pixls_us/Mamiya/ZD/RAW_MAMIYA_ZD.MEF",
+      "sha256": "bcd63507c3c4cc3ea1bad2945e3f88cb4677a1a3c762e1acc38df4445714eb7c"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 36575308,
+    "item_id": "raw_pixls_mef_zd",
+    "relative_path": "photos/raw_pixls_us/Mamiya/ZD/RAW_MAMIYA_ZD.MEF",
+    "sha256": "bcd63507c3c4cc3ea1bad2945e3f88cb4677a1a3c762e1acc38df4445714eb7c"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 36575308,\n  \"content_hash_hex\": \"bcd63507c3c4cc3ea1bad2945e3f88cb4677a1a3c762e1acc38df4445714eb7c\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"raw-preview\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"b5a2f7806f58f99b\",\n  \"fast_hash_xxh64_signed\": -5358448475621492325,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.2-full_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-30\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"2323\",\n      \"index\": 0,\n      \"value\": 8995\n    },\n    {\n      \"hex\": \"0747\",\n      \"index\": 1,\n      \"value\": 1863\n    },\n    {\n      \"hex\": \"cbe3\",\n      \"index\": 2,\n      \"value\": 52195\n    },\n    {\n      \"hex\": \"a329\",\n      \"index\": 3,\n      \"value\": 41769\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"23230747cbe3a329\",\n  \"perceptual_hash_phash\": \"d4d0b1727b72d08d\",\n  \"perceptual_input_artifact_class\": \"embedded_preview\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 36575308,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 36575308\n  },\n  \"source\": {\n    \"byte_size\": 36575308,\n    \"item_id\": \"raw_pixls_mef_zd\",\n    \"relative_path\": \"photos/raw_pixls_us/Mamiya/ZD/RAW_MAMIYA_ZD.MEF\",\n    \"sha256\": \"bcd63507c3c4cc3ea1bad2945e3f88cb4677a1a3c762e1acc38df4445714eb7c\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.2-full_build-www.gyan.dev; imagemagick=7.1.2-30"
+}

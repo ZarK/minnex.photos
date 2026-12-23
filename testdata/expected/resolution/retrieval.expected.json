@@ -1,0 +1,806 @@
+{
+  "$schema": "expected-output-manifest.schema.json",
+  "corpus_id": "retrieval",
+  "description": "Resolution keeps every retrieval corpus file independent before duplicate reconciliation.",
+  "excluded_profiles": {
+    "faces": "Face and biometric profiles do not require metadata-resolution expectations without metadata-specific coverage."
+  },
+  "family": "resolution",
+  "generated_at": "2026-08-12T00:00:00Z",
+  "isolation_expectations": [
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2000",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2001",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2002",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2003",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2004",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2005",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2006",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2007",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2008",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2009",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2010",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2011",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2012",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2013",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2014",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2015",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2016",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2017",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2018",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2019",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2020",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2021",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2022",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2023",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2024",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2025",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2026",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2027",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2028",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2029",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2030",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2031",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2032",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2033",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2034",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2035",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2036",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2037",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2038",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2039",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2040",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2041",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2042",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2043",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2044",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2045",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2046",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2047",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2048",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2049",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2050",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2051",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2052",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2053",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2054",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2055",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2056",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2057",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2058",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2059",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2060",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2061",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2062",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2063",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2064",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2065",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2066",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2067",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2068",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2069",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2070",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2071",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2072",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2073",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2074",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2075",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2076",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2077",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2078",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2079",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2080",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2081",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2082",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2083",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2084",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2085",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2086",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2087",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2088",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2089",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2090",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2091",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2092",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2093",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2094",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2095",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2096",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2097",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2098",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2099",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2100",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2101",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2102",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2103",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2104",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2105",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2106",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2107",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2108",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2109",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2110",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2111",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2112",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2113",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2114",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2115",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2116",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2117",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2118",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2119",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2120",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2121",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2122",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2123",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2124",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2125",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2126",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2127",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2128",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2129",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2130",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2131",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2132",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2133",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2134",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2135",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2136",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2137",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2138",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2139",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2140",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2141",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2142",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2143",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2144",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2145",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2146",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2147",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2148",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2149",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2150",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2151",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2152",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2153",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2154",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2155",
+      "library_items_per_source_file": true
+    },
+    {
+      "cross_file_value_harvesting": false,
+      "group_id": "copydays_near_2156",
+      "library_items_per_source_file": true
+    }
+  ],
+  "schema_version": 1,
+  "source_group_manifest": "testdata/manifests/retrieval.groups.json",
+  "source_manifest": "testdata/manifests/retrieval.manifest.json",
+  "summary": {
+    "asset_count": 4703,
+    "duplicate_fusion_count": 0,
+    "resolution_mode": "per_file",
+    "virtual_media_count": 4703
+  }
+}

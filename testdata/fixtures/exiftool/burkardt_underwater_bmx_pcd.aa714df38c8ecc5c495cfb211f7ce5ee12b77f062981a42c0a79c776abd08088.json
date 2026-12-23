@@ -1,0 +1,61 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/burkardt_data/pcd/underwater_bmx.pcd"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "768 512",
+      "Composite:Megapixels": 0.393216,
+      "ExifTool:ExifToolVersion": 13.55,
+      "File:FileType": "PCD",
+      "File:FileTypeExtension": "PCD",
+      "File:MIMEType": "image/x-photo-cd",
+      "PhotoCD:AuthoringSoftwareRelease": 0.0,
+      "PhotoCD:CharacterSet": 0,
+      "PhotoCD:CompressionClass": 0,
+      "PhotoCD:CreateDate": "0000:00:00 00:00:00",
+      "PhotoCD:ImageHeight": 512,
+      "PhotoCD:ImageMagnificationDescriptor": 0.0,
+      "PhotoCD:ImageMedium": 0,
+      "PhotoCD:ImageWidth": 768,
+      "PhotoCD:ImageWorkstationMake": "",
+      "PhotoCD:ModifyDate": "0000:00:00 00:00:00",
+      "PhotoCD:Orientation": 0,
+      "PhotoCD:PhotoFinisherName": "",
+      "PhotoCD:ProductType": "",
+      "PhotoCD:ScannerFirmwareDate": "",
+      "PhotoCD:ScannerFirmwareVersion": "",
+      "PhotoCD:ScannerPixelSize": "00.00",
+      "PhotoCD:ScannerProductID": "",
+      "PhotoCD:ScannerSerialNumber": "",
+      "PhotoCD:ScannerVendorID": "",
+      "PhotoCD:SpecificationVersion": 6.0,
+      "SourceFile": "photos/burkardt_data/pcd/underwater_bmx.pcd",
+      "System:Directory": "photos/burkardt_data/pcd",
+      "System:FileName": "underwater_bmx.pcd",
+      "System:FileSize": 788480
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 788480,
+    "item_id": "burkardt_underwater_bmx_pcd",
+    "relative_path": "photos/burkardt_data/pcd/underwater_bmx.pcd",
+    "sha256": "aa714df38c8ecc5c495cfb211f7ce5ee12b77f062981a42c0a79c776abd08088"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/burkardt_data/pcd/underwater_bmx.pcd\",\n    \"ExifTool:ExifToolVersion\": 13.55,\n    \"System:FileName\": \"underwater_bmx.pcd\",\n    \"System:Directory\": \"photos/burkardt_data/pcd\",\n    \"System:FileSize\": 788480,\n    \"File:FileType\": \"PCD\",\n    \"File:FileTypeExtension\": \"PCD\",\n    \"File:MIMEType\": \"image/x-photo-cd\",\n    \"PhotoCD:SpecificationVersion\": 6.0,\n    \"PhotoCD:AuthoringSoftwareRelease\": 0.0,\n    \"PhotoCD:ImageMagnificationDescriptor\": 0.0,\n    \"PhotoCD:CreateDate\": \"0000:00:00 00:00:00\",\n    \"PhotoCD:ModifyDate\": \"0000:00:00 00:00:00\",\n    \"PhotoCD:ImageMedium\": 0,\n    \"PhotoCD:ProductType\": \"\",\n    \"PhotoCD:ScannerVendorID\": \"\",\n    \"PhotoCD:ScannerProductID\": \"\",\n    \"PhotoCD:ScannerFirmwareVersion\": \"\",\n    \"PhotoCD:ScannerFirmwareDate\": \"\",\n    \"PhotoCD:ScannerSerialNumber\": \"\",\n    \"PhotoCD:ScannerPixelSize\": \"00.00\",\n    \"PhotoCD:ImageWorkstationMake\": \"\",\n    \"PhotoCD:CharacterSet\": 0,\n    \"PhotoCD:PhotoFinisherName\": \"\",\n    \"PhotoCD:Orientation\": 0,\n    \"PhotoCD:ImageWidth\": 768,\n    \"PhotoCD:ImageHeight\": 512,\n    \"PhotoCD:CompressionClass\": 0,\n    \"Composite:ImageSize\": \"768 512\",\n    \"Composite:Megapixels\": 0.393216\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.55"
+}

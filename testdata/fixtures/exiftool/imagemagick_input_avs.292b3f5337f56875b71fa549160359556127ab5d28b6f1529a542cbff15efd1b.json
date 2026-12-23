@@ -1,0 +1,37 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/PerlMagick/t/input.avs"
+  ],
+  "exit_code": 1,
+  "parsed_json": [
+    {
+      "ExifTool:Error": "Unknown file type",
+      "ExifTool:ExifToolVersion": 13.59,
+      "SourceFile": "photos/imagemagick/PerlMagick/t/input.avs",
+      "System:Directory": "photos/imagemagick/PerlMagick/t",
+      "System:FileName": "input.avs",
+      "System:FileSize": 12888
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 12888,
+    "item_id": "imagemagick_input_avs",
+    "relative_path": "photos/imagemagick/PerlMagick/t/input.avs",
+    "sha256": "292b3f5337f56875b71fa549160359556127ab5d28b6f1529a542cbff15efd1b"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/PerlMagick/t/input.avs\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Error\": \"Unknown file type\",\n    \"System:FileName\": \"input.avs\",\n    \"System:Directory\": \"photos/imagemagick/PerlMagick/t\",\n    \"System:FileSize\": 12888\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

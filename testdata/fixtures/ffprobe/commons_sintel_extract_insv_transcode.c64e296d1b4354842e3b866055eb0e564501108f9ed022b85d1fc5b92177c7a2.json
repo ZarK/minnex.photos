@@ -1,0 +1,110 @@
+{
+  "command": [
+    "ffprobe",
+    "-v",
+    "quiet",
+    "-print_format",
+    "json",
+    "-show_format",
+    "-show_streams",
+    "photos/wikimedia_commons/video/sintel_webm_extract.insv"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "format": {
+      "bit_rate": "793753",
+      "duration": "2.500000",
+      "filename": "photos/wikimedia_commons/video/sintel_webm_extract.insv",
+      "format_long_name": "QuickTime / MOV",
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "nb_programs": 0,
+      "nb_stream_groups": 0,
+      "nb_streams": 1,
+      "probe_score": 100,
+      "size": "248048",
+      "start_time": "0.000000",
+      "tags": {
+        "compatible_brands": "isomiso2avc1mp41",
+        "encoder": "Lavf62.12.102",
+        "major_brand": "isom",
+        "minor_version": "512"
+      }
+    },
+    "streams": [
+      {
+        "avg_frame_rate": "24/1",
+        "bit_rate": "790224",
+        "bits_per_raw_sample": "8",
+        "chroma_location": "left",
+        "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+        "codec_name": "h264",
+        "codec_tag": "0x31637661",
+        "codec_tag_string": "avc1",
+        "codec_type": "video",
+        "coded_height": 360,
+        "coded_width": 640,
+        "color_range": "tv",
+        "color_space": "bt470bg",
+        "display_aspect_ratio": "16:9",
+        "disposition": {
+          "attached_pic": 0,
+          "captions": 0,
+          "clean_effects": 0,
+          "comment": 0,
+          "default": 1,
+          "dependent": 0,
+          "descriptions": 0,
+          "dub": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "karaoke": 0,
+          "lyrics": 0,
+          "metadata": 0,
+          "multilayer": 0,
+          "non_diegetic": 0,
+          "original": 0,
+          "still_image": 0,
+          "timed_thumbnails": 0,
+          "visual_impaired": 0
+        },
+        "duration": "2.500000",
+        "duration_ts": 30720,
+        "extradata_size": 42,
+        "field_order": "progressive",
+        "has_b_frames": 0,
+        "height": 360,
+        "id": "0x1",
+        "index": 0,
+        "is_avc": "true",
+        "level": 30,
+        "mime_codec_string": "avc1.42c01e",
+        "nal_length_size": "4",
+        "nb_frames": "60",
+        "pix_fmt": "yuv420p",
+        "profile": "Constrained Baseline",
+        "r_frame_rate": "24/1",
+        "sample_aspect_ratio": "1:1",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "tags": {
+          "encoder": "Lavc62.28.102 libx264",
+          "handler_name": "VideoHandler",
+          "language": "und"
+        },
+        "time_base": "1/12288",
+        "width": 640
+      }
+    ]
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 248048,
+    "item_id": "commons_sintel_extract_insv_transcode",
+    "relative_path": "photos/wikimedia_commons/video/sintel_webm_extract.insv",
+    "sha256": "c64e296d1b4354842e3b866055eb0e564501108f9ed022b85d1fc5b92177c7a2"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"format\": {\n    \"bit_rate\": \"793753\",\n    \"duration\": \"2.500000\",\n    \"filename\": \"photos/wikimedia_commons/video/sintel_webm_extract.insv\",\n    \"format_long_name\": \"QuickTime / MOV\",\n    \"format_name\": \"mov,mp4,m4a,3gp,3g2,mj2\",\n    \"nb_programs\": 0,\n    \"nb_stream_groups\": 0,\n    \"nb_streams\": 1,\n    \"probe_score\": 100,\n    \"size\": \"248048\",\n    \"start_time\": \"0.000000\",\n    \"tags\": {\n      \"compatible_brands\": \"isomiso2avc1mp41\",\n      \"encoder\": \"Lavf62.12.102\",\n      \"major_brand\": \"isom\",\n      \"minor_version\": \"512\"\n    }\n  },\n  \"streams\": [\n    {\n      \"avg_frame_rate\": \"24/1\",\n      \"bit_rate\": \"790224\",\n      \"bits_per_raw_sample\": \"8\",\n      \"chroma_location\": \"left\",\n      \"codec_long_name\": \"H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10\",\n      \"codec_name\": \"h264\",\n      \"codec_tag\": \"0x31637661\",\n      \"codec_tag_string\": \"avc1\",\n      \"codec_type\": \"video\",\n      \"coded_height\": 360,\n      \"coded_width\": 640,\n      \"color_range\": \"tv\",\n      \"color_space\": \"bt470bg\",\n      \"display_aspect_ratio\": \"16:9\",\n      \"disposition\": {\n        \"attached_pic\": 0,\n        \"captions\": 0,\n        \"clean_effects\": 0,\n        \"comment\": 0,\n        \"default\": 1,\n        \"dependent\": 0,\n        \"descriptions\": 0,\n        \"dub\": 0,\n        \"forced\": 0,\n        \"hearing_impaired\": 0,\n        \"karaoke\": 0,\n        \"lyrics\": 0,\n        \"metadata\": 0,\n        \"multilayer\": 0,\n        \"non_diegetic\": 0,\n        \"original\": 0,\n        \"still_image\": 0,\n        \"timed_thumbnails\": 0,\n        \"visual_impaired\": 0\n      },\n      \"duration\": \"2.500000\",\n      \"duration_ts\": 30720,\n      \"extradata_size\": 42,\n      \"field_order\": \"progressive\",\n      \"has_b_frames\": 0,\n      \"height\": 360,\n      \"id\": \"0x1\",\n      \"index\": 0,\n      \"is_avc\": \"true\",\n      \"level\": 30,\n      \"mime_codec_string\": \"avc1.42c01e\",\n      \"nal_length_size\": \"4\",\n      \"nb_frames\": \"60\",\n      \"pix_fmt\": \"yuv420p\",\n      \"profile\": \"Constrained Baseline\",\n      \"r_frame_rate\": \"24/1\",\n      \"sample_aspect_ratio\": \"1:1\",\n      \"start_pts\": 0,\n      \"start_time\": \"0.000000\",\n      \"tags\": {\n        \"encoder\": \"Lavc62.28.102 libx264\",\n        \"handler_name\": \"VideoHandler\",\n        \"language\": \"und\"\n      },\n      \"time_base\": \"1/12288\",\n      \"width\": 640\n    }\n  ]\n}\n",
+  "tool": "ffprobe",
+  "tool_version": "8.1.2-full_build-www.gyan.dev"
+}

@@ -1,0 +1,37 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/minnex_fixtures/negative/zero_byte.jpg"
+  ],
+  "exit_code": 1,
+  "parsed_json": [
+    {
+      "ExifTool:Error": "File is empty",
+      "ExifTool:ExifToolVersion": 13.59,
+      "SourceFile": "photos/minnex_fixtures/negative/zero_byte.jpg",
+      "System:Directory": "photos/minnex_fixtures/negative",
+      "System:FileName": "zero_byte.jpg",
+      "System:FileSize": 0
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 0,
+    "item_id": "negative_zero_byte_jpg",
+    "relative_path": "photos/minnex_fixtures/negative/zero_byte.jpg",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/minnex_fixtures/negative/zero_byte.jpg\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Error\": \"File is empty\",\n    \"System:FileName\": \"zero_byte.jpg\",\n    \"System:Directory\": \"photos/minnex_fixtures/negative\",\n    \"System:FileSize\": 0\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

@@ -1,0 +1,51 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/wikimedia_commons/video/sintel_webm_extract.dif"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "720 576",
+      "Composite:Megapixels": 0.41472,
+      "DV:AspectRatio": "16:9",
+      "DV:Colorimetry": "4:2:0",
+      "DV:DateTimeOriginal": "2070:01:01 00:00:00",
+      "DV:Duration": 2.52,
+      "DV:FrameRate": 25,
+      "DV:ImageHeight": 576,
+      "DV:ImageWidth": 720,
+      "DV:TotalBitrate": 28800000,
+      "DV:VideoFormat": "IEC 61834 - 625/50 (PAL)",
+      "DV:VideoScanType": "Interlaced",
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "DV",
+      "File:FileTypeExtension": "DV",
+      "File:MIMEType": "video/x-dv",
+      "SourceFile": "photos/wikimedia_commons/video/sintel_webm_extract.dif",
+      "System:Directory": "photos/wikimedia_commons/video",
+      "System:FileName": "sintel_webm_extract.dif",
+      "System:FileSize": 9072000
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 9072000,
+    "item_id": "commons_sintel_extract_dif_transcode",
+    "relative_path": "photos/wikimedia_commons/video/sintel_webm_extract.dif",
+    "sha256": "eb1f7c0a643a690e991afbe09dd2242e0067e2133441c4ff49b10e84f84aa161"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/wikimedia_commons/video/sintel_webm_extract.dif\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"sintel_webm_extract.dif\",\n    \"System:Directory\": \"photos/wikimedia_commons/video\",\n    \"System:FileSize\": 9072000,\n    \"File:FileType\": \"DV\",\n    \"File:FileTypeExtension\": \"DV\",\n    \"File:MIMEType\": \"video/x-dv\",\n    \"DV:DateTimeOriginal\": \"2070:01:01 00:00:00\",\n    \"DV:ImageWidth\": 720,\n    \"DV:ImageHeight\": 576,\n    \"DV:Duration\": 2.52,\n    \"DV:TotalBitrate\": 28800000,\n    \"DV:VideoFormat\": \"IEC 61834 - 625/50 (PAL)\",\n    \"DV:VideoScanType\": \"Interlaced\",\n    \"DV:FrameRate\": 25,\n    \"DV:AspectRatio\": \"16:9\",\n    \"DV:Colorimetry\": \"4:2:0\",\n    \"Composite:ImageSize\": \"720 576\",\n    \"Composite:Megapixels\": 0.41472\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

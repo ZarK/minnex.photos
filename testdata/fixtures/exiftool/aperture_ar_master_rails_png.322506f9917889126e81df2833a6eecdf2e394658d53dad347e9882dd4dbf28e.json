@@ -1,0 +1,49 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105508/rails.png"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "50 64",
+      "Composite:Megapixels": 0.0032,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "PNG",
+      "File:FileTypeExtension": "PNG",
+      "File:MIMEType": "image/png",
+      "PNG:BitDepth": 8,
+      "PNG:ColorType": 6,
+      "PNG:Compression": 0,
+      "PNG:Filter": 0,
+      "PNG:ImageHeight": 64,
+      "PNG:ImageWidth": 50,
+      "PNG:Interlace": 0,
+      "PNG:Software": "Adobe ImageReady",
+      "SourceFile": "photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105508/rails.png",
+      "System:Directory": "photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105508",
+      "System:FileName": "rails.png",
+      "System:FileSize": 6646
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 6646,
+    "item_id": "aperture_ar_master_rails_png",
+    "relative_path": "photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105508/rails.png",
+    "sha256": "322506f9917889126e81df2833a6eecdf2e394658d53dad347e9882dd4dbf28e"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105508/rails.png\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"rails.png\",\n    \"System:Directory\": \"photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105508\",\n    \"System:FileSize\": 6646,\n    \"File:FileType\": \"PNG\",\n    \"File:FileTypeExtension\": \"PNG\",\n    \"File:MIMEType\": \"image/png\",\n    \"PNG:ImageWidth\": 50,\n    \"PNG:ImageHeight\": 64,\n    \"PNG:BitDepth\": 8,\n    \"PNG:ColorType\": 6,\n    \"PNG:Compression\": 0,\n    \"PNG:Filter\": 0,\n    \"PNG:Interlace\": 0,\n    \"PNG:Software\": \"Adobe ImageReady\",\n    \"Composite:ImageSize\": \"50 64\",\n    \"Composite:Megapixels\": 0.0032\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

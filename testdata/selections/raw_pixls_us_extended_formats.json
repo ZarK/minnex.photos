@@ -1,0 +1,1258 @@
+{
+  "schema_version": 1,
+  "source_id": "raw_pixls_us",
+  "profile": "extended-formats",
+  "generated_from": {
+    "repository_json": "https://raw.pixls.us/json/getrepository.php?set=all",
+    "filelist_sha256": "https://raw.pixls.us/data/filelist.sha256",
+    "timestamp": "https://raw.pixls.us/data/timestamp.txt",
+    "timestamp_value": "1777075501"
+  },
+  "selection_requirements": {
+    "required_raw_extensions": [
+      "dng",
+      "raw",
+      "3fr",
+      "ari",
+      "arw",
+      "craw",
+      "cr2",
+      "cr3",
+      "crw",
+      "cs1",
+      "dcr",
+      "erf",
+      "fff",
+      "iiq",
+      "kdc",
+      "mdc",
+      "mef",
+      "arq",
+      "mos",
+      "mrw",
+      "nef",
+      "nrw",
+      "orf",
+      "ori",
+      "pef",
+      "raf",
+      "rw2",
+      "rwl",
+      "sr2",
+      "sraw",
+      "srf",
+      "srw",
+      "sti",
+      "x3f"
+    ],
+    "raw_pixls_missing_extensions": [
+      "cs1"
+    ],
+    "mode_aliases": {
+      "craw": {
+        "extension": "cr3",
+        "required_mode_substring": "CRAW"
+      },
+      "sraw": {
+        "extension": "cr2",
+        "required_mode_substring": "sRAW"
+      }
+    },
+    "min_items": 31,
+    "min_distinct_extensions": 31,
+    "require_cc0_license": true
+  },
+  "selection_stats": {
+    "item_count": 31,
+    "distinct_extensions": 31,
+    "represented_required_extensions": 33,
+    "cc0_licensed": 30,
+    "total_byte_size": 870405937
+  },
+  "represented_required_extensions": [
+    "dng",
+    "raw",
+    "3fr",
+    "ari",
+    "arw",
+    "craw",
+    "cr2",
+    "cr3",
+    "crw",
+    "dcr",
+    "erf",
+    "fff",
+    "iiq",
+    "kdc",
+    "mdc",
+    "mef",
+    "arq",
+    "mos",
+    "mrw",
+    "nef",
+    "nrw",
+    "orf",
+    "ori",
+    "pef",
+    "raf",
+    "rw2",
+    "rwl",
+    "sr2",
+    "sraw",
+    "srf",
+    "srw",
+    "sti",
+    "x3f"
+  ],
+  "items": [
+    {
+      "id": "raw_pixls_dng_iphone_12_pro",
+      "extension": "dng",
+      "relative_path": "photos/raw_pixls_us/Apple/iPhone 12 Pro/IMG_1361.DNG",
+      "download": {
+        "url": "https://raw.pixls.us/data/Apple/iPhone%2012%20Pro/IMG_1361.DNG",
+        "redirect_url": "https://raw.pixls.us/download/data/Apple/iPhone%2012%20Pro/IMG_1361.DNG",
+        "sha256": "e91e77a4533ed7cce551d83330676ea5c47dd5e55fb38adda7819366afdbdfc2",
+        "byte_size": 29195592
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Apple/iPhone%2012%20Pro/IMG_1361.DNG",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Apple iPhone 12 Pro",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Apple",
+        "model": "iPhone 12 Pro",
+        "mode": "8bit (4:3)",
+        "megapixels": 12.19,
+        "remark": "ljpeg predictor = 7",
+        "date": "2020-12-31",
+        "filelist_path": "Apple/iPhone 12 Pro/IMG_1361.DNG",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/4264/nice/Apple - iPhone 12 Pro - 8bit (4:3).DNG",
+        "exif_url": "https://raw.pixls.us/getfile.php/4264/exif/IMG_1361.DNG.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_raw_dmc_fz8",
+      "extension": "raw",
+      "relative_path": "photos/raw_pixls_us/Panasonic/DMC-FZ8/P1240856.RAW",
+      "download": {
+        "url": "https://raw.pixls.us/data/Panasonic/DMC-FZ8/P1240856.RAW",
+        "redirect_url": "https://raw.pixls.us/download/data/Panasonic/DMC-FZ8/P1240856.RAW",
+        "sha256": "a11f1534f3092a4d5f2b57d182f6b06f8d26cf766eb463c3e02b26a338b63b8b",
+        "byte_size": 11615232
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Panasonic/DMC-FZ8/P1240856.RAW",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Panasonic DMC-FZ8",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Panasonic",
+        "model": "DMC-FZ8",
+        "mode": "4:3",
+        "megapixels": 7.13,
+        "remark": "",
+        "date": "2018-01-26",
+        "filelist_path": "Panasonic/DMC-FZ8/P1240856.RAW",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/2282/nice/Panasonic - DMC-FZ8 - 4:3.RAW",
+        "exif_url": "https://raw.pixls.us/getfile.php/2282/exif/P1240856.RAW.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_3fr_h3d",
+      "extension": "3fr",
+      "relative_path": "photos/raw_pixls_us/Hasselblad/H3D/A9391120.3FR",
+      "download": {
+        "url": "https://raw.pixls.us/data/Hasselblad/H3D/A9391120.3FR",
+        "redirect_url": "https://raw.pixls.us/download/data/Hasselblad/H3D/A9391120.3FR",
+        "sha256": "34fdb93cb215e4f419ae0f7252c57b881fa381003124b4f9c143d27741f211b3",
+        "byte_size": 53594112
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Hasselblad/H3D/A9391120.3FR",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Hasselblad H3D",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Hasselblad",
+        "model": "H3D",
+        "mode": "16bit (4:3)",
+        "megapixels": 39.62,
+        "remark": "with 39 Mp back, and 150mm HC attached",
+        "date": "2018-11-21",
+        "filelist_path": "Hasselblad/H3D/A9391120.3FR",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/2851/nice/Hasselblad - H3D - 16bit (4:3).3FR",
+        "exif_url": "https://raw.pixls.us/getfile.php/2851/exif/A9391120.3FR.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_arw_ilce_7s",
+      "extension": "arw",
+      "relative_path": "photos/raw_pixls_us/Sony/ILCE-7S/DSC04126.ARW",
+      "download": {
+        "url": "https://raw.pixls.us/data/Sony/ILCE-7S/DSC04126.ARW",
+        "redirect_url": "https://raw.pixls.us/download/data/Sony/ILCE-7S/DSC04126.ARW",
+        "sha256": "a35ebb2fbec929daa5beb20d1ce5c15a8aac7b1a7a231455387f3df8a7442e07",
+        "byte_size": 6160384
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Sony/ILCE-7S/DSC04126.ARW",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Sony ILCE-7S",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Sony",
+        "model": "ILCE-7S",
+        "mode": "14bit 14bit compressed (3:2)",
+        "megapixels": 5.27,
+        "remark": "APS-C crop",
+        "date": "2017-07-13",
+        "filelist_path": "Sony/ILCE-7S/DSC04126.ARW",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/1582/nice/Sony - ILCE-7S - 14bit 14bit compressed (3:2).ARW",
+        "exif_url": "https://raw.pixls.us/getfile.php/1582/exif/DSC04126.ARW.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_cr2_eos_40d_sraw",
+      "extension": "cr2",
+      "relative_path": "photos/raw_pixls_us/Canon/EOS 40D/_MG_0154.CR2",
+      "download": {
+        "url": "https://raw.pixls.us/data/Canon/EOS%2040D/_MG_0154.CR2",
+        "redirect_url": "https://raw.pixls.us/download/data/Canon/EOS%2040D/_MG_0154.CR2",
+        "sha256": "ba644e7dd2abe74eca260e67f0206ff113bf0f62e710f8130611e964d6be5bf1",
+        "byte_size": 5805950
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Canon/EOS%2040D/_MG_0154.CR2",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Canon EOS 40D",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Canon",
+        "model": "EOS 40D",
+        "mode": "sRAW2 (sRAW) (3:2)",
+        "megapixels": 2.49,
+        "remark": "",
+        "date": "2017-12-18",
+        "filelist_path": "Canon/EOS 40D/_MG_0154.CR2",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/2102/nice/Canon - EOS 40D - sRAW2 (sRAW) (3:2).CR2",
+        "exif_url": "https://raw.pixls.us/getfile.php/2102/exif/_MG_0154.CR2.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned",
+        "sraw_mode_alias"
+      ]
+    },
+    {
+      "id": "raw_pixls_cr3_eos_r6_craw",
+      "extension": "cr3",
+      "relative_path": "photos/raw_pixls_us/Canon/EOS R6/Canon_EOS_R6_CRAW_ISO_100_crop_nodual.CR3",
+      "download": {
+        "url": "https://raw.pixls.us/data/Canon/EOS%20R6/Canon_EOS_R6_CRAW_ISO_100_crop_nodual.CR3",
+        "redirect_url": "https://raw.pixls.us/download/data/Canon/EOS%20R6/Canon_EOS_R6_CRAW_ISO_100_crop_nodual.CR3",
+        "sha256": "74abb0a113d075ad9887a058082f40dd2a938c4813a08474d82356f11a027778",
+        "byte_size": 5273174
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Canon/EOS%20R6/Canon_EOS_R6_CRAW_ISO_100_crop_nodual.CR3",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Canon EOS R6",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Canon",
+        "model": "EOS R6",
+        "mode": "3:2",
+        "megapixels": 7.74,
+        "remark": "CRAW 1.6x crop",
+        "date": "2021-05-14",
+        "filelist_path": "Canon/EOS R6/Canon_EOS_R6_CRAW_ISO_100_crop_nodual.CR3",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/4659/nice/Canon - EOS R6 - 3:2.CR3",
+        "exif_url": ""
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned",
+        "craw_mode_alias"
+      ]
+    },
+    {
+      "id": "raw_pixls_crw_powershot_g1",
+      "extension": "crw",
+      "relative_path": "photos/raw_pixls_us/Canon/PowerShot G1/crw_1693.crw",
+      "download": {
+        "url": "https://raw.pixls.us/data/Canon/PowerShot%20G1/crw_1693.crw",
+        "redirect_url": "https://raw.pixls.us/download/data/Canon/PowerShot%20G1/crw_1693.crw",
+        "sha256": "f39be5acf14057ce04527fd8d0574e57ec8ed5fed082d7bfaff763075a44ee8a",
+        "byte_size": 2300702
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Canon/PowerShot%20G1/crw_1693.crw",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Canon PowerShot G1",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Canon",
+        "model": "PowerShot G1",
+        "mode": "RAW (4:3)",
+        "megapixels": 3.15,
+        "remark": "",
+        "date": "2017-12-10",
+        "filelist_path": "Canon/PowerShot G1/crw_1693.crw",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/2073/nice/Canon - PowerShot G1 - RAW (4:3).crw",
+        "exif_url": "https://raw.pixls.us/getfile.php/2073/exif/crw_1693.crw.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_dcr_dcs760c",
+      "extension": "dcr",
+      "relative_path": "photos/raw_pixls_us/Kodak/DCS760C/86L57188.DCR",
+      "download": {
+        "url": "https://raw.pixls.us/data/Kodak/DCS760C/86L57188.DCR",
+        "redirect_url": "https://raw.pixls.us/download/data/Kodak/DCS760C/86L57188.DCR",
+        "sha256": "d0e6bd0a3339daff884e73a08fed8e75b20fe05bba438fc185e3f0bd019d0da8",
+        "byte_size": 7547392
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Kodak/DCS760C/86L57188.DCR",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Kodak DCS760C",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Kodak",
+        "model": "DCS760C",
+        "mode": "12bit (3:2)",
+        "megapixels": 6.13,
+        "remark": "Vienna UNO-City, by Hanns Weschta (hanns.weschta@chello.at)",
+        "date": "2017-04-14",
+        "filelist_path": "Kodak/DCS760C/86L57188.DCR",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/1347/nice/Kodak - DCS760C - 12bit (3:2).DCR",
+        "exif_url": "https://raw.pixls.us/getfile.php/1347/exif/86L57188.DCR.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_erf_r_d1",
+      "extension": "erf",
+      "relative_path": "photos/raw_pixls_us/Epson/R-D1/_EPS0672.ERF",
+      "download": {
+        "url": "https://raw.pixls.us/data/Epson/R-D1/_EPS0672.ERF",
+        "redirect_url": "https://raw.pixls.us/download/data/Epson/R-D1/_EPS0672.ERF",
+        "sha256": "09d8e533d93116294a9f3e161ed868e929454c7b946e083b644bd6bb75bcb5e4",
+        "byte_size": 9958994
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Epson/R-D1/_EPS0672.ERF",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Epson R-D1",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Epson",
+        "model": "R-D1",
+        "mode": "12bit (3:2)",
+        "megapixels": 6.15,
+        "remark": "",
+        "date": "2018-07-18",
+        "filelist_path": "Epson/R-D1/_EPS0672.ERF",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/2680/nice/Epson - R-D1 - 12bit (3:2).ERF",
+        "exif_url": "https://raw.pixls.us/getfile.php/2680/exif/_EPS0672.ERF.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_fff_h5d_40",
+      "extension": "fff",
+      "relative_path": "photos/raw_pixls_us/Hasselblad/H5D-40/20151114_CCSG_on_Hasselblad_H5D40-0726.fff",
+      "download": {
+        "url": "https://raw.pixls.us/data/Hasselblad/H5D-40/20151114_CCSG_on_Hasselblad_H5D40-0726.fff",
+        "redirect_url": "https://raw.pixls.us/download/data/Hasselblad/H5D-40/20151114_CCSG_on_Hasselblad_H5D40-0726.fff",
+        "sha256": "209d464e13702de5f4fdb830ac26ac140c98a8d0dc3e81c5ba61d93677330832",
+        "byte_size": 69826305
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Hasselblad/H5D-40/20151114_CCSG_on_Hasselblad_H5D40-0726.fff",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Hasselblad H5D-40",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Hasselblad",
+        "model": "H5D-40",
+        "mode": "16bit (4:3)",
+        "megapixels": 41.39,
+        "remark": "",
+        "date": "2017-08-11",
+        "filelist_path": "Hasselblad/H5D-40/20151114_CCSG_on_Hasselblad_H5D40-0726.fff",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/1640/nice/Hasselblad - H5D-40 - 16bit (4:3).fff",
+        "exif_url": "https://raw.pixls.us/getfile.php/1640/exif/20151114_CCSG_on_Hasselblad_H5D40-0726.fff.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_mos_aptus_22",
+      "extension": "mos",
+      "relative_path": "photos/raw_pixls_us/Leaf/Aptus 22/L_003172.mos",
+      "download": {
+        "url": "https://raw.pixls.us/data/Leaf/Aptus%2022/L_003172.mos",
+        "redirect_url": "https://raw.pixls.us/download/data/Leaf/Aptus%2022/L_003172.mos",
+        "sha256": "8a1a101cb3940b0648af54a721d92e6fb8612dd29a0909036ea2753196a00ec2",
+        "byte_size": 23423633
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Leaf/Aptus%2022/L_003172.mos",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Leaf Aptus 22",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Leaf",
+        "model": "Aptus 22",
+        "mode": "16bit (4:3)",
+        "megapixels": 21.42,
+        "remark": "Compressed Lossess",
+        "date": "2019-05-31",
+        "filelist_path": "Leaf/Aptus 22/L_003172.mos",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/3196/nice/Leaf - Aptus 22 - 16bit (4:3).mos",
+        "exif_url": "https://raw.pixls.us/getfile.php/3196/exif/L_003172.mos.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_mrw_dimage_5",
+      "extension": "mrw",
+      "relative_path": "photos/raw_pixls_us/Minolta Co., Ltd./DiMAGE 5/20250104_0010.MRW",
+      "download": {
+        "url": "https://raw.pixls.us/data/Minolta%20Co.%2C%20Ltd./DiMAGE%205/20250104_0010.MRW",
+        "redirect_url": "https://raw.pixls.us/download/data/Minolta%20Co.%2C%20Ltd./DiMAGE%205/20250104_0010.MRW",
+        "sha256": "d60bfd80bcb1f7b9c88b14a5e46ea27885bbf92d990ab30b3939288678fea0d9",
+        "byte_size": 6422144
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Minolta%20Co.%2C%20Ltd./DiMAGE%205/20250104_0010.MRW",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Minolta DiMAGE 5",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Minolta",
+        "model": "DiMAGE 5",
+        "mode": "4:3",
+        "megapixels": 3.16,
+        "remark": "",
+        "date": "2025-05-05",
+        "filelist_path": "Minolta Co., Ltd./DiMAGE 5/20250104_0010.MRW",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/7795/nice/Minolta - DiMAGE 5 - 4:3.MRW",
+        "exif_url": "https://raw.pixls.us/getfile.php/7795/exif/20250104_0010.MRW.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_nef_d2h",
+      "extension": "nef",
+      "relative_path": "photos/raw_pixls_us/Nikon/D2H/D2H_3957.NEF",
+      "download": {
+        "url": "https://raw.pixls.us/data/Nikon/D2H/D2H_3957.NEF",
+        "redirect_url": "https://raw.pixls.us/download/data/Nikon/D2H/D2H_3957.NEF",
+        "sha256": "155edb938f884ea7372ce98d4ff5f965c3e413b43b95bc9923da6e92082cf914",
+        "byte_size": 3236017
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Nikon/D2H/D2H_3957.NEF",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Nikon D2H",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Nikon",
+        "model": "D2H",
+        "mode": "12bit 12bit compressed (Lossy (type 1)) (3:2)",
+        "megapixels": 4.11,
+        "remark": "color target",
+        "date": "2022-02-18",
+        "filelist_path": "Nikon/D2H/D2H_3957.NEF",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/5227/nice/Nikon - D2H - 12bit 12bit compressed (Lossy (type 1)) (3:2).NEF",
+        "exif_url": "https://raw.pixls.us/getfile.php/5227/exif/D2H_3957.NEF.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_orf_e_10",
+      "extension": "orf",
+      "relative_path": "photos/raw_pixls_us/Olympus/E-10/P7198607.ORF",
+      "download": {
+        "url": "https://raw.pixls.us/data/Olympus/E-10/P7198607.ORF",
+        "redirect_url": "https://raw.pixls.us/download/data/Olympus/E-10/P7198607.ORF",
+        "sha256": "2bfdade72439017a60a47aad1e5bbcb1aca36f2be7a21e94a4257a678fb6f4da",
+        "byte_size": 7614592
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Olympus/E-10/P7198607.ORF",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Olympus E-10",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Olympus",
+        "model": "E-10",
+        "mode": "16bit (4:3)",
+        "megapixels": 3.8,
+        "remark": "",
+        "date": "2022-04-14",
+        "filelist_path": "Olympus/E-10/P7198607.ORF",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/5424/nice/Olympus - E-10 - 16bit (4:3).ORF",
+        "exif_url": "https://raw.pixls.us/getfile.php/5424/exif/P7198607.ORF.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_pef_k10d",
+      "extension": "pef",
+      "relative_path": "photos/raw_pixls_us/Pentax/K10D/_IGP7284.PEF",
+      "download": {
+        "url": "https://raw.pixls.us/data/Pentax/K10D/_IGP7284.PEF",
+        "redirect_url": "https://raw.pixls.us/download/data/Pentax/K10D/_IGP7284.PEF",
+        "sha256": "e35ae4154a468be3154f5f462e884ba5941f010d3e8f23d347fbec14809f44d3",
+        "byte_size": 9561139
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Pentax/K10D/_IGP7284.PEF",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Pentax K10D",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Pentax",
+        "model": "K10D",
+        "mode": "12bit 12bit compressed (3:2)",
+        "megapixels": 10.33,
+        "remark": "please upload full set (DNG+PEF) :)",
+        "date": "2018-01-15",
+        "filelist_path": "Pentax/K10D/_IGP7284.PEF",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/2239/nice/Pentax - K10D - 12bit 12bit compressed (3:2).PEF",
+        "exif_url": "https://raw.pixls.us/getfile.php/2239/exif/_IGP7284.PEF.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_raf_finepix_s5000",
+      "extension": "raf",
+      "relative_path": "photos/raw_pixls_us/Fujifilm/FinePix S5000/2007_0912Image0022.RAF",
+      "download": {
+        "url": "https://raw.pixls.us/data/Fujifilm/FinePix%20S5000/2007_0912Image0022.RAF",
+        "redirect_url": "https://raw.pixls.us/download/data/Fujifilm/FinePix%20S5000/2007_0912Image0022.RAF",
+        "sha256": "dabd5e74521a6980156be9fd4b88d0c37b0fe4d0e0e6f5c12db8cffff1b76297",
+        "byte_size": 6851240
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Fujifilm/FinePix%20S5000/2007_0912Image0022.RAF",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Fujifilm FinePix S5000",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Fujifilm",
+        "model": "FinePix S5000",
+        "mode": "4:3",
+        "megapixels": 11.06,
+        "remark": "",
+        "date": "2018-08-20",
+        "filelist_path": "Fujifilm/FinePix S5000/2007_0912Image0022.RAF",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/2726/nice/Fujifilm - FinePix S5000 - 4:3.RAF",
+        "exif_url": "https://raw.pixls.us/getfile.php/2726/exif/2007_0912Image0022.RAF.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_rw2_dmc_lx7",
+      "extension": "rw2",
+      "relative_path": "photos/raw_pixls_us/Panasonic/DMC-LX7/P1020372.RW2",
+      "download": {
+        "url": "https://raw.pixls.us/data/Panasonic/DMC-LX7/P1020372.RW2",
+        "redirect_url": "https://raw.pixls.us/download/data/Panasonic/DMC-LX7/P1020372.RW2",
+        "sha256": "d142a23aca836053ed53e9ce3cb3ed2d434541d734d71a94a6eefadcd08bd31b",
+        "byte_size": 3249664
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Panasonic/DMC-LX7/P1020372.RW2",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Panasonic DMC-LX7",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Panasonic",
+        "model": "DMC-LX7",
+        "mode": "1:1",
+        "megapixels": 1.89,
+        "remark": "With \"intelligent zoom\"; upstream camera-mode discussion noted by raw.pixls.us community tooling.",
+        "date": "2023-11-18",
+        "filelist_path": "Panasonic/DMC-LX7/P1020372.RW2",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/7008/nice/Panasonic - DMC-LX7 - 1:1.RW2",
+        "exif_url": "https://raw.pixls.us/getfile.php/7008/exif/P1020372.RW2.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_rwl_d_lux_5",
+      "extension": "rwl",
+      "relative_path": "photos/raw_pixls_us/Leica/D-LUX 5/L1010451.RWL",
+      "download": {
+        "url": "https://raw.pixls.us/data/Leica/D-LUX%205/L1010451.RWL",
+        "redirect_url": "https://raw.pixls.us/download/data/Leica/D-LUX%205/L1010451.RWL",
+        "sha256": "ceeb5e5bf2358c04706e807bc023971e085d969b6f36491a57ecff051a05e8d3",
+        "byte_size": 10355200
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Leica/D-LUX%205/L1010451.RWL",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Leica D-LUX 5",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Leica",
+        "model": "D-LUX 5",
+        "mode": "1:1",
+        "megapixels": 7.52,
+        "remark": "",
+        "date": "2018-10-14",
+        "filelist_path": "Leica/D-LUX 5/L1010451.RWL",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/2811/nice/Leica - D-LUX 5 - 1:1.RWL",
+        "exif_url": "https://raw.pixls.us/getfile.php/2811/exif/L1010451.RWL.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_srw_nx500",
+      "extension": "srw",
+      "relative_path": "photos/raw_pixls_us/Samsung/NX500/SAM_2927.SRW",
+      "download": {
+        "url": "https://raw.pixls.us/data/Samsung/NX500/SAM_2927.SRW",
+        "redirect_url": "https://raw.pixls.us/download/data/Samsung/NX500/SAM_2927.SRW",
+        "sha256": "156e43118811bcecb6fcc600b5f41ee1773c4f00b6a5b2dd72e177e35f6596ab",
+        "byte_size": 20750652
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Samsung/NX500/SAM_2927.SRW",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Samsung NX500",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Samsung",
+        "model": "NX500",
+        "mode": "12bit 12bit normal compression (3:2)",
+        "megapixels": 28.17,
+        "remark": "12bit normal compression",
+        "date": "2020-01-04",
+        "filelist_path": "Samsung/NX500/SAM_2927.SRW",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/3668/nice/Samsung - NX500 - 12bit 12bit normal compression (3:2).SRW",
+        "exif_url": "https://raw.pixls.us/getfile.php/3668/exif/SAM_2927.SRW.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_mef_zd",
+      "extension": "mef",
+      "relative_path": "photos/raw_pixls_us/Mamiya/ZD/RAW_MAMIYA_ZD.MEF",
+      "download": {
+        "url": "https://raw.pixls.us/data/Mamiya/ZD/RAW_MAMIYA_ZD.MEF",
+        "redirect_url": "https://raw.pixls.us/download/data/Mamiya/ZD/RAW_MAMIYA_ZD.MEF",
+        "sha256": "bcd63507c3c4cc3ea1bad2945e3f88cb4677a1a3c762e1acc38df4445714eb7c",
+        "byte_size": 36575308
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Mamiya/ZD/RAW_MAMIYA_ZD.MEF",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "license_name": "Creative Commons - Attribution, Non-Commercial, ShareAlike 4.0",
+        "attribution": "raw.pixls.us contributors; rawsamples.ch; Mamiya ZD",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Mamiya",
+        "model": "ZD",
+        "mode": "",
+        "megapixels": 21.46,
+        "remark": "Import from rawsamples.ch",
+        "date": "2013-09-09",
+        "filelist_path": "Mamiya/ZD/RAW_MAMIYA_ZD.MEF",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/562/nice/Mamiya - ZD.MEF",
+        "exif_url": "https://raw.pixls.us/getfile.php/562/exif/RAW_MAMIYA_ZD.MEF.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "raw_pixls_sole_non_cc0_sample",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_arq_ilce_7rm3",
+      "extension": "arq",
+      "relative_path": "photos/raw_pixls_us/Sony/ILCE-7RM3/Indoor_Multi-20190712-094102.ARQ",
+      "download": {
+        "url": "https://raw.pixls.us/data/Sony/ILCE-7RM3/Indoor_Multi-20190712-094102.ARQ",
+        "redirect_url": "https://raw.pixls.us/download/data/Sony/ILCE-7RM3/Indoor_Multi-20190712-094102.ARQ",
+        "sha256": "67af1f9f4cff82bd182f3fc48e95d39ae7d8352595e3c72f3386c9dee114f27d",
+        "byte_size": 340873216
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Sony/ILCE-7RM3/Indoor_Multi-20190712-094102.ARQ",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Sony ILCE-7RM3",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Sony",
+        "model": "ILCE-7RM3",
+        "mode": "14bit 14bit uncompressed (3:2)",
+        "megapixels": 42.56,
+        "remark": "PixelShift ARQ",
+        "date": "2019-07-12",
+        "filelist_path": "Sony/ILCE-7RM3/Indoor_Multi-20190712-094102.ARQ",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/3255/nice/Sony - ILCE-7RM3 - 14bit 14bit uncompressed (3:2).ARQ",
+        "exif_url": "https://raw.pixls.us/getfile.php/3255/exif/Indoor_Multi-20190712-094102.ARQ.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_ari_alexa_mini",
+      "extension": "ari",
+      "relative_path": "photos/raw_pixls_us/Arri/Alexa Mini/A004C002_190722_R20I.478.ari",
+      "download": {
+        "url": "https://raw.pixls.us/data/Arri/Alexa%20Mini/A004C002_190722_R20I.478.ari",
+        "redirect_url": "https://raw.pixls.us/download/data/Arri/Alexa%20Mini/A004C002_190722_R20I.478.ari",
+        "sha256": "4d487a43d1259049d6f7145049ec33da378681dab1278a8eb3941ac231cc844a",
+        "byte_size": 11529396
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Arri/Alexa%20Mini/A004C002_190722_R20I.478.ari",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Arri Alexa Mini",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Arri",
+        "model": "Alexa Mini",
+        "mode": "",
+        "megapixels": 7.54,
+        "remark": "Those files have been modified from mxf to .ari",
+        "date": "2019-10-21",
+        "filelist_path": "Arri/Alexa Mini/A004C002_190722_R20I.478.ari",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/3497/nice/Arri - Alexa Mini.ari",
+        "exif_url": ""
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_iiq_p40_plus",
+      "extension": "iiq",
+      "relative_path": "photos/raw_pixls_us/Phase One AS/P40+/CF100585.IIQ",
+      "download": {
+        "url": "https://raw.pixls.us/data/Phase%20One%20AS/P40+/CF100585.IIQ",
+        "redirect_url": "https://raw.pixls.us/download/data/Phase%20One%20AS/P40+/CF100585.IIQ",
+        "sha256": "61aa32c5947d386f0d5ee465c5183185df6c9cd7ff7eb66ffec12e84b487878c",
+        "byte_size": 11172571
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Phase%20One%20AS/P40+/CF100585.IIQ",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Phase One P40+",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Phase One",
+        "model": "P40+",
+        "mode": "IIQ S (4:3)",
+        "megapixels": 10.02,
+        "remark": "",
+        "date": "2025-05-25",
+        "filelist_path": "Phase One AS/P40+/CF100585.IIQ",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/8010/nice/Phase One - P40+ - IIQ S (4:3).IIQ",
+        "exif_url": "https://raw.pixls.us/getfile.php/8010/exif/CF100585.IIQ.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_kdc_dc120",
+      "extension": "kdc",
+      "relative_path": "photos/raw_pixls_us/Kodak/DC120/P000439.kdc",
+      "download": {
+        "url": "https://raw.pixls.us/data/Kodak/DC120/P000439.kdc",
+        "redirect_url": "https://raw.pixls.us/download/data/Kodak/DC120/P000439.kdc",
+        "sha256": "967c3af47289e6cc5ab4f9bd24135b7e5386f574fc76deb3b13e884bfda87856",
+        "byte_size": 843328
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Kodak/DC120/P000439.kdc",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Kodak DC120",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Kodak",
+        "model": "DC120",
+        "mode": "8bit (4:3)",
+        "megapixels": 1.23,
+        "remark": "please upload one more sample :) this one looks truncated",
+        "date": "2018-02-18",
+        "filelist_path": "Kodak/DC120/P000439.kdc",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/2338/nice/Kodak - DC120 - 8bit (4:3).kdc",
+        "exif_url": "https://raw.pixls.us/getfile.php/2338/exif/P000439.kdc.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_mdc_rd_175",
+      "extension": "mdc",
+      "relative_path": "photos/raw_pixls_us/Minolta/RD 175/M001.MDC",
+      "download": {
+        "url": "https://raw.pixls.us/data/Minolta/RD%20175/M001.MDC",
+        "redirect_url": "https://raw.pixls.us/download/data/Minolta/RD%20175/M001.MDC",
+        "sha256": "b7dfc1e9c895610c7170d00a03d3eff6e689f87bb750574c94c056ee4905ced4",
+        "byte_size": 1138688
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Minolta/RD%20175/M001.MDC",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Minolta RD 175",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Minolta",
+        "model": "RD 175",
+        "mode": "",
+        "megapixels": 1.51,
+        "remark": "",
+        "date": "2021-04-29",
+        "filelist_path": "Minolta/RD 175/M001.MDC",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/4510/nice/Minolta - RD 175.MDC",
+        "exif_url": ""
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_nrw_coolpix_b700",
+      "extension": "nrw",
+      "relative_path": "photos/raw_pixls_us/Nikon/COOLPIX B700/DSCN2079.NRW",
+      "download": {
+        "url": "https://raw.pixls.us/data/Nikon/COOLPIX%20B700/DSCN2079.NRW",
+        "redirect_url": "https://raw.pixls.us/download/data/Nikon/COOLPIX%20B700/DSCN2079.NRW",
+        "sha256": "a175d5892304e79282add07eacf4bdc498ca3f050af48cf989c080355b4735ec",
+        "byte_size": 33056896
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Nikon/COOLPIX%20B700/DSCN2079.NRW",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Nikon COOLPIX B700",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Nikon",
+        "model": "COOLPIX B700",
+        "mode": "12bit 12bit uncompressed (4:3)",
+        "megapixels": 20.29,
+        "remark": "",
+        "date": "2017-08-04",
+        "filelist_path": "Nikon/COOLPIX B700/DSCN2079.NRW",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/1621/nice/Nikon - COOLPIX B700 - 12bit 12bit uncompressed (4:3).NRW",
+        "exif_url": "https://raw.pixls.us/getfile.php/1621/exif/DSCN2079.NRW.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_ori_om_3",
+      "extension": "ori",
+      "relative_path": "photos/raw_pixls_us/OM Digital Solutions/OM-3/P5048183.ORI",
+      "download": {
+        "url": "https://raw.pixls.us/data/OM%20Digital%20Solutions/OM-3/P5048183.ORI",
+        "redirect_url": "https://raw.pixls.us/download/data/OM%20Digital%20Solutions/OM-3/P5048183.ORI",
+        "sha256": "6fab41a21d5c8c0469619049888b0a36c7b260d893e3c35c174044b7293e9d43",
+        "byte_size": 22095359
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/OM%20Digital%20Solutions/OM-3/P5048183.ORI",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; OM System OM-3",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "OM System",
+        "model": "OM-3",
+        "mode": "16bit (4:3)",
+        "megapixels": 20.42,
+        "remark": "first 20MP image of a Handheld High Res 50 MP 12 bit RAW",
+        "date": "2025-05-05",
+        "filelist_path": "OM Digital Solutions/OM-3/P5048183.ORI",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/7798/nice/OM System - OM-3 - 16bit (4:3).ORI",
+        "exif_url": "https://raw.pixls.us/getfile.php/7798/exif/P5048183.ORI.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_sr2_dsc_r1",
+      "extension": "sr2",
+      "relative_path": "photos/raw_pixls_us/Sony/DSC-R1/_DSC1477.SR2",
+      "download": {
+        "url": "https://raw.pixls.us/data/Sony/DSC-R1/_DSC1477.SR2",
+        "redirect_url": "https://raw.pixls.us/download/data/Sony/DSC-R1/_DSC1477.SR2",
+        "sha256": "921c5f2513dd1671a9089e73fc778fc3573bc4cb70a3a555d0414661d0e62274",
+        "byte_size": 21035488
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Sony/DSC-R1/_DSC1477.SR2",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Sony DSC-R1",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Sony",
+        "model": "DSC-R1",
+        "mode": "14bit 14bit uncompressed (3:2)",
+        "megapixels": 10.39,
+        "remark": "",
+        "date": "2019-06-25",
+        "filelist_path": "Sony/DSC-R1/_DSC1477.SR2",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/3221/nice/Sony - DSC-R1 - 14bit 14bit uncompressed (3:2).SR2",
+        "exif_url": "https://raw.pixls.us/getfile.php/3221/exif/_DSC1477.SR2.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_srf_dsc_f828",
+      "extension": "srf",
+      "relative_path": "photos/raw_pixls_us/Sony/DSC-F828/DSC06227.SRF",
+      "download": {
+        "url": "https://raw.pixls.us/data/Sony/DSC-F828/DSC06227.SRF",
+        "redirect_url": "https://raw.pixls.us/download/data/Sony/DSC-F828/DSC06227.SRF",
+        "sha256": "07739f94bcab0c7e198d418ac65172d0dce04bb84a7683ecffd0bfe4b32f6d79",
+        "byte_size": 17393344
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Sony/DSC-F828/DSC06227.SRF",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Sony DSC-F828",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Sony",
+        "model": "DSC-F828",
+        "mode": "4:3",
+        "megapixels": 8.27,
+        "remark": "",
+        "date": "2017-04-17",
+        "filelist_path": "Sony/DSC-F828/DSC06227.SRF",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/1351/nice/Sony - DSC-F828 - 4:3.SRF",
+        "exif_url": "https://raw.pixls.us/getfile.php/1351/exif/DSC06227.SRF.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_sti_evolution_75",
+      "extension": "sti",
+      "relative_path": "photos/raw_pixls_us/Sinarback/Sinarback eVolution 75, Sinar p3  f3/Tomatio_03.sti",
+      "download": {
+        "url": "https://raw.pixls.us/data/Sinarback/Sinarback%20eVolution%2075%2C%20Sinar%20p3%20%20f3/Tomatio_03.sti",
+        "redirect_url": "https://raw.pixls.us/download/data/Sinarback/Sinarback%20eVolution%2075%2C%20Sinar%20p3%20%20f3/Tomatio_03.sti",
+        "sha256": "b249f3f2362a79808029b2f69170afec60d0485521f4ea296cecd596cee7fae0",
+        "byte_size": 71632961
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Sinarback/Sinarback%20eVolution%2075%2C%20Sinar%20p3%20%20f3/Tomatio_03.sti",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Sinarback eVolution 75",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Sinarback",
+        "model": "Sinarback eVolution 75, Sinar p3 / f3",
+        "mode": "16bit (4:3)",
+        "megapixels": 33.29,
+        "remark": "",
+        "date": "2023-10-21",
+        "filelist_path": "Sinarback/Sinarback eVolution 75, Sinar p3  f3/Tomatio_03.sti",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/6942/nice/Sinarback - Sinarback eVolution 75, Sinar p3 / f3 - 16bit (4:3).sti",
+        "exif_url": "https://raw.pixls.us/getfile.php/6942/exif/Tomatio_03.sti.exif.txt"
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "raw_pixls_x3f_dp1",
+      "extension": "x3f",
+      "relative_path": "photos/raw_pixls_us/Sigma/DP1/RAW_SIGMA_DP1.X3F",
+      "download": {
+        "url": "https://raw.pixls.us/data/Sigma/DP1/RAW_SIGMA_DP1.X3F",
+        "redirect_url": "https://raw.pixls.us/download/data/Sigma/DP1/RAW_SIGMA_DP1.X3F",
+        "sha256": "44508f7df4191aacaecb6461e1841dae002e5b71a4f95a00aa3f52d1c6d6bc5f",
+        "byte_size": 10317264
+      },
+      "source": {
+        "dataset": "raw_pixls_us",
+        "source_url": "https://raw.pixls.us/data/Sigma/DP1/RAW_SIGMA_DP1.X3F",
+        "landing_url": "https://raw.pixls.us/",
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "license_name": "Creative Commons Zero - Public Domain Dedication",
+        "attribution": "raw.pixls.us contributors; Sigma DP1",
+        "citation_key": "raw_pixls_us",
+        "redistribution": "download_by_script"
+      },
+      "raw_pixls": {
+        "make": "Sigma",
+        "model": "DP1",
+        "mode": "3:2",
+        "megapixels": 4.65,
+        "remark": "",
+        "date": "2017-02-19",
+        "filelist_path": "Sigma/DP1/RAW_SIGMA_DP1.X3F",
+        "repository_download_url": "https://raw.pixls.us/getfile.php/1116/nice/Sigma - DP1 - 3:2.X3F",
+        "exif_url": ""
+      },
+      "selection_reasons": [
+        "required_raw_extension",
+        "cc0_license",
+        "hash_pinned"
+      ]
+    }
+  ]
+}

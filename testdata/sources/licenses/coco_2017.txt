@@ -1,0 +1,12 @@
+Source: COCO 2017 val2017
+Homepage: https://cocodataset.org/dataset/detection-2017.htm
+License model id: coco-2017-mixed-source-licenses
+
+COCO images retain their original source licenses. Corpus selections must
+preserve image-level license metadata and COCO dataset attribution, and
+must not imply that COCO annotation licensing covers the source image
+copyright.
+
+Redistribution policy: download_by_script.
+Attribution required: yes.
+License acceptance flag: none.

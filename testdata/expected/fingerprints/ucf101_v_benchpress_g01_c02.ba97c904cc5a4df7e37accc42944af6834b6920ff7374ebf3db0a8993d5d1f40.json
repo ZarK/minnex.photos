@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:41:53Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/ucf101/BenchPress/v_BenchPress_g01_c02.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 561880,
+    "content_hash_hex": "ba97c904cc5a4df7e37accc42944af6834b6920ff7374ebf3db0a8993d5d1f40",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "64aba4b57a43ea7a",
+    "fast_hash_xxh64_signed": 7254072724157622906,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "a69e",
+        "index": 0,
+        "value": 42654
+      },
+      {
+        "hex": "94c1",
+        "index": 1,
+        "value": 38081
+      },
+      {
+        "hex": "d0cf",
+        "index": 2,
+        "value": 53455
+      },
+      {
+        "hex": "4b01",
+        "index": 3,
+        "value": 19201
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "a69e94c1d0cf4b01",
+    "perceptual_hash_phash": "beeb83c13398d306",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 561880,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 561880
+    },
+    "source": {
+      "byte_size": 561880,
+      "item_id": "ucf101_v_benchpress_g01_c02",
+      "relative_path": "videos/ucf101/BenchPress/v_BenchPress_g01_c02.avi",
+      "sha256": "ba97c904cc5a4df7e37accc42944af6834b6920ff7374ebf3db0a8993d5d1f40"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 561880,
+    "item_id": "ucf101_v_benchpress_g01_c02",
+    "relative_path": "videos/ucf101/BenchPress/v_BenchPress_g01_c02.avi",
+    "sha256": "ba97c904cc5a4df7e37accc42944af6834b6920ff7374ebf3db0a8993d5d1f40"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 561880,\n  \"content_hash_hex\": \"ba97c904cc5a4df7e37accc42944af6834b6920ff7374ebf3db0a8993d5d1f40\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"64aba4b57a43ea7a\",\n  \"fast_hash_xxh64_signed\": 7254072724157622906,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"a69e\",\n      \"index\": 0,\n      \"value\": 42654\n    },\n    {\n      \"hex\": \"94c1\",\n      \"index\": 1,\n      \"value\": 38081\n    },\n    {\n      \"hex\": \"d0cf\",\n      \"index\": 2,\n      \"value\": 53455\n    },\n    {\n      \"hex\": \"4b01\",\n      \"index\": 3,\n      \"value\": 19201\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"a69e94c1d0cf4b01\",\n  \"perceptual_hash_phash\": \"beeb83c13398d306\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 561880,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 561880\n  },\n  \"source\": {\n    \"byte_size\": 561880,\n    \"item_id\": \"ucf101_v_benchpress_g01_c02\",\n    \"relative_path\": \"videos/ucf101/BenchPress/v_BenchPress_g01_c02.avi\",\n    \"sha256\": \"ba97c904cc5a4df7e37accc42944af6834b6920ff7374ebf3db0a8993d5d1f40\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

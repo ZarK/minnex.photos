@@ -1,0 +1,72 @@
+{
+  "$schema": "group-manifest.schema.json",
+  "corpus_id": "extended-formats",
+  "description": "Extended Formats corpus related-asset groups for sidecar source coverage sidecar association, conflict, Apple adjustment, and video proxy/thumbnail manifest coverage.",
+  "duplicate_groups": [],
+  "generated_at": "2026-05-05T00:00:00Z",
+  "related_asset_groups": [
+    {
+      "id": "sidecar_same_basename_pair",
+      "members": [
+        "burkardt_underwater_bmx_jpg",
+        "minnex_fixture_xmp_same_basename"
+      ],
+      "reason": "Same-basename XMP sidecar enriches a JPEG primary without counting as media.",
+      "representative": "burkardt_underwater_bmx_jpg",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "sidecar_non_same_basename_pair",
+      "members": [
+        "burkardt_underwater_bmx_png",
+        "minnex_fixture_json_takeout"
+      ],
+      "reason": "Explicit manifest metadata links a Google Takeout-style JSON sidecar whose basename differs from the PNG primary.",
+      "representative": "burkardt_underwater_bmx_png",
+      "type": "sidecar_pair"
+    },
+    {
+      "id": "sidecar_conflict_group",
+      "members": [
+        "raw_pixls_dng_iphone_12_pro",
+        "minnex_fixture_xmp_conflict_a",
+        "minnex_fixture_xmp_conflict_b"
+      ],
+      "reason": "Multiple XMP sidecars expose deterministic conflict expectations for one RAW primary.",
+      "representative": "raw_pixls_dng_iphone_12_pro",
+      "type": "sidecar_conflict"
+    },
+    {
+      "id": "apple_adjustment_fixture",
+      "members": [
+        "libheif_example_heic",
+        "minnex_fixture_aae_adjustment"
+      ],
+      "reason": "AAE adjustment sidecar is represented as a companion-only Apple adjustment relationship.",
+      "representative": "libheif_example_heic",
+      "type": "apple_adjustment"
+    },
+    {
+      "id": "video_proxy_thumbnail_fixture",
+      "members": [
+        "commons_sintel_extract_mov_transcode",
+        "minnex_fixture_thm_proxy"
+      ],
+      "reason": "THM companion is a thumbnail/proxy sidecar for the video and must not count as a video item.",
+      "representative": "commons_sintel_extract_mov_transcode",
+      "type": "video_proxy_thumbnail"
+    },
+    {
+      "id": "raw_jpeg_pair_ilce_7s",
+      "members": [
+        "raw_pixls_arw_ilce_7s",
+        "raw_pixls_arw_ilce_7s_jpeg_pair"
+      ],
+      "reason": "The JPEG a camera wrote with its RAW: same model and recorded second.",
+      "representative": "raw_pixls_arw_ilce_7s_jpeg_pair",
+      "type": "raw_jpeg_pair"
+    }
+  ],
+  "schema_version": 1,
+  "similarity_groups": []
+}

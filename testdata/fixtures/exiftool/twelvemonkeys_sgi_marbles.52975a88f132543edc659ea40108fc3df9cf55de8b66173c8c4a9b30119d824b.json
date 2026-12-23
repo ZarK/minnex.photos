@@ -1,0 +1,37 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/twelvemonkeys/imageio/imageio-sgi/src/test/resources/sgi/MARBLES.SGI"
+  ],
+  "exit_code": 1,
+  "parsed_json": [
+    {
+      "ExifTool:Error": "Unknown file type",
+      "ExifTool:ExifToolVersion": 13.59,
+      "SourceFile": "photos/twelvemonkeys/imageio/imageio-sgi/src/test/resources/sgi/MARBLES.SGI",
+      "System:Directory": "photos/twelvemonkeys/imageio/imageio-sgi/src/test/resources/sgi",
+      "System:FileName": "MARBLES.SGI",
+      "System:FileSize": 3747504
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 3747504,
+    "item_id": "twelvemonkeys_sgi_marbles",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-sgi/src/test/resources/sgi/MARBLES.SGI",
+    "sha256": "52975a88f132543edc659ea40108fc3df9cf55de8b66173c8c4a9b30119d824b"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/twelvemonkeys/imageio/imageio-sgi/src/test/resources/sgi/MARBLES.SGI\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Error\": \"Unknown file type\",\n    \"System:FileName\": \"MARBLES.SGI\",\n    \"System:Directory\": \"photos/twelvemonkeys/imageio/imageio-sgi/src/test/resources/sgi\",\n    \"System:FileSize\": 3747504\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

@@ -1,0 +1,95 @@
+{
+  "$schema": "expected-output-manifest.schema.json",
+  "corpus_id": "standard",
+  "description": "Expected metadata fusion output for the Standard corpus: 11 duplicate sets with expected resolved file names and folders, plus 10 singleton items.",
+  "family": "fusion",
+  "generated_at": "2026-07-10T00:00:00Z",
+  "groups": [
+    {
+      "id": "names_numbered_suffix",
+      "file_name": "IMG_1234",
+      "file_name_from": "fusion_names_numbered_suffix_2",
+      "folder": "Trip",
+      "folder_from": null
+    },
+    {
+      "id": "names_copy_prefix",
+      "file_name": "IMG_2001",
+      "file_name_from": "fusion_names_copy_prefix_2",
+      "folder": "Trip",
+      "folder_from": null
+    },
+    {
+      "id": "names_sync_service",
+      "file_name": "IMG_3001",
+      "file_name_from": "fusion_names_sync_service_2",
+      "folder": "Trip",
+      "folder_from": null
+    },
+    {
+      "id": "folders_own_or_date",
+      "file_name": "IMG_4001",
+      "file_name_from": null,
+      "folder": "Rome trip",
+      "folder_from": "fusion_folders_own_or_date_2"
+    },
+    {
+      "id": "folders_own_or_nested_date",
+      "file_name": "IMG_4101",
+      "file_name_from": null,
+      "folder": "Trips/Rome",
+      "folder_from": "fusion_folders_own_or_nested_date_2"
+    },
+    {
+      "id": "folders_own_or_tool",
+      "file_name": "IMG_5001",
+      "file_name_from": null,
+      "folder": "Rome trip",
+      "folder_from": "fusion_folders_own_or_tool_2"
+    },
+    {
+      "id": "folders_sync_root_takeout",
+      "file_name": "IMG_6001",
+      "file_name_from": "fusion_folders_sync_root_takeout_1",
+      "folder": "Rome trip",
+      "folder_from": null
+    },
+    {
+      "id": "folders_sync_root_dropbox",
+      "file_name": "IMG_6002",
+      "file_name_from": "fusion_folders_sync_root_dropbox_1",
+      "folder": "Rome trip",
+      "folder_from": null
+    },
+    {
+      "id": "folders_sync_root_jottacloud",
+      "file_name": "IMG_6003",
+      "file_name_from": "fusion_folders_sync_root_jottacloud_1",
+      "folder": "Rome trip",
+      "folder_from": null
+    },
+    {
+      "id": "folders_sync_root_synology",
+      "file_name": "IMG_6004",
+      "file_name_from": "fusion_folders_sync_root_synology_1",
+      "folder": "Rome trip",
+      "folder_from": null
+    },
+    {
+      "id": "folders_source_root",
+      "file_name": "IMG_7001",
+      "file_name_from": "fusion_folders_source_root_1",
+      "folder": "",
+      "folder_from": null
+    }
+  ],
+  "schema_version": 1,
+  "source_group_manifest": "testdata/manifests/standard.groups.json",
+  "source_manifest": "testdata/manifests/standard.manifest.json",
+  "summary": {
+    "fused_record_count": 11,
+    "fusion_group_count": 11,
+    "related_asset_group_count": 0,
+    "singleton_passthrough_count": 10
+  }
+}

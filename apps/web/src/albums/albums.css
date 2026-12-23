@@ -1,0 +1,40 @@
+/* The Albums section and the sheets that save and change albums. The cards' own styles are with the shared
+   ones; this adds what the section lays out itself. */
+@layer app {
+  .area-albums { padding: 1.5rem 1.75rem; }
+  body.mobile .area-albums { padding: 1rem 0.875rem 5rem; }
+  .area-albums .alb-open { display: flex; flex-direction: column; gap: 0.3rem; text-align: left; border-radius: 0.6rem; }
+  .area-albums .alb-open:focus-visible { box-shadow: var(--focus); outline: none; }
+  .area-albums .alb-kind { font-style: normal; color: var(--ink-2); margin-right: 0.25rem; }
+  .area-albums .alb-more { font-size: 1.1rem; line-height: 1; }
+  @media (pointer: coarse) {
+    .area-albums .alb-more { opacity: 1; width: 2.25rem; height: 2.25rem; }
+  }
+  .area-albums .ctx-row { gap: 0.5rem; }
+
+  .alb-save-form { display: flex; flex-direction: column; gap: 0.75rem; }
+  .alb-save-form label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.75rem; color: var(--ink-2); }
+  .alb-save-form label[hidden] { display: none; }
+  .alb-save-form input:not([type="radio"]), .alb-save-form select {
+    font: inherit; font-size: 0.875rem; color: var(--ink); padding: 0.45rem 0.55rem; border: 1px solid var(--line-2); border-radius: 0.4rem; background: var(--bg);
+  }
+  .alb-save-form input:focus-visible, .alb-save-form select:focus-visible { outline: none; box-shadow: var(--focus); }
+  .alb-save-kind { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+  .alb-save-kind legend { font-size: 0.75rem; color: var(--ink-2); padding: 0; margin-bottom: 0.25rem; }
+  .alb-save-kind label { flex-direction: row; align-items: baseline; gap: 0.5rem; font-size: 0.8125rem; color: var(--ink-2); }
+  .alb-save-kind b { color: var(--ink); margin-right: 0.25rem; }
+  .alb-save-lead { margin: 0; font: 500 1rem var(--serif); }
+  .alb-save-note, .alb-save-wait { margin: 0; font-size: 0.8125rem; color: var(--ink-3); }
+  .alb-save-error { margin: 0; font-size: 0.8125rem; color: var(--warn, #9a3b1e); }
+  .alb-save-error[hidden] { display: none; }
+  .alb-save-order { display: flex; gap: 0.5rem; }
+  .alb-save-order .btn { padding: 0.4rem 0.8rem; font-size: 0.8125rem; }
+  .alb-save-order .btn[disabled] { opacity: 0.45; cursor: default; }
+  @media (pointer: coarse), (max-width: 40rem) {
+    .alb-save-form input:not([type="radio"]), .alb-save-form select { min-height: 2.75rem; font-size: 1rem; }
+    .alb-save .app-modal-foot .btn, .alb-save-order .btn { min-height: 2.75rem; }
+    .alb-save-kind label { min-height: 2.75rem; align-items: center; }
+  }
+  .alb-save-gap { flex: 1; }
+  .alb-save .app-modal-foot .btn { padding: 0.45rem 0.9rem; font-size: 0.8125rem; }
+}

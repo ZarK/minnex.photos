@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.7" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Minnex.Photos.Sidecar\Minnex.Photos.Sidecar.csproj" />
+    <ProjectReference Include="..\Minnex.Photos.Sidecar.TestHost\Minnex.Photos.Sidecar.TestHost.csproj" />
+    <ProjectReference Include="..\Minnex.Photos.Pipeline\Minnex.Photos.Pipeline.csproj" />
+    <ProjectReference Include="..\Tjalve.Minnex.User.Client\Tjalve.Minnex.User.Client.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Minnex.Node.Runtime" />
+  </ItemGroup>
+</Project>

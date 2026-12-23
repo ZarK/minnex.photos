@@ -1,0 +1,263 @@
+{
+  "id": "image-vocabulary-1",
+  "templates": ["this is a photo of {}.", "a photo showing {}."],
+  "groups": [
+    {
+      "id": "scene",
+      "label": "Scenes",
+      "concepts": [
+        {"id": "beach", "label": "Beach", "prompts": ["a beach with sand and sea"]},
+        {"id": "mountains", "label": "Mountains", "prompts": ["mountains", "a mountain landscape"]},
+        {"id": "snowy_mountains", "label": "Snowy mountains", "prompts": ["snowy mountains in winter"]},
+        {"id": "forest", "label": "Forest", "prompts": ["a forest with trees"]},
+        {"id": "lake", "label": "Lake", "prompts": ["a lake"]},
+        {"id": "fjord", "label": "Fjord", "prompts": ["a norwegian fjord"]},
+        {"id": "sea", "label": "Sea", "prompts": ["the open sea", "the ocean"]},
+        {"id": "river", "label": "River", "prompts": ["a river"]},
+        {"id": "waterfall", "label": "Waterfall", "prompts": ["a waterfall"]},
+        {"id": "city", "label": "City street", "prompts": ["a city street with buildings"]},
+        {"id": "old_town", "label": "Old town", "prompts": ["an old european town with historic buildings"]},
+        {"id": "countryside", "label": "Countryside", "prompts": ["countryside with fields and farms"]},
+        {"id": "garden", "label": "Garden", "prompts": ["a garden"]},
+        {"id": "park", "label": "Park", "prompts": ["a city park"]},
+        {"id": "harbor", "label": "Harbor", "prompts": ["a harbor with boats", "a marina"]},
+        {"id": "ski_slope", "label": "Ski slope", "prompts": ["a ski slope"]},
+        {"id": "cabin", "label": "Mountain cabin", "prompts": ["a wooden mountain cabin"]},
+        {"id": "island", "label": "Island", "prompts": ["a small island"]},
+        {"id": "living_room", "label": "Living room", "prompts": ["a living room"]},
+        {"id": "kitchen", "label": "Kitchen", "prompts": ["a kitchen"]},
+        {"id": "bedroom", "label": "Bedroom", "prompts": ["a bedroom"]},
+        {"id": "office", "label": "Office", "prompts": ["an office with desks and computers"]},
+        {"id": "restaurant", "label": "Restaurant", "prompts": ["a restaurant", "people eating at a restaurant table"]},
+        {"id": "bar", "label": "Bar or pub", "prompts": ["a bar or pub"]},
+        {"id": "cafe", "label": "Café", "prompts": ["a café"]},
+        {"id": "shop", "label": "Shop", "prompts": ["a shop or supermarket"]},
+        {"id": "museum", "label": "Museum", "prompts": ["a museum exhibition"]},
+        {"id": "church", "label": "Church", "prompts": ["a church", "inside a church"]},
+        {"id": "stadium", "label": "Stadium", "prompts": ["a sports stadium"]},
+        {"id": "concert", "label": "Concert", "prompts": ["a concert with a stage and lights"]},
+        {"id": "airport", "label": "Airport", "prompts": ["an airport"]},
+        {"id": "plane_window", "label": "Airplane window", "prompts": ["a view from an airplane window"]},
+        {"id": "car_interior", "label": "In a car", "prompts": ["the inside of a car", "a view through a car windshield"]},
+        {"id": "train", "label": "Train or station", "prompts": ["a train or train station"]},
+        {"id": "hotel_room", "label": "Hotel room", "prompts": ["a hotel room"]},
+        {"id": "pool", "label": "Swimming pool", "prompts": ["a swimming pool"]},
+        {"id": "playground", "label": "Playground", "prompts": ["a playground"]},
+        {"id": "road", "label": "Road", "prompts": ["a road through a landscape"]},
+        {"id": "bridge", "label": "Bridge", "prompts": ["a bridge"]},
+        {"id": "ruins", "label": "Ancient ruins", "prompts": ["ancient ruins", "ancient greek temple"]},
+        {"id": "boat_deck", "label": "On a boat", "prompts": ["on the deck of a boat"]},
+        {"id": "gym", "label": "Gym", "prompts": ["a gym with exercise equipment"]},
+        {"id": "classroom", "label": "Classroom", "prompts": ["a classroom"]},
+        {"id": "hospital", "label": "Hospital", "prompts": ["a hospital room"]},
+        {"id": "snow_landscape", "label": "Snowy landscape", "prompts": ["a snowy landscape"]},
+        {"id": "desert", "label": "Desert", "prompts": ["a desert"]}
+      ]
+    },
+    {
+      "id": "subject",
+      "label": "Things and people",
+      "concepts": [
+        {"id": "dog", "label": "Dog", "prompts": ["a dog"]},
+        {"id": "cat", "label": "Cat", "prompts": ["a cat"]},
+        {"id": "horse", "label": "Horse", "prompts": ["a horse"]},
+        {"id": "bird", "label": "Bird", "prompts": ["a bird"]},
+        {"id": "sheep", "label": "Sheep", "prompts": ["sheep"]},
+        {"id": "cow", "label": "Cow", "prompts": ["a cow"]},
+        {"id": "fish", "label": "Fish", "prompts": ["a fish"]},
+        {"id": "car", "label": "Car", "prompts": ["a car"]},
+        {"id": "bicycle", "label": "Bicycle", "prompts": ["a bicycle"]},
+        {"id": "boat", "label": "Boat", "prompts": ["a boat"]},
+        {"id": "sailboat", "label": "Sailboat", "prompts": ["a sailboat"]},
+        {"id": "airplane", "label": "Airplane", "prompts": ["an airplane"]},
+        {"id": "motorcycle", "label": "Motorcycle", "prompts": ["a motorcycle"]},
+        {"id": "bus", "label": "Bus", "prompts": ["a bus"]},
+        {"id": "tent", "label": "Tent", "prompts": ["a tent"]},
+        {"id": "food", "label": "Food", "prompts": ["a plate of food", "a meal"]},
+        {"id": "cake", "label": "Cake", "prompts": ["a cake"]},
+        {"id": "pizza", "label": "Pizza", "prompts": ["a pizza"]},
+        {"id": "coffee", "label": "Coffee", "prompts": ["a cup of coffee"]},
+        {"id": "wine", "label": "Wine", "prompts": ["a glass of wine"]},
+        {"id": "beer", "label": "Beer", "prompts": ["a glass of beer"]},
+        {"id": "seafood", "label": "Seafood", "prompts": ["seafood", "shrimp"]},
+        {"id": "flowers", "label": "Flowers", "prompts": ["flowers"]},
+        {"id": "christmas_tree", "label": "Christmas tree", "prompts": ["a christmas tree"]},
+        {"id": "snowman", "label": "Snowman", "prompts": ["a snowman"]},
+        {"id": "computer", "label": "Computer", "prompts": ["a laptop computer", "a computer screen"]},
+        {"id": "phone", "label": "Phone", "prompts": ["a mobile phone"]},
+        {"id": "book", "label": "Book", "prompts": ["a book"]},
+        {"id": "toys", "label": "Toys", "prompts": ["children's toys", "lego bricks"]},
+        {"id": "painting", "label": "Painting", "prompts": ["a painting on a wall"]},
+        {"id": "statue", "label": "Statue", "prompts": ["a statue", "a sculpture"]},
+        {"id": "building", "label": "Building", "prompts": ["a building"]},
+        {"id": "house", "label": "House", "prompts": ["a house"]},
+        {"id": "tower", "label": "Tower", "prompts": ["a tower"]},
+        {"id": "castle", "label": "Castle", "prompts": ["a castle"]},
+        {"id": "sky", "label": "Sky", "prompts": ["the sky"]},
+        {"id": "clouds", "label": "Clouds", "prompts": ["clouds in the sky"]},
+        {"id": "sunset", "label": "Sunset", "prompts": ["a sunset"]},
+        {"id": "sunrise", "label": "Sunrise", "prompts": ["a sunrise"]},
+        {"id": "rainbow", "label": "Rainbow", "prompts": ["a rainbow"]},
+        {"id": "northern_lights", "label": "Northern lights", "prompts": ["the northern lights, aurora borealis"]},
+        {"id": "fireworks", "label": "Fireworks", "prompts": ["fireworks"]},
+        {"id": "candles", "label": "Candles", "prompts": ["candles"]},
+        {"id": "campfire", "label": "Campfire", "prompts": ["a campfire"]},
+        {"id": "balloons", "label": "Balloons", "prompts": ["balloons"]},
+        {"id": "presents", "label": "Presents", "prompts": ["wrapped gifts and presents"]},
+        {"id": "flag", "label": "Flags", "prompts": ["flags"]},
+        {"id": "baby", "label": "Baby", "prompts": ["a baby"]},
+        {"id": "child", "label": "Child", "prompts": ["a child"]},
+        {"id": "teenager", "label": "Teenager", "prompts": ["a teenager"]},
+        {"id": "elderly", "label": "Elderly person", "prompts": ["an elderly person"]},
+        {"id": "group", "label": "Group of people", "prompts": ["a group of people"]},
+        {"id": "couple", "label": "Couple", "prompts": ["a couple"]},
+        {"id": "crowd", "label": "Crowd", "prompts": ["a crowd of people"]},
+        {"id": "selfie", "label": "Selfie", "prompts": ["a selfie"]},
+        {"id": "portrait", "label": "Portrait", "prompts": ["a portrait of a person"]},
+        {"id": "bunad", "label": "Bunad", "prompts": ["a woman wearing a norwegian bunad folk costume"]},
+        {"id": "ski_gear", "label": "Skis", "prompts": ["skis and ski poles"]},
+        {"id": "hands", "label": "Hands", "prompts": ["a close-up of hands"]},
+        {"id": "feet", "label": "Feet", "prompts": ["feet"]},
+        {"id": "trees", "label": "Trees", "prompts": ["trees"]},
+        {"id": "snow", "label": "Snow", "prompts": ["snow"]},
+        {"id": "water", "label": "Water", "prompts": ["water"]},
+        {"id": "ice", "label": "Ice", "prompts": ["ice"]}
+      ]
+    },
+    {
+      "id": "activity",
+      "label": "Activities and occasions",
+      "concepts": [
+        {"id": "skiing", "label": "Skiing", "prompts": ["people skiing", "downhill skiing"]},
+        {"id": "xc_skiing", "label": "Cross-country skiing", "prompts": ["cross-country skiing"]},
+        {"id": "hiking", "label": "Hiking", "prompts": ["people hiking on a trail"]},
+        {"id": "swimming", "label": "Swimming", "prompts": ["people swimming"]},
+        {"id": "sailing", "label": "Sailing", "prompts": ["sailing a boat"]},
+        {"id": "camping", "label": "Camping", "prompts": ["camping"]},
+        {"id": "fishing", "label": "Fishing", "prompts": ["fishing"]},
+        {"id": "cycling", "label": "Cycling", "prompts": ["people cycling"]},
+        {"id": "running", "label": "Running", "prompts": ["people running"]},
+        {"id": "football", "label": "Football", "prompts": ["playing football, soccer"]},
+        {"id": "dancing", "label": "Dancing", "prompts": ["people dancing"]},
+        {"id": "cooking", "label": "Cooking", "prompts": ["cooking in a kitchen"]},
+        {"id": "dinner", "label": "Dinner", "prompts": ["people having dinner together"]},
+        {"id": "party", "label": "Party", "prompts": ["a party"]},
+        {"id": "birthday", "label": "Birthday", "prompts": ["a birthday party with a cake"]},
+        {"id": "wedding", "label": "Wedding", "prompts": ["a wedding"]},
+        {"id": "graduation", "label": "Graduation", "prompts": ["a graduation ceremony"]},
+        {"id": "christmas", "label": "Christmas", "prompts": ["christmas celebration"]},
+        {"id": "easter", "label": "Easter", "prompts": ["easter"]},
+        {"id": "halloween", "label": "Halloween", "prompts": ["halloween costumes"]},
+        {"id": "national_day", "label": "17 May", "prompts": ["norwegian national day parade with flags"]},
+        {"id": "sightseeing", "label": "Sightseeing", "prompts": ["tourists sightseeing"]},
+        {"id": "sledding", "label": "Sledding", "prompts": ["children sledding in the snow"]},
+        {"id": "snow_play", "label": "Playing in snow", "prompts": ["children playing in the snow"]},
+        {"id": "sandcastle", "label": "Sandcastle", "prompts": ["building a sandcastle"]},
+        {"id": "working", "label": "Working", "prompts": ["people working at computers"]},
+        {"id": "meeting", "label": "Meeting", "prompts": ["a business meeting", "a conference presentation"]},
+        {"id": "gaming", "label": "Gaming", "prompts": ["playing video games"]},
+        {"id": "reading", "label": "Reading", "prompts": ["someone reading a book"]},
+        {"id": "drinking", "label": "Drinks", "prompts": ["people drinking at a bar"]}
+      ]
+    }
+  ],
+  "contentTypes": [
+    {"id": "photo", "label": "Photos", "singular": "Photo", "incomingWord": null, "prompts": ["a photograph of a real scene", "a candid photo"]},
+    {
+      "id": "screenshot",
+      "label": "Screenshots",
+      "singular": "Screenshot",
+      "incomingWord": "screenshots",
+      "prompts": ["a screenshot of a phone or computer screen", "a screenshot of an app"]
+    },
+    {
+      "id": "document",
+      "label": "Documents",
+      "singular": "Document",
+      "incomingWord": "documents",
+      "prompts": ["a photo of a printed document or paper", "a scanned document with text"]
+    },
+    {
+      "id": "receipt",
+      "label": "Receipts",
+      "singular": "Receipt",
+      "incomingWord": "receipts",
+      "prompts": ["a photo of a receipt", "a shopping receipt"]
+    },
+    {"id": "meme", "label": "Memes", "singular": "Meme", "incomingWord": "memes", "prompts": ["an internet meme with text", "a funny meme image"]},
+    {"id": "whiteboard", "label": "Whiteboards", "singular": "Whiteboard", "incomingWord": "whiteboards", "prompts": ["a whiteboard with writing"]},
+    {"id": "handwriting", "label": "Handwritten notes", "singular": "Handwritten note", "incomingWord": "notes", "prompts": ["a handwritten note"]},
+    {
+      "id": "map",
+      "label": "Maps",
+      "singular": "Map",
+      "incomingWord": "maps",
+      "prompts": ["a paper map with roads and place names", "a map app on a screen"]
+    },
+    {
+      "id": "artwork",
+      "label": "Drawings and paintings",
+      "singular": "Drawing or painting",
+      "incomingWord": "drawings",
+      "prompts": ["a drawing", "a painting", "a child's drawing"]
+    },
+    {
+      "id": "print",
+      "label": "Scanned prints",
+      "singular": "Scanned print",
+      "incomingWord": "scanned prints",
+      "prompts": ["a scanned old photo print", "an old faded photograph"]
+    },
+    {"id": "sign", "label": "Signs and posters", "singular": "Sign or poster", "incomingWord": "signs", "prompts": ["a sign with text", "a poster"]},
+    {"id": "code", "label": "QR codes and barcodes", "singular": "QR code or barcode", "incomingWord": "codes", "prompts": ["a qr code", "a barcode"]},
+    {
+      "id": "chart",
+      "label": "Charts and diagrams",
+      "singular": "Chart or diagram",
+      "incomingWord": "charts",
+      "prompts": ["a chart or diagram", "a floor plan"]
+    },
+    {
+      "id": "slide",
+      "label": "Presentation slides",
+      "singular": "Presentation slide",
+      "incomingWord": "slides",
+      "prompts": ["a presentation slide on a screen"]
+    },
+    {
+      "id": "logo",
+      "label": "Logos and graphics",
+      "singular": "Logo or graphic",
+      "incomingWord": "graphics",
+      "prompts": ["a logo", "a computer graphic"]
+    }
+  ],
+  "appeal": {
+    "good": ["a beautiful, well composed photograph", "a stunning professional photo"],
+    "bad": ["a bad, blurry, poorly composed snapshot", "an accidental photo of nothing"]
+  },
+  "surfaces": {
+    "minimum": 0.1,
+    "kinds": [
+      {
+        "id": "screen",
+        "prompts": [
+          "a photo of a computer screen showing photos",
+          "a photo of a laptop screen",
+          "a photo of a television screen",
+          "a photo taken of a phone screen",
+          "a photo of a monitor displaying a picture"
+        ]
+      },
+      {
+        "id": "print",
+        "prompts": [
+          "a photo of an old printed photograph",
+          "a photo of a photo album page",
+          "a photo of a framed photograph on a wall",
+          "a photo of printed photos on a table"
+        ]
+      }
+    ]
+  }
+}

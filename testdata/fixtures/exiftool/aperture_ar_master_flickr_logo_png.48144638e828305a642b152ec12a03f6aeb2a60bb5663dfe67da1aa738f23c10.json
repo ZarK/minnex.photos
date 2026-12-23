@@ -1,0 +1,60 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105754/flickr-yahoo-logo.png.v3.png"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "180 30",
+      "Composite:Megapixels": 0.0054,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "PNG",
+      "File:FileTypeExtension": "PNG",
+      "File:MIMEType": "image/png",
+      "PNG-pHYs:PixelUnits": 1,
+      "PNG-pHYs:PixelsPerUnitX": 2835,
+      "PNG-pHYs:PixelsPerUnitY": 2835,
+      "PNG:BitDepth": 8,
+      "PNG:BlueX": 0.12925,
+      "PNG:BlueY": 0.05656,
+      "PNG:ColorType": 3,
+      "PNG:Compression": 0,
+      "PNG:Filter": 0,
+      "PNG:GreenX": 0.28881,
+      "PNG:GreenY": 0.59156,
+      "PNG:ImageHeight": 30,
+      "PNG:ImageWidth": 180,
+      "PNG:Interlace": 0,
+      "PNG:Palette": "(Binary data 489 bytes, use -b option to extract)",
+      "PNG:RedX": 0.63049,
+      "PNG:RedY": 0.33041,
+      "PNG:WhitePointX": 0.28199,
+      "PNG:WhitePointY": 0.29615,
+      "SourceFile": "photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105754/flickr-yahoo-logo.png.v3.png",
+      "System:Directory": "photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105754",
+      "System:FileName": "flickr-yahoo-logo.png.v3.png",
+      "System:FileSize": 1558
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 1558,
+    "item_id": "aperture_ar_master_flickr_logo_png",
+    "relative_path": "photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105754/flickr-yahoo-logo.png.v3.png",
+    "sha256": "48144638e828305a642b152ec12a03f6aeb2a60bb5663dfe67da1aa738f23c10"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105754/flickr-yahoo-logo.png.v3.png\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"flickr-yahoo-logo.png.v3.png\",\n    \"System:Directory\": \"photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105754\",\n    \"System:FileSize\": 1558,\n    \"File:FileType\": \"PNG\",\n    \"File:FileTypeExtension\": \"PNG\",\n    \"File:MIMEType\": \"image/png\",\n    \"PNG:ImageWidth\": 180,\n    \"PNG:ImageHeight\": 30,\n    \"PNG:BitDepth\": 8,\n    \"PNG:ColorType\": 3,\n    \"PNG:Compression\": 0,\n    \"PNG:Filter\": 0,\n    \"PNG:Interlace\": 0,\n    \"PNG:WhitePointX\": 0.28199,\n    \"PNG:WhitePointY\": 0.29615,\n    \"PNG:RedX\": 0.63049,\n    \"PNG:RedY\": 0.33041,\n    \"PNG:GreenX\": 0.28881,\n    \"PNG:GreenY\": 0.59156,\n    \"PNG:BlueX\": 0.12925,\n    \"PNG:BlueY\": 0.05656,\n    \"PNG:Palette\": \"(Binary data 489 bytes, use -b option to extract)\",\n    \"PNG-pHYs:PixelsPerUnitX\": 2835,\n    \"PNG-pHYs:PixelsPerUnitY\": 2835,\n    \"PNG-pHYs:PixelUnits\": 1,\n    \"Composite:ImageSize\": \"180 30\",\n    \"Composite:Megapixels\": 0.0054\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

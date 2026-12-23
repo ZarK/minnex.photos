@@ -1,0 +1,11 @@
+Source: HMDB51
+Homepage: https://serre-lab.clps.brown.edu/resource/hmdb-a-large-human-motion-database/
+License model id: hmdb51-research-video-dataset
+
+HMDB51 is an optional research video dataset. Default CI profiles must not
+include it. Setup commands must require explicit research video
+terms acceptance before materializing selected clips.
+
+Redistribution policy: download_by_script.
+Attribution required: yes.
+License acceptance flag: accept-research-video-terms.

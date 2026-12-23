@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:40:18Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/raw_pixls_us/Apple/iPhone 12 Pro/IMG_1361.DNG"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 29195592,
+    "content_hash_hex": "e91e77a4533ed7cce551d83330676ea5c47dd5e55fb38adda7819366afdbdfc2",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "raw-preview",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "de5a09fdd8d1b3cd",
+    "fast_hash_xxh64_signed": -2424614463516593203,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "07c9",
+        "index": 0,
+        "value": 1993
+      },
+      {
+        "hex": "c032",
+        "index": 1,
+        "value": 49202
+      },
+      {
+        "hex": "227a",
+        "index": 2,
+        "value": 8826
+      },
+      {
+        "hex": "7753",
+        "index": 3,
+        "value": 30547
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "07c9c032227a7753",
+    "perceptual_hash_phash": "809d5f538183babb",
+    "perceptual_input_artifact_class": "embedded_preview",
+    "read_evidence": {
+      "bytes_hashed": 29195592,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 29195592
+    },
+    "source": {
+      "byte_size": 29195592,
+      "item_id": "raw_pixls_dng_iphone_12_pro",
+      "relative_path": "photos/raw_pixls_us/Apple/iPhone 12 Pro/IMG_1361.DNG",
+      "sha256": "e91e77a4533ed7cce551d83330676ea5c47dd5e55fb38adda7819366afdbdfc2"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 29195592,
+    "item_id": "raw_pixls_dng_iphone_12_pro",
+    "relative_path": "photos/raw_pixls_us/Apple/iPhone 12 Pro/IMG_1361.DNG",
+    "sha256": "e91e77a4533ed7cce551d83330676ea5c47dd5e55fb38adda7819366afdbdfc2"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 29195592,\n  \"content_hash_hex\": \"e91e77a4533ed7cce551d83330676ea5c47dd5e55fb38adda7819366afdbdfc2\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"raw-preview\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"de5a09fdd8d1b3cd\",\n  \"fast_hash_xxh64_signed\": -2424614463516593203,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"07c9\",\n      \"index\": 0,\n      \"value\": 1993\n    },\n    {\n      \"hex\": \"c032\",\n      \"index\": 1,\n      \"value\": 49202\n    },\n    {\n      \"hex\": \"227a\",\n      \"index\": 2,\n      \"value\": 8826\n    },\n    {\n      \"hex\": \"7753\",\n      \"index\": 3,\n      \"value\": 30547\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"07c9c032227a7753\",\n  \"perceptual_hash_phash\": \"809d5f538183babb\",\n  \"perceptual_input_artifact_class\": \"embedded_preview\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 29195592,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 29195592\n  },\n  \"source\": {\n    \"byte_size\": 29195592,\n    \"item_id\": \"raw_pixls_dng_iphone_12_pro\",\n    \"relative_path\": \"photos/raw_pixls_us/Apple/iPhone 12 Pro/IMG_1361.DNG\",\n    \"sha256\": \"e91e77a4533ed7cce551d83330676ea5c47dd5e55fb38adda7819366afdbdfc2\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

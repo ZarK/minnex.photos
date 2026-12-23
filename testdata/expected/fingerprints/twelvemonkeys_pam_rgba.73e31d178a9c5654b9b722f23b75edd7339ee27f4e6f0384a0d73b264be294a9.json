@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:41:31Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/twelvemonkeys/imageio/imageio-pnm/src/test/resources/pam/rgba.pam"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 97,
+    "content_hash_hex": "73e31d178a9c5654b9b722f23b75edd7339ee27f4e6f0384a0d73b264be294a9",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "image-prep",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "f34654c0bd304d28",
+    "fast_hash_xxh64_signed": -916952287338803928,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "1818",
+        "index": 0,
+        "value": 6168
+      },
+      {
+        "hex": "1818",
+        "index": 1,
+        "value": 6168
+      },
+      {
+        "hex": "1818",
+        "index": 2,
+        "value": 6168
+      },
+      {
+        "hex": "1818",
+        "index": 3,
+        "value": 6168
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "1818181818181818",
+    "perceptual_hash_phash": "a5007c9e6969e5ad",
+    "perceptual_input_artifact_class": "rendered_proxy",
+    "read_evidence": {
+      "bytes_hashed": 97,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 97
+    },
+    "source": {
+      "byte_size": 97,
+      "item_id": "twelvemonkeys_pam_rgba",
+      "relative_path": "photos/twelvemonkeys/imageio/imageio-pnm/src/test/resources/pam/rgba.pam",
+      "sha256": "73e31d178a9c5654b9b722f23b75edd7339ee27f4e6f0384a0d73b264be294a9"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 97,
+    "item_id": "twelvemonkeys_pam_rgba",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-pnm/src/test/resources/pam/rgba.pam",
+    "sha256": "73e31d178a9c5654b9b722f23b75edd7339ee27f4e6f0384a0d73b264be294a9"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 97,\n  \"content_hash_hex\": \"73e31d178a9c5654b9b722f23b75edd7339ee27f4e6f0384a0d73b264be294a9\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"image-prep\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"f34654c0bd304d28\",\n  \"fast_hash_xxh64_signed\": -916952287338803928,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"1818\",\n      \"index\": 0,\n      \"value\": 6168\n    },\n    {\n      \"hex\": \"1818\",\n      \"index\": 1,\n      \"value\": 6168\n    },\n    {\n      \"hex\": \"1818\",\n      \"index\": 2,\n      \"value\": 6168\n    },\n    {\n      \"hex\": \"1818\",\n      \"index\": 3,\n      \"value\": 6168\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"1818181818181818\",\n  \"perceptual_hash_phash\": \"a5007c9e6969e5ad\",\n  \"perceptual_input_artifact_class\": \"rendered_proxy\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 97,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 97\n  },\n  \"source\": {\n    \"byte_size\": 97,\n    \"item_id\": \"twelvemonkeys_pam_rgba\",\n    \"relative_path\": \"photos/twelvemonkeys/imageio/imageio-pnm/src/test/resources/pam/rgba.pam\",\n    \"sha256\": \"73e31d178a9c5654b9b722f23b75edd7339ee27f4e6f0384a0d73b264be294a9\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

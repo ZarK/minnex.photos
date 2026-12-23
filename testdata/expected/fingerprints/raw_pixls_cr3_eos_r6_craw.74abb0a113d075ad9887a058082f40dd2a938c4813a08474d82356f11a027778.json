@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:40:34Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/raw_pixls_us/Canon/EOS R6/Canon_EOS_R6_CRAW_ISO_100_crop_nodual.CR3"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 5273174,
+    "content_hash_hex": "74abb0a113d075ad9887a058082f40dd2a938c4813a08474d82356f11a027778",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "raw-preview",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "9c0851fbe1141803",
+    "fast_hash_xxh64_signed": -7203417461724276733,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "f898",
+        "index": 0,
+        "value": 63640
+      },
+      {
+        "hex": "3a32",
+        "index": 1,
+        "value": 14898
+      },
+      {
+        "hex": "651c",
+        "index": 2,
+        "value": 25884
+      },
+      {
+        "hex": "b632",
+        "index": 3,
+        "value": 46642
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "f8983a32651cb632",
+    "perceptual_hash_phash": "a2b4ee8df1538a70",
+    "perceptual_input_artifact_class": "embedded_preview",
+    "read_evidence": {
+      "bytes_hashed": 5273174,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 5273174
+    },
+    "source": {
+      "byte_size": 5273174,
+      "item_id": "raw_pixls_cr3_eos_r6_craw",
+      "relative_path": "photos/raw_pixls_us/Canon/EOS R6/Canon_EOS_R6_CRAW_ISO_100_crop_nodual.CR3",
+      "sha256": "74abb0a113d075ad9887a058082f40dd2a938c4813a08474d82356f11a027778"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 5273174,
+    "item_id": "raw_pixls_cr3_eos_r6_craw",
+    "relative_path": "photos/raw_pixls_us/Canon/EOS R6/Canon_EOS_R6_CRAW_ISO_100_crop_nodual.CR3",
+    "sha256": "74abb0a113d075ad9887a058082f40dd2a938c4813a08474d82356f11a027778"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 5273174,\n  \"content_hash_hex\": \"74abb0a113d075ad9887a058082f40dd2a938c4813a08474d82356f11a027778\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"raw-preview\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"9c0851fbe1141803\",\n  \"fast_hash_xxh64_signed\": -7203417461724276733,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"f898\",\n      \"index\": 0,\n      \"value\": 63640\n    },\n    {\n      \"hex\": \"3a32\",\n      \"index\": 1,\n      \"value\": 14898\n    },\n    {\n      \"hex\": \"651c\",\n      \"index\": 2,\n      \"value\": 25884\n    },\n    {\n      \"hex\": \"b632\",\n      \"index\": 3,\n      \"value\": 46642\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"f8983a32651cb632\",\n  \"perceptual_hash_phash\": \"a2b4ee8df1538a70\",\n  \"perceptual_input_artifact_class\": \"embedded_preview\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 5273174,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 5273174\n  },\n  \"source\": {\n    \"byte_size\": 5273174,\n    \"item_id\": \"raw_pixls_cr3_eos_r6_craw\",\n    \"relative_path\": \"photos/raw_pixls_us/Canon/EOS R6/Canon_EOS_R6_CRAW_ISO_100_crop_nodual.CR3\",\n    \"sha256\": \"74abb0a113d075ad9887a058082f40dd2a938c4813a08474d82356f11a027778\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

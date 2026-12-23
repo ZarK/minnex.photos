@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:40:04Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/wikimedia_commons/animated/smile_animation.gif"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 16393,
+    "content_hash_hex": "40614d19306d8a817dad06f0e55b71d6ff899f7b225f9074f8b5ba01027f32a1",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "libvips-still",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "41852ab06ab07140",
+    "fast_hash_xxh64_signed": 4721226721560392000,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "00f0",
+        "index": 0,
+        "value": 240
+      },
+      {
+        "hex": "cc9e",
+        "index": 1,
+        "value": 52382
+      },
+      {
+        "hex": "8ee8",
+        "index": 2,
+        "value": 36584
+      },
+      {
+        "hex": "e8e8",
+        "index": 3,
+        "value": 59624
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "00f0cc9e8ee8e8e8",
+    "perceptual_hash_phash": "eac6a15b97689a38",
+    "perceptual_input_artifact_class": "source_decode",
+    "read_evidence": {
+      "bytes_hashed": 16393,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 16393
+    },
+    "source": {
+      "byte_size": 16393,
+      "item_id": "commons_smile_animation_gif",
+      "relative_path": "photos/wikimedia_commons/animated/smile_animation.gif",
+      "sha256": "40614d19306d8a817dad06f0e55b71d6ff899f7b225f9074f8b5ba01027f32a1"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 16393,
+    "item_id": "commons_smile_animation_gif",
+    "relative_path": "photos/wikimedia_commons/animated/smile_animation.gif",
+    "sha256": "40614d19306d8a817dad06f0e55b71d6ff899f7b225f9074f8b5ba01027f32a1"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 16393,\n  \"content_hash_hex\": \"40614d19306d8a817dad06f0e55b71d6ff899f7b225f9074f8b5ba01027f32a1\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"libvips-still\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"41852ab06ab07140\",\n  \"fast_hash_xxh64_signed\": 4721226721560392000,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"00f0\",\n      \"index\": 0,\n      \"value\": 240\n    },\n    {\n      \"hex\": \"cc9e\",\n      \"index\": 1,\n      \"value\": 52382\n    },\n    {\n      \"hex\": \"8ee8\",\n      \"index\": 2,\n      \"value\": 36584\n    },\n    {\n      \"hex\": \"e8e8\",\n      \"index\": 3,\n      \"value\": 59624\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"00f0cc9e8ee8e8e8\",\n  \"perceptual_hash_phash\": \"eac6a15b97689a38\",\n  \"perceptual_input_artifact_class\": \"source_decode\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 16393,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 16393\n  },\n  \"source\": {\n    \"byte_size\": 16393,\n    \"item_id\": \"commons_smile_animation_gif\",\n    \"relative_path\": \"photos/wikimedia_commons/animated/smile_animation.gif\",\n    \"sha256\": \"40614d19306d8a817dad06f0e55b71d6ff899f7b225f9074f8b5ba01027f32a1\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

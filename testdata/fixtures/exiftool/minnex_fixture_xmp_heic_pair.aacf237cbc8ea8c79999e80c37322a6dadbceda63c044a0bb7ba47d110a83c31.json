@@ -1,0 +1,46 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/minnex_fixtures/sidecars/example_heic.xmp"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "XMP",
+      "File:FileTypeExtension": "XMP",
+      "File:MIMEType": "application/rdf+xml",
+      "SourceFile": "photos/minnex_fixtures/sidecars/example_heic.xmp",
+      "System:Directory": "photos/minnex_fixtures/sidecars",
+      "System:FileName": "example_heic.xmp",
+      "System:FileSize": 625,
+      "XMP-dc:Subject": [
+        "minnex-sidecar-fixture",
+        "libheif_example_heic"
+      ],
+      "XMP-dc:Title": "HEIC companion metadata",
+      "XMP-x:XMPToolkit": "XMP Core 4.4.0",
+      "XMP-xmp:CreateDate": "2024:01:15 10:30:00"
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 625,
+    "item_id": "minnex_fixture_xmp_heic_pair",
+    "relative_path": "photos/minnex_fixtures/sidecars/example_heic.xmp",
+    "sha256": "aacf237cbc8ea8c79999e80c37322a6dadbceda63c044a0bb7ba47d110a83c31"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/minnex_fixtures/sidecars/example_heic.xmp\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"example_heic.xmp\",\n    \"System:Directory\": \"photos/minnex_fixtures/sidecars\",\n    \"System:FileSize\": 625,\n    \"File:FileType\": \"XMP\",\n    \"File:FileTypeExtension\": \"XMP\",\n    \"File:MIMEType\": \"application/rdf+xml\",\n    \"XMP-x:XMPToolkit\": \"XMP Core 4.4.0\",\n    \"XMP-dc:Title\": \"HEIC companion metadata\",\n    \"XMP-dc:Subject\": [\n      \"minnex-sidecar-fixture\",\n      \"libheif_example_heic\"\n    ],\n    \"XMP-xmp:CreateDate\": \"2024:01:15 10:30:00\"\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

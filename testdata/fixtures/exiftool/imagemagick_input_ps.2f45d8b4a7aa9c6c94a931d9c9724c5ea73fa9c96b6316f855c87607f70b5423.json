@@ -1,0 +1,49 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/PerlMagick/t/ps/input.ps"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageHeight": 317,
+      "Composite:ImageSize": "497 317",
+      "Composite:ImageWidth": 497,
+      "Composite:Megapixels": 0.157549,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "PS",
+      "File:FileTypeExtension": "PS",
+      "File:MIMEType": "application/postscript",
+      "PostScript:BoundingBox": "57 237 554 554",
+      "PostScript:CreateDate": "Thu Sep  3 18:27:58 1998",
+      "PostScript:Creator": "fig2dev Version 3.2 Patchlevel 0-beta2",
+      "PostScript:For": "bfriesen@scooby (Bob Friesenhahn)",
+      "PostScript:Pages": 1,
+      "PostScript:Title": "congrats.ps",
+      "SourceFile": "photos/imagemagick/PerlMagick/t/ps/input.ps",
+      "System:Directory": "photos/imagemagick/PerlMagick/t/ps",
+      "System:FileName": "input.ps",
+      "System:FileSize": 4003
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 4003,
+    "item_id": "imagemagick_input_ps",
+    "relative_path": "photos/imagemagick/PerlMagick/t/ps/input.ps",
+    "sha256": "2f45d8b4a7aa9c6c94a931d9c9724c5ea73fa9c96b6316f855c87607f70b5423"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/PerlMagick/t/ps/input.ps\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"input.ps\",\n    \"System:Directory\": \"photos/imagemagick/PerlMagick/t/ps\",\n    \"System:FileSize\": 4003,\n    \"File:FileType\": \"PS\",\n    \"File:FileTypeExtension\": \"PS\",\n    \"File:MIMEType\": \"application/postscript\",\n    \"PostScript:Title\": \"congrats.ps\",\n    \"PostScript:Creator\": \"fig2dev Version 3.2 Patchlevel 0-beta2\",\n    \"PostScript:CreateDate\": \"Thu Sep  3 18:27:58 1998\",\n    \"PostScript:For\": \"bfriesen@scooby (Bob Friesenhahn)\",\n    \"PostScript:BoundingBox\": \"57 237 554 554\",\n    \"PostScript:Pages\": 1,\n    \"Composite:ImageHeight\": 317,\n    \"Composite:ImageWidth\": 497,\n    \"Composite:ImageSize\": \"497 317\",\n    \"Composite:Megapixels\": 0.157549\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

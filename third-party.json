@@ -1,0 +1,395 @@
+{
+	"format": "minnex.third-party/1",
+	"items": [
+		{
+			"id": "exiftool",
+			"name": "ExifTool",
+			"kind": "tool",
+			"version": "13.x",
+			"source": "https://exiftool.org/",
+			"delivery": "bundled",
+			"license": {
+				"spdx": "Artistic-1.0-Perl",
+				"url": "https://exiftool.org/#license",
+				"commercial": "allowed",
+				"limits": [],
+				"territories": [],
+				"attribution": "ExifTool by Phil Harvey (electing Perl Artistic License 1.0)."
+			},
+			"notice": "Reads photo, RAW, and video metadata (EXIF, XMP, IPTC, QuickTime) as a separate bundled executable.",
+			"blocker": null,
+			"paths": ["scripts/sidecar/tools-manifest.json"]
+		},
+		{
+			"id": "ffmpeg",
+			"name": "FFmpeg and ffprobe",
+			"kind": "tool",
+			"version": "7.1",
+			"source": "https://ffmpeg.org/",
+			"delivery": "bundled",
+			"license": {
+				"spdx": "LGPL-2.1-or-later",
+				"url": "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html",
+				"commercial": "allowed",
+				"limits": [],
+				"territories": [],
+				"attribution": "FFmpeg and ffprobe (LGPL-2.1-or-later, built without --enable-gpl or --enable-nonfree, shared libav* libraries)."
+			},
+			"notice": "Video probing, thumbnail frame extraction, and transcoding. Shipped with separate replaceable libav* shared libraries and matching LGPL source archives.",
+			"blocker": null,
+			"paths": ["scripts/sidecar/tools-manifest.json"]
+		},
+		{
+			"id": "imagemagick",
+			"name": "ImageMagick 7",
+			"kind": "tool",
+			"version": "7.1",
+			"source": "https://imagemagick.org/",
+			"delivery": "bundled",
+			"license": {
+				"spdx": "ImageMagick",
+				"url": "https://imagemagick.org/script/license.php",
+				"commercial": "allowed",
+				"limits": [],
+				"territories": [],
+				"attribution": "ImageMagick 7 (ImageMagick License, minimal build without GPL Ghostscript or X11 delegates)."
+			},
+			"notice": "Fallback RAW and still-image decoding as a separate bundled executable without GPL delegates.",
+			"blocker": null,
+			"paths": ["scripts/sidecar/tools-manifest.json"]
+		},
+		{
+			"id": "libpng",
+			"name": "libpng",
+			"kind": "library",
+			"version": "1.6.44",
+			"source": "http://www.libpng.org/pub/png/libpng.html",
+			"delivery": "bundled",
+			"license": {
+				"spdx": "libpng-2.0",
+				"url": "http://www.libpng.org/pub/png/src/libpng-LICENSE.txt",
+				"commercial": "allowed",
+				"limits": [],
+				"territories": [],
+				"attribution": "libpng 1.6.44 (PNG Reference Library License version 2)."
+			},
+			"notice": "Static PNG codec linked into bundled macOS ImageMagick binaries.",
+			"blocker": null,
+			"paths": ["scripts/sidecar/tools-manifest.json"]
+		},
+		{
+			"id": "libraw",
+			"name": "LibRaw (dcraw_emu)",
+			"kind": "tool",
+			"version": "0.22.3",
+			"source": "https://www.libraw.org/",
+			"delivery": "bundled",
+			"license": {
+				"spdx": "LGPL-2.1-only OR CDDL-1.0",
+				"url": "https://www.libraw.org/licensing",
+				"commercial": "allowed",
+				"limits": [],
+				"territories": [],
+				"attribution": "LibRaw 0.22.3 by LibRaw LLC (dual-licensed LGPL-2.1-only OR CDDL-1.0, shipped as separate dcraw_emu executable and replaceable shared libraw library)."
+			},
+			"notice": "Cross-OS camera RAW decoding (dcraw_emu) shipped as a separate executable with a replaceable shared libraw library and matching LGPL/CDDL source archive.",
+			"blocker": null,
+			"paths": ["scripts/sidecar/tools-manifest.json"]
+		},
+		{
+			"id": "siglip2",
+			"name": "SigLIP 2",
+			"kind": "model",
+			"version": "base-patch16-224",
+			"source": "https://huggingface.co/google/siglip2-base-patch16-224",
+			"delivery": "download",
+			"license": {
+				"spdx": "Apache-2.0",
+				"url": "https://www.apache.org/licenses/LICENSE-2.0",
+				"commercial": "allowed",
+				"limits": [],
+				"territories": [],
+				"attribution": "SigLIP 2 by Google (Apache-2.0)."
+			},
+			"notice": "Local visual search embeddings and automatic scene tags.",
+			"blocker": null
+		},
+		{
+			"id": "vit-sensitivity",
+			"name": "ViT Sensitivity Detector",
+			"kind": "model",
+			"version": "1.0",
+			"source": "https://huggingface.co/google/vit-base-patch16-224",
+			"delivery": "download",
+			"license": {
+				"spdx": "Apache-2.0",
+				"url": "https://www.apache.org/licenses/LICENSE-2.0",
+				"commercial": "allowed",
+				"limits": [],
+				"territories": [],
+				"attribution": "ViT Sensitivity Detector (Apache-2.0)."
+			},
+			"notice": "Local sensitive-photo screening so flagged photos can be hidden or blurred.",
+			"blocker": null
+		},
+		{
+			"id": "yunet",
+			"name": "YuNet Face Detector",
+			"kind": "model",
+			"version": "2023mar",
+			"source": "https://github.com/opencv/opencv_zoo",
+			"delivery": "download",
+			"license": {
+				"spdx": "MIT",
+				"url": "https://opensource.org/licenses/MIT",
+				"commercial": "allowed",
+				"limits": [],
+				"territories": [],
+				"attribution": "YuNet Face Detector from OpenCV Zoo (MIT)."
+			},
+			"notice": "Local face detection for People grouping.",
+			"blocker": null
+		},
+		{
+			"id": "auraface",
+			"name": "AuraFace",
+			"kind": "model",
+			"version": "v1",
+			"source": "https://huggingface.co/fal/AuraFace-v1",
+			"delivery": "download",
+			"license": {
+				"spdx": "Apache-2.0",
+				"url": "https://www.apache.org/licenses/LICENSE-2.0",
+				"commercial": "allowed",
+				"limits": [],
+				"territories": [],
+				"attribution": "AuraFace by fal (Apache-2.0)."
+			},
+			"notice": "Local face recognition embeddings for matching people across photos.",
+			"blocker": null
+		},
+		{
+			"id": "mediapipe-face-landmarker",
+			"name": "MediaPipe Face Landmarker",
+			"kind": "model",
+			"version": "1.0",
+			"source": "https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker",
+			"delivery": "download",
+			"license": {
+				"spdx": "Apache-2.0",
+				"url": "https://www.apache.org/licenses/LICENSE-2.0",
+				"commercial": "allowed",
+				"limits": [],
+				"territories": [],
+				"attribution": "MediaPipe Face Landmarker by Google (Apache-2.0)."
+			},
+			"notice": "Local facial landmarks for expression and portrait framing quality.",
+			"blocker": null
+		},
+		{
+			"id": "yolox",
+			"name": "YOLOX Animal Detector",
+			"kind": "model",
+			"version": "s-2022nov",
+			"source": "https://github.com/Megvii-BaseDetection/YOLOX",
+			"delivery": "download",
+			"license": {
+				"spdx": "Apache-2.0",
+				"url": "https://www.apache.org/licenses/LICENSE-2.0",
+				"commercial": "allowed",
+				"limits": [],
+				"territories": [],
+				"attribution": "YOLOX by Megvii (Apache-2.0)."
+			},
+			"notice": "Local pet and animal detection.",
+			"blocker": null
+		},
+		{
+			"id": "dinov2",
+			"name": "DINOv2",
+			"kind": "model",
+			"version": "small",
+			"source": "https://github.com/facebookresearch/dinov2",
+			"delivery": "download",
+			"license": {
+				"spdx": "Apache-2.0",
+				"url": "https://www.apache.org/licenses/LICENSE-2.0",
+				"commercial": "allowed",
+				"limits": [],
+				"territories": [],
+				"attribution": "DINOv2 by Meta AI Research (Apache-2.0)."
+			},
+			"notice": "Local pet visual similarity embeddings.",
+			"blocker": null
+		},
+		{
+			"id": "copynce",
+			"name": "CopyNCE",
+			"kind": "model",
+			"version": "vits-224",
+			"source": "https://github.com/facebookresearch/sscd-copy-detection",
+			"delivery": "download",
+			"license": {
+				"spdx": "MIT",
+				"url": "https://opensource.org/licenses/MIT",
+				"commercial": "allowed",
+				"limits": [],
+				"territories": [],
+				"attribution": "CopyNCE copy-detection descriptor (MIT)."
+			},
+			"notice": "Local near-duplicate and resized copy detection for Tidy.",
+			"blocker": null
+		},
+		{
+			"id": "pp-ocrv6",
+			"name": "PP-OCRv6",
+			"kind": "model",
+			"version": "v6",
+			"source": "https://github.com/PaddlePaddle/PaddleOCR",
+			"delivery": "download",
+			"license": {
+				"spdx": "Apache-2.0",
+				"url": "https://www.apache.org/licenses/LICENSE-2.0",
+				"commercial": "allowed",
+				"limits": [],
+				"territories": [],
+				"attribution": "PaddleOCR PP-OCRv6 (Apache-2.0)."
+			},
+			"notice": "Local optical character recognition for text inside photos and screenshots.",
+			"blocker": null
+		},
+		{
+			"id": "caloriek",
+			"name": "CalorieK",
+			"kind": "model",
+			"version": "1.0",
+			"source": "https://huggingface.co/",
+			"delivery": "download",
+			"license": {
+				"spdx": "Apache-2.0",
+				"url": "https://www.apache.org/licenses/LICENSE-2.0",
+				"commercial": "allowed",
+				"limits": [],
+				"territories": [],
+				"attribution": "CalorieK food classification dataset and weights (Apache-2.0)."
+			},
+			"notice": "Optional food photo recognition.",
+			"blocker": null
+		},
+		{
+			"id": "openholidays",
+			"name": "OpenHolidays API Data",
+			"kind": "data",
+			"version": "a42b397470b2 (2026-04-13)",
+			"source": "https://github.com/openpotato/openholidaysapi.data",
+			"delivery": "bundled",
+			"license": {
+				"spdx": "ODbL-1.0",
+				"url": "https://opendatacommons.org/licenses/odbl/1-0/",
+				"commercial": "allowed",
+				"limits": [],
+				"territories": [],
+				"attribution": "OpenHolidays (ODbL-1.0): contains information from OpenHolidays API Data."
+			},
+			"notice": "Embedded school holiday calendar database with ODbL-1.0 provenance header and reproducible build script.",
+			"blocker": null,
+			"paths": [
+				"sidecar/Minnex.Photos.Sidecar/SchoolCalendars/school-holidays-openholidays.json",
+				"scripts/calendar/build-school-holidays-openholidays.mjs"
+			]
+		},
+		{
+			"id": "school-holidays-no",
+			"name": "Norwegian municipal school calendars",
+			"kind": "data",
+			"version": "2026",
+			"source": "https://www.udir.no/",
+			"delivery": "bundled",
+			"license": {
+				"spdx": "CC0-1.0",
+				"url": "https://creativecommons.org/publicdomain/zero/1.0/",
+				"commercial": "allowed",
+				"limits": [],
+				"territories": [],
+				"attribution": null
+			},
+			"notice": "Embedded Norwegian municipal school holiday schedule table.",
+			"blocker": null,
+			"paths": [
+				"sidecar/Minnex.Photos.Sidecar/SchoolCalendars/school-holidays-no.json"
+			]
+		},
+		{
+			"id": "openstreetmap-protomaps",
+			"name": "OpenStreetMap and Protomaps vector tiles",
+			"kind": "data",
+			"version": "2026",
+			"source": "https://protomaps.com/",
+			"delivery": "download",
+			"license": {
+				"spdx": "ODbL-1.0",
+				"url": "https://www.openstreetmap.org/copyright",
+				"commercial": "allowed",
+				"limits": [],
+				"territories": [],
+				"attribution": "© OpenStreetMap contributors · Protomaps"
+			},
+			"notice": "Offline world base and regional street vector map tiles and place names.",
+			"blocker": null
+		},
+		{
+			"id": "mapterhorn",
+			"name": "Mapterhorn terrain elevation tiles",
+			"kind": "data",
+			"version": "2026",
+			"source": "https://mapterhorn.com/attribution",
+			"delivery": "download",
+			"license": {
+				"spdx": "CC-BY-4.0",
+				"url": "https://creativecommons.org/licenses/by/4.0/",
+				"commercial": "allowed",
+				"limits": [],
+				"territories": [],
+				"attribution": "Mapterhorn"
+			},
+			"notice": "Optional offline terrain hillshading for maps.",
+			"blocker": null
+		},
+		{
+			"id": "kartverket-ssr",
+			"name": "Kartverket SSR and Friluftsliv",
+			"kind": "data",
+			"version": "2026",
+			"source": "https://www.kartverket.no/en/api-and-data/friluftsliv",
+			"delivery": "download",
+			"license": {
+				"spdx": "CC-BY-4.0",
+				"url": "https://creativecommons.org/licenses/by/4.0/",
+				"commercial": "allowed",
+				"limits": [],
+				"territories": [],
+				"attribution": "© Kartverket"
+			},
+			"notice": "Norwegian place names (Sentralt stedsnavnregister), mountain peaks, cabins, and hiking trails.",
+			"blocker": null
+		},
+		{
+			"id": "open-meteo",
+			"name": "Open-Meteo Weather API",
+			"kind": "data",
+			"version": "live",
+			"source": "https://open-meteo.com/",
+			"delivery": "service",
+			"license": {
+				"spdx": "CC-BY-4.0",
+				"url": "https://creativecommons.org/licenses/by/4.0/",
+				"commercial": "allowed",
+				"limits": [],
+				"territories": [],
+				"attribution": "Open-Meteo.com (CC BY 4.0)"
+			},
+			"notice": "Optional historical weather lookups using coarsened 0.05° × 0.05° grid cells and 14 to 31 day date windows.",
+			"blocker": null
+		}
+	]
+}

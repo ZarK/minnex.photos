@@ -1,0 +1,42 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/www/source/piechart.svg"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "SVG",
+      "File:FileTypeExtension": "SVG",
+      "File:MIMEType": "image/svg+xml",
+      "SVG:ImageHeight": "13cm",
+      "SVG:ImageWidth": "22cm",
+      "SVG:ViewBox": "0 0 2200 1300",
+      "SourceFile": "photos/imagemagick/www/source/piechart.svg",
+      "System:Directory": "photos/imagemagick/www/source",
+      "System:FileName": "piechart.svg",
+      "System:FileSize": 2772
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 2772,
+    "item_id": "imagemagick_svg_piechart",
+    "relative_path": "photos/imagemagick/www/source/piechart.svg",
+    "sha256": "75538913989c6b6ecdeed734517b707703a23d1c765e55451b5699f5011edccd"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/www/source/piechart.svg\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"piechart.svg\",\n    \"System:Directory\": \"photos/imagemagick/www/source\",\n    \"System:FileSize\": 2772,\n    \"File:FileType\": \"SVG\",\n    \"File:FileTypeExtension\": \"SVG\",\n    \"File:MIMEType\": \"image/svg+xml\",\n    \"SVG:ImageWidth\": \"22cm\",\n    \"SVG:ImageHeight\": \"13cm\",\n    \"SVG:ViewBox\": \"0 0 2200 1300\"\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

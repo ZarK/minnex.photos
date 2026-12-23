@@ -1,0 +1,61 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/aperture/referenced/referenced_camera.jpg"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:FocalLength35efl": 0,
+      "Composite:ImageSize": "1616 1080",
+      "Composite:Megapixels": 1.74528,
+      "Composite:ShutterSpeed": 0.004,
+      "ExifIFD:ColorSpace": 65535,
+      "ExifIFD:ComponentsConfiguration": "1 2 3 0",
+      "ExifIFD:DateTimeOriginal": "2017:07:13 16:58:28",
+      "ExifIFD:ExifVersion": "0232",
+      "ExifIFD:ExposureTime": 0.004,
+      "ExifIFD:FNumber": 0,
+      "ExifIFD:FocalLength": 0,
+      "ExifIFD:ISO": 400,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:BitsPerSample": 8,
+      "File:ColorComponents": 3,
+      "File:EncodingProcess": 0,
+      "File:ExifByteOrder": "MM",
+      "File:FileType": "JPEG",
+      "File:FileTypeExtension": "JPG",
+      "File:ImageHeight": 1080,
+      "File:ImageWidth": 1616,
+      "File:MIMEType": "image/jpeg",
+      "File:YCbCrSubSampling": "2 1",
+      "IFD0:Make": "SONY",
+      "IFD0:Model": "ILCE-7S",
+      "IFD0:YCbCrPositioning": 1,
+      "SourceFile": "photos/aperture/referenced/referenced_camera.jpg",
+      "System:Directory": "photos/aperture/referenced",
+      "System:FileName": "referenced_camera.jpg",
+      "System:FileSize": 734350
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 734350,
+    "item_id": "aperture_referenced_outside_camera_jpg",
+    "relative_path": "photos/aperture/referenced/referenced_camera.jpg",
+    "sha256": "db96cd9cc591b4373d58aea7123e7c850ae56754a551f2e04daaacff73d1ac1c"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/aperture/referenced/referenced_camera.jpg\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"referenced_camera.jpg\",\n    \"System:Directory\": \"photos/aperture/referenced\",\n    \"System:FileSize\": 734350,\n    \"File:FileType\": \"JPEG\",\n    \"File:FileTypeExtension\": \"JPG\",\n    \"File:MIMEType\": \"image/jpeg\",\n    \"File:ExifByteOrder\": \"MM\",\n    \"File:ImageWidth\": 1616,\n    \"File:ImageHeight\": 1080,\n    \"File:EncodingProcess\": 0,\n    \"File:BitsPerSample\": 8,\n    \"File:ColorComponents\": 3,\n    \"File:YCbCrSubSampling\": \"2 1\",\n    \"IFD0:Make\": \"SONY\",\n    \"IFD0:Model\": \"ILCE-7S\",\n    \"IFD0:YCbCrPositioning\": 1,\n    \"ExifIFD:ExposureTime\": 0.004,\n    \"ExifIFD:FNumber\": 0,\n    \"ExifIFD:ISO\": 400,\n    \"ExifIFD:ExifVersion\": \"0232\",\n    \"ExifIFD:DateTimeOriginal\": \"2017:07:13 16:58:28\",\n    \"ExifIFD:ComponentsConfiguration\": \"1 2 3 0\",\n    \"ExifIFD:FocalLength\": 0,\n    \"ExifIFD:ColorSpace\": 65535,\n    \"Composite:ImageSize\": \"1616 1080\",\n    \"Composite:Megapixels\": 1.74528,\n    \"Composite:ShutterSpeed\": 0.004,\n    \"Composite:FocalLength35efl\": 0\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

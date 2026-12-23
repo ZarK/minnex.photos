@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "source_id": "wikimedia_commons",
+  "selection_id": "wikimedia_commons_extended_formats_v1",
+  "profile": "extended-formats",
+  "description": "Pinned Wikimedia Commons WebP, APNG, and OGV files selected for test media corpus extended-format coverage with stable per-file attribution.",
+  "generated_from": {
+    "api_endpoint": "https://commons.wikimedia.org/w/api.php",
+    "api_action": "query",
+    "api_prop": "imageinfo",
+    "api_iiprop": "url|size|mime|sha1|metadata|commonmetadata|extmetadata|timestamp|user",
+    "api_formatversion": "2",
+    "titles": [
+      "File:Barrier guard railing.webp",
+      "File:Salemilese.webp",
+      "File:Animated PNG example bouncing beach ball.png",
+      "File:Xacti-AC8EX-Sample video-001.ogv"
+    ]
+  },
+  "selection_requirements": {
+    "min_items": 4,
+    "min_animated_images": 2,
+    "min_videos": 1,
+    "allowed_mime_types": [
+      "image/webp",
+      "image/png",
+      "application/ogg"
+    ],
+    "require_hash_pins": true,
+    "require_commons_pageids": true,
+    "require_per_file_attribution": true,
+    "require_free_license_or_public_domain": true
+  },
+  "selection_stats": {
+    "item_count": 4,
+    "animated_image_count": 2,
+    "video_count": 1,
+    "distinct_mime_types": 3,
+    "distinct_license_terms": 4,
+    "attribution_required": 3,
+    "public_domain_or_cc0": 1,
+    "total_byte_size": 5987713
+  },
+  "items": [
+    {
+      "id": "commons_barrier_guard_railing_webp",
+      "media_kind": "image",
+      "file_name": "Barrier_guard_railing.webp",
+      "relative_path": "photos/wikimedia_commons/webp/barrier_guard_railing.webp",
+      "download": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Barrier_guard_railing.webp",
+        "sha1": "8374d4ea9fda88c0ba20f2a64fb0f63205c88250",
+        "sha256": "b0cc27dc443bb33cefaf60519e269eb5a0b8a073cc8352dd34c1d5c67ad80c8b",
+        "byte_size": 1094430
+      },
+      "source": {
+        "dataset": "wikimedia_commons",
+        "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Barrier_guard_railing.webp",
+        "landing_url": "https://commons.wikimedia.org/wiki/File:Barrier_guard_railing.webp",
+        "license": "https://creativecommons.org/licenses/by/4.0",
+        "license_name": "CC BY 4.0",
+        "attribution": "Chroniz; Barrier guard railing; Wikimedia Commons; CC BY 4.0",
+        "citation_key": "wikimedia_commons",
+        "redistribution": "download_by_script"
+      },
+      "commons": {
+        "title": "File:Barrier guard railing.webp",
+        "pageid": 110653820,
+        "file_page": "https://commons.wikimedia.org/wiki/File:Barrier_guard_railing.webp",
+        "short_url": "https://commons.wikimedia.org/w/index.php?curid=110653820",
+        "original_url": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Barrier_guard_railing.webp",
+        "mime_type": "image/webp",
+        "file_extension": "webp",
+        "width": 1500,
+        "height": 2000,
+        "upload_timestamp": "2021-10-02T15:36:37Z",
+        "uploader": "Chroniz",
+        "object_name": "Barrier guard railing",
+        "artist": "Chroniz",
+        "license_short_name": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "usage_terms": "Creative Commons Attribution 4.0",
+        "attribution_required": true
+      },
+      "selection_reasons": [
+        "image",
+        "webp_format",
+        "stable_commons_page",
+        "per_file_attribution",
+        "free_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "commons_salemilese_webp",
+      "media_kind": "animated_image",
+      "file_name": "Salemilese.webp",
+      "relative_path": "photos/wikimedia_commons/webp/salemilese.webp",
+      "download": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Salemilese.webp",
+        "sha1": "d962e47976c73e4705c7889360036645a20ce003",
+        "sha256": "013cd4f13e4942c78c2e619a776466087a2bef7a8d890190e04a0ddc48e357f2",
+        "byte_size": 126760
+      },
+      "source": {
+        "dataset": "wikimedia_commons",
+        "source_url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Salemilese.webp",
+        "landing_url": "https://commons.wikimedia.org/wiki/File:Salemilese.webp",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0",
+        "license_name": "CC BY-SA 4.0",
+        "attribution": "Jairah F.; Salemilese; Wikimedia Commons; CC BY-SA 4.0",
+        "citation_key": "wikimedia_commons",
+        "redistribution": "download_by_script"
+      },
+      "commons": {
+        "title": "File:Salemilese.webp",
+        "pageid": 106963168,
+        "file_page": "https://commons.wikimedia.org/wiki/File:Salemilese.webp",
+        "short_url": "https://commons.wikimedia.org/w/index.php?curid=106963168",
+        "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Salemilese.webp",
+        "mime_type": "image/webp",
+        "file_extension": "webp",
+        "width": 320,
+        "height": 180,
+        "upload_timestamp": "2021-06-25T05:16:08Z",
+        "uploader": "Jairah F.",
+        "object_name": "Salemilese",
+        "artist": "Jairah F.",
+        "license_short_name": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "usage_terms": "Creative Commons Attribution-Share Alike 4.0",
+        "attribution_required": true
+      },
+      "selection_reasons": [
+        "animated_image",
+        "webp_format",
+        "stable_commons_page",
+        "per_file_attribution",
+        "free_license",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "commons_animated_png_example_bouncing_beach_ball_png",
+      "media_kind": "animated_image",
+      "file_name": "Animated_PNG_example_bouncing_beach_ball.png",
+      "relative_path": "photos/wikimedia_commons/animated/animated_png_example_bouncing_beach_ball.png",
+      "download": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Animated_PNG_example_bouncing_beach_ball.png",
+        "sha1": "d33b70ad3274e1a4cf68cf7fd5b976e77a7d03bd",
+        "sha256": "3b28e2462f1b31d0d15d795e6e58baf397899c3f864be7034bf47939b5bbbc3b",
+        "byte_size": 61968
+      },
+      "source": {
+        "dataset": "wikimedia_commons",
+        "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Animated_PNG_example_bouncing_beach_ball.png",
+        "landing_url": "https://commons.wikimedia.org/wiki/File:Animated_PNG_example_bouncing_beach_ball.png",
+        "license": "Public domain",
+        "license_name": "Public domain",
+        "attribution": "Holger Will; Animated PNG example bouncing beach ball; Wikimedia Commons; Public domain",
+        "citation_key": "wikimedia_commons",
+        "redistribution": "download_by_script"
+      },
+      "commons": {
+        "title": "File:Animated PNG example bouncing beach ball.png",
+        "pageid": 3558213,
+        "file_page": "https://commons.wikimedia.org/wiki/File:Animated_PNG_example_bouncing_beach_ball.png",
+        "short_url": "https://commons.wikimedia.org/w/index.php?curid=3558213",
+        "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Animated_PNG_example_bouncing_beach_ball.png",
+        "mime_type": "image/png",
+        "file_extension": "png",
+        "width": 100,
+        "height": 100,
+        "upload_timestamp": "2023-10-08T22:11:13Z",
+        "uploader": "NeRdTheNed",
+        "object_name": "Animated PNG example bouncing beach ball",
+        "artist": "Holger Will",
+        "license_short_name": "Public domain",
+        "license_url": "",
+        "usage_terms": "Public domain",
+        "attribution_required": false
+      },
+      "selection_reasons": [
+        "animated_image",
+        "png_format",
+        "stable_commons_page",
+        "per_file_attribution",
+        "public_domain",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "commons_xacti_ac8ex_sample_ogv",
+      "media_kind": "video",
+      "file_name": "Xacti-AC8EX-Sample_video-001.ogv",
+      "relative_path": "photos/wikimedia_commons/video/xacti_ac8ex_sample_video_001.ogv",
+      "download": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Xacti-AC8EX-Sample_video-001.ogv",
+        "sha1": "b15e2363202f8b5da2bbf3c72b742454d143fcbc",
+        "sha256": "48207c7c84724042e9b67512d1a9790e420905477847b1541c7603b1d90906c8",
+        "byte_size": 4704555
+      },
+      "source": {
+        "dataset": "wikimedia_commons",
+        "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Xacti-AC8EX-Sample_video-001.ogv",
+        "landing_url": "https://commons.wikimedia.org/wiki/File:Xacti-AC8EX-Sample_video-001.ogv",
+        "license": "https://creativecommons.org/licenses/by-sa/3.0",
+        "license_name": "CC BY-SA 3.0",
+        "attribution": "NJR ZA; Xacti-AC8EX-Sample video-001; Wikimedia Commons; CC BY-SA 3.0",
+        "citation_key": "wikimedia_commons",
+        "redistribution": "download_by_script"
+      },
+      "commons": {
+        "title": "File:Xacti-AC8EX-Sample video-001.ogv",
+        "pageid": 5748078,
+        "file_page": "https://commons.wikimedia.org/wiki/File:Xacti-AC8EX-Sample_video-001.ogv",
+        "short_url": "https://commons.wikimedia.org/w/index.php?curid=5748078",
+        "original_url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Xacti-AC8EX-Sample_video-001.ogv",
+        "mime_type": "application/ogg",
+        "file_extension": "ogv",
+        "width": 768,
+        "height": 576,
+        "upload_timestamp": "2009-01-19T17:42:55Z",
+        "uploader": "NJR ZA",
+        "object_name": "Xacti-AC8EX-Sample video-001",
+        "artist": "NJR ZA",
+        "license_short_name": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "usage_terms": "Creative Commons Attribution-Share Alike 3.0",
+        "attribution_required": true
+      },
+      "selection_reasons": [
+        "video_file",
+        "ogv_format",
+        "stable_commons_page",
+        "per_file_attribution",
+        "free_license",
+        "hash_pinned"
+      ]
+    }
+  ]
+}

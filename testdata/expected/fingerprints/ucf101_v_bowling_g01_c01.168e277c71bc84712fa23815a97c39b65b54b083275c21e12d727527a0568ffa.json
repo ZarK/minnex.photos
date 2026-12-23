@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:00Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/ucf101/Bowling/v_Bowling_g01_c01.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 631466,
+    "content_hash_hex": "168e277c71bc84712fa23815a97c39b65b54b083275c21e12d727527a0568ffa",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "eb3f456a94bc018a",
+    "fast_hash_xxh64_signed": -1495400227199516278,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "01ad",
+        "index": 0,
+        "value": 429
+      },
+      {
+        "hex": "596c",
+        "index": 1,
+        "value": 22892
+      },
+      {
+        "hex": "6c6c",
+        "index": 2,
+        "value": 27756
+      },
+      {
+        "hex": "7c78",
+        "index": 3,
+        "value": 31864
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "01ad596c6c6c7c78",
+    "perceptual_hash_phash": "e9970669136656c7",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 631466,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 631466
+    },
+    "source": {
+      "byte_size": 631466,
+      "item_id": "ucf101_v_bowling_g01_c01",
+      "relative_path": "videos/ucf101/Bowling/v_Bowling_g01_c01.avi",
+      "sha256": "168e277c71bc84712fa23815a97c39b65b54b083275c21e12d727527a0568ffa"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 631466,
+    "item_id": "ucf101_v_bowling_g01_c01",
+    "relative_path": "videos/ucf101/Bowling/v_Bowling_g01_c01.avi",
+    "sha256": "168e277c71bc84712fa23815a97c39b65b54b083275c21e12d727527a0568ffa"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 631466,\n  \"content_hash_hex\": \"168e277c71bc84712fa23815a97c39b65b54b083275c21e12d727527a0568ffa\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"eb3f456a94bc018a\",\n  \"fast_hash_xxh64_signed\": -1495400227199516278,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"01ad\",\n      \"index\": 0,\n      \"value\": 429\n    },\n    {\n      \"hex\": \"596c\",\n      \"index\": 1,\n      \"value\": 22892\n    },\n    {\n      \"hex\": \"6c6c\",\n      \"index\": 2,\n      \"value\": 27756\n    },\n    {\n      \"hex\": \"7c78\",\n      \"index\": 3,\n      \"value\": 31864\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"01ad596c6c6c7c78\",\n  \"perceptual_hash_phash\": \"e9970669136656c7\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 631466,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 631466\n  },\n  \"source\": {\n    \"byte_size\": 631466,\n    \"item_id\": \"ucf101_v_bowling_g01_c01\",\n    \"relative_path\": \"videos/ucf101/Bowling/v_Bowling_g01_c01.avi\",\n    \"sha256\": \"168e277c71bc84712fa23815a97c39b65b54b083275c21e12d727527a0568ffa\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

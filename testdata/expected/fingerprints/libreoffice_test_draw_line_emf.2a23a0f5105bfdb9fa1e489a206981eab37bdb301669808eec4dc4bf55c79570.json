@@ -1,0 +1,59 @@
+{
+  "captured_at": "2026-07-10T09:41:26Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/libreoffice/emfio/qa/cppunit/emf/data/TestDrawLine.emf"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 2032,
+    "content_hash_hex": "2a23a0f5105bfdb9fa1e489a206981eab37bdb301669808eec4dc4bf55c79570",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_error": "perceptual_hash capability is blocked for this format",
+    "decode_path": "none",
+    "expected_warnings": [
+      "decode_assertion_blocked"
+    ],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "8d40609eda5d2480",
+    "fast_hash_xxh64_signed": -8268502680467594112,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": null,
+    "hash_status": "content_only",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": null,
+    "perceptual_hash_phash": null,
+    "perceptual_input_artifact_class": "none",
+    "read_evidence": {
+      "bytes_hashed": 2032,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 2032
+    },
+    "source": {
+      "byte_size": 2032,
+      "item_id": "libreoffice_test_draw_line_emf",
+      "relative_path": "photos/libreoffice/emfio/qa/cppunit/emf/data/TestDrawLine.emf",
+      "sha256": "2a23a0f5105bfdb9fa1e489a206981eab37bdb301669808eec4dc4bf55c79570"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 2032,
+    "item_id": "libreoffice_test_draw_line_emf",
+    "relative_path": "photos/libreoffice/emfio/qa/cppunit/emf/data/TestDrawLine.emf",
+    "sha256": "2a23a0f5105bfdb9fa1e489a206981eab37bdb301669808eec4dc4bf55c79570"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 2032,\n  \"content_hash_hex\": \"2a23a0f5105bfdb9fa1e489a206981eab37bdb301669808eec4dc4bf55c79570\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_error\": \"perceptual_hash capability is blocked for this format\",\n  \"decode_path\": \"none\",\n  \"expected_warnings\": [\n    \"decode_assertion_blocked\"\n  ],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"8d40609eda5d2480\",\n  \"fast_hash_xxh64_signed\": -8268502680467594112,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": null,\n  \"hash_status\": \"content_only\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": null,\n  \"perceptual_hash_phash\": null,\n  \"perceptual_input_artifact_class\": \"none\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 2032,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 2032\n  },\n  \"source\": {\n    \"byte_size\": 2032,\n    \"item_id\": \"libreoffice_test_draw_line_emf\",\n    \"relative_path\": \"photos/libreoffice/emfio/qa/cppunit/emf/data/TestDrawLine.emf\",\n    \"sha256\": \"2a23a0f5105bfdb9fa1e489a206981eab37bdb301669808eec4dc4bf55c79570\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

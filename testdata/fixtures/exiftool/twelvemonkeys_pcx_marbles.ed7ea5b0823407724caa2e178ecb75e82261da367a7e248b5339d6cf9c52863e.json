@@ -1,0 +1,54 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/twelvemonkeys/imageio/imageio-pcx/src/test/resources/pcx/MARBLES.PCX"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "1419 1001",
+      "Composite:Megapixels": 1.420419,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:BitsPerPixel": 8,
+      "File:BytesPerLine": 1420,
+      "File:ColorMode": 1,
+      "File:ColorPlanes": 3,
+      "File:Encoding": 1,
+      "File:FileType": "PCX",
+      "File:FileTypeExtension": "PCX",
+      "File:ImageHeight": 1001,
+      "File:ImageWidth": 1419,
+      "File:LeftMargin": 0,
+      "File:MIMEType": "image/pcx",
+      "File:Manufacturer": 10,
+      "File:Software": 5,
+      "File:TopMargin": 0,
+      "File:XResolution": 44,
+      "File:YResolution": 44,
+      "SourceFile": "photos/twelvemonkeys/imageio/imageio-pcx/src/test/resources/pcx/MARBLES.PCX",
+      "System:Directory": "photos/twelvemonkeys/imageio/imageio-pcx/src/test/resources/pcx",
+      "System:FileName": "MARBLES.PCX",
+      "System:FileSize": 3820328
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 3820328,
+    "item_id": "twelvemonkeys_pcx_marbles",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-pcx/src/test/resources/pcx/MARBLES.PCX",
+    "sha256": "ed7ea5b0823407724caa2e178ecb75e82261da367a7e248b5339d6cf9c52863e"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/twelvemonkeys/imageio/imageio-pcx/src/test/resources/pcx/MARBLES.PCX\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"MARBLES.PCX\",\n    \"System:Directory\": \"photos/twelvemonkeys/imageio/imageio-pcx/src/test/resources/pcx\",\n    \"System:FileSize\": 3820328,\n    \"File:FileType\": \"PCX\",\n    \"File:FileTypeExtension\": \"PCX\",\n    \"File:MIMEType\": \"image/pcx\",\n    \"File:Manufacturer\": 10,\n    \"File:Software\": 5,\n    \"File:Encoding\": 1,\n    \"File:BitsPerPixel\": 8,\n    \"File:LeftMargin\": 0,\n    \"File:TopMargin\": 0,\n    \"File:ImageWidth\": 1419,\n    \"File:ImageHeight\": 1001,\n    \"File:XResolution\": 44,\n    \"File:YResolution\": 44,\n    \"File:ColorPlanes\": 3,\n    \"File:BytesPerLine\": 1420,\n    \"File:ColorMode\": 1,\n    \"Composite:ImageSize\": \"1419 1001\",\n    \"Composite:Megapixels\": 1.420419\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

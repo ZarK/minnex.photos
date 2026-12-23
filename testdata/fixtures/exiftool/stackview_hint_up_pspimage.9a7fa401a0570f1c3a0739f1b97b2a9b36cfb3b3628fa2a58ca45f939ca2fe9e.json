@@ -1,0 +1,54 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/stackview/working_files/HintUp.pspimage"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "55 39",
+      "Composite:Megapixels": 0.002145,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "PSP",
+      "File:FileTypeExtension": "PSP",
+      "File:MIMEType": "image/x-paintshoppro",
+      "PSP:BitsPerSample": 24,
+      "PSP:Compression": 2,
+      "PSP:CreateDate": "2004:01:30 04:38:26+01:00",
+      "PSP:CreatorAppID": 1,
+      "PSP:CreatorAppVersion": "8 1 0 4",
+      "PSP:FileVersion": "6 0",
+      "PSP:ImageHeight": 39,
+      "PSP:ImageResolution": 200,
+      "PSP:ImageWidth": 55,
+      "PSP:ModifyDate": "2005:04:24 06:52:58+02:00",
+      "PSP:NumColors": 16777216,
+      "PSP:Planes": 1,
+      "PSP:ResolutionUnit": 2,
+      "SourceFile": "photos/stackview/working_files/HintUp.pspimage",
+      "System:Directory": "photos/stackview/working_files",
+      "System:FileName": "HintUp.pspimage",
+      "System:FileSize": 11428
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 11428,
+    "item_id": "stackview_hint_up_pspimage",
+    "relative_path": "photos/stackview/working_files/HintUp.pspimage",
+    "sha256": "9a7fa401a0570f1c3a0739f1b97b2a9b36cfb3b3628fa2a58ca45f939ca2fe9e"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/stackview/working_files/HintUp.pspimage\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"HintUp.pspimage\",\n    \"System:Directory\": \"photos/stackview/working_files\",\n    \"System:FileSize\": 11428,\n    \"File:FileType\": \"PSP\",\n    \"File:FileTypeExtension\": \"PSP\",\n    \"File:MIMEType\": \"image/x-paintshoppro\",\n    \"PSP:FileVersion\": \"6 0\",\n    \"PSP:ImageWidth\": 55,\n    \"PSP:ImageHeight\": 39,\n    \"PSP:ImageResolution\": 200,\n    \"PSP:ResolutionUnit\": 2,\n    \"PSP:Compression\": 2,\n    \"PSP:BitsPerSample\": 24,\n    \"PSP:Planes\": 1,\n    \"PSP:NumColors\": 16777216,\n    \"PSP:CreateDate\": \"2004:01:30 04:38:26+01:00\",\n    \"PSP:ModifyDate\": \"2005:04:24 06:52:58+02:00\",\n    \"PSP:CreatorAppID\": 1,\n    \"PSP:CreatorAppVersion\": \"8 1 0 4\",\n    \"Composite:ImageSize\": \"55 39\",\n    \"Composite:Megapixels\": 0.002145\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:41:46Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/ucf101/BabyCrawling/v_BabyCrawling_g01_c04.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 760502,
+    "content_hash_hex": "decc038cb99e870c1fd37bfedac044606dd1e0f6110bf808c3776011e6511792",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "426e120477f3b1a8",
+    "fast_hash_xxh64_signed": 4786783264343044520,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "0227",
+        "index": 0,
+        "value": 551
+      },
+      {
+        "hex": "6367",
+        "index": 1,
+        "value": 25447
+      },
+      {
+        "hex": "d3d0",
+        "index": 2,
+        "value": 54224
+      },
+      {
+        "hex": "e304",
+        "index": 3,
+        "value": 58116
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "02276367d3d0e304",
+    "perceptual_hash_phash": "b0414fbe5ef92886",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 760502,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 760502
+    },
+    "source": {
+      "byte_size": 760502,
+      "item_id": "ucf101_v_babycrawling_g01_c04",
+      "relative_path": "videos/ucf101/BabyCrawling/v_BabyCrawling_g01_c04.avi",
+      "sha256": "decc038cb99e870c1fd37bfedac044606dd1e0f6110bf808c3776011e6511792"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 760502,
+    "item_id": "ucf101_v_babycrawling_g01_c04",
+    "relative_path": "videos/ucf101/BabyCrawling/v_BabyCrawling_g01_c04.avi",
+    "sha256": "decc038cb99e870c1fd37bfedac044606dd1e0f6110bf808c3776011e6511792"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 760502,\n  \"content_hash_hex\": \"decc038cb99e870c1fd37bfedac044606dd1e0f6110bf808c3776011e6511792\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"426e120477f3b1a8\",\n  \"fast_hash_xxh64_signed\": 4786783264343044520,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"0227\",\n      \"index\": 0,\n      \"value\": 551\n    },\n    {\n      \"hex\": \"6367\",\n      \"index\": 1,\n      \"value\": 25447\n    },\n    {\n      \"hex\": \"d3d0\",\n      \"index\": 2,\n      \"value\": 54224\n    },\n    {\n      \"hex\": \"e304\",\n      \"index\": 3,\n      \"value\": 58116\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"02276367d3d0e304\",\n  \"perceptual_hash_phash\": \"b0414fbe5ef92886\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 760502,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 760502\n  },\n  \"source\": {\n    \"byte_size\": 760502,\n    \"item_id\": \"ucf101_v_babycrawling_g01_c04\",\n    \"relative_path\": \"videos/ucf101/BabyCrawling/v_BabyCrawling_g01_c04.avi\",\n    \"sha256\": \"decc038cb99e870c1fd37bfedac044606dd1e0f6110bf808c3776011e6511792\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

@@ -1,0 +1,59 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/burkardt_data/png/underwater_bmx.png"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "1076 773",
+      "Composite:Megapixels": 0.831748,
+      "ExifTool:ExifToolVersion": 13.59,
+      "ExifTool:Warning": "[minor] Text/EXIF chunk(s) found after PNG IDAT (may be ignored by some readers) [x4]",
+      "File:FileType": "PNG",
+      "File:FileTypeExtension": "PNG",
+      "File:MIMEType": "image/png",
+      "PNG-pHYs:PixelUnits": 1,
+      "PNG-pHYs:PixelsPerUnitX": 7874,
+      "PNG-pHYs:PixelsPerUnitY": 7874,
+      "PNG:BitDepth": 8,
+      "PNG:ColorType": 2,
+      "PNG:Compression": 0,
+      "PNG:Datecreate": "2010-12-25T20:47:01-05:00",
+      "PNG:Datemodify": "2010-12-25T20:47:01-05:00",
+      "PNG:Filter": 0,
+      "PNG:ImageHeight": 773,
+      "PNG:ImageWidth": 1076,
+      "PNG:Interlace": 0,
+      "PNG:Jpegcolorspace": 2,
+      "PNG:Jpegsampling-factor": "2x2,1x1,1x1",
+      "PNG:VirtualImageHeight": 773,
+      "PNG:VirtualImageWidth": 1076,
+      "PNG:VirtualPageUnits": 0,
+      "SourceFile": "photos/burkardt_data/png/underwater_bmx.png",
+      "System:Directory": "photos/burkardt_data/png",
+      "System:FileName": "underwater_bmx.png",
+      "System:FileSize": 970459
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 970459,
+    "item_id": "burkardt_underwater_bmx_png",
+    "relative_path": "photos/burkardt_data/png/underwater_bmx.png",
+    "sha256": "f7c73c25114d7899b64ae739f4cbc2d38a9d29cfc6e1db2e4fa3eae9b7fe7fa3"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/burkardt_data/png/underwater_bmx.png\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Warning\": \"[minor] Text/EXIF chunk(s) found after PNG IDAT (may be ignored by some readers) [x4]\",\n    \"System:FileName\": \"underwater_bmx.png\",\n    \"System:Directory\": \"photos/burkardt_data/png\",\n    \"System:FileSize\": 970459,\n    \"File:FileType\": \"PNG\",\n    \"File:FileTypeExtension\": \"PNG\",\n    \"File:MIMEType\": \"image/png\",\n    \"PNG:ImageWidth\": 1076,\n    \"PNG:ImageHeight\": 773,\n    \"PNG:BitDepth\": 8,\n    \"PNG:ColorType\": 2,\n    \"PNG:Compression\": 0,\n    \"PNG:Filter\": 0,\n    \"PNG:Interlace\": 0,\n    \"PNG:VirtualImageWidth\": 1076,\n    \"PNG:VirtualImageHeight\": 773,\n    \"PNG:VirtualPageUnits\": 0,\n    \"PNG:Datecreate\": \"2010-12-25T20:47:01-05:00\",\n    \"PNG:Datemodify\": \"2010-12-25T20:47:01-05:00\",\n    \"PNG:Jpegcolorspace\": 2,\n    \"PNG:Jpegsampling-factor\": \"2x2,1x1,1x1\",\n    \"PNG-pHYs:PixelsPerUnitX\": 7874,\n    \"PNG-pHYs:PixelsPerUnitY\": 7874,\n    \"PNG-pHYs:PixelUnits\": 1,\n    \"Composite:ImageSize\": \"1076 773\",\n    \"Composite:Megapixels\": 0.831748\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

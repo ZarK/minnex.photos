@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:40:33Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/raw_pixls_us/Canon/EOS 40D/_MG_0154.CR2"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 5805950,
+    "content_hash_hex": "ba644e7dd2abe74eca260e67f0206ff113bf0f62e710f8130611e964d6be5bf1",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "raw-preview",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "8ea595d456e8ec44",
+    "fast_hash_xxh64_signed": -8167957609942815676,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "a010",
+        "index": 0,
+        "value": 40976
+      },
+      {
+        "hex": "0082",
+        "index": 1,
+        "value": 130
+      },
+      {
+        "hex": "80b3",
+        "index": 2,
+        "value": 32947
+      },
+      {
+        "hex": "8b8b",
+        "index": 3,
+        "value": 35723
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "a010008280b38b8b",
+    "perceptual_hash_phash": "96a344b35cbe43a9",
+    "perceptual_input_artifact_class": "embedded_preview",
+    "read_evidence": {
+      "bytes_hashed": 5805950,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 5805950
+    },
+    "source": {
+      "byte_size": 5805950,
+      "item_id": "raw_pixls_cr2_eos_40d_sraw",
+      "relative_path": "photos/raw_pixls_us/Canon/EOS 40D/_MG_0154.CR2",
+      "sha256": "ba644e7dd2abe74eca260e67f0206ff113bf0f62e710f8130611e964d6be5bf1"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 5805950,
+    "item_id": "raw_pixls_cr2_eos_40d_sraw",
+    "relative_path": "photos/raw_pixls_us/Canon/EOS 40D/_MG_0154.CR2",
+    "sha256": "ba644e7dd2abe74eca260e67f0206ff113bf0f62e710f8130611e964d6be5bf1"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 5805950,\n  \"content_hash_hex\": \"ba644e7dd2abe74eca260e67f0206ff113bf0f62e710f8130611e964d6be5bf1\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"raw-preview\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"8ea595d456e8ec44\",\n  \"fast_hash_xxh64_signed\": -8167957609942815676,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"a010\",\n      \"index\": 0,\n      \"value\": 40976\n    },\n    {\n      \"hex\": \"0082\",\n      \"index\": 1,\n      \"value\": 130\n    },\n    {\n      \"hex\": \"80b3\",\n      \"index\": 2,\n      \"value\": 32947\n    },\n    {\n      \"hex\": \"8b8b\",\n      \"index\": 3,\n      \"value\": 35723\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"a010008280b38b8b\",\n  \"perceptual_hash_phash\": \"96a344b35cbe43a9\",\n  \"perceptual_input_artifact_class\": \"embedded_preview\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 5805950,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 5805950\n  },\n  \"source\": {\n    \"byte_size\": 5805950,\n    \"item_id\": \"raw_pixls_cr2_eos_40d_sraw\",\n    \"relative_path\": \"photos/raw_pixls_us/Canon/EOS 40D/_MG_0154.CR2\",\n    \"sha256\": \"ba644e7dd2abe74eca260e67f0206ff113bf0f62e710f8130611e964d6be5bf1\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

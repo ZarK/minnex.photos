@@ -1,0 +1,40 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/wikimedia_commons/video/sintel_webm_extract.wtv"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ExifTool:ExifToolVersion": 13.55,
+      "File:FileType": "WTV",
+      "File:FileTypeExtension": "WTV",
+      "File:MIMEType": "video/x-ms-wtv",
+      "SourceFile": "photos/wikimedia_commons/video/sintel_webm_extract.wtv",
+      "System:Directory": "photos/wikimedia_commons/video",
+      "System:FileName": "sintel_webm_extract.wtv",
+      "System:FileSize": 118784,
+      "WTV:EncodingSettings": "Lavf63.16.100"
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 118784,
+    "item_id": "commons_sintel_extract_wtv_transcode",
+    "relative_path": "photos/wikimedia_commons/video/sintel_webm_extract.wtv",
+    "sha256": "461fad89983838e571ff7d26d359bbcf3eb0dbbb83e138130bcabb382b4209c2"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/wikimedia_commons/video/sintel_webm_extract.wtv\",\n    \"ExifTool:ExifToolVersion\": 13.55,\n    \"System:FileName\": \"sintel_webm_extract.wtv\",\n    \"System:Directory\": \"photos/wikimedia_commons/video\",\n    \"System:FileSize\": 118784,\n    \"File:FileType\": \"WTV\",\n    \"File:FileTypeExtension\": \"WTV\",\n    \"File:MIMEType\": \"video/x-ms-wtv\",\n    \"WTV:EncodingSettings\": \"Lavf63.16.100\"\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.55"
+}

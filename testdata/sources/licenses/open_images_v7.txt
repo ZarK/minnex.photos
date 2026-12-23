@@ -1,0 +1,12 @@
+Source: Open Images V7
+Homepage: https://storage.googleapis.com/openimages/web/index.html
+License model id: open-images-v7-mixed-cc
+
+Open Images annotations are provided under CC BY 4.0 by Google LLC.
+Images are selected from externally hosted image URLs and must retain
+per-image author, title, license, and source metadata from the Open
+Images image information files.
+
+Redistribution policy: download_by_script.
+Attribution required: yes.
+License acceptance flag: none.

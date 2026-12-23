@@ -1,0 +1,41 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/tests/input_svg_gradient_transform.svg"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "SVG",
+      "File:FileTypeExtension": "SVG",
+      "File:MIMEType": "image/svg+xml",
+      "SVG:ViewBox": "0 0 100 100",
+      "SVG:Xmlns": "http://www.w3.org/2000/svg",
+      "SourceFile": "photos/imagemagick/tests/input_svg_gradient_transform.svg",
+      "System:Directory": "photos/imagemagick/tests",
+      "System:FileName": "input_svg_gradient_transform.svg",
+      "System:FileSize": 357
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 357,
+    "item_id": "imagemagick_svg_gradient_transform",
+    "relative_path": "photos/imagemagick/tests/input_svg_gradient_transform.svg",
+    "sha256": "db49ba8d00b89fd2247babc71563db31bd29e3eecb25d7043f013683aa39b2fc"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/tests/input_svg_gradient_transform.svg\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"input_svg_gradient_transform.svg\",\n    \"System:Directory\": \"photos/imagemagick/tests\",\n    \"System:FileSize\": 357,\n    \"File:FileType\": \"SVG\",\n    \"File:FileTypeExtension\": \"SVG\",\n    \"File:MIMEType\": \"image/svg+xml\",\n    \"SVG:Xmlns\": \"http://www.w3.org/2000/svg\",\n    \"SVG:ViewBox\": \"0 0 100 100\"\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

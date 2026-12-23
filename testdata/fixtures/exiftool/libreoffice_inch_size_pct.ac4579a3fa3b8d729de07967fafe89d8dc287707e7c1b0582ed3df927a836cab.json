@@ -1,0 +1,45 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/libreoffice/vcl/qa/cppunit/data/inch-size.pct"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "399 362",
+      "Composite:Megapixels": 0.144438,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "PICT",
+      "File:FileTypeExtension": "PICT",
+      "File:ImageHeight": 362,
+      "File:ImageWidth": 399,
+      "File:MIMEType": "image/pict",
+      "File:XResolution": 72,
+      "File:YResolution": 72,
+      "SourceFile": "photos/libreoffice/vcl/qa/cppunit/data/inch-size.pct",
+      "System:Directory": "photos/libreoffice/vcl/qa/cppunit/data",
+      "System:FileName": "inch-size.pct",
+      "System:FileSize": 28322
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 28322,
+    "item_id": "libreoffice_inch_size_pct",
+    "relative_path": "photos/libreoffice/vcl/qa/cppunit/data/inch-size.pct",
+    "sha256": "ac4579a3fa3b8d729de07967fafe89d8dc287707e7c1b0582ed3df927a836cab"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/libreoffice/vcl/qa/cppunit/data/inch-size.pct\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"inch-size.pct\",\n    \"System:Directory\": \"photos/libreoffice/vcl/qa/cppunit/data\",\n    \"System:FileSize\": 28322,\n    \"File:FileType\": \"PICT\",\n    \"File:FileTypeExtension\": \"PICT\",\n    \"File:MIMEType\": \"image/pict\",\n    \"File:ImageWidth\": 399,\n    \"File:ImageHeight\": 362,\n    \"File:XResolution\": 72,\n    \"File:YResolution\": 72,\n    \"Composite:ImageSize\": \"399 362\",\n    \"Composite:Megapixels\": 0.144438\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

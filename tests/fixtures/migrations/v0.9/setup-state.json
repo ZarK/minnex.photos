@@ -1,0 +1,16 @@
+{
+  "completed": true,
+  "mode": "local",
+  "preset": "recommended",
+  "selectedFeatures": [
+    "visual-search",
+    "faces-pets",
+    "offline-maps"
+  ],
+  "selectedRegions": [
+    "europe"
+  ],
+  "customLibraryPath": null,
+  "customModelStoragePath": null,
+  "completedAt": "2026-12-01T10:00:00.000Z"
+}

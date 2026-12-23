@@ -1,0 +1,12 @@
+Source: Stanford Mobile Visual Search
+Homepage: https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/
+License model id: stanford-mvs-research-dataset
+
+The Stanford Mobile Visual Search dataset is used as a research dataset
+for phone-camera retrieval, products, documents, landmarks, and video
+clips. Selected files must retain dataset attribution and the dataset
+publication citation.
+
+Redistribution policy: download_by_script.
+Attribution required: yes.
+License acceptance flag: none.

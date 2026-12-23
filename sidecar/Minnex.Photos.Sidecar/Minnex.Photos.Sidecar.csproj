@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>minnex-photos</AssemblyName>
+    <Version>0.9.0</Version>
+    <Product>Minnex Photos</Product>
+    <Company>Tjalve Aarflot</Company>
+    <Copyright>Copyright (c) 2026 Tjalve Aarflot</Copyright>
+    <_NumericVersion>$([System.Text.RegularExpressions.Regex]::Match('$(Version)', '^\d+\.\d+\.\d+').Value)</_NumericVersion>
+    <AssemblyVersion>$(_NumericVersion).0</AssemblyVersion>
+    <FileVersion>$(_NumericVersion).0</FileVersion>
+    <RootNamespace>Minnex.Photos.Sidecar</RootNamespace>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RuntimeIdentifiers>win-x64;win-arm64;osx-arm64;osx-x64;linux-x64;linux-arm64</RuntimeIdentifiers>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>false</IncludeNativeLibrariesForSelfExtract>
+    <IncludeAllContentForSelfExtract>false</IncludeAllContentForSelfExtract>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.7" />
+    <PackageReference Include="NetVips" Version="3.2.0" />
+    <PackageReference Include="NetVips.Native" Version="8.18.3" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.3" />
+  </ItemGroup>
+  <!-- The models: the shared runtime of Minnex Node, which brings ONNX Runtime with its WebGPU plugin. -->
+  <ItemGroup>
+    <Using Include="Minnex.Node.Runtime" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Minnex.Photos.Pipeline\Minnex.Photos.Pipeline.csproj" />
+    <!-- The storage contract of minnex.core: where the library, the cache and the logs are. -->
+    <ProjectReference Include="..\Tjalve.Minnex.Storage\Tjalve.Minnex.Storage.csproj" />
+    <!-- The client of Minnex.Node: the service launcher and the Node API. -->
+    <ProjectReference Include="..\Tjalve.Minnex.Node.Client\Tjalve.Minnex.Node.Client.csproj" />
+    <ProjectReference Include="..\Tjalve.Minnex.User.Client\Tjalve.Minnex.User.Client.csproj" />
+    <ProjectReference Include="..\Minnex.Node.Runtime\Minnex.Node.Runtime.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Minnex.Photos.Sidecar.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Remove="Vocabularies\*.json" />
+    <EmbeddedResource Include="Vocabularies\*.json" />
+    <EmbeddedResource Include="ReferencePriors\*.prior" />
+    <EmbeddedResource Include="Calendar\calendar-pack.zip" LogicalName="calendar-pack.zip" />
+    <Content Remove="SchoolCalendars\*.json" />
+    <EmbeddedResource Include="SchoolCalendars\*.json" />
+    <EmbeddedResource Include="Stories\timezone-names-1970.json" LogicalName="timezone-names-1970.json" />
+  </ItemGroup>
+</Project>

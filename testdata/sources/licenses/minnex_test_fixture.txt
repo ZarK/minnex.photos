@@ -1,0 +1,14 @@
+Source: Minnex.Photos deterministic test fixtures
+Homepage: https://github.com/ZarK/minnex.photos/issues/142
+License model id: minnex-test-fixture-cc0
+
+Repository-authored deterministic sidecar payloads used for Minnex.Photos
+sidecar association, conflict, orphan, and malformed fixture coverage.
+
+These fixtures are not fetched from external services. They are checked-in
+manifest literals materialized by setup tooling and are intentionally generic,
+non-private, and reproducible.
+
+Redistribution policy: download_by_script.
+Attribution required: no.
+License acceptance flag: none.

@@ -1,0 +1,17 @@
+Source: Capitaine Cursors
+Homepage: https://github.com/keeferrourke/capitaine-cursors
+Pinned revision used by Minnex.Photos test media corpus: 06c88433662a4004cf56a6e471b523a0a8880be0
+License model id: capitaine-cursors-lgpl-3-or-later
+
+Capitaine Cursors is an artwork library based on KDE Breeze cursors and is
+licensed under the GNU Lesser General Public License version 3 or, at the
+recipient's option, any later version. The upstream COPYING file explicitly
+states that Microsoft Windows cursor formats, including .cur and .ani, are part
+of the library source where they exist.
+
+Corpus selections download pinned GitHub raw cursor files and retain file-level
+attribution, license, landing URL, source URL, SHA-256, and byte-size metadata.
+
+Redistribution policy: download_by_script.
+Attribution required: yes.
+License acceptance flag: none.

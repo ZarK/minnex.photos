@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "source_id": "hmdb51",
+  "selection_id": "hmdb51_video_v1",
+  "profile": "video",
+  "description": "Pinned HMDB51 original AVI subset selected for opt-in test media corpus video-discovery, ffprobe, thumbnail, and action-class coverage. HMDB51 is a research video dataset, so materialization requires --accept-research-video-terms and the repository stores metadata only, not video bytes.",
+  "generated_from": {
+    "homepage": "https://serre-lab.clps.brown.edu/resource/hmdb-a-large-human-motion-database/",
+    "official_archive_url": "https://drive.google.com/uc?export=download&id=17anw5Oxp7lmp9cMwXPOyOpL5olDLmPpj",
+    "mirror_archive_url": "https://huggingface.co/datasets/jili5044/hmdb51/resolve/main/hmdb51.zip",
+    "archive_filename": "hmdb51.zip",
+    "archive_kind": "zip-mirror-of-official-unstabilized-release",
+    "archive_root": "hmdb51/",
+    "archive_sha256": "fd9a7ee3d1486ebe522bcbb15af645973d61f2620f6cfaf0ed6a9102ab3ac606",
+    "archive_byte_size": 2117581749,
+    "official_splits_url": "https://drive.google.com/uc?export=download&id=1NQxJWJSYWefyNS-LFYCenFih4gRDUPCX",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "structure_reference": "https://github.com/pytorch/vision/blob/main/torchvision/datasets/hmdb51.py"
+  },
+  "selection_requirements": {
+    "min_items": 4,
+    "min_action_classes": 2,
+    "allowed_extensions": [
+      "avi"
+    ],
+    "require_hash_pins": true,
+    "require_archive_member_pins": true,
+    "require_research_video_terms": true
+  },
+  "selection_stats": {
+    "item_count": 4,
+    "video_count": 4,
+    "action_class_count": 2,
+    "action_group_count": 2,
+    "research_video_items": 4,
+    "total_byte_size": 1979904
+  },
+  "groups": [
+    {
+      "id": "hmdb51_brush_hair",
+      "type": "hmdb51_action_class",
+      "action_class": "brush_hair",
+      "members": [
+        "hmdb51_brush_hair_april_09_0",
+        "hmdb51_brush_hair_april_09_1"
+      ],
+      "source_ground_truth": "HMDB51 class directory label"
+    },
+    {
+      "id": "hmdb51_wave",
+      "type": "hmdb51_action_class",
+      "action_class": "wave",
+      "members": [
+        "hmdb51_wave_sfjffbartsinger_0",
+        "hmdb51_wave_21_5"
+      ],
+      "source_ground_truth": "HMDB51 class directory label"
+    }
+  ],
+  "items": [
+    {
+      "id": "hmdb51_brush_hair_april_09_0",
+      "media_kind": "video",
+      "file_name": "April_09_brush_hair_u_nm_np1_ba_goo_0.avi",
+      "relative_path": "videos/hmdb51/brush_hair/April_09_brush_hair_u_nm_np1_ba_goo_0.avi",
+      "download": {
+        "archive_url": "https://huggingface.co/datasets/jili5044/hmdb51/resolve/main/hmdb51.zip",
+        "archive_member": "hmdb51/brush_hair/April_09_brush_hair_u_nm_np1_ba_goo_0.avi",
+        "archive_sha256": "fd9a7ee3d1486ebe522bcbb15af645973d61f2620f6cfaf0ed6a9102ab3ac606",
+        "archive_byte_size": 2117581749,
+        "sha256": "5d7ec0a20ed0fae763f796e661249943732d5362f87cdf8080a6d0bcb98ff2a0",
+        "byte_size": 838656
+      },
+      "source": {
+        "dataset": "hmdb51",
+        "source_url": "https://huggingface.co/datasets/jili5044/hmdb51/resolve/main/hmdb51.zip#hmdb51/brush_hair/April_09_brush_hair_u_nm_np1_ba_goo_0.avi",
+        "landing_url": "https://serre-lab.clps.brown.edu/resource/hmdb-a-large-human-motion-database/",
+        "license": "hmdb51-research-video-dataset",
+        "license_name": "HMDB51 research video dataset terms",
+        "attribution": "HMDB51; Kuehne, Jhuang, Garrote, Poggio, and Serre, 2011; Serre Lab, Brown University",
+        "citation_key": "kuehne2011hmdb",
+        "redistribution": "download_by_script"
+      },
+      "hmdb51": {
+        "action_class": "brush_hair",
+        "action_group": "hmdb51_brush_hair",
+        "archive_kind": "zip-mirror-of-official-unstabilized-release",
+        "usage_gate": "accept-research-video-terms"
+      },
+      "groups": {
+        "action_group": "hmdb51_brush_hair"
+      },
+      "selection_reasons": [
+        "video_file",
+        "avi_format",
+        "action_class_label",
+        "research_video_terms_required",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "hmdb51_brush_hair_april_09_1",
+      "media_kind": "video",
+      "file_name": "April_09_brush_hair_u_nm_np1_ba_goo_1.avi",
+      "relative_path": "videos/hmdb51/brush_hair/April_09_brush_hair_u_nm_np1_ba_goo_1.avi",
+      "download": {
+        "archive_url": "https://huggingface.co/datasets/jili5044/hmdb51/resolve/main/hmdb51.zip",
+        "archive_member": "hmdb51/brush_hair/April_09_brush_hair_u_nm_np1_ba_goo_1.avi",
+        "archive_sha256": "fd9a7ee3d1486ebe522bcbb15af645973d61f2620f6cfaf0ed6a9102ab3ac606",
+        "archive_byte_size": 2117581749,
+        "sha256": "8ff221f75f4037e47cc204f167bd8c7a1b5e48b0563780ef33efa771dc6a2710",
+        "byte_size": 772608
+      },
+      "source": {
+        "dataset": "hmdb51",
+        "source_url": "https://huggingface.co/datasets/jili5044/hmdb51/resolve/main/hmdb51.zip#hmdb51/brush_hair/April_09_brush_hair_u_nm_np1_ba_goo_1.avi",
+        "landing_url": "https://serre-lab.clps.brown.edu/resource/hmdb-a-large-human-motion-database/",
+        "license": "hmdb51-research-video-dataset",
+        "license_name": "HMDB51 research video dataset terms",
+        "attribution": "HMDB51; Kuehne, Jhuang, Garrote, Poggio, and Serre, 2011; Serre Lab, Brown University",
+        "citation_key": "kuehne2011hmdb",
+        "redistribution": "download_by_script"
+      },
+      "hmdb51": {
+        "action_class": "brush_hair",
+        "action_group": "hmdb51_brush_hair",
+        "archive_kind": "zip-mirror-of-official-unstabilized-release",
+        "usage_gate": "accept-research-video-terms"
+      },
+      "groups": {
+        "action_group": "hmdb51_brush_hair"
+      },
+      "selection_reasons": [
+        "video_file",
+        "avi_format",
+        "action_class_label",
+        "research_video_terms_required",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "hmdb51_wave_sfjffbartsinger_0",
+      "media_kind": "video",
+      "file_name": "20060723sfjffbartsinger_wave_f_cm_np1_ba_med_0.avi",
+      "relative_path": "videos/hmdb51/wave/20060723sfjffbartsinger_wave_f_cm_np1_ba_med_0.avi",
+      "download": {
+        "archive_url": "https://huggingface.co/datasets/jili5044/hmdb51/resolve/main/hmdb51.zip",
+        "archive_member": "hmdb51/wave/20060723sfjffbartsinger_wave_f_cm_np1_ba_med_0.avi",
+        "archive_sha256": "fd9a7ee3d1486ebe522bcbb15af645973d61f2620f6cfaf0ed6a9102ab3ac606",
+        "archive_byte_size": 2117581749,
+        "sha256": "13ed1b359f8485fe5bc67ed91ff5597fc39211b9e5a19d4a6052caec9403ffff",
+        "byte_size": 227328
+      },
+      "source": {
+        "dataset": "hmdb51",
+        "source_url": "https://huggingface.co/datasets/jili5044/hmdb51/resolve/main/hmdb51.zip#hmdb51/wave/20060723sfjffbartsinger_wave_f_cm_np1_ba_med_0.avi",
+        "landing_url": "https://serre-lab.clps.brown.edu/resource/hmdb-a-large-human-motion-database/",
+        "license": "hmdb51-research-video-dataset",
+        "license_name": "HMDB51 research video dataset terms",
+        "attribution": "HMDB51; Kuehne, Jhuang, Garrote, Poggio, and Serre, 2011; Serre Lab, Brown University",
+        "citation_key": "kuehne2011hmdb",
+        "redistribution": "download_by_script"
+      },
+      "hmdb51": {
+        "action_class": "wave",
+        "action_group": "hmdb51_wave",
+        "archive_kind": "zip-mirror-of-official-unstabilized-release",
+        "usage_gate": "accept-research-video-terms"
+      },
+      "groups": {
+        "action_group": "hmdb51_wave"
+      },
+      "selection_reasons": [
+        "video_file",
+        "avi_format",
+        "action_class_label",
+        "research_video_terms_required",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "hmdb51_wave_21_5",
+      "media_kind": "video",
+      "file_name": "21_wave_u_nm_np1_fr_goo_5.avi",
+      "relative_path": "videos/hmdb51/wave/21_wave_u_nm_np1_fr_goo_5.avi",
+      "download": {
+        "archive_url": "https://huggingface.co/datasets/jili5044/hmdb51/resolve/main/hmdb51.zip",
+        "archive_member": "hmdb51/wave/21_wave_u_nm_np1_fr_goo_5.avi",
+        "archive_sha256": "fd9a7ee3d1486ebe522bcbb15af645973d61f2620f6cfaf0ed6a9102ab3ac606",
+        "archive_byte_size": 2117581749,
+        "sha256": "ff5d982891718302db3e06ded7b976c36d211e2086b8b43a4a3be2af08799d69",
+        "byte_size": 141312
+      },
+      "source": {
+        "dataset": "hmdb51",
+        "source_url": "https://huggingface.co/datasets/jili5044/hmdb51/resolve/main/hmdb51.zip#hmdb51/wave/21_wave_u_nm_np1_fr_goo_5.avi",
+        "landing_url": "https://serre-lab.clps.brown.edu/resource/hmdb-a-large-human-motion-database/",
+        "license": "hmdb51-research-video-dataset",
+        "license_name": "HMDB51 research video dataset terms",
+        "attribution": "HMDB51; Kuehne, Jhuang, Garrote, Poggio, and Serre, 2011; Serre Lab, Brown University",
+        "citation_key": "kuehne2011hmdb",
+        "redistribution": "download_by_script"
+      },
+      "hmdb51": {
+        "action_class": "wave",
+        "action_group": "hmdb51_wave",
+        "archive_kind": "zip-mirror-of-official-unstabilized-release",
+        "usage_gate": "accept-research-video-terms"
+      },
+      "groups": {
+        "action_group": "hmdb51_wave"
+      },
+      "selection_reasons": [
+        "video_file",
+        "avi_format",
+        "action_class_label",
+        "research_video_terms_required",
+        "hash_pinned"
+      ]
+    }
+  ]
+}

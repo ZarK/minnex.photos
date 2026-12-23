@@ -1,0 +1,43 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/jpegxl_conformance/testcases/alpha_nonpremultiplied/input.jxl"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "1024 1024",
+      "Composite:Megapixels": 1.048576,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "JXL Codestream",
+      "File:FileTypeExtension": "JXL",
+      "File:ImageHeight": 1024,
+      "File:ImageWidth": 1024,
+      "File:MIMEType": "image/jxl",
+      "SourceFile": "photos/jpegxl_conformance/testcases/alpha_nonpremultiplied/input.jxl",
+      "System:Directory": "photos/jpegxl_conformance/testcases/alpha_nonpremultiplied",
+      "System:FileName": "input.jxl",
+      "System:FileSize": 30
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 30,
+    "item_id": "jpegxl_alpha_nonpremultiplied_jxl",
+    "relative_path": "photos/jpegxl_conformance/testcases/alpha_nonpremultiplied/input.jxl",
+    "sha256": "15acbe3edbfd5a75c7609726ae60526ffc812642b5dd6be8475f0b990ce9b1db"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/jpegxl_conformance/testcases/alpha_nonpremultiplied/input.jxl\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"input.jxl\",\n    \"System:Directory\": \"photos/jpegxl_conformance/testcases/alpha_nonpremultiplied\",\n    \"System:FileSize\": 30,\n    \"File:FileType\": \"JXL Codestream\",\n    \"File:FileTypeExtension\": \"JXL\",\n    \"File:MIMEType\": \"image/jxl\",\n    \"File:ImageWidth\": 1024,\n    \"File:ImageHeight\": 1024,\n    \"Composite:ImageSize\": \"1024 1024\",\n    \"Composite:Megapixels\": 1.048576\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

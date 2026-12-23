@@ -1,0 +1,76 @@
+{
+	"captured_at": "2026-07-11T00:17:31Z",
+	"command": [
+		"minnex-thumbnail-artifacts",
+		"photos/coco_2017/val2017/000000540502.jpg"
+	],
+	"exit_code": 0,
+	"parsed_json": {
+		"artifact_version": "minnex-thumbnail-expected-v1",
+		"aspect_ratio": 1.498829,
+		"decode_path": "libvips-still",
+		"decode_source": {
+			"fixture_backend": "imagemagick",
+			"frame": "first"
+		},
+		"generator_dependencies": {
+			"ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+			"imagemagick": "7.1.2-25"
+		},
+		"orientation_applied": "auto-orient-first-frame-or-keyframe",
+		"source": {
+			"byte_size": 185772,
+			"item_id": "coco_val_0001",
+			"relative_path": "photos/coco_2017/val2017/000000540502.jpg",
+			"sha256": "7ef4ffab3b5669c369836d31d5e6443b59ce41a3506fbc2de448ca573d95775c"
+		},
+		"source_dimensions": {
+			"height": 427,
+			"width": 640
+		},
+		"thumbnail_path_template": "thumbnails/co/coco_val_0001_{size}.jpg",
+		"tiers": [
+			{
+				"format": "jpeg",
+				"height": 171,
+				"max_dimension": 256,
+				"name": "small",
+				"path": "thumbnails/co/coco_val_0001_small.jpg",
+				"quality": 82,
+				"size": "small",
+				"width": 256
+			},
+			{
+				"format": "jpeg",
+				"height": 342,
+				"max_dimension": 512,
+				"name": "medium",
+				"path": "thumbnails/co/coco_val_0001_medium.jpg",
+				"quality": 85,
+				"size": "medium",
+				"width": 512
+			},
+			{
+				"format": "jpeg",
+				"height": 427,
+				"max_dimension": 1024,
+				"name": "large",
+				"path": "thumbnails/co/coco_val_0001_large.jpg",
+				"quality": 88,
+				"size": "large",
+				"width": 640
+			}
+		]
+	},
+	"schema_version": 1,
+	"source": {
+		"byte_size": 185772,
+		"item_id": "coco_val_0001",
+		"relative_path": "photos/coco_2017/val2017/000000540502.jpg",
+		"sha256": "7ef4ffab3b5669c369836d31d5e6443b59ce41a3506fbc2de448ca573d95775c"
+	},
+	"stderr": "",
+	"stdout": "{\n  \"artifact_version\": \"minnex-thumbnail-expected-v1\",\n  \"aspect_ratio\": 1.498829,\n  \"decode_path\": \"libvips-still\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"orientation_applied\": \"auto-orient-first-frame-or-keyframe\",\n  \"source\": {\n    \"byte_size\": 185772,\n    \"item_id\": \"coco_val_0001\",\n    \"relative_path\": \"photos/coco_2017/val2017/000000540502.jpg\",\n    \"sha256\": \"7ef4ffab3b5669c369836d31d5e6443b59ce41a3506fbc2de448ca573d95775c\"\n  },\n  \"source_dimensions\": {\n    \"height\": 427,\n    \"width\": 640\n  },\n  \"thumbnail_path_template\": \"thumbnails/co/coco_val_0001_{size}.jpg\",\n  \"tiers\": [\n    {\n      \"format\": \"jpeg\",\n      \"height\": 171,\n      \"max_dimension\": 256,\n      \"name\": \"small\",\n      \"path\": \"thumbnails/co/coco_val_0001_small.jpg\",\n      \"quality\": 82,\n      \"size\": \"small\",\n      \"width\": 256\n    },\n    {\n      \"format\": \"jpeg\",\n      \"height\": 342,\n      \"max_dimension\": 512,\n      \"name\": \"medium\",\n      \"path\": \"thumbnails/co/coco_val_0001_medium.jpg\",\n      \"quality\": 85,\n      \"size\": \"medium\",\n      \"width\": 512\n    },\n    {\n      \"format\": \"jpeg\",\n      \"height\": 427,\n      \"max_dimension\": 1024,\n      \"name\": \"large\",\n      \"path\": \"thumbnails/co/coco_val_0001_large.jpg\",\n      \"quality\": 88,\n      \"size\": \"large\",\n      \"width\": 640\n    }\n  ]\n}\n",
+	"tool": "thumbnails",
+	"tool_version": "minnex-thumbnail-expected-v1; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

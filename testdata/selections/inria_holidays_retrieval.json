@@ -1,0 +1,883 @@
+{
+  "schema_version": 1,
+  "source_id": "inria_holidays",
+  "selection_id": "inria_holidays_retrieval_v1",
+  "profile": "retrieval",
+  "description": "Pinned INRIA Holidays and Copydays groups selected for duplicate detection, near-duplicate detection, and visual similarity assertions.",
+  "generated_from": {
+    "homepage": "https://lear.inrialpes.fr/~jegou/data.php.html",
+    "holidays_eval_package": "https://thoth.inrialpes.fr/~jegou/code/eval_holidays.tgz",
+    "holidays_image_archive_jpg1": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz",
+    "copydays_original_archive": "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_original.tar.gz",
+    "copydays_original_archive_sha256": "8b85b7914fd0145bc258bde3440f6a622243ca91ee085fe2025ce7bdeb0bfb8e",
+    "copydays_original_archive_byte_size": 217895397,
+    "copydays_strong_archive": "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_strong.tar.gz",
+    "copydays_strong_archive_sha256": "7852c64aa4a37e8329ce08159fc947c16f09c66737db0a2479a90fc9ae40760c",
+    "copydays_strong_archive_byte_size": 62884651
+  },
+  "selection_requirements": {
+    "min_items": 20,
+    "min_holidays_groups": 3,
+    "min_copydays_groups": 3,
+    "min_same_scene_groups": 3,
+    "min_near_copy_groups": 3,
+    "require_research_dataset_license": true,
+    "require_hash_pins": true
+  },
+  "selection_stats": {
+    "item_count": 20,
+    "holidays_groups": 3,
+    "copydays_groups": 3,
+    "same_scene_groups": 3,
+    "near_copy_groups": 3,
+    "research_dataset_licensed": 20,
+    "total_byte_size": 42180798
+  },
+  "groups": [
+    {
+      "id": "sim_holidays_1000",
+      "dataset_part": "holidays",
+      "type": "same_scene",
+      "members": [
+        "inria_holidays_100000",
+        "inria_holidays_100001",
+        "inria_holidays_100002"
+      ],
+      "query": "inria_holidays_100000",
+      "not_duplicates": true,
+      "source_ground_truth": "eval_holidays/perfect_result.dat"
+    },
+    {
+      "id": "sim_holidays_1005",
+      "dataset_part": "holidays",
+      "type": "same_scene",
+      "members": [
+        "inria_holidays_100500",
+        "inria_holidays_100501",
+        "inria_holidays_100502",
+        "inria_holidays_100503"
+      ],
+      "query": "inria_holidays_100500",
+      "not_duplicates": true,
+      "source_ground_truth": "eval_holidays/perfect_result.dat"
+    },
+    {
+      "id": "sim_holidays_1023",
+      "dataset_part": "holidays",
+      "type": "same_scene",
+      "members": [
+        "inria_holidays_102300",
+        "inria_holidays_102301",
+        "inria_holidays_102302",
+        "inria_holidays_102303"
+      ],
+      "query": "inria_holidays_102300",
+      "not_duplicates": true,
+      "source_ground_truth": "eval_holidays/perfect_result.dat"
+    },
+    {
+      "id": "dup_copydays_2000",
+      "dataset_part": "copydays",
+      "type": "near_copy",
+      "members": [
+        "inria_copydays_200000_original",
+        "inria_copydays_200001_strong"
+      ],
+      "expected_canonical": "inria_copydays_200000_original",
+      "source_ground_truth": "filename block 2000 original plus strong attack"
+    },
+    {
+      "id": "dup_copydays_2001",
+      "dataset_part": "copydays",
+      "type": "near_copy",
+      "members": [
+        "inria_copydays_200100_original",
+        "inria_copydays_200101_strong",
+        "inria_copydays_200102_strong"
+      ],
+      "expected_canonical": "inria_copydays_200100_original",
+      "source_ground_truth": "filename block 2001 original plus strong attacks"
+    },
+    {
+      "id": "dup_copydays_2003",
+      "dataset_part": "copydays",
+      "type": "near_copy",
+      "members": [
+        "inria_copydays_200300_original",
+        "inria_copydays_200301_strong",
+        "inria_copydays_200302_strong",
+        "inria_copydays_200303_strong"
+      ],
+      "expected_canonical": "inria_copydays_200300_original",
+      "source_ground_truth": "filename block 2003 original plus strong attacks"
+    }
+  ],
+  "items": [
+    {
+      "id": "inria_holidays_100000",
+      "dataset_part": "holidays",
+      "file_name": "100000.jpg",
+      "relative_path": "photos/inria_holidays/holidays/100000.jpg",
+      "download": {
+        "archive_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz",
+        "archive_member": "jpg/100000.jpg",
+        "sha256": "979529d52133eea5c8815329118cbd3912b1663475472dc093e3d4caa5f48263",
+        "byte_size": 4035977
+      },
+      "source": {
+        "dataset": "inria_holidays",
+        "source_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz#jpg/100000.jpg",
+        "landing_url": "https://lear.inrialpes.fr/~jegou/data.php.html#holidays",
+        "license": "inria-research-dataset",
+        "license_name": "INRIA research dataset copyright notice",
+        "attribution": "INRIA Holidays; Herve Jegou, Matthijs Douze, and Cordelia Schmid",
+        "citation_key": "jegou2008hamming",
+        "redistribution": "download_by_script"
+      },
+      "inria": {
+        "family": "holidays",
+        "group_id": "1000",
+        "role": "query",
+        "ground_truth_rank": null
+      },
+      "groups": {
+        "duplicate_group": null,
+        "similarity_group": "sim_holidays_1000"
+      },
+      "selection_reasons": [
+        "holidays_query",
+        "same_scene_group",
+        "research_dataset",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "inria_holidays_100001",
+      "dataset_part": "holidays",
+      "file_name": "100001.jpg",
+      "relative_path": "photos/inria_holidays/holidays/100001.jpg",
+      "download": {
+        "archive_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz",
+        "archive_member": "jpg/100001.jpg",
+        "sha256": "c6f2b083f4844aa0ceee9c9247e106cad94fc8a4f37aa224f3aea7757e04a8e9",
+        "byte_size": 3931657
+      },
+      "source": {
+        "dataset": "inria_holidays",
+        "source_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz#jpg/100001.jpg",
+        "landing_url": "https://lear.inrialpes.fr/~jegou/data.php.html#holidays",
+        "license": "inria-research-dataset",
+        "license_name": "INRIA research dataset copyright notice",
+        "attribution": "INRIA Holidays; Herve Jegou, Matthijs Douze, and Cordelia Schmid",
+        "citation_key": "jegou2008hamming",
+        "redistribution": "download_by_script"
+      },
+      "inria": {
+        "family": "holidays",
+        "group_id": "1000",
+        "role": "relevant",
+        "ground_truth_rank": 1
+      },
+      "groups": {
+        "duplicate_group": null,
+        "similarity_group": "sim_holidays_1000"
+      },
+      "selection_reasons": [
+        "holidays_relevant",
+        "same_scene_group",
+        "research_dataset",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "inria_holidays_100002",
+      "dataset_part": "holidays",
+      "file_name": "100002.jpg",
+      "relative_path": "photos/inria_holidays/holidays/100002.jpg",
+      "download": {
+        "archive_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz",
+        "archive_member": "jpg/100002.jpg",
+        "sha256": "35f5d1fa93b679d956ab64896b618169b7cbd182ca4c14dfe334b38809da5b30",
+        "byte_size": 3930381
+      },
+      "source": {
+        "dataset": "inria_holidays",
+        "source_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz#jpg/100002.jpg",
+        "landing_url": "https://lear.inrialpes.fr/~jegou/data.php.html#holidays",
+        "license": "inria-research-dataset",
+        "license_name": "INRIA research dataset copyright notice",
+        "attribution": "INRIA Holidays; Herve Jegou, Matthijs Douze, and Cordelia Schmid",
+        "citation_key": "jegou2008hamming",
+        "redistribution": "download_by_script"
+      },
+      "inria": {
+        "family": "holidays",
+        "group_id": "1000",
+        "role": "relevant",
+        "ground_truth_rank": 0
+      },
+      "groups": {
+        "duplicate_group": null,
+        "similarity_group": "sim_holidays_1000"
+      },
+      "selection_reasons": [
+        "holidays_relevant",
+        "same_scene_group",
+        "research_dataset",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "inria_holidays_100500",
+      "dataset_part": "holidays",
+      "file_name": "100500.jpg",
+      "relative_path": "photos/inria_holidays/holidays/100500.jpg",
+      "download": {
+        "archive_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz",
+        "archive_member": "jpg/100500.jpg",
+        "sha256": "76fdc96682ccef61d167a9580a02d93ca1730aab17ad990a9294b899c6615592",
+        "byte_size": 3983323
+      },
+      "source": {
+        "dataset": "inria_holidays",
+        "source_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz#jpg/100500.jpg",
+        "landing_url": "https://lear.inrialpes.fr/~jegou/data.php.html#holidays",
+        "license": "inria-research-dataset",
+        "license_name": "INRIA research dataset copyright notice",
+        "attribution": "INRIA Holidays; Herve Jegou, Matthijs Douze, and Cordelia Schmid",
+        "citation_key": "jegou2008hamming",
+        "redistribution": "download_by_script"
+      },
+      "inria": {
+        "family": "holidays",
+        "group_id": "1005",
+        "role": "query",
+        "ground_truth_rank": null
+      },
+      "groups": {
+        "duplicate_group": null,
+        "similarity_group": "sim_holidays_1005"
+      },
+      "selection_reasons": [
+        "holidays_query",
+        "same_scene_group",
+        "research_dataset",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "inria_holidays_100501",
+      "dataset_part": "holidays",
+      "file_name": "100501.jpg",
+      "relative_path": "photos/inria_holidays/holidays/100501.jpg",
+      "download": {
+        "archive_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz",
+        "archive_member": "jpg/100501.jpg",
+        "sha256": "f6157428ff597a5454a3219d28b01b149bab43658cda979abac9d39d1a2c54d4",
+        "byte_size": 4218387
+      },
+      "source": {
+        "dataset": "inria_holidays",
+        "source_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz#jpg/100501.jpg",
+        "landing_url": "https://lear.inrialpes.fr/~jegou/data.php.html#holidays",
+        "license": "inria-research-dataset",
+        "license_name": "INRIA research dataset copyright notice",
+        "attribution": "INRIA Holidays; Herve Jegou, Matthijs Douze, and Cordelia Schmid",
+        "citation_key": "jegou2008hamming",
+        "redistribution": "download_by_script"
+      },
+      "inria": {
+        "family": "holidays",
+        "group_id": "1005",
+        "role": "relevant",
+        "ground_truth_rank": 2
+      },
+      "groups": {
+        "duplicate_group": null,
+        "similarity_group": "sim_holidays_1005"
+      },
+      "selection_reasons": [
+        "holidays_relevant",
+        "same_scene_group",
+        "research_dataset",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "inria_holidays_100502",
+      "dataset_part": "holidays",
+      "file_name": "100502.jpg",
+      "relative_path": "photos/inria_holidays/holidays/100502.jpg",
+      "download": {
+        "archive_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz",
+        "archive_member": "jpg/100502.jpg",
+        "sha256": "770b17f87ba6634479e8a6a77b4640e7d001731846b40a3a6f731b78d458972e",
+        "byte_size": 4156695
+      },
+      "source": {
+        "dataset": "inria_holidays",
+        "source_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz#jpg/100502.jpg",
+        "landing_url": "https://lear.inrialpes.fr/~jegou/data.php.html#holidays",
+        "license": "inria-research-dataset",
+        "license_name": "INRIA research dataset copyright notice",
+        "attribution": "INRIA Holidays; Herve Jegou, Matthijs Douze, and Cordelia Schmid",
+        "citation_key": "jegou2008hamming",
+        "redistribution": "download_by_script"
+      },
+      "inria": {
+        "family": "holidays",
+        "group_id": "1005",
+        "role": "relevant",
+        "ground_truth_rank": 0
+      },
+      "groups": {
+        "duplicate_group": null,
+        "similarity_group": "sim_holidays_1005"
+      },
+      "selection_reasons": [
+        "holidays_relevant",
+        "same_scene_group",
+        "research_dataset",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "inria_holidays_100503",
+      "dataset_part": "holidays",
+      "file_name": "100503.jpg",
+      "relative_path": "photos/inria_holidays/holidays/100503.jpg",
+      "download": {
+        "archive_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz",
+        "archive_member": "jpg/100503.jpg",
+        "sha256": "953abd840a097b9feeb4cbac6995b2849d23ed3a1b70a0c28d4a99877c1e4e01",
+        "byte_size": 4233706
+      },
+      "source": {
+        "dataset": "inria_holidays",
+        "source_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz#jpg/100503.jpg",
+        "landing_url": "https://lear.inrialpes.fr/~jegou/data.php.html#holidays",
+        "license": "inria-research-dataset",
+        "license_name": "INRIA research dataset copyright notice",
+        "attribution": "INRIA Holidays; Herve Jegou, Matthijs Douze, and Cordelia Schmid",
+        "citation_key": "jegou2008hamming",
+        "redistribution": "download_by_script"
+      },
+      "inria": {
+        "family": "holidays",
+        "group_id": "1005",
+        "role": "relevant",
+        "ground_truth_rank": 1
+      },
+      "groups": {
+        "duplicate_group": null,
+        "similarity_group": "sim_holidays_1005"
+      },
+      "selection_reasons": [
+        "holidays_relevant",
+        "same_scene_group",
+        "research_dataset",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "inria_holidays_102300",
+      "dataset_part": "holidays",
+      "file_name": "102300.jpg",
+      "relative_path": "photos/inria_holidays/holidays/102300.jpg",
+      "download": {
+        "archive_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz",
+        "archive_member": "jpg/102300.jpg",
+        "sha256": "64b9ce46200067a14cc986ec25b48d2627cb9654b533f5d8512dd0623f4f61b8",
+        "byte_size": 2153270
+      },
+      "source": {
+        "dataset": "inria_holidays",
+        "source_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz#jpg/102300.jpg",
+        "landing_url": "https://lear.inrialpes.fr/~jegou/data.php.html#holidays",
+        "license": "inria-research-dataset",
+        "license_name": "INRIA research dataset copyright notice",
+        "attribution": "INRIA Holidays; Herve Jegou, Matthijs Douze, and Cordelia Schmid",
+        "citation_key": "jegou2008hamming",
+        "redistribution": "download_by_script"
+      },
+      "inria": {
+        "family": "holidays",
+        "group_id": "1023",
+        "role": "query",
+        "ground_truth_rank": null
+      },
+      "groups": {
+        "duplicate_group": null,
+        "similarity_group": "sim_holidays_1023"
+      },
+      "selection_reasons": [
+        "holidays_query",
+        "same_scene_group",
+        "research_dataset",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "inria_holidays_102301",
+      "dataset_part": "holidays",
+      "file_name": "102301.jpg",
+      "relative_path": "photos/inria_holidays/holidays/102301.jpg",
+      "download": {
+        "archive_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz",
+        "archive_member": "jpg/102301.jpg",
+        "sha256": "e13b9cf61905dfea971f11c4ea5b398f9da9b5fe44970b13d1861d61e5bf1ac3",
+        "byte_size": 2064076
+      },
+      "source": {
+        "dataset": "inria_holidays",
+        "source_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz#jpg/102301.jpg",
+        "landing_url": "https://lear.inrialpes.fr/~jegou/data.php.html#holidays",
+        "license": "inria-research-dataset",
+        "license_name": "INRIA research dataset copyright notice",
+        "attribution": "INRIA Holidays; Herve Jegou, Matthijs Douze, and Cordelia Schmid",
+        "citation_key": "jegou2008hamming",
+        "redistribution": "download_by_script"
+      },
+      "inria": {
+        "family": "holidays",
+        "group_id": "1023",
+        "role": "relevant",
+        "ground_truth_rank": 1
+      },
+      "groups": {
+        "duplicate_group": null,
+        "similarity_group": "sim_holidays_1023"
+      },
+      "selection_reasons": [
+        "holidays_relevant",
+        "same_scene_group",
+        "research_dataset",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "inria_holidays_102302",
+      "dataset_part": "holidays",
+      "file_name": "102302.jpg",
+      "relative_path": "photos/inria_holidays/holidays/102302.jpg",
+      "download": {
+        "archive_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz",
+        "archive_member": "jpg/102302.jpg",
+        "sha256": "bf7349897f481c5e988950b77533e51575e95b26e69aeb7f37e354b426ba7c23",
+        "byte_size": 1650276
+      },
+      "source": {
+        "dataset": "inria_holidays",
+        "source_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz#jpg/102302.jpg",
+        "landing_url": "https://lear.inrialpes.fr/~jegou/data.php.html#holidays",
+        "license": "inria-research-dataset",
+        "license_name": "INRIA research dataset copyright notice",
+        "attribution": "INRIA Holidays; Herve Jegou, Matthijs Douze, and Cordelia Schmid",
+        "citation_key": "jegou2008hamming",
+        "redistribution": "download_by_script"
+      },
+      "inria": {
+        "family": "holidays",
+        "group_id": "1023",
+        "role": "relevant",
+        "ground_truth_rank": 2
+      },
+      "groups": {
+        "duplicate_group": null,
+        "similarity_group": "sim_holidays_1023"
+      },
+      "selection_reasons": [
+        "holidays_relevant",
+        "same_scene_group",
+        "research_dataset",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "inria_holidays_102303",
+      "dataset_part": "holidays",
+      "file_name": "102303.jpg",
+      "relative_path": "photos/inria_holidays/holidays/102303.jpg",
+      "download": {
+        "archive_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz",
+        "archive_member": "jpg/102303.jpg",
+        "sha256": "9abcf43e5076e9a762854fa101d8e89cba9cd36fee98478d38155a366c9be4ae",
+        "byte_size": 2174313
+      },
+      "source": {
+        "dataset": "inria_holidays",
+        "source_url": "ftp://ftp.inrialpes.fr/pub/lear/douze/data/jpg1.tar.gz#jpg/102303.jpg",
+        "landing_url": "https://lear.inrialpes.fr/~jegou/data.php.html#holidays",
+        "license": "inria-research-dataset",
+        "license_name": "INRIA research dataset copyright notice",
+        "attribution": "INRIA Holidays; Herve Jegou, Matthijs Douze, and Cordelia Schmid",
+        "citation_key": "jegou2008hamming",
+        "redistribution": "download_by_script"
+      },
+      "inria": {
+        "family": "holidays",
+        "group_id": "1023",
+        "role": "relevant",
+        "ground_truth_rank": 0
+      },
+      "groups": {
+        "duplicate_group": null,
+        "similarity_group": "sim_holidays_1023"
+      },
+      "selection_reasons": [
+        "holidays_relevant",
+        "same_scene_group",
+        "research_dataset",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "inria_copydays_200000_original",
+      "dataset_part": "copydays",
+      "file_name": "200000.jpg",
+      "relative_path": "photos/inria_holidays/copydays/original/200000.jpg",
+      "download": {
+        "archive_url": "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_original.tar.gz",
+        "archive_member": "200000.jpg",
+        "sha256": "688a1b76f0d16d8a139a387e990ee0aeedbff1444eb9132d128eec9bf9249db9",
+        "byte_size": 2741993
+      },
+      "source": {
+        "dataset": "inria_holidays",
+        "source_url": "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_original.tar.gz#200000.jpg",
+        "landing_url": "https://lear.inrialpes.fr/~jegou/data.php.html#copydays",
+        "license": "inria-research-dataset",
+        "license_name": "INRIA research dataset copyright notice",
+        "attribution": "INRIA Copydays; Herve Jegou, Matthijs Douze, and Cordelia Schmid",
+        "citation_key": "jegou2008hamming",
+        "redistribution": "download_by_script"
+      },
+      "inria": {
+        "family": "copydays",
+        "group_id": "2000",
+        "role": "original",
+        "attack": "none"
+      },
+      "groups": {
+        "duplicate_group": "dup_copydays_2000",
+        "similarity_group": "dup_copydays_2000"
+      },
+      "selection_reasons": [
+        "copydays_original",
+        "near_copy_group",
+        "research_dataset",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "inria_copydays_200001_strong",
+      "dataset_part": "copydays",
+      "file_name": "200001.jpg",
+      "relative_path": "photos/inria_holidays/copydays/strong/200001.jpg",
+      "download": {
+        "archive_url": "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_strong.tar.gz",
+        "archive_member": "200001.jpg",
+        "sha256": "509c1d92c5c644db1706d1c5d2028cc89e5b44db680745ad06d2e064333ed82e",
+        "byte_size": 243026
+      },
+      "source": {
+        "dataset": "inria_holidays",
+        "source_url": "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_strong.tar.gz#200001.jpg",
+        "landing_url": "https://lear.inrialpes.fr/~jegou/data.php.html#copydays",
+        "license": "inria-research-dataset",
+        "license_name": "INRIA research dataset copyright notice",
+        "attribution": "INRIA Copydays; Herve Jegou, Matthijs Douze, and Cordelia Schmid",
+        "citation_key": "jegou2008hamming",
+        "redistribution": "download_by_script"
+      },
+      "inria": {
+        "family": "copydays",
+        "group_id": "2000",
+        "role": "copy",
+        "attack": "strong",
+        "query_id": 1
+      },
+      "groups": {
+        "duplicate_group": "dup_copydays_2000",
+        "similarity_group": "dup_copydays_2000"
+      },
+      "selection_reasons": [
+        "copydays_strong",
+        "near_copy_group",
+        "research_dataset",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "inria_copydays_200100_original",
+      "dataset_part": "copydays",
+      "file_name": "200100.jpg",
+      "relative_path": "photos/inria_holidays/copydays/original/200100.jpg",
+      "download": {
+        "archive_url": "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_original.tar.gz",
+        "archive_member": "200100.jpg",
+        "sha256": "b434e22edd955a2d60cbd02eccd789ec94e40d442cb863b808b8ae2dcefe5d40",
+        "byte_size": 751184
+      },
+      "source": {
+        "dataset": "inria_holidays",
+        "source_url": "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_original.tar.gz#200100.jpg",
+        "landing_url": "https://lear.inrialpes.fr/~jegou/data.php.html#copydays",
+        "license": "inria-research-dataset",
+        "license_name": "INRIA research dataset copyright notice",
+        "attribution": "INRIA Copydays; Herve Jegou, Matthijs Douze, and Cordelia Schmid",
+        "citation_key": "jegou2008hamming",
+        "redistribution": "download_by_script"
+      },
+      "inria": {
+        "family": "copydays",
+        "group_id": "2001",
+        "role": "original",
+        "attack": "none"
+      },
+      "groups": {
+        "duplicate_group": "dup_copydays_2001",
+        "similarity_group": "dup_copydays_2001"
+      },
+      "selection_reasons": [
+        "copydays_original",
+        "near_copy_group",
+        "research_dataset",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "inria_copydays_200101_strong",
+      "dataset_part": "copydays",
+      "file_name": "200101.jpg",
+      "relative_path": "photos/inria_holidays/copydays/strong/200101.jpg",
+      "download": {
+        "archive_url": "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_strong.tar.gz",
+        "archive_member": "200101.jpg",
+        "sha256": "7f35869ecbaa171835b8900ebae23d390bc54f6306f3ec2ab835825477e425ad",
+        "byte_size": 19361
+      },
+      "source": {
+        "dataset": "inria_holidays",
+        "source_url": "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_strong.tar.gz#200101.jpg",
+        "landing_url": "https://lear.inrialpes.fr/~jegou/data.php.html#copydays",
+        "license": "inria-research-dataset",
+        "license_name": "INRIA research dataset copyright notice",
+        "attribution": "INRIA Copydays; Herve Jegou, Matthijs Douze, and Cordelia Schmid",
+        "citation_key": "jegou2008hamming",
+        "redistribution": "download_by_script"
+      },
+      "inria": {
+        "family": "copydays",
+        "group_id": "2001",
+        "role": "copy",
+        "attack": "strong",
+        "query_id": 1
+      },
+      "groups": {
+        "duplicate_group": "dup_copydays_2001",
+        "similarity_group": "dup_copydays_2001"
+      },
+      "selection_reasons": [
+        "copydays_strong",
+        "near_copy_group",
+        "research_dataset",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "inria_copydays_200102_strong",
+      "dataset_part": "copydays",
+      "file_name": "200102.jpg",
+      "relative_path": "photos/inria_holidays/copydays/strong/200102.jpg",
+      "download": {
+        "archive_url": "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_strong.tar.gz",
+        "archive_member": "200102.jpg",
+        "sha256": "42be9f05819ecf63c5481f9bb486a3e9a4290e53da284e15cae96096dc7cdab5",
+        "byte_size": 704719
+      },
+      "source": {
+        "dataset": "inria_holidays",
+        "source_url": "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_strong.tar.gz#200102.jpg",
+        "landing_url": "https://lear.inrialpes.fr/~jegou/data.php.html#copydays",
+        "license": "inria-research-dataset",
+        "license_name": "INRIA research dataset copyright notice",
+        "attribution": "INRIA Copydays; Herve Jegou, Matthijs Douze, and Cordelia Schmid",
+        "citation_key": "jegou2008hamming",
+        "redistribution": "download_by_script"
+      },
+      "inria": {
+        "family": "copydays",
+        "group_id": "2001",
+        "role": "copy",
+        "attack": "strong",
+        "query_id": 2
+      },
+      "groups": {
+        "duplicate_group": "dup_copydays_2001",
+        "similarity_group": "dup_copydays_2001"
+      },
+      "selection_reasons": [
+        "copydays_strong",
+        "near_copy_group",
+        "research_dataset",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "inria_copydays_200300_original",
+      "dataset_part": "copydays",
+      "file_name": "200300.jpg",
+      "relative_path": "photos/inria_holidays/copydays/original/200300.jpg",
+      "download": {
+        "archive_url": "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_original.tar.gz",
+        "archive_member": "200300.jpg",
+        "sha256": "0573729209c9ce6c109ea1175079960165b915dd5579121f0e15653d56f755d0",
+        "byte_size": 855549
+      },
+      "source": {
+        "dataset": "inria_holidays",
+        "source_url": "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_original.tar.gz#200300.jpg",
+        "landing_url": "https://lear.inrialpes.fr/~jegou/data.php.html#copydays",
+        "license": "inria-research-dataset",
+        "license_name": "INRIA research dataset copyright notice",
+        "attribution": "INRIA Copydays; Herve Jegou, Matthijs Douze, and Cordelia Schmid",
+        "citation_key": "jegou2008hamming",
+        "redistribution": "download_by_script"
+      },
+      "inria": {
+        "family": "copydays",
+        "group_id": "2003",
+        "role": "original",
+        "attack": "none"
+      },
+      "groups": {
+        "duplicate_group": "dup_copydays_2003",
+        "similarity_group": "dup_copydays_2003"
+      },
+      "selection_reasons": [
+        "copydays_original",
+        "near_copy_group",
+        "research_dataset",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "inria_copydays_200301_strong",
+      "dataset_part": "copydays",
+      "file_name": "200301.jpg",
+      "relative_path": "photos/inria_holidays/copydays/strong/200301.jpg",
+      "download": {
+        "archive_url": "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_strong.tar.gz",
+        "archive_member": "200301.jpg",
+        "sha256": "b807d0390bcd90c257cc4dff03d1b9da23aa68c57b2b22151401e67762cec839",
+        "byte_size": 71091
+      },
+      "source": {
+        "dataset": "inria_holidays",
+        "source_url": "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_strong.tar.gz#200301.jpg",
+        "landing_url": "https://lear.inrialpes.fr/~jegou/data.php.html#copydays",
+        "license": "inria-research-dataset",
+        "license_name": "INRIA research dataset copyright notice",
+        "attribution": "INRIA Copydays; Herve Jegou, Matthijs Douze, and Cordelia Schmid",
+        "citation_key": "jegou2008hamming",
+        "redistribution": "download_by_script"
+      },
+      "inria": {
+        "family": "copydays",
+        "group_id": "2003",
+        "role": "copy",
+        "attack": "strong",
+        "query_id": 1
+      },
+      "groups": {
+        "duplicate_group": "dup_copydays_2003",
+        "similarity_group": "dup_copydays_2003"
+      },
+      "selection_reasons": [
+        "copydays_strong",
+        "near_copy_group",
+        "research_dataset",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "inria_copydays_200302_strong",
+      "dataset_part": "copydays",
+      "file_name": "200302.jpg",
+      "relative_path": "photos/inria_holidays/copydays/strong/200302.jpg",
+      "download": {
+        "archive_url": "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_strong.tar.gz",
+        "archive_member": "200302.jpg",
+        "sha256": "bc4de3728d82839559134cc8155f87bdf7f8aeaca32b66bdea11f5a618420242",
+        "byte_size": 165409
+      },
+      "source": {
+        "dataset": "inria_holidays",
+        "source_url": "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_strong.tar.gz#200302.jpg",
+        "landing_url": "https://lear.inrialpes.fr/~jegou/data.php.html#copydays",
+        "license": "inria-research-dataset",
+        "license_name": "INRIA research dataset copyright notice",
+        "attribution": "INRIA Copydays; Herve Jegou, Matthijs Douze, and Cordelia Schmid",
+        "citation_key": "jegou2008hamming",
+        "redistribution": "download_by_script"
+      },
+      "inria": {
+        "family": "copydays",
+        "group_id": "2003",
+        "role": "copy",
+        "attack": "strong",
+        "query_id": 2
+      },
+      "groups": {
+        "duplicate_group": "dup_copydays_2003",
+        "similarity_group": "dup_copydays_2003"
+      },
+      "selection_reasons": [
+        "copydays_strong",
+        "near_copy_group",
+        "research_dataset",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "inria_copydays_200303_strong",
+      "dataset_part": "copydays",
+      "file_name": "200303.jpg",
+      "relative_path": "photos/inria_holidays/copydays/strong/200303.jpg",
+      "download": {
+        "archive_url": "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_strong.tar.gz",
+        "archive_member": "200303.jpg",
+        "sha256": "3f59a37d87f105b3cf23dcce89034feba458b7a2584fe4d780fe43014a81092a",
+        "byte_size": 96405
+      },
+      "source": {
+        "dataset": "inria_holidays",
+        "source_url": "https://dl.fbaipublicfiles.com/vissl/datasets/copydays_strong.tar.gz#200303.jpg",
+        "landing_url": "https://lear.inrialpes.fr/~jegou/data.php.html#copydays",
+        "license": "inria-research-dataset",
+        "license_name": "INRIA research dataset copyright notice",
+        "attribution": "INRIA Copydays; Herve Jegou, Matthijs Douze, and Cordelia Schmid",
+        "citation_key": "jegou2008hamming",
+        "redistribution": "download_by_script"
+      },
+      "inria": {
+        "family": "copydays",
+        "group_id": "2003",
+        "role": "copy",
+        "attack": "strong",
+        "query_id": 3
+      },
+      "groups": {
+        "duplicate_group": "dup_copydays_2003",
+        "similarity_group": "dup_copydays_2003"
+      },
+      "selection_reasons": [
+        "copydays_strong",
+        "near_copy_group",
+        "research_dataset",
+        "hash_pinned"
+      ]
+    }
+  ]
+}

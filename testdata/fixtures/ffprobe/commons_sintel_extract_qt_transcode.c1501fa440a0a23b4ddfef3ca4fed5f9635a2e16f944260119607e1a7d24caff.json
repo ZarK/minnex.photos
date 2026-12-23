@@ -1,0 +1,110 @@
+{
+  "command": [
+    "ffprobe",
+    "-v",
+    "quiet",
+    "-print_format",
+    "json",
+    "-show_format",
+    "-show_streams",
+    "photos/wikimedia_commons/video/sintel_webm_extract.qt"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "format": {
+      "bit_rate": "258218",
+      "duration": "81.541667",
+      "filename": "photos/wikimedia_commons/video/sintel_webm_extract.qt",
+      "format_long_name": "QuickTime / MOV",
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "nb_programs": 0,
+      "nb_stream_groups": 0,
+      "nb_streams": 1,
+      "probe_score": 100,
+      "size": "2631945",
+      "start_time": "0.041016",
+      "tags": {
+        "compatible_brands": "qt  ",
+        "encoder": "Lavf62.12.101",
+        "major_brand": "qt  ",
+        "minor_version": "512"
+      }
+    },
+    "streams": [
+      {
+        "avg_frame_rate": "24/1",
+        "bit_rate": "257358",
+        "bits_per_raw_sample": "8",
+        "chroma_location": "left",
+        "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+        "codec_name": "h264",
+        "codec_tag": "0x31637661",
+        "codec_tag_string": "avc1",
+        "codec_type": "video",
+        "coded_height": 360,
+        "coded_width": 640,
+        "color_range": "tv",
+        "color_space": "bt470bg",
+        "display_aspect_ratio": "16:9",
+        "disposition": {
+          "attached_pic": 0,
+          "captions": 0,
+          "clean_effects": 0,
+          "comment": 0,
+          "default": 1,
+          "dependent": 0,
+          "descriptions": 0,
+          "dub": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "karaoke": 0,
+          "lyrics": 0,
+          "metadata": 0,
+          "multilayer": 0,
+          "non_diegetic": 0,
+          "original": 0,
+          "still_image": 0,
+          "timed_thumbnails": 0,
+          "visual_impaired": 0
+        },
+        "duration": "81.541667",
+        "duration_ts": 1001984,
+        "extradata_size": 45,
+        "field_order": "progressive",
+        "has_b_frames": 0,
+        "height": 360,
+        "id": "0x1",
+        "index": 0,
+        "is_avc": "true",
+        "level": 30,
+        "mime_codec_string": "avc1.42c01e",
+        "nal_length_size": "4",
+        "nb_frames": "1957",
+        "pix_fmt": "yuv420p",
+        "profile": "Constrained Baseline",
+        "r_frame_rate": "24/1",
+        "sample_aspect_ratio": "1:1",
+        "start_pts": 504,
+        "start_time": "0.041016",
+        "tags": {
+          "encoder": "Lavc62.28.101 libx264",
+          "handler_name": "VideoHandler",
+          "vendor_id": "FFMP"
+        },
+        "time_base": "1/12288",
+        "width": 640
+      }
+    ]
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 2631945,
+    "item_id": "commons_sintel_extract_qt_transcode",
+    "relative_path": "photos/wikimedia_commons/video/sintel_webm_extract.qt",
+    "sha256": "c1501fa440a0a23b4ddfef3ca4fed5f9635a2e16f944260119607e1a7d24caff"
+  },
+  "stderr": "",
+  "stdout": "{\n    \"streams\": [\n        {\n            \"index\": 0,\n            \"codec_name\": \"h264\",\n            \"codec_long_name\": \"H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10\",\n            \"profile\": \"Constrained Baseline\",\n            \"codec_type\": \"video\",\n            \"codec_tag_string\": \"avc1\",\n            \"codec_tag\": \"0x31637661\",\n            \"mime_codec_string\": \"avc1.42c01e\",\n            \"width\": 640,\n            \"height\": 360,\n            \"coded_width\": 640,\n            \"coded_height\": 360,\n            \"has_b_frames\": 0,\n            \"sample_aspect_ratio\": \"1:1\",\n            \"display_aspect_ratio\": \"16:9\",\n            \"pix_fmt\": \"yuv420p\",\n            \"level\": 30,\n            \"color_range\": \"tv\",\n            \"color_space\": \"bt470bg\",\n            \"chroma_location\": \"left\",\n            \"field_order\": \"progressive\",\n            \"is_avc\": \"true\",\n            \"nal_length_size\": \"4\",\n            \"id\": \"0x1\",\n            \"r_frame_rate\": \"24/1\",\n            \"avg_frame_rate\": \"24/1\",\n            \"time_base\": \"1/12288\",\n            \"start_pts\": 504,\n            \"start_time\": \"0.041016\",\n            \"duration_ts\": 1001984,\n            \"duration\": \"81.541667\",\n            \"bit_rate\": \"257358\",\n            \"bits_per_raw_sample\": \"8\",\n            \"nb_frames\": \"1957\",\n            \"extradata_size\": 45,\n            \"disposition\": {\n                \"default\": 1,\n                \"dub\": 0,\n                \"original\": 0,\n                \"comment\": 0,\n                \"lyrics\": 0,\n                \"karaoke\": 0,\n                \"forced\": 0,\n                \"hearing_impaired\": 0,\n                \"visual_impaired\": 0,\n                \"clean_effects\": 0,\n                \"attached_pic\": 0,\n                \"timed_thumbnails\": 0,\n                \"non_diegetic\": 0,\n                \"captions\": 0,\n                \"descriptions\": 0,\n                \"metadata\": 0,\n                \"dependent\": 0,\n                \"still_image\": 0,\n                \"multilayer\": 0\n            },\n            \"tags\": {\n                \"handler_name\": \"VideoHandler\",\n                \"vendor_id\": \"FFMP\",\n                \"encoder\": \"Lavc62.28.101 libx264\"\n            }\n        }\n    ],\n    \"format\": {\n        \"filename\": \"photos/wikimedia_commons/video/sintel_webm_extract.qt\",\n        \"nb_streams\": 1,\n        \"nb_programs\": 0,\n        \"nb_stream_groups\": 0,\n        \"format_name\": \"mov,mp4,m4a,3gp,3g2,mj2\",\n        \"format_long_name\": \"QuickTime / MOV\",\n        \"start_time\": \"0.041016\",\n        \"duration\": \"81.541667\",\n        \"size\": \"2631945\",\n        \"bit_rate\": \"258218\",\n        \"probe_score\": 100,\n        \"tags\": {\n            \"major_brand\": \"qt  \",\n            \"minor_version\": \"512\",\n            \"compatible_brands\": \"qt  \",\n            \"encoder\": \"Lavf62.12.101\"\n        }\n    }\n}\n",
+  "tool": "ffprobe",
+  "tool_version": "8.1.1-essentials_build-www.gyan.dev"
+}

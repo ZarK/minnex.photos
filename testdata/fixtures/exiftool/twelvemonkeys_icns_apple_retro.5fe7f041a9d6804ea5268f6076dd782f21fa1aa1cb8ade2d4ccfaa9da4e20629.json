@@ -1,0 +1,50 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/twelvemonkeys/imageio/imageio-icns/src/test/resources/icns/Apple%20Retro.icns"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:Duration": 13.0606428571429,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "MP3",
+      "File:FileTypeExtension": "MP3",
+      "File:MIMEType": "audio/mpeg",
+      "MPEG:AudioBitrate": 112000,
+      "MPEG:AudioLayer": 1,
+      "MPEG:ChannelMode": 3,
+      "MPEG:CopyrightFlag": 1,
+      "MPEG:Emphasis": 0,
+      "MPEG:IntensityStereo": 1,
+      "MPEG:MPEGAudioVersion": 3,
+      "MPEG:MSStereo": 1,
+      "MPEG:OriginalMedia": 1,
+      "MPEG:SampleRate": 1,
+      "SourceFile": "photos/twelvemonkeys/imageio/imageio-icns/src/test/resources/icns/Apple%20Retro.icns",
+      "System:Directory": "photos/twelvemonkeys/imageio/imageio-icns/src/test/resources/icns",
+      "System:FileName": "Apple%20Retro.icns",
+      "System:FileSize": 182849
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 182849,
+    "item_id": "twelvemonkeys_icns_apple_retro",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-icns/src/test/resources/icns/Apple%20Retro.icns",
+    "sha256": "5fe7f041a9d6804ea5268f6076dd782f21fa1aa1cb8ade2d4ccfaa9da4e20629"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/twelvemonkeys/imageio/imageio-icns/src/test/resources/icns/Apple%20Retro.icns\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"Apple%20Retro.icns\",\n    \"System:Directory\": \"photos/twelvemonkeys/imageio/imageio-icns/src/test/resources/icns\",\n    \"System:FileSize\": 182849,\n    \"File:FileType\": \"MP3\",\n    \"File:FileTypeExtension\": \"MP3\",\n    \"File:MIMEType\": \"audio/mpeg\",\n    \"MPEG:MPEGAudioVersion\": 3,\n    \"MPEG:AudioLayer\": 1,\n    \"MPEG:AudioBitrate\": 112000,\n    \"MPEG:SampleRate\": 1,\n    \"MPEG:ChannelMode\": 3,\n    \"MPEG:MSStereo\": 1,\n    \"MPEG:IntensityStereo\": 1,\n    \"MPEG:CopyrightFlag\": 1,\n    \"MPEG:OriginalMedia\": 1,\n    \"MPEG:Emphasis\": 0,\n    \"Composite:Duration\": 13.0606428571429\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

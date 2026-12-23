@@ -1,0 +1,47 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/images/bitcoin.svg"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "234 234",
+      "Composite:Megapixels": 0.054756,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "SVG",
+      "File:FileTypeExtension": "SVG",
+      "File:MIMEType": "image/svg+xml",
+      "SVG:Desc": "bitcoin:bc1qd7lckxu36ceupgt4wpnvnug3dr8jcnpqxsla2k?label=ImageMagick%20Donation",
+      "SVG:ImageHeight": 234,
+      "SVG:ImageWidth": 234,
+      "SVG:SVGVersion": 1.1,
+      "SVG:Title": "QR Code",
+      "SVG:Xmlns": "http://www.w3.org/2000/svg",
+      "SourceFile": "photos/imagemagick/images/bitcoin.svg",
+      "System:Directory": "photos/imagemagick/images",
+      "System:FileName": "bitcoin.svg",
+      "System:FileSize": 19012
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 19012,
+    "item_id": "imagemagick_bitcoin_svg",
+    "relative_path": "photos/imagemagick/images/bitcoin.svg",
+    "sha256": "e9da87ffa0dab09a52b0a3dd5dc3ab7bac5d5d02b476129a4b1c1f12c2a2d7a0"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/images/bitcoin.svg\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"bitcoin.svg\",\n    \"System:Directory\": \"photos/imagemagick/images\",\n    \"System:FileSize\": 19012,\n    \"File:FileType\": \"SVG\",\n    \"File:FileTypeExtension\": \"SVG\",\n    \"File:MIMEType\": \"image/svg+xml\",\n    \"SVG:Xmlns\": \"http://www.w3.org/2000/svg\",\n    \"SVG:SVGVersion\": 1.1,\n    \"SVG:ImageWidth\": 234,\n    \"SVG:ImageHeight\": 234,\n    \"SVG:Title\": \"QR Code\",\n    \"SVG:Desc\": \"bitcoin:bc1qd7lckxu36ceupgt4wpnvnug3dr8jcnpqxsla2k?label=ImageMagick%20Donation\",\n    \"Composite:ImageSize\": \"234 234\",\n    \"Composite:Megapixels\": 0.054756\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

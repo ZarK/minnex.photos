@@ -1,0 +1,63 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/wikimedia_commons/video/sintel_webm_extract.dvr-ms"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ASF:AspectRatioX": 1,
+      "ASF:AspectRatioY": 1,
+      "ASF:CreationDate": "0000:00:00 00:00:00Z",
+      "ASF:DataPackets": 26,
+      "ASF:Duration": 5.642,
+      "ASF:EncodingSettings": "Lavf63.16.100",
+      "ASF:ErrorCorrectionType": "20FB5700-5B55-11CF-A8FD-00805F5C442B",
+      "ASF:FileID": "00000000-0000-0000-0000-000000000000",
+      "ASF:FileLength": 83945,
+      "ASF:Flags": 2,
+      "ASF:ImageHeight": 360,
+      "ASF:ImageWidth": 640,
+      "ASF:MaxBitrate": 200000,
+      "ASF:MaxPacketSize": 3200,
+      "ASF:MinPacketSize": 3200,
+      "ASF:Preroll": 3100,
+      "ASF:SendDuration": 2.542,
+      "ASF:StreamNumber": 1,
+      "ASF:StreamType": "BC19EFC0-5B4D-11CF-A8FD-00805F5C442B",
+      "ASF:TimeOffset": 0,
+      "ASF:VideoCodecDescription": "",
+      "ASF:VideoCodecName": "mpeg2video",
+      "Composite:ImageSize": "640 360",
+      "Composite:Megapixels": 0.2304,
+      "ExifTool:ExifToolVersion": 13.55,
+      "File:FileType": "DVR-MS",
+      "File:FileTypeExtension": "DVR-MS",
+      "File:MIMEType": "video/x-ms-dvr",
+      "SourceFile": "photos/wikimedia_commons/video/sintel_webm_extract.dvr-ms",
+      "System:Directory": "photos/wikimedia_commons/video",
+      "System:FileName": "sintel_webm_extract.dvr-ms",
+      "System:FileSize": 83945
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 83945,
+    "item_id": "commons_sintel_extract_dvr_ms_transcode",
+    "relative_path": "photos/wikimedia_commons/video/sintel_webm_extract.dvr-ms",
+    "sha256": "9fe352420b0c933988563dd1df98bb8a88c96ffe617489332b3ee34a5c6cbebb"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/wikimedia_commons/video/sintel_webm_extract.dvr-ms\",\n    \"ExifTool:ExifToolVersion\": 13.55,\n    \"System:FileName\": \"sintel_webm_extract.dvr-ms\",\n    \"System:Directory\": \"photos/wikimedia_commons/video\",\n    \"System:FileSize\": 83945,\n    \"File:FileType\": \"DVR-MS\",\n    \"File:FileTypeExtension\": \"DVR-MS\",\n    \"File:MIMEType\": \"video/x-ms-dvr\",\n    \"ASF:FileID\": \"00000000-0000-0000-0000-000000000000\",\n    \"ASF:FileLength\": 83945,\n    \"ASF:CreationDate\": \"0000:00:00 00:00:00Z\",\n    \"ASF:DataPackets\": 26,\n    \"ASF:Duration\": 5.642,\n    \"ASF:SendDuration\": 2.542,\n    \"ASF:Preroll\": 3100,\n    \"ASF:Flags\": 2,\n    \"ASF:MinPacketSize\": 3200,\n    \"ASF:MaxPacketSize\": 3200,\n    \"ASF:MaxBitrate\": 200000,\n    \"ASF:AspectRatioX\": 1,\n    \"ASF:AspectRatioY\": 1,\n    \"ASF:EncodingSettings\": \"Lavf63.16.100\",\n    \"ASF:StreamType\": \"BC19EFC0-5B4D-11CF-A8FD-00805F5C442B\",\n    \"ASF:ErrorCorrectionType\": \"20FB5700-5B55-11CF-A8FD-00805F5C442B\",\n    \"ASF:TimeOffset\": 0,\n    \"ASF:StreamNumber\": 1,\n    \"ASF:ImageWidth\": 640,\n    \"ASF:ImageHeight\": 360,\n    \"ASF:VideoCodecName\": \"mpeg2video\",\n    \"ASF:VideoCodecDescription\": \"\",\n    \"Composite:ImageSize\": \"640 360\",\n    \"Composite:Megapixels\": 0.2304\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.55"
+}

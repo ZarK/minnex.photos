@@ -1,0 +1,63 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/wikimedia_commons/video/sintel_webm_extract.asf"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ASF:AspectRatioX": 1,
+      "ASF:AspectRatioY": 1,
+      "ASF:CreationDate": "0000:00:00 00:00:00Z",
+      "ASF:DataPackets": 1553,
+      "ASF:Duration": 84.684,
+      "ASF:EncodingSettings": "Lavf62.12.101",
+      "ASF:ErrorCorrectionType": "20FB5700-5B55-11CF-A8FD-00805F5C442B",
+      "ASF:FileID": "00000000-0000-0000-0000-000000000000",
+      "ASF:FileLength": 4970817,
+      "ASF:Flags": 2,
+      "ASF:ImageHeight": 360,
+      "ASF:ImageWidth": 640,
+      "ASF:MaxBitrate": 200000,
+      "ASF:MaxPacketSize": 3200,
+      "ASF:MinPacketSize": 3200,
+      "ASF:Preroll": 3100,
+      "ASF:SendDuration": 81.584,
+      "ASF:StreamNumber": 1,
+      "ASF:StreamType": "BC19EFC0-5B4D-11CF-A8FD-00805F5C442B",
+      "ASF:TimeOffset": 0,
+      "ASF:VideoCodecDescription": "",
+      "ASF:VideoCodecName": "msmpeg4v3",
+      "Composite:ImageSize": "640 360",
+      "Composite:Megapixels": 0.2304,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "ASF",
+      "File:FileTypeExtension": "ASF",
+      "File:MIMEType": "video/x-ms-asf",
+      "SourceFile": "photos/wikimedia_commons/video/sintel_webm_extract.asf",
+      "System:Directory": "photos/wikimedia_commons/video",
+      "System:FileName": "sintel_webm_extract.asf",
+      "System:FileSize": 4970817
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 4970817,
+    "item_id": "commons_sintel_extract_asf_transcode",
+    "relative_path": "photos/wikimedia_commons/video/sintel_webm_extract.asf",
+    "sha256": "981f0af77f2010277a26b9bbf6a56ffab608df9793dd33edc881557d3a0f737f"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/wikimedia_commons/video/sintel_webm_extract.asf\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"sintel_webm_extract.asf\",\n    \"System:Directory\": \"photos/wikimedia_commons/video\",\n    \"System:FileSize\": 4970817,\n    \"File:FileType\": \"ASF\",\n    \"File:FileTypeExtension\": \"ASF\",\n    \"File:MIMEType\": \"video/x-ms-asf\",\n    \"ASF:FileID\": \"00000000-0000-0000-0000-000000000000\",\n    \"ASF:FileLength\": 4970817,\n    \"ASF:CreationDate\": \"0000:00:00 00:00:00Z\",\n    \"ASF:DataPackets\": 1553,\n    \"ASF:Duration\": 84.684,\n    \"ASF:SendDuration\": 81.584,\n    \"ASF:Preroll\": 3100,\n    \"ASF:Flags\": 2,\n    \"ASF:MinPacketSize\": 3200,\n    \"ASF:MaxPacketSize\": 3200,\n    \"ASF:MaxBitrate\": 200000,\n    \"ASF:AspectRatioX\": 1,\n    \"ASF:AspectRatioY\": 1,\n    \"ASF:EncodingSettings\": \"Lavf62.12.101\",\n    \"ASF:StreamType\": \"BC19EFC0-5B4D-11CF-A8FD-00805F5C442B\",\n    \"ASF:ErrorCorrectionType\": \"20FB5700-5B55-11CF-A8FD-00805F5C442B\",\n    \"ASF:TimeOffset\": 0,\n    \"ASF:StreamNumber\": 1,\n    \"ASF:ImageWidth\": 640,\n    \"ASF:ImageHeight\": 360,\n    \"ASF:VideoCodecName\": \"msmpeg4v3\",\n    \"ASF:VideoCodecDescription\": \"\",\n    \"Composite:ImageSize\": \"640 360\",\n    \"Composite:Megapixels\": 0.2304\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

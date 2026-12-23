@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:04Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/ucf101/BreastStroke/v_BreastStroke_g01_c01.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 272074,
+    "content_hash_hex": "bf9354392ff652d0fe9328d79f07ef88008091c8561a4fc568b0efbaecc1e00b",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "c1e8eb618ca0ac6d",
+    "fast_hash_xxh64_signed": -4474067425588892563,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "92b6",
+        "index": 0,
+        "value": 37558
+      },
+      {
+        "hex": "9830",
+        "index": 1,
+        "value": 38960
+      },
+      {
+        "hex": "e38b",
+        "index": 2,
+        "value": 58251
+      },
+      {
+        "hex": "4343",
+        "index": 3,
+        "value": 17219
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "92b69830e38b4343",
+    "perceptual_hash_phash": "962b49dc62843ff8",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 272074,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 272074
+    },
+    "source": {
+      "byte_size": 272074,
+      "item_id": "ucf101_v_breaststroke_g01_c01",
+      "relative_path": "videos/ucf101/BreastStroke/v_BreastStroke_g01_c01.avi",
+      "sha256": "bf9354392ff652d0fe9328d79f07ef88008091c8561a4fc568b0efbaecc1e00b"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 272074,
+    "item_id": "ucf101_v_breaststroke_g01_c01",
+    "relative_path": "videos/ucf101/BreastStroke/v_BreastStroke_g01_c01.avi",
+    "sha256": "bf9354392ff652d0fe9328d79f07ef88008091c8561a4fc568b0efbaecc1e00b"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 272074,\n  \"content_hash_hex\": \"bf9354392ff652d0fe9328d79f07ef88008091c8561a4fc568b0efbaecc1e00b\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"c1e8eb618ca0ac6d\",\n  \"fast_hash_xxh64_signed\": -4474067425588892563,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"92b6\",\n      \"index\": 0,\n      \"value\": 37558\n    },\n    {\n      \"hex\": \"9830\",\n      \"index\": 1,\n      \"value\": 38960\n    },\n    {\n      \"hex\": \"e38b\",\n      \"index\": 2,\n      \"value\": 58251\n    },\n    {\n      \"hex\": \"4343\",\n      \"index\": 3,\n      \"value\": 17219\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"92b69830e38b4343\",\n  \"perceptual_hash_phash\": \"962b49dc62843ff8\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 272074,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 272074\n  },\n  \"source\": {\n    \"byte_size\": 272074,\n    \"item_id\": \"ucf101_v_breaststroke_g01_c01\",\n    \"relative_path\": \"videos/ucf101/BreastStroke/v_BreastStroke_g01_c01.avi\",\n    \"sha256\": \"bf9354392ff652d0fe9328d79f07ef88008091c8561a4fc568b0efbaecc1e00b\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

@@ -1,0 +1,121 @@
+{
+  "$schema": "group-manifest.schema.json",
+  "schema_version": 1,
+  "corpus_id": "standard",
+  "generated_at": "2026-07-10T00:00:00Z",
+  "description": "Standard corpus group manifest declaring the 11 exact-content duplicate fusion sets for file-name and folder preference rules. Similarity and related-asset group arrays remain empty.",
+  "duplicate_groups": [
+    {
+      "id": "names_numbered_suffix",
+      "type": "exact_content",
+      "members": [
+        "fusion_names_numbered_suffix_1",
+        "fusion_names_numbered_suffix_2"
+      ],
+      "expected_canonical": "fusion_names_numbered_suffix_1",
+      "reason": "Numbered copy suffix vs own file name: two files with the same bytes"
+    },
+    {
+      "id": "names_copy_prefix",
+      "type": "exact_content",
+      "members": [
+        "fusion_names_copy_prefix_1",
+        "fusion_names_copy_prefix_2"
+      ],
+      "expected_canonical": "fusion_names_copy_prefix_1",
+      "reason": "Copy-of prefix vs own file name: two files with the same bytes"
+    },
+    {
+      "id": "names_sync_service",
+      "type": "exact_content",
+      "members": [
+        "fusion_names_sync_service_1",
+        "fusion_names_sync_service_2"
+      ],
+      "expected_canonical": "fusion_names_sync_service_1",
+      "reason": "Sync-service file name vs own file name: two files with the same bytes"
+    },
+    {
+      "id": "folders_own_or_date",
+      "type": "exact_content",
+      "members": [
+        "fusion_folders_own_or_date_1",
+        "fusion_folders_own_or_date_2"
+      ],
+      "expected_canonical": "fusion_folders_own_or_date_1",
+      "reason": "Date-only folder vs own folder name: two files with the same bytes"
+    },
+    {
+      "id": "folders_own_or_nested_date",
+      "type": "exact_content",
+      "members": [
+        "fusion_folders_own_or_nested_date_1",
+        "fusion_folders_own_or_nested_date_2"
+      ],
+      "expected_canonical": "fusion_folders_own_or_nested_date_1",
+      "reason": "Nested date-only folder vs own nested folder name: two files with the same bytes"
+    },
+    {
+      "id": "folders_own_or_tool",
+      "type": "exact_content",
+      "members": [
+        "fusion_folders_own_or_tool_1",
+        "fusion_folders_own_or_tool_2"
+      ],
+      "expected_canonical": "fusion_folders_own_or_tool_1",
+      "reason": "Camera card folder vs own folder name: two files with the same bytes"
+    },
+    {
+      "id": "folders_sync_root_takeout",
+      "type": "exact_content",
+      "members": [
+        "fusion_folders_sync_root_takeout_1",
+        "fusion_folders_sync_root_takeout_2"
+      ],
+      "expected_canonical": "fusion_folders_sync_root_takeout_1",
+      "reason": "Takeout sync root stripped from folder: two files with the same bytes"
+    },
+    {
+      "id": "folders_sync_root_dropbox",
+      "type": "exact_content",
+      "members": [
+        "fusion_folders_sync_root_dropbox_1",
+        "fusion_folders_sync_root_dropbox_2"
+      ],
+      "expected_canonical": "fusion_folders_sync_root_dropbox_1",
+      "reason": "Dropbox Camera Uploads sync root stripped from folder: two files with the same bytes"
+    },
+    {
+      "id": "folders_sync_root_jottacloud",
+      "type": "exact_content",
+      "members": [
+        "fusion_folders_sync_root_jottacloud_1",
+        "fusion_folders_sync_root_jottacloud_2"
+      ],
+      "expected_canonical": "fusion_folders_sync_root_jottacloud_1",
+      "reason": "Jottacloud sync root stripped from folder: two files with the same bytes"
+    },
+    {
+      "id": "folders_sync_root_synology",
+      "type": "exact_content",
+      "members": [
+        "fusion_folders_sync_root_synology_1",
+        "fusion_folders_sync_root_synology_2"
+      ],
+      "expected_canonical": "fusion_folders_sync_root_synology_1",
+      "reason": "Synology sync root stripped from folder: two files with the same bytes"
+    },
+    {
+      "id": "folders_source_root",
+      "type": "exact_content",
+      "members": [
+        "fusion_folders_source_root_1",
+        "fusion_folders_source_root_2"
+      ],
+      "expected_canonical": "fusion_folders_source_root_1",
+      "reason": "Source folder root copies: two files with the same bytes"
+    }
+  ],
+  "similarity_groups": [],
+  "related_asset_groups": []
+}

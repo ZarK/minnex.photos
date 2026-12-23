@@ -1,0 +1,12 @@
+Source: aperture_ar
+Homepage: https://github.com/kayoom/aperture_ar
+License model id: aperture-ar-mit
+
+aperture_ar and its spec/test_library.aplibrary Apple Aperture 3.1.2 fixture
+library are released under the MIT License (Copyright (c) 2011 Marian Theisen).
+Corpus selections download the pinned Git commit and retain file-level
+attribution, license, and source URL metadata.
+
+Redistribution policy: download_by_script.
+Attribution required: yes.
+License acceptance flag: none.

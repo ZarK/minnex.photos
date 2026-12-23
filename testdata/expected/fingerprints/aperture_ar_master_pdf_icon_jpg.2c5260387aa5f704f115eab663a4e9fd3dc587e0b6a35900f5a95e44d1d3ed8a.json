@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-12-13T02:53:22Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105517/pdf_icon.jpg"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 2527,
+    "content_hash_hex": "2c5260387aa5f704f115eab663a4e9fd3dc587e0b6a35900f5a95e44d1d3ed8a",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "libvips-still",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "cfa81cbf46b0ca79",
+    "fast_hash_xxh64_signed": -3483502703920756103,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.2-full_build-www.gyan.dev",
+      "imagemagick": "7.1.2-30"
+    },
+    "hash_segments": [
+      {
+        "hex": "1f1b",
+        "index": 0,
+        "value": 7963
+      },
+      {
+        "hex": "1313",
+        "index": 1,
+        "value": 4883
+      },
+      {
+        "hex": "1915",
+        "index": 2,
+        "value": 6421
+      },
+      {
+        "hex": "091d",
+        "index": 3,
+        "value": 2333
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "1f1b13131915091d",
+    "perceptual_hash_phash": "877078cb4a9b3b2c",
+    "perceptual_input_artifact_class": "source_decode",
+    "read_evidence": {
+      "bytes_hashed": 2527,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 2527
+    },
+    "source": {
+      "byte_size": 2527,
+      "item_id": "aperture_ar_master_pdf_icon_jpg",
+      "relative_path": "photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105517/pdf_icon.jpg",
+      "sha256": "2c5260387aa5f704f115eab663a4e9fd3dc587e0b6a35900f5a95e44d1d3ed8a"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 2527,
+    "item_id": "aperture_ar_master_pdf_icon_jpg",
+    "relative_path": "photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105517/pdf_icon.jpg",
+    "sha256": "2c5260387aa5f704f115eab663a4e9fd3dc587e0b6a35900f5a95e44d1d3ed8a"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 2527,\n  \"content_hash_hex\": \"2c5260387aa5f704f115eab663a4e9fd3dc587e0b6a35900f5a95e44d1d3ed8a\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"libvips-still\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"cfa81cbf46b0ca79\",\n  \"fast_hash_xxh64_signed\": -3483502703920756103,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.2-full_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-30\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"1f1b\",\n      \"index\": 0,\n      \"value\": 7963\n    },\n    {\n      \"hex\": \"1313\",\n      \"index\": 1,\n      \"value\": 4883\n    },\n    {\n      \"hex\": \"1915\",\n      \"index\": 2,\n      \"value\": 6421\n    },\n    {\n      \"hex\": \"091d\",\n      \"index\": 3,\n      \"value\": 2333\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"1f1b13131915091d\",\n  \"perceptual_hash_phash\": \"877078cb4a9b3b2c\",\n  \"perceptual_input_artifact_class\": \"source_decode\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 2527,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 2527\n  },\n  \"source\": {\n    \"byte_size\": 2527,\n    \"item_id\": \"aperture_ar_master_pdf_icon_jpg\",\n    \"relative_path\": \"photos/aperture/aperture_ar/test_library.aplibrary/Masters/2011/06/07/20110607-105517/pdf_icon.jpg\",\n    \"sha256\": \"2c5260387aa5f704f115eab663a4e9fd3dc587e0b6a35900f5a95e44d1d3ed8a\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.2-full_build-www.gyan.dev; imagemagick=7.1.2-30"
+}

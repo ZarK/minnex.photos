@@ -1,0 +1,108 @@
+{
+  "$schema": "expected-output-manifest.schema.json",
+  "corpus_id": "standard",
+  "default_grid": {
+    "item_ids": [
+      "coco_val_0002",
+      "coco_val_0001",
+      "fusion_folders_own_or_date_1",
+      "fusion_folders_own_or_date_2",
+      "fusion_folders_own_or_nested_date_1",
+      "fusion_folders_own_or_nested_date_2",
+      "fusion_folders_own_or_tool_1",
+      "fusion_folders_own_or_tool_2",
+      "fusion_folders_source_root_2",
+      "fusion_folders_source_root_1",
+      "fusion_folders_sync_root_dropbox_2",
+      "fusion_folders_sync_root_dropbox_1",
+      "fusion_folders_sync_root_jottacloud_2",
+      "fusion_folders_sync_root_jottacloud_1",
+      "fusion_folders_sync_root_synology_2",
+      "fusion_folders_sync_root_synology_1",
+      "fusion_folders_sync_root_takeout_2",
+      "fusion_folders_sync_root_takeout_1",
+      "fusion_names_copy_prefix_1",
+      "fusion_names_copy_prefix_2",
+      "fusion_names_numbered_suffix_1",
+      "fusion_names_numbered_suffix_2",
+      "fusion_names_sync_service_1",
+      "fusion_names_sync_service_2",
+      "commons_loading_16px_gif",
+      "commons_muybridge_race_horse_gif",
+      "commons_smile_animation_gif",
+      "commons_triple_spiral_labyrinth_gif",
+      "commons_wikipedia20_cake_gif",
+      "commons_moon_close_up_webm",
+      "commons_ryugu_touchdown_webm",
+      "commons_sintel_extract_webm"
+    ],
+    "scope": {
+      "duplicateScope": "canonical_only",
+      "includeHidden": false,
+      "similarityScope": "representative_only"
+    },
+    "sort": {
+      "direction": "asc",
+      "field": "relative_path",
+      "nulls": "last"
+    }
+  },
+  "description": "Expected library browsing default state for the checked-in Standard corpus.",
+  "family": "browsing",
+  "generated_at": "2026-07-10T00:00:00Z",
+  "hierarchy_nodes": [
+    {
+      "count": 5,
+      "dimension_id": "kind",
+      "path": [
+        "animated_image"
+      ]
+    },
+    {
+      "count": 24,
+      "dimension_id": "kind",
+      "path": [
+        "image"
+      ]
+    },
+    {
+      "count": 3,
+      "dimension_id": "kind",
+      "path": [
+        "video"
+      ]
+    },
+    {
+      "count": 5,
+      "dimension_id": "format",
+      "path": [
+        "gif"
+      ]
+    },
+    {
+      "count": 24,
+      "dimension_id": "format",
+      "path": [
+        "jpg"
+      ]
+    },
+    {
+      "count": 3,
+      "dimension_id": "format",
+      "path": [
+        "webm"
+      ]
+    }
+  ],
+  "schema_version": 1,
+  "source_group_manifest": "testdata/manifests/standard.groups.json",
+  "source_manifest": "testdata/manifests/standard.manifest.json",
+  "summary": {
+    "all_library_count": 32,
+    "default_grid_count": 32,
+    "duplicate_badge_count": 11,
+    "hierarchy_node_count": 6,
+    "related_badge_count": 0,
+    "similarity_badge_count": 0
+  }
+}

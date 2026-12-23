@@ -1,0 +1,60 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/PerlMagick/t/input.miff"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "70 46",
+      "Composite:Megapixels": 0.00322,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "MIFF",
+      "File:FileTypeExtension": "MIFF",
+      "File:MIMEType": "application/x-magick-image",
+      "MIFF:BluePrimary": "0.15,0.06",
+      "MIFF:Class": "DirectClass",
+      "MIFF:ColorSpace": "sRGB",
+      "MIFF:Colors": 0,
+      "MIFF:Datecreate": "2012-06-16T20:11:10-04:00",
+      "MIFF:Datemodify": "2009-09-05T17:47:34-04:00",
+      "MIFF:Depth": 8,
+      "MIFF:Gamma": 1.0,
+      "MIFF:GreenPrimary": "0.3,0.6",
+      "MIFF:ID": "ImageMagick",
+      "MIFF:ImageHeight": 46,
+      "MIFF:ImageWidth": 70,
+      "MIFF:Matte": false,
+      "MIFF:Page": "70x46+0+0",
+      "MIFF:RedPrimary": "0.64,0.33",
+      "MIFF:RenderingIntent": "Perceptual",
+      "MIFF:Resolution": "72x72",
+      "MIFF:Version": 1.0,
+      "MIFF:WhitePoint": "0.3127,0.329",
+      "SourceFile": "photos/imagemagick/PerlMagick/t/input.miff",
+      "System:Directory": "photos/imagemagick/PerlMagick/t",
+      "System:FileName": "input.miff",
+      "System:FileSize": 10018
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 10018,
+    "item_id": "imagemagick_input_miff",
+    "relative_path": "photos/imagemagick/PerlMagick/t/input.miff",
+    "sha256": "a959d1e7c6b288d61b89dcea964344badd50655359afa9b205ea2183b86e60cb"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/PerlMagick/t/input.miff\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"input.miff\",\n    \"System:Directory\": \"photos/imagemagick/PerlMagick/t\",\n    \"System:FileSize\": 10018,\n    \"File:FileType\": \"MIFF\",\n    \"File:FileTypeExtension\": \"MIFF\",\n    \"File:MIMEType\": \"application/x-magick-image\",\n    \"MIFF:ID\": \"ImageMagick\",\n    \"MIFF:Version\": 1.0,\n    \"MIFF:Class\": \"DirectClass\",\n    \"MIFF:Colors\": 0,\n    \"MIFF:Matte\": false,\n    \"MIFF:ImageWidth\": 70,\n    \"MIFF:ImageHeight\": 46,\n    \"MIFF:Depth\": 8,\n    \"MIFF:ColorSpace\": \"sRGB\",\n    \"MIFF:Resolution\": \"72x72\",\n    \"MIFF:Page\": \"70x46+0+0\",\n    \"MIFF:RenderingIntent\": \"Perceptual\",\n    \"MIFF:Gamma\": 1.0,\n    \"MIFF:RedPrimary\": \"0.64,0.33\",\n    \"MIFF:GreenPrimary\": \"0.3,0.6\",\n    \"MIFF:BluePrimary\": \"0.15,0.06\",\n    \"MIFF:WhitePoint\": \"0.3127,0.329\",\n    \"MIFF:Datecreate\": \"2012-06-16T20:11:10-04:00\",\n    \"MIFF:Datemodify\": \"2009-09-05T17:47:34-04:00\",\n    \"Composite:ImageSize\": \"70 46\",\n    \"Composite:Megapixels\": 0.00322\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

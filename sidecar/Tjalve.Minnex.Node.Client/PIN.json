@@ -1,0 +1,18 @@
+{
+	"package": "Tjalve.Minnex.Node.Client",
+	"source": "https://github.com/ZarK/minnex.node",
+	"path": "src/Minnex.Node.Client",
+	"commit": "d3b305d9862ba3dfcf727bb1fc906e23e6dc8456",
+	"license": "MIT",
+	"files": {
+		"AppLauncher.cs": "d2fdf7cd4a8f6a3bfcc9fa4706548b855c321ef1fe37c5b6ba4c11f79adf1eaf",
+		"DetachedProcess.cs": "a2f6db0b7bbbac3be035b568bd15db4c053eabd0463ea6e450f90596b89561fe",
+		"Generated/NodeApi.g.cs": "f23235ddfc11d81cb4811ed0c17fe502dac713473939b723fd49250a3c58f073",
+		"LICENSE": "832ede77118058d3815b3621936f9c10be4804aafde3653d6c242fffd4497f70",
+		"MinnexFolders.cs": "30fe48d1dfb840881d4cb500fa9071110f5aa2d14e91d8cfbf4b97931e6a859b",
+		"NodeApi.cs": "2f54abdfff72957de6024d4c9e11cb25c0a77f22650bd9f82d3487283883060e",
+		"NodeJson.cs": "a90f57785f11995a47050d39392ffffa2e7f719a16b752433f63ca2c52e12fb8",
+		"README.md": "64590164959d9ae6995fb9979f72601c3bf037f3b4ed602583aeb7e9bafdf84b",
+		"ServiceLauncher.cs": "50ff0b4eb296925eb8fb5ac7661ef32cd1c27beae46c3f88ee4e184e0582bc84"
+	}
+}

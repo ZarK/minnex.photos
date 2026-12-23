@@ -1,0 +1,10 @@
+{
+  "$schema": "group-manifest.schema.json",
+  "corpus_id": "video",
+  "description": "Generated video source-backed corpus groups.",
+  "duplicate_groups": [],
+  "generated_at": "2026-06-21T00:00:00Z",
+  "related_asset_groups": [],
+  "schema_version": 1,
+  "similarity_groups": []
+}

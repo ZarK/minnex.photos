@@ -1,0 +1,237 @@
+{
+  "schema_version": 1,
+  "source_id": "ucf101",
+  "selection_id": "ucf101_video_v1",
+  "profile": "video",
+  "description": "Pinned UCF101 original AVI subset selected for opt-in test media corpus video-discovery, ffprobe, thumbnail, and action-video grouping coverage. UCF101 is a research video dataset, so materialization requires --accept-research-video-terms and the repository stores metadata only, not video bytes.",
+  "generated_from": {
+    "homepage": "https://www.crcv.ucf.edu/research/data-sets/ucf101/",
+    "official_dataset_page": "https://www.crcv.ucf.edu/data/UCF101.php",
+    "official_archive_url": "https://www.crcv.ucf.edu/data/UCF101/UCF101.rar",
+    "archive_filename": "UCF101.rar",
+    "archive_kind": "original-rar",
+    "archive_root": "UCF-101/",
+    "archive_sha256": "0134017684128f64525fca6071477174e3001f3586b6271c6628b056f7093259",
+    "archive_byte_size": 6932971618,
+    "official_splits_url": "https://www.crcv.ucf.edu/data/UCF101/UCF101TrainTestSplits-RecognitionTask.zip",
+    "official_splits_byte_size": 113943,
+    "structure_reference": "https://github.com/pytorch/vision/blob/main/torchvision/datasets/ucf101.py"
+  },
+  "selection_requirements": {
+    "min_items": 4,
+    "min_action_classes": 1,
+    "min_action_groups": 2,
+    "allowed_extensions": [
+      "avi"
+    ],
+    "require_hash_pins": true,
+    "require_archive_member_pins": true,
+    "require_research_video_terms": true
+  },
+  "selection_stats": {
+    "item_count": 4,
+    "video_count": 4,
+    "action_class_count": 1,
+    "action_group_count": 2,
+    "research_video_items": 4,
+    "total_byte_size": 1177040
+  },
+  "groups": [
+    {
+      "id": "ucf101_apply_eye_makeup_g01",
+      "type": "ucf101_action_group",
+      "action_class": "ApplyEyeMakeup",
+      "group_index": 1,
+      "members": [
+        "ucf101_apply_eye_makeup_g01_c01",
+        "ucf101_apply_eye_makeup_g01_c02",
+        "ucf101_apply_eye_makeup_g01_c03"
+      ],
+      "source_ground_truth": "UCF101 filename group g01; videos in a group originate from one long source video"
+    },
+    {
+      "id": "ucf101_apply_eye_makeup_g02",
+      "type": "ucf101_action_group",
+      "action_class": "ApplyEyeMakeup",
+      "group_index": 2,
+      "members": [
+        "ucf101_apply_eye_makeup_g02_c01"
+      ],
+      "source_ground_truth": "UCF101 filename group g02; videos in a group originate from one long source video"
+    }
+  ],
+  "items": [
+    {
+      "id": "ucf101_apply_eye_makeup_g01_c01",
+      "media_kind": "video",
+      "file_name": "v_ApplyEyeMakeup_g01_c01.avi",
+      "relative_path": "videos/ucf101/ApplyEyeMakeup/v_ApplyEyeMakeup_g01_c01.avi",
+      "download": {
+        "archive_url": "https://www.crcv.ucf.edu/data/UCF101/UCF101.rar",
+        "archive_member": "UCF-101/ApplyEyeMakeup/v_ApplyEyeMakeup_g01_c01.avi",
+        "archive_sha256": "0134017684128f64525fca6071477174e3001f3586b6271c6628b056f7093259",
+        "archive_byte_size": 6932971618,
+        "sha256": "cc3ebb11e80d2900071ff929633b7476a33ee1698ac9a91206e2ba64c1c28920",
+        "byte_size": 294566
+      },
+      "source": {
+        "dataset": "ucf101",
+        "source_url": "https://www.crcv.ucf.edu/data/UCF101/UCF101.rar#UCF-101/ApplyEyeMakeup/v_ApplyEyeMakeup_g01_c01.avi",
+        "landing_url": "https://www.crcv.ucf.edu/data/UCF101.php",
+        "license": "ucf101-research-video-dataset",
+        "license_name": "UCF101 research video dataset terms",
+        "attribution": "UCF101; Soomro, Roshan Zamir, and Shah, 2012; Center for Research in Computer Vision, University of Central Florida",
+        "citation_key": "soomro2012ucf101",
+        "redistribution": "download_by_script"
+      },
+      "ucf101": {
+        "action_class": "ApplyEyeMakeup",
+        "group_index": 1,
+        "clip_index": 1,
+        "action_group": "ucf101_apply_eye_makeup_g01",
+        "archive_kind": "original-rar",
+        "usage_gate": "accept-research-video-terms"
+      },
+      "groups": {
+        "action_group": "ucf101_apply_eye_makeup_g01"
+      },
+      "selection_reasons": [
+        "video_file",
+        "avi_format",
+        "action_class_label",
+        "action_group_seed",
+        "research_video_terms_required",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "ucf101_apply_eye_makeup_g01_c02",
+      "media_kind": "video",
+      "file_name": "v_ApplyEyeMakeup_g01_c02.avi",
+      "relative_path": "videos/ucf101/ApplyEyeMakeup/v_ApplyEyeMakeup_g01_c02.avi",
+      "download": {
+        "archive_url": "https://www.crcv.ucf.edu/data/UCF101/UCF101.rar",
+        "archive_member": "UCF-101/ApplyEyeMakeup/v_ApplyEyeMakeup_g01_c02.avi",
+        "archive_sha256": "0134017684128f64525fca6071477174e3001f3586b6271c6628b056f7093259",
+        "archive_byte_size": 6932971618,
+        "sha256": "b936b2bba481a3465b8823c71a5ed78c2433f52bea55a1c4a503c6ca9e033b97",
+        "byte_size": 210340
+      },
+      "source": {
+        "dataset": "ucf101",
+        "source_url": "https://www.crcv.ucf.edu/data/UCF101/UCF101.rar#UCF-101/ApplyEyeMakeup/v_ApplyEyeMakeup_g01_c02.avi",
+        "landing_url": "https://www.crcv.ucf.edu/data/UCF101.php",
+        "license": "ucf101-research-video-dataset",
+        "license_name": "UCF101 research video dataset terms",
+        "attribution": "UCF101; Soomro, Roshan Zamir, and Shah, 2012; Center for Research in Computer Vision, University of Central Florida",
+        "citation_key": "soomro2012ucf101",
+        "redistribution": "download_by_script"
+      },
+      "ucf101": {
+        "action_class": "ApplyEyeMakeup",
+        "group_index": 1,
+        "clip_index": 2,
+        "action_group": "ucf101_apply_eye_makeup_g01",
+        "archive_kind": "original-rar",
+        "usage_gate": "accept-research-video-terms"
+      },
+      "groups": {
+        "action_group": "ucf101_apply_eye_makeup_g01"
+      },
+      "selection_reasons": [
+        "video_file",
+        "avi_format",
+        "action_class_label",
+        "action_group_seed",
+        "research_video_terms_required",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "ucf101_apply_eye_makeup_g01_c03",
+      "media_kind": "video",
+      "file_name": "v_ApplyEyeMakeup_g01_c03.avi",
+      "relative_path": "videos/ucf101/ApplyEyeMakeup/v_ApplyEyeMakeup_g01_c03.avi",
+      "download": {
+        "archive_url": "https://www.crcv.ucf.edu/data/UCF101/UCF101.rar",
+        "archive_member": "UCF-101/ApplyEyeMakeup/v_ApplyEyeMakeup_g01_c03.avi",
+        "archive_sha256": "0134017684128f64525fca6071477174e3001f3586b6271c6628b056f7093259",
+        "archive_byte_size": 6932971618,
+        "sha256": "b479100b07bd046bb98fc35a057f7d8e11f1c9f4ea478df3736f0e9a0fa4357e",
+        "byte_size": 417640
+      },
+      "source": {
+        "dataset": "ucf101",
+        "source_url": "https://www.crcv.ucf.edu/data/UCF101/UCF101.rar#UCF-101/ApplyEyeMakeup/v_ApplyEyeMakeup_g01_c03.avi",
+        "landing_url": "https://www.crcv.ucf.edu/data/UCF101.php",
+        "license": "ucf101-research-video-dataset",
+        "license_name": "UCF101 research video dataset terms",
+        "attribution": "UCF101; Soomro, Roshan Zamir, and Shah, 2012; Center for Research in Computer Vision, University of Central Florida",
+        "citation_key": "soomro2012ucf101",
+        "redistribution": "download_by_script"
+      },
+      "ucf101": {
+        "action_class": "ApplyEyeMakeup",
+        "group_index": 1,
+        "clip_index": 3,
+        "action_group": "ucf101_apply_eye_makeup_g01",
+        "archive_kind": "original-rar",
+        "usage_gate": "accept-research-video-terms"
+      },
+      "groups": {
+        "action_group": "ucf101_apply_eye_makeup_g01"
+      },
+      "selection_reasons": [
+        "video_file",
+        "avi_format",
+        "action_class_label",
+        "action_group_seed",
+        "research_video_terms_required",
+        "hash_pinned"
+      ]
+    },
+    {
+      "id": "ucf101_apply_eye_makeup_g02_c01",
+      "media_kind": "video",
+      "file_name": "v_ApplyEyeMakeup_g02_c01.avi",
+      "relative_path": "videos/ucf101/ApplyEyeMakeup/v_ApplyEyeMakeup_g02_c01.avi",
+      "download": {
+        "archive_url": "https://www.crcv.ucf.edu/data/UCF101/UCF101.rar",
+        "archive_member": "UCF-101/ApplyEyeMakeup/v_ApplyEyeMakeup_g02_c01.avi",
+        "archive_sha256": "0134017684128f64525fca6071477174e3001f3586b6271c6628b056f7093259",
+        "archive_byte_size": 6932971618,
+        "sha256": "05d1c111f21845875734b828fb9c5fc161d3ae1a498ba9dde18a6dd5f75d859c",
+        "byte_size": 254494
+      },
+      "source": {
+        "dataset": "ucf101",
+        "source_url": "https://www.crcv.ucf.edu/data/UCF101/UCF101.rar#UCF-101/ApplyEyeMakeup/v_ApplyEyeMakeup_g02_c01.avi",
+        "landing_url": "https://www.crcv.ucf.edu/data/UCF101.php",
+        "license": "ucf101-research-video-dataset",
+        "license_name": "UCF101 research video dataset terms",
+        "attribution": "UCF101; Soomro, Roshan Zamir, and Shah, 2012; Center for Research in Computer Vision, University of Central Florida",
+        "citation_key": "soomro2012ucf101",
+        "redistribution": "download_by_script"
+      },
+      "ucf101": {
+        "action_class": "ApplyEyeMakeup",
+        "group_index": 2,
+        "clip_index": 1,
+        "action_group": "ucf101_apply_eye_makeup_g02",
+        "archive_kind": "original-rar",
+        "usage_gate": "accept-research-video-terms"
+      },
+      "groups": {
+        "action_group": "ucf101_apply_eye_makeup_g02"
+      },
+      "selection_reasons": [
+        "video_file",
+        "avi_format",
+        "action_class_label",
+        "action_group_seed",
+        "research_video_terms_required",
+        "hash_pinned"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:12Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/ucf101/CuttingInKitchen/v_CuttingInKitchen_g01_c03.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 621948,
+    "content_hash_hex": "e2e7daa8402aebc09c18eebbb2d32b17fe14c8511b92fb167884a94f9363e2f2",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "5cb9a5024d2b8d26",
+    "fast_hash_xxh64_signed": 6681552951484058918,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "87c3",
+        "index": 0,
+        "value": 34755
+      },
+      {
+        "hex": "f199",
+        "index": 1,
+        "value": 61849
+      },
+      {
+        "hex": "1f3f",
+        "index": 2,
+        "value": 7999
+      },
+      {
+        "hex": "6bef",
+        "index": 3,
+        "value": 27631
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "87c3f1991f3f6bef",
+    "perceptual_hash_phash": "95363acb496c25e6",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 621948,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 621948
+    },
+    "source": {
+      "byte_size": 621948,
+      "item_id": "ucf101_v_cuttinginkitchen_g01_c03",
+      "relative_path": "videos/ucf101/CuttingInKitchen/v_CuttingInKitchen_g01_c03.avi",
+      "sha256": "e2e7daa8402aebc09c18eebbb2d32b17fe14c8511b92fb167884a94f9363e2f2"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 621948,
+    "item_id": "ucf101_v_cuttinginkitchen_g01_c03",
+    "relative_path": "videos/ucf101/CuttingInKitchen/v_CuttingInKitchen_g01_c03.avi",
+    "sha256": "e2e7daa8402aebc09c18eebbb2d32b17fe14c8511b92fb167884a94f9363e2f2"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 621948,\n  \"content_hash_hex\": \"e2e7daa8402aebc09c18eebbb2d32b17fe14c8511b92fb167884a94f9363e2f2\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"5cb9a5024d2b8d26\",\n  \"fast_hash_xxh64_signed\": 6681552951484058918,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"87c3\",\n      \"index\": 0,\n      \"value\": 34755\n    },\n    {\n      \"hex\": \"f199\",\n      \"index\": 1,\n      \"value\": 61849\n    },\n    {\n      \"hex\": \"1f3f\",\n      \"index\": 2,\n      \"value\": 7999\n    },\n    {\n      \"hex\": \"6bef\",\n      \"index\": 3,\n      \"value\": 27631\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"87c3f1991f3f6bef\",\n  \"perceptual_hash_phash\": \"95363acb496c25e6\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 621948,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 621948\n  },\n  \"source\": {\n    \"byte_size\": 621948,\n    \"item_id\": \"ucf101_v_cuttinginkitchen_g01_c03\",\n    \"relative_path\": \"videos/ucf101/CuttingInKitchen/v_CuttingInKitchen_g01_c03.avi\",\n    \"sha256\": \"e2e7daa8402aebc09c18eebbb2d32b17fe14c8511b92fb167884a94f9363e2f2\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

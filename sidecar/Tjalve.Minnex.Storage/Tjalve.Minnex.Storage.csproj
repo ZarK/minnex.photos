@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tjalve.Minnex.Storage from ZarK/minnex.node (src/Minnex.Storage), MIT, copied at the commit in PIN.json until the
+    package is on NuGet; then this project becomes a PackageReference. Do not edit the copied files here: change them in
+    minnex.node and copy them again (scripts/sidecar/storage-library.mjs).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Tjalve.Minnex.Storage</AssemblyName>
+    <RootNamespace>Tjalve.Minnex.Storage</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsPackable>false</IsPackable>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+</Project>

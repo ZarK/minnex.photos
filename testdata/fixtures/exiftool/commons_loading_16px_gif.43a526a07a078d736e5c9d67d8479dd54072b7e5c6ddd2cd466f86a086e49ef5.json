@@ -1,0 +1,60 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/wikimedia_commons/animated/loading_16px.gif"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "16 16",
+      "Composite:Megapixels": 0.000256,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:Comment": "Created with ajaxload.info",
+      "File:FileType": "GIF",
+      "File:FileTypeExtension": "GIF",
+      "File:MIMEType": "image/gif",
+      "GIF:AnimationIterations": 0,
+      "GIF:BackgroundColor": 0,
+      "GIF:BitsPerPixel": 3,
+      "GIF:ColorResolutionDepth": 8,
+      "GIF:Copy1:TransparentColor": 0,
+      "GIF:Copy2:TransparentColor": 0,
+      "GIF:Copy3:TransparentColor": 0,
+      "GIF:Copy4:TransparentColor": 0,
+      "GIF:Copy5:TransparentColor": 0,
+      "GIF:Copy6:TransparentColor": 0,
+      "GIF:Copy7:TransparentColor": 0,
+      "GIF:Duration": 0.8,
+      "GIF:FrameCount": 8,
+      "GIF:GIFVersion": "89a",
+      "GIF:HasColorMap": 1,
+      "GIF:ImageHeight": 16,
+      "GIF:ImageWidth": 16,
+      "GIF:TransparentColor": 0,
+      "SourceFile": "photos/wikimedia_commons/animated/loading_16px.gif",
+      "System:Directory": "photos/wikimedia_commons/animated",
+      "System:FileName": "loading_16px.gif",
+      "System:FileSize": 673
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 673,
+    "item_id": "commons_loading_16px_gif",
+    "relative_path": "photos/wikimedia_commons/animated/loading_16px.gif",
+    "sha256": "43a526a07a078d736e5c9d67d8479dd54072b7e5c6ddd2cd466f86a086e49ef5"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/wikimedia_commons/animated/loading_16px.gif\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"loading_16px.gif\",\n    \"System:Directory\": \"photos/wikimedia_commons/animated\",\n    \"System:FileSize\": 673,\n    \"File:FileType\": \"GIF\",\n    \"File:FileTypeExtension\": \"GIF\",\n    \"File:MIMEType\": \"image/gif\",\n    \"File:Comment\": \"Created with ajaxload.info\",\n    \"GIF:GIFVersion\": \"89a\",\n    \"GIF:ImageWidth\": 16,\n    \"GIF:ImageHeight\": 16,\n    \"GIF:HasColorMap\": 1,\n    \"GIF:ColorResolutionDepth\": 8,\n    \"GIF:BitsPerPixel\": 3,\n    \"GIF:BackgroundColor\": 0,\n    \"GIF:AnimationIterations\": 0,\n    \"GIF:TransparentColor\": 0,\n    \"GIF:FrameCount\": 8,\n    \"GIF:Duration\": 0.8,\n    \"GIF:Copy1:TransparentColor\": 0,\n    \"GIF:Copy2:TransparentColor\": 0,\n    \"GIF:Copy3:TransparentColor\": 0,\n    \"GIF:Copy4:TransparentColor\": 0,\n    \"GIF:Copy5:TransparentColor\": 0,\n    \"GIF:Copy6:TransparentColor\": 0,\n    \"GIF:Copy7:TransparentColor\": 0,\n    \"Composite:ImageSize\": \"16 16\",\n    \"Composite:Megapixels\": 0.000256\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

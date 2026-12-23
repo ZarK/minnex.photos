@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:40:20Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/raw_pixls_us/Panasonic/DMC-FZ8/P1240856.RAW"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 11615232,
+    "content_hash_hex": "a11f1534f3092a4d5f2b57d182f6b06f8d26cf766eb463c3e02b26a338b63b8b",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "raw-preview",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "830d672b23a1e444",
+    "fast_hash_xxh64_signed": -9003426645064686524,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "c2c3",
+        "index": 0,
+        "value": 49859
+      },
+      {
+        "hex": "c7cd",
+        "index": 1,
+        "value": 51149
+      },
+      {
+        "hex": "8c00",
+        "index": 2,
+        "value": 35840
+      },
+      {
+        "hex": "0117",
+        "index": 3,
+        "value": 279
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "c2c3c7cd8c000117",
+    "perceptual_hash_phash": "9c9cc2616fdf8261",
+    "perceptual_input_artifact_class": "embedded_preview",
+    "read_evidence": {
+      "bytes_hashed": 11615232,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 11615232
+    },
+    "source": {
+      "byte_size": 11615232,
+      "item_id": "raw_pixls_raw_dmc_fz8",
+      "relative_path": "photos/raw_pixls_us/Panasonic/DMC-FZ8/P1240856.RAW",
+      "sha256": "a11f1534f3092a4d5f2b57d182f6b06f8d26cf766eb463c3e02b26a338b63b8b"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 11615232,
+    "item_id": "raw_pixls_raw_dmc_fz8",
+    "relative_path": "photos/raw_pixls_us/Panasonic/DMC-FZ8/P1240856.RAW",
+    "sha256": "a11f1534f3092a4d5f2b57d182f6b06f8d26cf766eb463c3e02b26a338b63b8b"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 11615232,\n  \"content_hash_hex\": \"a11f1534f3092a4d5f2b57d182f6b06f8d26cf766eb463c3e02b26a338b63b8b\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"raw-preview\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"830d672b23a1e444\",\n  \"fast_hash_xxh64_signed\": -9003426645064686524,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"c2c3\",\n      \"index\": 0,\n      \"value\": 49859\n    },\n    {\n      \"hex\": \"c7cd\",\n      \"index\": 1,\n      \"value\": 51149\n    },\n    {\n      \"hex\": \"8c00\",\n      \"index\": 2,\n      \"value\": 35840\n    },\n    {\n      \"hex\": \"0117\",\n      \"index\": 3,\n      \"value\": 279\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"c2c3c7cd8c000117\",\n  \"perceptual_hash_phash\": \"9c9cc2616fdf8261\",\n  \"perceptual_input_artifact_class\": \"embedded_preview\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 11615232,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 11615232\n  },\n  \"source\": {\n    \"byte_size\": 11615232,\n    \"item_id\": \"raw_pixls_raw_dmc_fz8\",\n    \"relative_path\": \"photos/raw_pixls_us/Panasonic/DMC-FZ8/P1240856.RAW\",\n    \"sha256\": \"a11f1534f3092a4d5f2b57d182f6b06f8d26cf766eb463c3e02b26a338b63b8b\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

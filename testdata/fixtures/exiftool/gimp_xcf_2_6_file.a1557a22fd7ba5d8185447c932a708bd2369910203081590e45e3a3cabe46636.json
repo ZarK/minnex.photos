@@ -1,0 +1,51 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/gimp/app/tests/files/gimp-2-6-file.xcf"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "100 90",
+      "Composite:Megapixels": 0.009,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "XCF",
+      "File:FileTypeExtension": "XCF",
+      "File:MIMEType": "image/x-xcf",
+      "GIMP:ColorMode": 0,
+      "GIMP:Comment": "Created with code from app/tests/test-xcf.c in the GIMP source tree, i.e. it was not created manually and may thus look weird if opened and inspected in GIMP.",
+      "GIMP:Compression": 1,
+      "GIMP:ImageHeight": 90,
+      "GIMP:ImageWidth": 100,
+      "GIMP:Tattoo": 7,
+      "GIMP:Units": 4,
+      "GIMP:XCFVersion": "file",
+      "GIMP:XResolution": 400,
+      "GIMP:YResolution": 410,
+      "SourceFile": "photos/gimp/app/tests/files/gimp-2-6-file.xcf",
+      "System:Directory": "photos/gimp/app/tests/files",
+      "System:FileName": "gimp-2-6-file.xcf",
+      "System:FileSize": 1872
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 1872,
+    "item_id": "gimp_xcf_2_6_file",
+    "relative_path": "photos/gimp/app/tests/files/gimp-2-6-file.xcf",
+    "sha256": "a1557a22fd7ba5d8185447c932a708bd2369910203081590e45e3a3cabe46636"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/gimp/app/tests/files/gimp-2-6-file.xcf\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"gimp-2-6-file.xcf\",\n    \"System:Directory\": \"photos/gimp/app/tests/files\",\n    \"System:FileSize\": 1872,\n    \"File:FileType\": \"XCF\",\n    \"File:FileTypeExtension\": \"XCF\",\n    \"File:MIMEType\": \"image/x-xcf\",\n    \"GIMP:XCFVersion\": \"file\",\n    \"GIMP:ImageWidth\": 100,\n    \"GIMP:ImageHeight\": 90,\n    \"GIMP:ColorMode\": 0,\n    \"GIMP:Compression\": 1,\n    \"GIMP:XResolution\": 400,\n    \"GIMP:YResolution\": 410,\n    \"GIMP:Tattoo\": 7,\n    \"GIMP:Units\": 4,\n    \"GIMP:Comment\": \"Created with code from app/tests/test-xcf.c in the GIMP source tree, i.e. it was not created manually and may thus look weird if opened and inspected in GIMP.\",\n    \"Composite:ImageSize\": \"100 90\",\n    \"Composite:Megapixels\": 0.009\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

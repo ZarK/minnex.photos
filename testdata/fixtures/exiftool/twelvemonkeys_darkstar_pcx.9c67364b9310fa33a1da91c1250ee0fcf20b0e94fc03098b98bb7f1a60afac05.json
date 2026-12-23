@@ -1,0 +1,55 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/twelvemonkeys/imageio/imageio-pcx/src/test/resources/pcx/DARKSTAR.PCX"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "88 52",
+      "Composite:Megapixels": 0.004576,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:BitsPerPixel": 1,
+      "File:BytesPerLine": 12,
+      "File:ColorMode": 0,
+      "File:ColorPlanes": 1,
+      "File:Encoding": 1,
+      "File:FileType": "PCX",
+      "File:FileTypeExtension": "PCX",
+      "File:ImageHeight": 52,
+      "File:ImageWidth": 88,
+      "File:LeftMargin": 0,
+      "File:MIMEType": "image/pcx",
+      "File:Manufacturer": 10,
+      "File:ScreenWidth": 52,
+      "File:Software": 5,
+      "File:TopMargin": 0,
+      "File:XResolution": 64,
+      "File:YResolution": 200,
+      "SourceFile": "photos/twelvemonkeys/imageio/imageio-pcx/src/test/resources/pcx/DARKSTAR.PCX",
+      "System:Directory": "photos/twelvemonkeys/imageio/imageio-pcx/src/test/resources/pcx",
+      "System:FileName": "DARKSTAR.PCX",
+      "System:FileSize": 591
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 591,
+    "item_id": "twelvemonkeys_darkstar_pcx",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-pcx/src/test/resources/pcx/DARKSTAR.PCX",
+    "sha256": "9c67364b9310fa33a1da91c1250ee0fcf20b0e94fc03098b98bb7f1a60afac05"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/twelvemonkeys/imageio/imageio-pcx/src/test/resources/pcx/DARKSTAR.PCX\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"DARKSTAR.PCX\",\n    \"System:Directory\": \"photos/twelvemonkeys/imageio/imageio-pcx/src/test/resources/pcx\",\n    \"System:FileSize\": 591,\n    \"File:FileType\": \"PCX\",\n    \"File:FileTypeExtension\": \"PCX\",\n    \"File:MIMEType\": \"image/pcx\",\n    \"File:Manufacturer\": 10,\n    \"File:Software\": 5,\n    \"File:Encoding\": 1,\n    \"File:BitsPerPixel\": 1,\n    \"File:LeftMargin\": 0,\n    \"File:TopMargin\": 0,\n    \"File:ImageWidth\": 88,\n    \"File:ImageHeight\": 52,\n    \"File:XResolution\": 64,\n    \"File:YResolution\": 200,\n    \"File:ColorPlanes\": 1,\n    \"File:BytesPerLine\": 12,\n    \"File:ColorMode\": 0,\n    \"File:ScreenWidth\": 52,\n    \"Composite:ImageSize\": \"88 52\",\n    \"Composite:Megapixels\": 0.004576\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:40:37Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/raw_pixls_us/Kodak/DCS760C/86L57188.DCR"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 7547392,
+    "content_hash_hex": "d0e6bd0a3339daff884e73a08fed8e75b20fe05bba438fc185e3f0bd019d0da8",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "raw-preview",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "a85f944b4423f828",
+    "fast_hash_xxh64_signed": -6314165101563480024,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "0307",
+        "index": 0,
+        "value": 775
+      },
+      {
+        "hex": "c100",
+        "index": 1,
+        "value": 49408
+      },
+      {
+        "hex": "0204",
+        "index": 2,
+        "value": 516
+      },
+      {
+        "hex": "8fcc",
+        "index": 3,
+        "value": 36812
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "0307c10002048fcc",
+    "perceptual_hash_phash": "9fb2cc832454abd6",
+    "perceptual_input_artifact_class": "embedded_preview",
+    "read_evidence": {
+      "bytes_hashed": 7547392,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 7547392
+    },
+    "source": {
+      "byte_size": 7547392,
+      "item_id": "raw_pixls_dcr_dcs760c",
+      "relative_path": "photos/raw_pixls_us/Kodak/DCS760C/86L57188.DCR",
+      "sha256": "d0e6bd0a3339daff884e73a08fed8e75b20fe05bba438fc185e3f0bd019d0da8"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 7547392,
+    "item_id": "raw_pixls_dcr_dcs760c",
+    "relative_path": "photos/raw_pixls_us/Kodak/DCS760C/86L57188.DCR",
+    "sha256": "d0e6bd0a3339daff884e73a08fed8e75b20fe05bba438fc185e3f0bd019d0da8"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 7547392,\n  \"content_hash_hex\": \"d0e6bd0a3339daff884e73a08fed8e75b20fe05bba438fc185e3f0bd019d0da8\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"raw-preview\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"a85f944b4423f828\",\n  \"fast_hash_xxh64_signed\": -6314165101563480024,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"0307\",\n      \"index\": 0,\n      \"value\": 775\n    },\n    {\n      \"hex\": \"c100\",\n      \"index\": 1,\n      \"value\": 49408\n    },\n    {\n      \"hex\": \"0204\",\n      \"index\": 2,\n      \"value\": 516\n    },\n    {\n      \"hex\": \"8fcc\",\n      \"index\": 3,\n      \"value\": 36812\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"0307c10002048fcc\",\n  \"perceptual_hash_phash\": \"9fb2cc832454abd6\",\n  \"perceptual_input_artifact_class\": \"embedded_preview\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 7547392,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 7547392\n  },\n  \"source\": {\n    \"byte_size\": 7547392,\n    \"item_id\": \"raw_pixls_dcr_dcs760c\",\n    \"relative_path\": \"photos/raw_pixls_us/Kodak/DCS760C/86L57188.DCR\",\n    \"sha256\": \"d0e6bd0a3339daff884e73a08fed8e75b20fe05bba438fc185e3f0bd019d0da8\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

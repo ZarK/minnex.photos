@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:41:04Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/raw_pixls_us/Panasonic/DMC-LX7/P1020372.RW2"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 3249664,
+    "content_hash_hex": "d142a23aca836053ed53e9ce3cb3ed2d434541d734d71a94a6eefadcd08bd31b",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "raw-preview",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "2225968c15ee9aee",
+    "fast_hash_xxh64_signed": 2460538299835390702,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "0080",
+        "index": 0,
+        "value": 128
+      },
+      {
+        "hex": "8044",
+        "index": 1,
+        "value": 32836
+      },
+      {
+        "hex": "3878",
+        "index": 2,
+        "value": 14456
+      },
+      {
+        "hex": "bc9c",
+        "index": 3,
+        "value": 48284
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "008080443878bc9c",
+    "perceptual_hash_phash": "aba687b0929752d3",
+    "perceptual_input_artifact_class": "embedded_preview",
+    "read_evidence": {
+      "bytes_hashed": 3249664,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 3249664
+    },
+    "source": {
+      "byte_size": 3249664,
+      "item_id": "raw_pixls_rw2_dmc_lx7",
+      "relative_path": "photos/raw_pixls_us/Panasonic/DMC-LX7/P1020372.RW2",
+      "sha256": "d142a23aca836053ed53e9ce3cb3ed2d434541d734d71a94a6eefadcd08bd31b"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 3249664,
+    "item_id": "raw_pixls_rw2_dmc_lx7",
+    "relative_path": "photos/raw_pixls_us/Panasonic/DMC-LX7/P1020372.RW2",
+    "sha256": "d142a23aca836053ed53e9ce3cb3ed2d434541d734d71a94a6eefadcd08bd31b"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 3249664,\n  \"content_hash_hex\": \"d142a23aca836053ed53e9ce3cb3ed2d434541d734d71a94a6eefadcd08bd31b\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"raw-preview\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"2225968c15ee9aee\",\n  \"fast_hash_xxh64_signed\": 2460538299835390702,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"0080\",\n      \"index\": 0,\n      \"value\": 128\n    },\n    {\n      \"hex\": \"8044\",\n      \"index\": 1,\n      \"value\": 32836\n    },\n    {\n      \"hex\": \"3878\",\n      \"index\": 2,\n      \"value\": 14456\n    },\n    {\n      \"hex\": \"bc9c\",\n      \"index\": 3,\n      \"value\": 48284\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"008080443878bc9c\",\n  \"perceptual_hash_phash\": \"aba687b0929752d3\",\n  \"perceptual_input_artifact_class\": \"embedded_preview\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 3249664,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 3249664\n  },\n  \"source\": {\n    \"byte_size\": 3249664,\n    \"item_id\": \"raw_pixls_rw2_dmc_lx7\",\n    \"relative_path\": \"photos/raw_pixls_us/Panasonic/DMC-LX7/P1020372.RW2\",\n    \"sha256\": \"d142a23aca836053ed53e9ce3cb3ed2d434541d734d71a94a6eefadcd08bd31b\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

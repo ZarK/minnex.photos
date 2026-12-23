@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "computerName": "fixture-workstation",
+  "allowNetworkAccess": false,
+  "gatewayPort": 0,
+  "bindAddress": "0.0.0.0",
+  "hasCustomGatewayOverride": false,
+  "thisComputerComputeEnabled": true,
+  "allowRemoteCompute": false,
+  "startNodeOnSignIn": false,
+  "computePausedIndefinitely": false,
+  "computePausedUntil": null,
+  "activePairing": null,
+  "pairedDevices": []
+}

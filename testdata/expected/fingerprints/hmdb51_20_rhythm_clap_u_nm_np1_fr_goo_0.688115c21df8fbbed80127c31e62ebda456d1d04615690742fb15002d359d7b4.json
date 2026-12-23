@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:18Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/hmdb51/clap/20_Rhythm_clap_u_nm_np1_fr_goo_0.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 222208,
+    "content_hash_hex": "688115c21df8fbbed80127c31e62ebda456d1d04615690742fb15002d359d7b4",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "43d0f6dd498b0a7e",
+    "fast_hash_xxh64_signed": 4886677025979042430,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "1b3b",
+        "index": 0,
+        "value": 6971
+      },
+      {
+        "hex": "3b19",
+        "index": 1,
+        "value": 15129
+      },
+      {
+        "hex": "3c3c",
+        "index": 2,
+        "value": 15420
+      },
+      {
+        "hex": "3838",
+        "index": 3,
+        "value": 14392
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "1b3b3b193c3c3838",
+    "perceptual_hash_phash": "e49613691953396f",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 222208,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 222208
+    },
+    "source": {
+      "byte_size": 222208,
+      "item_id": "hmdb51_20_rhythm_clap_u_nm_np1_fr_goo_0",
+      "relative_path": "videos/hmdb51/clap/20_Rhythm_clap_u_nm_np1_fr_goo_0.avi",
+      "sha256": "688115c21df8fbbed80127c31e62ebda456d1d04615690742fb15002d359d7b4"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 222208,
+    "item_id": "hmdb51_20_rhythm_clap_u_nm_np1_fr_goo_0",
+    "relative_path": "videos/hmdb51/clap/20_Rhythm_clap_u_nm_np1_fr_goo_0.avi",
+    "sha256": "688115c21df8fbbed80127c31e62ebda456d1d04615690742fb15002d359d7b4"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 222208,\n  \"content_hash_hex\": \"688115c21df8fbbed80127c31e62ebda456d1d04615690742fb15002d359d7b4\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"43d0f6dd498b0a7e\",\n  \"fast_hash_xxh64_signed\": 4886677025979042430,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"1b3b\",\n      \"index\": 0,\n      \"value\": 6971\n    },\n    {\n      \"hex\": \"3b19\",\n      \"index\": 1,\n      \"value\": 15129\n    },\n    {\n      \"hex\": \"3c3c\",\n      \"index\": 2,\n      \"value\": 15420\n    },\n    {\n      \"hex\": \"3838\",\n      \"index\": 3,\n      \"value\": 14392\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"1b3b3b193c3c3838\",\n  \"perceptual_hash_phash\": \"e49613691953396f\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 222208,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 222208\n  },\n  \"source\": {\n    \"byte_size\": 222208,\n    \"item_id\": \"hmdb51_20_rhythm_clap_u_nm_np1_fr_goo_0\",\n    \"relative_path\": \"videos/hmdb51/clap/20_Rhythm_clap_u_nm_np1_fr_goo_0.avi\",\n    \"sha256\": \"688115c21df8fbbed80127c31e62ebda456d1d04615690742fb15002d359d7b4\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

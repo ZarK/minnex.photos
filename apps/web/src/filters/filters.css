@@ -1,0 +1,133 @@
+/* The filter panel's own parts: the Sensitive intro, the line that says values could not be read, an opened list
+   that draws only the rows near its visible part, the Visual style's swatches, and the chip of a value that is
+   gone. Every rule belongs to .filters, .fstyle or a class with the f prefix. */
+@layer app {
+	.filters { --fbad: #b4553c; }
+
+	/* A line under a section's header when its values could not be read; the section keeps its rows. */
+	.filters .ferr { margin: 0.125rem 0.375rem 0.375rem; font-size: 0.75rem; color: var(--fbad); }
+	.filters .ferr .linkbtn { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; margin-left: 0.25rem; }
+	.filters .ferr.top { margin: 0.5rem 0.875rem; }
+
+	/* The Sensitive intro: two controls and the line about flagged photos. */
+	.filters .fsens { align-items: flex-start; }
+	.filters .fsens .seg { flex-wrap: wrap; }
+	.filters .fsens p.ferr { margin: 0; }
+
+	/* An opened list is at most 18.75 rem high and scrolls inside its section. */
+	.filters .fscroll { max-height: 18.75rem; }
+	.filters .fscroll.windowed { position: relative; }
+	.filters .fwin { position: relative; height: calc(var(--n) * var(--fwrow)); }
+	.filters .fwrows { position: absolute; left: 0; right: 0; top: calc(var(--s) * var(--fwrow)); }
+	.filters .fwrows > * { height: var(--fwrow); min-height: 0; margin: 0; overflow: hidden; }
+
+	/* Visual: a colour value is its own swatch; a person without a face is an empty circle. */
+	.filters .vr-ic .vr-sw { display: block; width: 100%; height: 100%; border-radius: 0.25rem; }
+	.filters .vp-face.none { background: none; box-shadow: 0 0 0 1px var(--line-2); }
+	.filters .vp .fnote { margin-left: 0.375rem; }
+	.filters .vt-main:focus-visible, .filters .vp:focus-visible { box-shadow: var(--focus); }
+
+	/* The List style's edge: the bar that shows a value is chosen, thicker, and the place to turn it into "not these"
+	   (hatched) and back. It is drawn by the row's own button, so nothing covers the row. */
+	.filters .ix { grid-template-columns: 0.75rem minmax(0, 1fr) auto; column-gap: 0.35rem; padding-left: 0; }
+	.filters .ix::before { content: none; }
+	.filters .ix-edge { grid-column: 1; grid-row: 1; align-self: stretch; position: relative; padding: 0; border-radius: 0.2rem; cursor: pointer; }
+	.filters .ix-edge::before { content: ""; position: absolute; left: 0.2rem; width: 5px; top: 0.3rem; bottom: 0.3rem; border-radius: 3px; background: transparent; transition: background 120ms ease, width 120ms ease, box-shadow 120ms ease; }
+	.filters .ix:hover .ix-edge::before { background: var(--line-2); }
+	.filters .ix-edge:hover::before { width: 7px; background: var(--ink-3); }
+	.filters .ix.selected .ix-edge::before { background: var(--accent); }
+	.filters .ix.inherited .ix-edge::before { background: var(--accent-bar); }
+	.filters .ix.partial .ix-edge::before { background: repeating-linear-gradient(180deg, var(--accent) 0 3px, transparent 3px 6px); }
+	.filters .ix.excluded .ix-edge::before { background: repeating-linear-gradient(135deg, var(--ink-2) 0 2px, transparent 2px 4px); box-shadow: 0 0 0 1px var(--ink-3); }
+	.filters .ix-edge:focus-visible { outline: none; box-shadow: var(--focus); }
+
+	/* The tools above the sections: finding a filter, and folding every section at once. */
+	.ftools { display: flex; align-items: center; gap: 0.375rem; padding: 0.45rem 0.9rem 0.5rem 1.4rem; border-top: 1px solid var(--line); }
+	.ftools .ffind { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.55rem; border: 1px solid var(--line-2); border-radius: 62rem; background: var(--card); color: var(--ink-3); }
+	.ftools .ffind:focus-within { box-shadow: var(--focus); border-color: transparent; }
+	.ftools .ffind input:focus, .ftools .ffind input:focus-visible { outline: none; box-shadow: none; }
+	.ftools .ffind input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 0.8125rem; color: var(--ink); outline: none; }
+	.ftools .ffind input::-webkit-search-cancel-button { cursor: pointer; }
+	.ftools .ffold { width: 1.75rem; height: 1.75rem; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2); flex: none; }
+	.ftools .ffold:hover { background: var(--bar); color: var(--ink); }
+	.ftools .ffold svg { width: 0.95rem; height: 0.95rem; }
+
+	/* The removable similarity filter bar: hidden completely until invoked from a photo action or smart album. */
+	.simbar-host { margin: 0 1.25rem 0.75rem; }
+	.simbar-host[hidden] { display: none; }
+	.simbar { padding: 0.65rem 0.9rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--card); display: flex; flex-direction: column; gap: 0.55rem; }
+	.simbar-main { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; }
+	.simbar-thumb { width: 2.25rem; height: 2.25rem; border-radius: 0.375rem; object-fit: cover; background: var(--bar); flex: none; }
+	.simbar-title { font-size: 0.875rem; color: var(--ink); flex: none; }
+	.simbar-presets { display: inline-flex; align-items: center; padding: 0.15rem; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); gap: 0.15rem; }
+	.simbar-preset { padding: 0.25rem 0.65rem; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font: inherit; font-size: 0.7813rem; cursor: pointer; }
+	.simbar-preset:hover { color: var(--ink); }
+	.simbar-preset.on { background: var(--ink); color: var(--bg); }
+	.simbar-slider { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.7813rem; color: var(--ink-2); }
+	.simbar-slider input[type="range"] { width: 6.5rem; accent-color: var(--accent); cursor: pointer; }
+	.simbar-pct { min-width: 2.25rem; font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 500; }
+	.simbar-lbl { font-size: 0.7813rem; color: var(--ink-2); }
+	.simbar-adds { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
+	.simbar-actions { display: inline-flex; align-items: center; gap: 0.65rem; margin-left: auto; }
+	.simbar-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem 1.25rem; padding-top: 0.5rem; border-top: 1px solid var(--line); }
+	.simbar-constraint { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+	.simbar-time { display: inline-flex; align-items: center; gap: 0.35rem; }
+	.simbar-num { display: inline-flex; align-items: center; gap: 0.2rem; font-size: 0.75rem; color: var(--ink-3); }
+	.simbar-num input, .simbar-input { width: 3.75rem; min-width: 0; padding: 0.25rem 0.4rem; border: 1px solid var(--line-2); border-radius: 0.35rem; background: var(--bg); color: var(--ink); font: inherit; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+	.simbar-input { width: 5rem; }
+	.simbar-pos { display: inline-flex; align-items: center; gap: 0.25rem; }
+	.simbar-unit { font-size: 0.75rem; color: var(--ink-3); }
+	.simbar-num input:focus-visible, .simbar-input:focus-visible, .simbar-preset:focus-visible { outline: none; box-shadow: var(--focus); }
+	.simbar .btn:disabled { opacity: 0.45; cursor: default; }
+	.simbar-alert { margin: 0; font-size: 0.7813rem; color: #b4553c; }
+	@media (pointer: coarse) { .simbar-preset, .simbar-input, .simbar-num input, .simbar .btn, .simbar .linkbtn { min-height: 2.75rem; } }
+
+	/* A section's arrow: larger than the label's text, and lit when the header is under the pointer. */
+	.filters .ftitle .chev { width: 1.25rem; height: 1.25rem; display: inline-grid; place-items: center; font-size: 0.8125rem; border-radius: 50%; align-self: center; color: var(--ink-3); transition: background 120ms ease, color 120ms ease; }
+	.filters .ftitle .chev svg { width: 0.75rem; height: 0.75rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 160ms ease; }
+	.filters .ftitle .chev.open svg { transform: rotate(90deg); }
+	@media (prefers-reduced-motion: reduce) { .filters .ftitle .chev svg { transition: none; } }
+	.filters .fhead:hover .ftitle .chev, .filters .ftitle:focus-visible .chev { background: var(--accent-soft); color: var(--accent-ink); }
+	.filters:not(.searching) .fhead { cursor: pointer; }
+	.filters.dragging .fhead { cursor: grabbing; }
+
+	/* A section's handle: drag it, or move it with the arrow keys, to change the order of the sections. */
+	.filters .fdrag { width: 1rem; align-self: center; display: grid; place-items: center; color: var(--ink-3); cursor: grab; touch-action: none; opacity: 0; transition: opacity 120ms ease; margin-left: -0.75rem; }
+	.filters .fhead:hover .fdrag, .filters .fdrag:focus-visible, .filters.dragging .fdrag { opacity: 1; }
+	.filters.searching .fdrag { display: none; }
+	.filters .fdrag:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 0.25rem; }
+	.filters .fdrag svg { width: 0.7rem; height: 0.9rem; }
+	.filters.dragging { cursor: grabbing; user-select: none; }
+	.filters .fsec.lifted { position: relative; z-index: 5; background: var(--bg); box-shadow: 0 0.5rem 1.5rem rgba(42, 33, 24, 0.18); border-radius: 0.5rem; opacity: 0.96; }
+	.filters .fsec.drop-before { box-shadow: inset 0 2px 0 var(--accent); }
+	.filters .fsec.drop-after { box-shadow: inset 0 -2px 0 var(--accent); }
+
+	/* Found by a search: the values that match, each with where it sits. */
+	.filters .ffound-note { margin: 0.125rem 0.375rem 0.25rem; font-size: 0.6875rem; color: var(--ink-3); }
+	.filters .fnone { margin: 1rem 1.4rem; font-size: 0.8125rem; color: var(--ink-3); }
+	.filters .ftitle mark, .filters .ix-t mark { background: var(--accent-soft); color: inherit; border-radius: 0.15rem; }
+	@media (pointer: coarse) { .filters .fdrag { opacity: 1; width: 1.75rem; min-height: 2.75rem; } .ftools .ffold { width: 2.75rem; height: 2.75rem; } }
+
+	/* A value a saved choice names that the library no longer has. */
+	.fmissing { border-style: dashed; }
+	.fmissing .lbl { color: var(--ink-2); }
+	.fmissing .fgone { color: var(--ink-3); font-size: 0.6875rem; margin-left: 0.125rem; }
+
+	@media (prefers-reduced-motion: reduce) {
+		.filters .fsec.flash { animation: none; }
+	}
+
+	/* Touch: every control is at least 2.75 rem high. */
+	@media (pointer: coarse) {
+		.filters .ix, .filters .zrow, .filters .vr, .filters .vp, .filters .vt, .filters .vt-main { min-height: 2.75rem; }
+		.filters .vt { display: flex; }
+		.filters .vt-main { flex: 1; min-width: 0; }
+		.filters .vt-go { position: static; width: 2rem; height: auto; align-self: stretch; opacity: 1; border-radius: 0 0.3rem 0.3rem 0; }
+		.filters .vt.day { min-height: 2.75rem; }
+		.filters .zsel, .filters .ix-edge, .filters .ix-go, .filters .vr-go { min-height: 2.75rem; }
+		.filters .ix { grid-template-columns: 1.25rem minmax(0, 1fr) auto; }
+		.filters .ftitle, .filters .fmore, .filters .fpath button, .filters .ferr .linkbtn { min-height: 2.75rem; display: inline-flex; align-items: center; }
+		.filters .fmore { display: flex; }
+		.filters .fsens .seg button, .fstyle .seg button { min-height: 2.75rem; }
+	}
+}

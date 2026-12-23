@@ -1,0 +1,18 @@
+Source: LibreOffice test fixtures
+Homepage: https://github.com/LibreOffice/core
+Pinned revision used by Minnex.Photos test media corpus: dab780a494aac9e7021c798054f746ba74b7c863
+License model id: libreoffice-mpl-2-lgpl-3-or-later
+
+Selected files are source-tree QA fixtures downloaded by setup scripts from
+pinned GitHub raw URLs. Per-item manifest entries retain each fixture path,
+landing URL, source URL, SHA-256, byte size, and attribution.
+
+The LibreOffice repository at the pinned revision includes COPYING.MPL,
+COPYING.LGPL, and COPYING license texts. LibreOffice source-tree material is
+distributed under copyleft project terms including Mozilla Public License 2.0
+and GNU LGPL v3 or later licensing. Corpus selections use download_by_script and
+do not require an additional acceptance flag.
+
+Redistribution policy: download_by_script.
+Attribution required: yes.
+License acceptance flag: none.

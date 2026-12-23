@@ -1,0 +1,14 @@
+{
+	"name": "@minnex-photos/desktop",
+	"version": "0.9.0",
+	"description": "Minnex Photos desktop shell",
+	"author": "Tjalve Aarflot",
+	"private": true,
+	"type": "module",
+	"main": "src/main/electron-entry.cjs",
+	"scripts": {
+		"contract": "node src/main/desktop-main.mjs",
+		"launch": "node scripts/launch.mjs",
+		"typecheck": "node --check src/main/electron-entry.cjs && node --check src/main/shell-preload.cjs && node --check src/main/shell-config.mjs && node --check src/main/services-drain.mjs && node --check src/main/services-install.mjs && node --check src/main/smoke-recorder.mjs && node --check src/main/folder-picker.mjs && node --check src/main/remote-connection.mjs && node --check src/main/desktop-main.mjs && node --check scripts/launch.mjs && node --check minnex-desktop.config.mjs"
+	}
+}

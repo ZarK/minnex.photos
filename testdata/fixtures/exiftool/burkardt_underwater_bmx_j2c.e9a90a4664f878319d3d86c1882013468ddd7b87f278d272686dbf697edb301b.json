@@ -1,0 +1,55 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/burkardt_data/j2c/underwater_bmx.j2c"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "1076 773",
+      "Composite:Megapixels": 0.831748,
+      "ExifTool:ExifToolVersion": 13.55,
+      "File:FileType": "J2C",
+      "File:FileTypeExtension": "J2C",
+      "File:MIMEType": "image/x-j2c",
+      "Jpeg2000:BitsPerComponent": 8,
+      "Jpeg2000:ColorSpace": 16,
+      "Jpeg2000:ColorSpecApproximation": 0,
+      "Jpeg2000:ColorSpecMethod": 1,
+      "Jpeg2000:ColorSpecPrecedence": 0,
+      "Jpeg2000:CompatibleBrands": [
+        "jp2 "
+      ],
+      "Jpeg2000:Compression": 7,
+      "Jpeg2000:ImageHeight": 773,
+      "Jpeg2000:ImageWidth": 1076,
+      "Jpeg2000:MajorBrand": "jp2 ",
+      "Jpeg2000:MinorVersion": "0.0.0",
+      "Jpeg2000:NumberOfComponents": 3,
+      "SourceFile": "photos/burkardt_data/j2c/underwater_bmx.j2c",
+      "System:Directory": "photos/burkardt_data/j2c",
+      "System:FileName": "underwater_bmx.j2c",
+      "System:FileSize": 866617
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 866617,
+    "item_id": "burkardt_underwater_bmx_j2c",
+    "relative_path": "photos/burkardt_data/j2c/underwater_bmx.j2c",
+    "sha256": "e9a90a4664f878319d3d86c1882013468ddd7b87f278d272686dbf697edb301b"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/burkardt_data/j2c/underwater_bmx.j2c\",\n    \"ExifTool:ExifToolVersion\": 13.55,\n    \"System:FileName\": \"underwater_bmx.j2c\",\n    \"System:Directory\": \"photos/burkardt_data/j2c\",\n    \"System:FileSize\": 866617,\n    \"File:FileType\": \"J2C\",\n    \"File:FileTypeExtension\": \"J2C\",\n    \"File:MIMEType\": \"image/x-j2c\",\n    \"Jpeg2000:MajorBrand\": \"jp2 \",\n    \"Jpeg2000:MinorVersion\": \"0.0.0\",\n    \"Jpeg2000:CompatibleBrands\": [\n      \"jp2 \"\n    ],\n    \"Jpeg2000:ImageHeight\": 773,\n    \"Jpeg2000:ImageWidth\": 1076,\n    \"Jpeg2000:NumberOfComponents\": 3,\n    \"Jpeg2000:BitsPerComponent\": 8,\n    \"Jpeg2000:Compression\": 7,\n    \"Jpeg2000:ColorSpecMethod\": 1,\n    \"Jpeg2000:ColorSpecPrecedence\": 0,\n    \"Jpeg2000:ColorSpecApproximation\": 0,\n    \"Jpeg2000:ColorSpace\": 16,\n    \"Composite:ImageSize\": \"1076 773\",\n    \"Composite:Megapixels\": 0.831748\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.55"
+}

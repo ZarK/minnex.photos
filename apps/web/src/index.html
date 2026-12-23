@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf8f3">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Photos">
+  <title>Minnex.Photos</title>
+  <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="stylesheet" href="./ui/tokens.css">
+  <link rel="stylesheet" href="./ui/prototype.css">
+  <link rel="stylesheet" href="./app.css">
+  <link rel="stylesheet" href="./photo/photo.css">
+  <link rel="stylesheet" href="./photo/edit.css">
+  <link rel="stylesheet" href="./photo/studio.css">
+  <link rel="stylesheet" href="./filters/filters.css">
+  <link rel="stylesheet" href="./facets/facets.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail" aria-label="Library navigation">
+      <div class="brandrow">
+        <div class="brand"><span class="b1">m<span class="b1-tail">innex</span></span><span class="dot"></span><span class="b2">photos</span></div>
+        <div class="tscale" role="group" aria-label="Text size">
+          <button type="button" data-ts="-1" aria-label="Smaller text">a</button><button type="button" data-ts="1" aria-label="Larger text">A</button>
+        </div>
+        <button type="button" class="rail-done" data-panel="filters">Done</button>
+      </div>
+      <nav class="nav" aria-label="Sections"></nav>
+      <div class="fstyle"></div>
+      <div class="filters" aria-label="Filters"></div>
+      <div class="rail-downloads" data-rail-downloads hidden></div>
+    </aside>
+    <main class="main">
+      <header class="topbar" aria-label="View"></header>
+      <div class="facetbar-host" aria-label="Facets"></div>
+      <div class="stage">
+        <div class="scroll" tabindex="-1"><div class="sc-inner"><div class="ctxwrap"></div><div class="grid"></div></div></div>
+        <div class="scrubber-host"></div>
+      </div>
+      <div class="sel-dock-host" aria-label="Chosen photos"></div>
+      <div class="area-host"></div>
+    </main>
+  </div>
+  <div class="backdrop" data-panel="filters"></div>
+  <nav class="tabbar" aria-label="Sections"></nav>
+  <div id="viewer-root"></div>
+  <div class="app-status" role="status" aria-live="polite"></div>
+</body>
+</html>

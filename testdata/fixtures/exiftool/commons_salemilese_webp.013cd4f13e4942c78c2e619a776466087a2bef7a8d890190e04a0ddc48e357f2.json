@@ -1,0 +1,47 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/wikimedia_commons/webp/salemilese.webp"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "320 180",
+      "Composite:Megapixels": 0.0576,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "Extended WEBP",
+      "File:FileTypeExtension": "WEBP",
+      "File:MIMEType": "image/webp",
+      "RIFF:AnimationLoopCount": 0,
+      "RIFF:BackgroundColor": "255 255 255 255",
+      "RIFF:Duration": 2.75,
+      "RIFF:ImageHeight": 180,
+      "RIFF:ImageWidth": 320,
+      "RIFF:WebP_Flags": 18,
+      "SourceFile": "photos/wikimedia_commons/webp/salemilese.webp",
+      "System:Directory": "photos/wikimedia_commons/webp",
+      "System:FileName": "salemilese.webp",
+      "System:FileSize": 126760
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 126760,
+    "item_id": "commons_salemilese_webp",
+    "relative_path": "photos/wikimedia_commons/webp/salemilese.webp",
+    "sha256": "013cd4f13e4942c78c2e619a776466087a2bef7a8d890190e04a0ddc48e357f2"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/wikimedia_commons/webp/salemilese.webp\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"salemilese.webp\",\n    \"System:Directory\": \"photos/wikimedia_commons/webp\",\n    \"System:FileSize\": 126760,\n    \"File:FileType\": \"Extended WEBP\",\n    \"File:FileTypeExtension\": \"WEBP\",\n    \"File:MIMEType\": \"image/webp\",\n    \"RIFF:WebP_Flags\": 18,\n    \"RIFF:ImageWidth\": 320,\n    \"RIFF:ImageHeight\": 180,\n    \"RIFF:BackgroundColor\": \"255 255 255 255\",\n    \"RIFF:AnimationLoopCount\": 0,\n    \"RIFF:Duration\": 2.75,\n    \"Composite:ImageSize\": \"320 180\",\n    \"Composite:Megapixels\": 0.0576\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

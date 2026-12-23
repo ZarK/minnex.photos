@@ -1,0 +1,300 @@
+[
+  {
+    "zid": "Atlantic/Bermuda",
+    "lat": 32.359658,
+    "lon": -64.701434,
+    "description": "#10: find a point on land that efele.net shapefile says is in water"
+  }, {
+    "zid": "Asia/Famagusta",
+    "lat": 35.128174,
+    "lon": 33.935573,
+    "description": "#34: 2016i update"
+  }, {
+    "zid": "Asia/Nicosia",
+    "lat": 34.671412,
+    "lon": 33.043626,
+    "description": "#34: 2016i update"
+  }, {
+    "zid": "Australia/Adelaide",
+    "lat": -34.9286,
+    "lon": 138.6,
+    "description": "#32: subarea lookup bug"
+  }, {
+    "zid": "Europe/London",
+    "lat": 53.539677,
+    "lon": -2.714855,
+    "description": "#32: subarea lookup bug"
+  }, {
+    "zid": "Asia/Atyrau",
+    "lat": 47.086125,
+    "lon": 51.908557,
+    "description": "#37: 2016j update"
+  }, {
+    "zid": "Asia/Aqtau",
+    "lat": 43.625114,
+    "lon": 51.192965,
+    "description": "#37: 2016j update"
+  }, {
+    "zid": "Europe/Saratov",
+    "lat": 51.541768,
+    "lon": 45.998798,
+    "description": "#37: 2016j update"
+  }, {
+    "zid": "Europe/Volgograd",
+    "lat": 48.712475,
+    "lon": 44.513414,
+    "description": "#37: 2016j update"
+  }, {
+    "zid": "America/Punta_Arenas",
+    "lat": -53.168394,
+    "lon": -70.911243,
+    "description": "#54: 2017a update - New Zone: America/Punta_Arenas"
+  }, {
+    "zid": "America/New_York",
+    "lat": 32.471726,
+    "lon": -85.004259,
+    "description": "#54: 2017a update - Phenix City, AL"
+  }, {
+    "zid": "America/Chicago",
+    "lat": 29.932750,
+    "lon": -85.398084,
+    "description": "#72: 2017c update - Issue w/ Mexico Beach, FL"
+  }, {
+    "zid": "America/Atikokan",
+    "lat": 64.136055,
+    "lon": -83.163337,
+    "description": "#72: 2017c update - America/Coral_Harbour now integrated into America/Atikokan"
+  }, {
+    "zid": "America/Toronto",
+    "lat": 45.503603,
+    "lon": -73.587138,
+    "description": "#72: 2017c update - America/Montreal now integrated into America/Toronto"
+  }, {
+    "zid": "Asia/Yangon",
+    "lat": 16.767559,
+    "lon": 96.162171,
+    "description": "#72: 2017c update - Asia/Rangoon renamed to Asia/Yangon"
+  }, {
+    "zid": "Pacific/Chuuk",
+    "lat": 9.515652,
+    "lon": 138.123621,
+    "description": "#72: 2017c update - Pacific/Yap integrated into Pacific/Chuuk"
+  }, {
+    "zid": "Pacific/Honolulu",
+    "lat": 16.729065,
+    "lon": -169.529102,
+    "description": "#72: 2017c update - Pacific/Johnston integrated into Pacific/Honolulu"
+  }, {
+    "zid": "America/Halifax",
+    "lat": 46.569479,
+    "lon": -63.423003,
+    "description": "#72: 2017c update - Sea boundaries of Gulf of St Lawrence changed."
+  }, {
+    "zid": "America/Phoenix",
+    "lat": 36.924496,
+    "lon": -111.449088,
+    "description": "#72: 2017c update - Add Page, AZ to America/Phoenix"
+  }, {
+    "zid": "Europe/Oslo",
+    "lat": 59.76556,
+    "lon": 10,
+    "description": "#79: 89.99 vs 90.00 in quadtree calculation"
+  }, {
+    "zids": ["Asia/Shanghai", "Asia/Urumqi"],
+    "lat": 43.839319,
+    "lon": 87.526148,
+    "description": "#83 - 2018g update - test for overlapping territories (supersedes test for #72: 2017c update - New Chinese timezone geometry)"
+  }, {
+    "zid": "Asia/Qostanay",
+    "lat": 53.214465,
+    "lon": 63.632184,
+    "description": "#87 - 2018i - test for new zone Asia/Qostanay"
+  }, {
+    "zid": "Asia/Qyzylorda",
+    "lat": 44.843868,
+    "lon": 65.490184,
+    "description": "#87 - 2018i - test for zone Asia/Qyzylorda"
+  }, {
+    "zid": "Asia/Ho_Chi_Minh",
+    "lat": 10.816760,
+    "lon": 106.662205,
+    "description": "#89 - 2019a - test for zone Asia/Ho_Chi_Minh"
+  }, {
+    "zid": "Asia/Bangkok",
+    "lat": 21.045801,
+    "lon": 105.781024,
+    "description": "#89 - 2019a - test for zone Asia/Bangkok in Hanoi"
+  }, {
+    "zid": "Africa/Cairo",
+    "lat": 21.886734,
+    "lon": 33.628617,
+    "description": "#89 - 2019a - test for zone Africa/Cairo in Bir Tawil"
+  }, {
+    "zid": ["Africa/Johannesburg", "Antarctica/McMurdo"],
+    "lat": -86,
+    "lon": 0,
+    "description": "#90 - some file-based data was showing up as non-polygon geojson"
+  }, {
+    "zids": ["Africa/Johannesburg", "Antarctica/McMurdo", "Etc/UTC"],
+    "lat": -86,
+    "lon": -5.5,
+    "description": "#90 - timezones that share the same corner should all be found when the coordinate corner is queried"
+  }, {
+    "zid": "America/Dawson",
+    "lat": 62.385902,
+    "lon": -140.874458,
+    "description": "#106 - 2020a - test for expanded America/Dawson timezone"
+  }, {
+    "zid": "America/Whitehorse",
+    "lat": 60.878846,
+    "lon": -135.358830,
+    "description": "#106 - 2020a - test for America/Whitehorse timezone"
+  }, {
+    "zid": "America/Inuvik",
+    "lat": 64.900980,
+    "lon": -125.572725,
+    "description": "#106 - 2020a - test for expanded America/Inuvik timezone"
+  }, {
+    "zid": "America/Edmonton",
+    "lat": 53.277915,
+    "lon": -109.979085,
+    "description": "#106 - 2020a - test for America/Edmonton timezone"
+  }, {
+    "zid": "America/Swift_Current",
+    "lat": 50.095492,
+    "lon": -108.484775,
+    "description": "#106 - 2020a - test for America/Swift_Current timezone"
+  }, {
+    "zid": "America/Regina",
+    "lat": 50.926609,
+    "lon": -102.807149,
+    "description": "#106 - 2020a - test for America/Regina timezone"
+  }, {
+    "zid": "America/Winnipeg",
+    "lat": 50.500379,
+    "lon": -96.966971,
+    "description": "#106 - 2020a - test for America/Winnipeg timezone"
+  }, {
+    "zid": "America/Atikokan",
+    "lat": 48.757505,
+    "lon": -91.621826,
+    "description": "#106 - 2020a - test for America/Atikokan timezone"
+  }, {
+    "zid": "America/Halifax",
+    "lat": 48.011834,
+    "lon": -66.702759,
+    "description": "#106 - 2020a - test for America/Halifax timezone at Listuguj"
+  }, {
+    "zid": "America/Nuuk",
+    "lat": 64.174815,
+    "lon": -51.738551,
+    "description": "#106 - 2020a - test for America/Nuuk timezone"
+  }, {
+    "zid": ["Asia/Tbilisi", "Europe/Moscow"],
+    "lat": 43.000384,
+    "lon": 41.021173,
+    "description": "#106 - 2020a - test for overlapping zones in Abkhazia area"
+  }, {
+    "zid": "Europe/Kyiv",
+    "lat": 48.60915,
+    "lon": 22.29949,
+    "description": "#146 - 2022d - test for Europe/Kyiv timezone (formerly Europe/Uzhgorod)"
+  }, {
+    "zid": "Europe/Kyiv",
+    "lat": 47.79539,
+    "lon": 35.18682,
+    "description": "#146 - 2022d - test for Europe/Kyiv timezone (formerly Europe/Zaporozhye)"
+  }, {
+    "zid": "America/Winnipeg",
+    "lat": 48.72,
+    "lon": -94.564,
+    "description": "#148 - 2022f - test for America/Winnipeg timezone (formerly America/Rainy_River)"
+  }, {
+    "zid": "America/Toronto",
+    "lat": 49,
+    "lon": -88.313,
+    "description": "#148 - 2022f - test for America/Toronto (formerly America/Nipigon timezone)"
+  }, {
+    "zid": "America/Toronto",
+    "lat": 48.44,
+    "lon": -89.2,
+    "description": "#148 - 2022f - test for America/Toronto (formerly America/Thunder_Bay timezone)"
+  }, {
+    "zid": "America/Matamoros",
+    "lat": 28.34804,
+    "lon": -100.85401,
+    "description": "#148 - 2022f - test for America/Matamoros"
+  }, {
+    "zid": "America/Monterrey",
+    "lat": 26.06374,
+    "lon": -99.19651,
+    "description": "#148 - 2022f - test for America/Monterrey"
+  }, {
+    "zid": "America/Iqaluit",
+    "lat": 66.1497,
+    "lon": -65.70026,
+    "description": "#153 - 2022f - test for America/Iqaluit"
+  }, {
+    "zid": "America/Ciudad_Juarez",
+    "lat": 31.74401,
+    "lon": -106.48677,
+    "description": "#153 - 2022f - test for America/Ciudad_Juarez"
+  }, {
+    "zid": "America/Edmonton",
+    "lat": 61.164993,
+    "lon": -113.675715,
+    "description": "#158 - 2023b - test for America/Edmonton (formerly America/Yellowknife timezone)"
+  }, {
+    "zid": "Asia/Magadan",
+    "lat": 43.959242,
+    "lon": 145.681231,
+    "description": "#158 - 2023b - test for Asia/Magadan (formerly Asia/Ust-Nera timezone)"
+  }, {
+    "zid": "Asia/Yakutsk",
+    "lat": 75.766734,
+    "lon": 137.576917,
+    "description": "#158 - 2023b - test for Asia/Yakutsk (formerly Asia/Vladivostok timezone)"
+  }, {
+    "zid": "Europe/Oslo",
+    "lat": 70.922533, 
+    "lon": -8.714836,
+    "description": "#158 - 2023b - test for Europe/Oslo"
+  }, {
+    "zid": "Asia/Ulaanbaatar",
+    "lat": 46.38025,    
+    "lon": 96.22243,
+    "description": "#174 - 2024b - test for Asia/Ulaanbaatar"
+  }, {
+    "zid": "Asia/Ulaanbaatar",
+    "lat": 49.87329,    
+    "lon": 115.73496,
+    "description": "#174 - 2024b - test for Asia/Ulaanbaatar"
+  }, {
+    "zid": "Asia/Hovd",
+    "lat": 47.96326,    
+    "lon": 91.62525,
+    "description": "#174 - 2024b - test for Asia/Hovd"
+  }, {
+    "zid": "America/Coyhaique",
+    "lat": -45.571177,    
+    "lon": -72.068456,
+    "description": "#187 - 2025b - test for America/Coyhaique"
+  }, {
+    "zid": "America/Denver",
+    "lat": 44.370520,
+    "lon": -100.388835,
+    "description": "Fort Pierre, SD updates on OSM reflected official boundaries"
+  }, {
+    "zid": "America/Vancouver",
+    "lat": 49.00565,
+    "lon": -123.134064,
+    "description": "America/Vancouver at Tsawwassen Ferry Terminal with now timezones (2026d) due to `temporary hack`",
+    "product": "now"
+  }, {
+    "zid": "America/Edmonton",
+    "lat": 67.42762,
+    "lon": -134.86897,
+    "description": "America/Edmonton at Fort McPherson with now timezones (2026d)",
+    "product": "now"
+  }
+]

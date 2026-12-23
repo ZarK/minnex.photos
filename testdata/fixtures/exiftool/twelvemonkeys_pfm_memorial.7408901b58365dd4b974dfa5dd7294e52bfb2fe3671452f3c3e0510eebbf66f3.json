@@ -1,0 +1,45 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/twelvemonkeys/imageio/imageio-pnm/src/test/resources/pfm/memorial.pfm"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "512 768",
+      "Composite:Megapixels": 0.393216,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:ByteOrder": -1.0,
+      "File:ColorSpace": "PF",
+      "File:FileType": "PFM",
+      "File:FileTypeExtension": "PFM",
+      "File:ImageHeight": 768,
+      "File:ImageWidth": 512,
+      "File:MIMEType": "image/x-pfm",
+      "SourceFile": "photos/twelvemonkeys/imageio/imageio-pnm/src/test/resources/pfm/memorial.pfm",
+      "System:Directory": "photos/twelvemonkeys/imageio/imageio-pnm/src/test/resources/pfm",
+      "System:FileName": "memorial.pfm",
+      "System:FileSize": 4718613
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 4718613,
+    "item_id": "twelvemonkeys_pfm_memorial",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-pnm/src/test/resources/pfm/memorial.pfm",
+    "sha256": "7408901b58365dd4b974dfa5dd7294e52bfb2fe3671452f3c3e0510eebbf66f3"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/twelvemonkeys/imageio/imageio-pnm/src/test/resources/pfm/memorial.pfm\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"memorial.pfm\",\n    \"System:Directory\": \"photos/twelvemonkeys/imageio/imageio-pnm/src/test/resources/pfm\",\n    \"System:FileSize\": 4718613,\n    \"File:FileType\": \"PFM\",\n    \"File:FileTypeExtension\": \"PFM\",\n    \"File:MIMEType\": \"image/x-pfm\",\n    \"File:ColorSpace\": \"PF\",\n    \"File:ImageWidth\": 512,\n    \"File:ImageHeight\": 768,\n    \"File:ByteOrder\": -1.0,\n    \"Composite:ImageSize\": \"512 768\",\n    \"Composite:Megapixels\": 0.393216\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

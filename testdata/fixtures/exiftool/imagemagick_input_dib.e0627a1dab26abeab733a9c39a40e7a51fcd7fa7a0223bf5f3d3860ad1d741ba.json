@@ -1,0 +1,37 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/PerlMagick/t/input.dib"
+  ],
+  "exit_code": 1,
+  "parsed_json": [
+    {
+      "ExifTool:Error": "File format error",
+      "ExifTool:ExifToolVersion": 13.59,
+      "SourceFile": "photos/imagemagick/PerlMagick/t/input.dib",
+      "System:Directory": "photos/imagemagick/PerlMagick/t",
+      "System:FileName": "input.dib",
+      "System:FileSize": 9792
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 9792,
+    "item_id": "imagemagick_input_dib",
+    "relative_path": "photos/imagemagick/PerlMagick/t/input.dib",
+    "sha256": "e0627a1dab26abeab733a9c39a40e7a51fcd7fa7a0223bf5f3d3860ad1d741ba"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/PerlMagick/t/input.dib\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Error\": \"File format error\",\n    \"System:FileName\": \"input.dib\",\n    \"System:Directory\": \"photos/imagemagick/PerlMagick/t\",\n    \"System:FileSize\": 9792\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

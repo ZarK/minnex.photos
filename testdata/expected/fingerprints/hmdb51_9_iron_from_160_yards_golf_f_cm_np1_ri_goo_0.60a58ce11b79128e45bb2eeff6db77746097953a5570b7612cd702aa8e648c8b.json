@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:31Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/hmdb51/golf/9_Iron_From_160_Yards_golf_f_cm_np1_ri_goo_0.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 299520,
+    "content_hash_hex": "60a58ce11b79128e45bb2eeff6db77746097953a5570b7612cd702aa8e648c8b",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "53f4e9925de8c51b",
+    "fast_hash_xxh64_signed": 6049717014315451675,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "090f",
+        "index": 0,
+        "value": 2319
+      },
+      {
+        "hex": "0b23",
+        "index": 1,
+        "value": 2851
+      },
+      {
+        "hex": "2424",
+        "index": 2,
+        "value": 9252
+      },
+      {
+        "hex": "0305",
+        "index": 3,
+        "value": 773
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "090f0b2324240305",
+    "perceptual_hash_phash": "9084ace93b3e5ed4",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 299520,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 299520
+    },
+    "source": {
+      "byte_size": 299520,
+      "item_id": "hmdb51_9_iron_from_160_yards_golf_f_cm_np1_ri_goo_0",
+      "relative_path": "videos/hmdb51/golf/9_Iron_From_160_Yards_golf_f_cm_np1_ri_goo_0.avi",
+      "sha256": "60a58ce11b79128e45bb2eeff6db77746097953a5570b7612cd702aa8e648c8b"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 299520,
+    "item_id": "hmdb51_9_iron_from_160_yards_golf_f_cm_np1_ri_goo_0",
+    "relative_path": "videos/hmdb51/golf/9_Iron_From_160_Yards_golf_f_cm_np1_ri_goo_0.avi",
+    "sha256": "60a58ce11b79128e45bb2eeff6db77746097953a5570b7612cd702aa8e648c8b"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 299520,\n  \"content_hash_hex\": \"60a58ce11b79128e45bb2eeff6db77746097953a5570b7612cd702aa8e648c8b\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"53f4e9925de8c51b\",\n  \"fast_hash_xxh64_signed\": 6049717014315451675,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"090f\",\n      \"index\": 0,\n      \"value\": 2319\n    },\n    {\n      \"hex\": \"0b23\",\n      \"index\": 1,\n      \"value\": 2851\n    },\n    {\n      \"hex\": \"2424\",\n      \"index\": 2,\n      \"value\": 9252\n    },\n    {\n      \"hex\": \"0305\",\n      \"index\": 3,\n      \"value\": 773\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"090f0b2324240305\",\n  \"perceptual_hash_phash\": \"9084ace93b3e5ed4\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 299520,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 299520\n  },\n  \"source\": {\n    \"byte_size\": 299520,\n    \"item_id\": \"hmdb51_9_iron_from_160_yards_golf_f_cm_np1_ri_goo_0\",\n    \"relative_path\": \"videos/hmdb51/golf/9_Iron_From_160_Yards_golf_f_cm_np1_ri_goo_0.avi\",\n    \"sha256\": \"60a58ce11b79128e45bb2eeff6db77746097953a5570b7612cd702aa8e648c8b\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

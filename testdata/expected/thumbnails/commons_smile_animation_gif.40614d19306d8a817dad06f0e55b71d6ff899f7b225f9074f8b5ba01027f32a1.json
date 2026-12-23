@@ -1,0 +1,76 @@
+{
+  "captured_at": "2026-04-25T23:26:56Z",
+  "command": [
+    "minnex-thumbnail-artifacts",
+    "photos/wikimedia_commons/animated/smile_animation.gif"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-thumbnail-expected-v1",
+    "aspect_ratio": 1.0,
+    "decode_path": "libvips-still",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "generator_dependencies": {
+      "ffmpeg": "8.0.1",
+      "imagemagick": "7.1.2-11"
+    },
+    "orientation_applied": "auto-orient-first-frame-or-keyframe",
+    "source": {
+      "byte_size": 16393,
+      "item_id": "commons_smile_animation_gif",
+      "relative_path": "photos/wikimedia_commons/animated/smile_animation.gif",
+      "sha256": "40614d19306d8a817dad06f0e55b71d6ff899f7b225f9074f8b5ba01027f32a1"
+    },
+    "source_dimensions": {
+      "height": 35,
+      "width": 35
+    },
+    "thumbnail_path_template": "thumbnails/co/commons_smile_animation_gif_{size}.jpg",
+    "tiers": [
+      {
+        "format": "jpeg",
+        "height": 35,
+        "max_dimension": 256,
+        "name": "small",
+        "path": "thumbnails/co/commons_smile_animation_gif_small.jpg",
+        "quality": 82,
+        "size": "small",
+        "width": 35
+      },
+      {
+        "format": "jpeg",
+        "height": 35,
+        "max_dimension": 512,
+        "name": "medium",
+        "path": "thumbnails/co/commons_smile_animation_gif_medium.jpg",
+        "quality": 85,
+        "size": "medium",
+        "width": 35
+      },
+      {
+        "format": "jpeg",
+        "height": 35,
+        "max_dimension": 1024,
+        "name": "large",
+        "path": "thumbnails/co/commons_smile_animation_gif_large.jpg",
+        "quality": 88,
+        "size": "large",
+        "width": 35
+      }
+    ]
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 16393,
+    "item_id": "commons_smile_animation_gif",
+    "relative_path": "photos/wikimedia_commons/animated/smile_animation.gif",
+    "sha256": "40614d19306d8a817dad06f0e55b71d6ff899f7b225f9074f8b5ba01027f32a1"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-thumbnail-expected-v1\",\n  \"aspect_ratio\": 1.0,\n  \"decode_path\": \"libvips-still\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.0.1\",\n    \"imagemagick\": \"7.1.2-11\"\n  },\n  \"orientation_applied\": \"auto-orient-first-frame-or-keyframe\",\n  \"source\": {\n    \"byte_size\": 16393,\n    \"item_id\": \"commons_smile_animation_gif\",\n    \"relative_path\": \"photos/wikimedia_commons/animated/smile_animation.gif\",\n    \"sha256\": \"40614d19306d8a817dad06f0e55b71d6ff899f7b225f9074f8b5ba01027f32a1\"\n  },\n  \"source_dimensions\": {\n    \"height\": 35,\n    \"width\": 35\n  },\n  \"thumbnail_path_template\": \"thumbnails/co/commons_smile_animation_gif_{size}.jpg\",\n  \"tiers\": [\n    {\n      \"format\": \"jpeg\",\n      \"height\": 35,\n      \"max_dimension\": 256,\n      \"name\": \"small\",\n      \"path\": \"thumbnails/co/commons_smile_animation_gif_small.jpg\",\n      \"quality\": 82,\n      \"size\": \"small\",\n      \"width\": 35\n    },\n    {\n      \"format\": \"jpeg\",\n      \"height\": 35,\n      \"max_dimension\": 512,\n      \"name\": \"medium\",\n      \"path\": \"thumbnails/co/commons_smile_animation_gif_medium.jpg\",\n      \"quality\": 85,\n      \"size\": \"medium\",\n      \"width\": 35\n    },\n    {\n      \"format\": \"jpeg\",\n      \"height\": 35,\n      \"max_dimension\": 1024,\n      \"name\": \"large\",\n      \"path\": \"thumbnails/co/commons_smile_animation_gif_large.jpg\",\n      \"quality\": 88,\n      \"size\": \"large\",\n      \"width\": 35\n    }\n  ]\n}\n",
+  "tool": "thumbnails",
+  "tool_version": "minnex-thumbnail-expected-v1; ffmpeg=8.0.1; imagemagick=7.1.2-11"
+}

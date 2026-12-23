@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "source_id": "stanford_mobile_visual_search",
+  "selection_id": "stanford_mvs_retrieval_v1",
+  "profile": "retrieval",
+  "description": "Pinned Stanford Mobile Visual Search query/reference groups selected for phone-camera retrieval, document, product, landmark, and video-frame assertions.",
+  "generated_from": {
+    "purl": "https://purl.stanford.edu/rb470rw0983",
+    "purl_xml": "https://purl.stanford.edu/rb470rw0983.xml",
+    "wpi_homepage": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/",
+    "wpi_images_root": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/",
+    "book_covers_zip_md5": "59d752a4c96ea8536626c4e4949f45a4",
+    "business_cards_zip_md5": "89ef5319fa6b892ca0b14df5a39372eb",
+    "cd_covers_zip_md5": "ab5d694e1564ebab2158513e1a09d95d",
+    "landmarks_zip_md5": "2997b6464a5c1ae5f3c8058dff9fe8fe",
+    "print_zip_md5": "fc1aa9f0c6a5dc73ee5b1d992b1d54a5",
+    "video_frames_zip_md5": "6b0697190b580d41136643968e096868"
+  },
+  "selection_requirements": {
+    "min_items": 12,
+    "min_groups": 6,
+    "min_categories": 6,
+    "min_query_items": 6,
+    "min_reference_items": 6,
+    "require_hash_pins": true,
+    "require_research_dataset_license": true
+  },
+  "selection_stats": {
+    "item_count": 12,
+    "group_count": 6,
+    "category_count": 6,
+    "query_items": 6,
+    "reference_items": 6,
+    "research_dataset_licensed": 12,
+    "total_byte_size": 4926604
+  },
+  "groups": [
+    {
+      "id": "mvs_book_covers_001",
+      "category": "book_covers",
+      "type": "query_reference",
+      "members": ["stanford_mvs_book_covers_001_reference", "stanford_mvs_book_covers_001_droid"],
+      "reference": "stanford_mvs_book_covers_001_reference",
+      "queries": ["stanford_mvs_book_covers_001_droid"],
+      "source_ground_truth": "same filename across book_covers/Reference and book_covers/Droid"
+    },
+    {
+      "id": "mvs_cd_covers_001",
+      "category": "cd_covers",
+      "type": "query_reference",
+      "members": ["stanford_mvs_cd_covers_001_reference", "stanford_mvs_cd_covers_001_palm"],
+      "reference": "stanford_mvs_cd_covers_001_reference",
+      "queries": ["stanford_mvs_cd_covers_001_palm"],
+      "source_ground_truth": "same filename across cd_covers/Reference and cd_covers/Palm"
+    },
+    {
+      "id": "mvs_business_cards_001",
+      "category": "business_cards",
+      "type": "query_reference",
+      "members": ["stanford_mvs_business_cards_001_reference", "stanford_mvs_business_cards_001_droid"],
+      "reference": "stanford_mvs_business_cards_001_reference",
+      "queries": ["stanford_mvs_business_cards_001_droid"],
+      "source_ground_truth": "same filename across business_cards/Reference and business_cards/Droid"
+    },
+    {
+      "id": "mvs_print_001",
+      "category": "print",
+      "type": "query_reference",
+      "members": ["stanford_mvs_print_001_reference", "stanford_mvs_print_001_e63"],
+      "reference": "stanford_mvs_print_001_reference",
+      "queries": ["stanford_mvs_print_001_e63"],
+      "source_ground_truth": "same filename across print/Reference and print/E63"
+    },
+    {
+      "id": "mvs_landmarks_001",
+      "category": "landmarks",
+      "type": "query_reference",
+      "members": ["stanford_mvs_landmarks_001_reference", "stanford_mvs_landmarks_001_query"],
+      "reference": "stanford_mvs_landmarks_001_reference",
+      "queries": ["stanford_mvs_landmarks_001_query"],
+      "source_ground_truth": "same filename across landmarks/Reference and landmarks/Query"
+    },
+    {
+      "id": "mvs_video_frames_001",
+      "category": "video_frames",
+      "type": "query_reference",
+      "members": ["stanford_mvs_video_frames_001_reference", "stanford_mvs_video_frames_001_iphone"],
+      "reference": "stanford_mvs_video_frames_001_reference",
+      "queries": ["stanford_mvs_video_frames_001_iphone"],
+      "source_ground_truth": "same filename across video_frames/Reference and video_frames/iPhone"
+    }
+  ],
+  "items": [
+    {
+      "id": "stanford_mvs_book_covers_001_reference",
+      "category": "book_covers",
+      "file_name": "001.jpg",
+      "relative_path": "photos/stanford_mvs/book_covers/Reference/001.jpg",
+      "download": {"url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/book_covers/Reference/001.jpg", "sha256": "f97c1321b4f3902021462edbdbf6141b2f05bd9a9522d22c7f053f5a20daa140", "byte_size": 35598},
+      "source": {"dataset": "stanford_mobile_visual_search", "source_url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/book_covers/Reference/001.jpg", "landing_url": "https://purl.stanford.edu/rb470rw0983", "license": "stanford-mvs-research-dataset", "license_name": "Stanford Mobile Visual Search research dataset terms", "attribution": "Stanford Mobile Visual Search Dataset; Vijay Chandrasekhar, David Chen, Sam Tsai, Ngai-Man Cheung, Huizhong Chen, Gabriel Takacs, Yuriy Reznik, Ramakrishna Vedantham, Radek Grzeszczuk, Jeff Bach, and Bernd Girod", "citation_key": "chandrasekhar2011stanfordmvs", "redistribution": "download_by_script"},
+      "stanford_mvs": {"role": "reference", "group_id": "mvs_book_covers_001", "device": "Reference", "join_key": "001.jpg"},
+      "groups": {"retrieval_group": "mvs_book_covers_001"},
+      "selection_reasons": ["book_cover", "reference_image", "query_reference_group", "research_dataset", "hash_pinned"]
+    },
+    {
+      "id": "stanford_mvs_book_covers_001_droid",
+      "category": "book_covers",
+      "file_name": "001.jpg",
+      "relative_path": "photos/stanford_mvs/book_covers/Droid/001.jpg",
+      "download": {"url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/book_covers/Droid/001.jpg", "sha256": "8fadf70bc158dd7e5446df1253de0c950772063416c2b1f2fe5f4f3b85db5089", "byte_size": 1328021},
+      "source": {"dataset": "stanford_mobile_visual_search", "source_url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/book_covers/Droid/001.jpg", "landing_url": "https://purl.stanford.edu/rb470rw0983", "license": "stanford-mvs-research-dataset", "license_name": "Stanford Mobile Visual Search research dataset terms", "attribution": "Stanford Mobile Visual Search Dataset; Vijay Chandrasekhar, David Chen, Sam Tsai, Ngai-Man Cheung, Huizhong Chen, Gabriel Takacs, Yuriy Reznik, Ramakrishna Vedantham, Radek Grzeszczuk, Jeff Bach, and Bernd Girod", "citation_key": "chandrasekhar2011stanfordmvs", "redistribution": "download_by_script"},
+      "stanford_mvs": {"role": "query", "group_id": "mvs_book_covers_001", "device": "Droid", "join_key": "001.jpg"},
+      "groups": {"retrieval_group": "mvs_book_covers_001"},
+      "selection_reasons": ["book_cover", "phone_query", "query_reference_group", "research_dataset", "hash_pinned"]
+    },
+    {
+      "id": "stanford_mvs_cd_covers_001_reference",
+      "category": "cd_covers",
+      "file_name": "001.jpg",
+      "relative_path": "photos/stanford_mvs/cd_covers/Reference/001.jpg",
+      "download": {"url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/cd_covers/Reference/001.jpg", "sha256": "5718fb6626ebe53e2c60395b9ff410cacd800f3e971cc2738fdcf2ed6a73fd59", "byte_size": 55007},
+      "source": {"dataset": "stanford_mobile_visual_search", "source_url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/cd_covers/Reference/001.jpg", "landing_url": "https://purl.stanford.edu/rb470rw0983", "license": "stanford-mvs-research-dataset", "license_name": "Stanford Mobile Visual Search research dataset terms", "attribution": "Stanford Mobile Visual Search Dataset; Vijay Chandrasekhar, David Chen, Sam Tsai, Ngai-Man Cheung, Huizhong Chen, Gabriel Takacs, Yuriy Reznik, Ramakrishna Vedantham, Radek Grzeszczuk, Jeff Bach, and Bernd Girod", "citation_key": "chandrasekhar2011stanfordmvs", "redistribution": "download_by_script"},
+      "stanford_mvs": {"role": "reference", "group_id": "mvs_cd_covers_001", "device": "Reference", "join_key": "001.jpg"},
+      "groups": {"retrieval_group": "mvs_cd_covers_001"},
+      "selection_reasons": ["product_cover", "reference_image", "query_reference_group", "research_dataset", "hash_pinned"]
+    },
+    {
+      "id": "stanford_mvs_cd_covers_001_palm",
+      "category": "cd_covers",
+      "file_name": "001.jpg",
+      "relative_path": "photos/stanford_mvs/cd_covers/Palm/001.jpg",
+      "download": {"url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/cd_covers/Palm/001.jpg", "sha256": "6263c83c9730b95599d13f9cec7ea2778f049e8f1690a8b516c73f35ea590d3b", "byte_size": 1085341},
+      "source": {"dataset": "stanford_mobile_visual_search", "source_url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/cd_covers/Palm/001.jpg", "landing_url": "https://purl.stanford.edu/rb470rw0983", "license": "stanford-mvs-research-dataset", "license_name": "Stanford Mobile Visual Search research dataset terms", "attribution": "Stanford Mobile Visual Search Dataset; Vijay Chandrasekhar, David Chen, Sam Tsai, Ngai-Man Cheung, Huizhong Chen, Gabriel Takacs, Yuriy Reznik, Ramakrishna Vedantham, Radek Grzeszczuk, Jeff Bach, and Bernd Girod", "citation_key": "chandrasekhar2011stanfordmvs", "redistribution": "download_by_script"},
+      "stanford_mvs": {"role": "query", "group_id": "mvs_cd_covers_001", "device": "Palm", "join_key": "001.jpg"},
+      "groups": {"retrieval_group": "mvs_cd_covers_001"},
+      "selection_reasons": ["product_cover", "phone_query", "query_reference_group", "research_dataset", "hash_pinned"]
+    },
+    {
+      "id": "stanford_mvs_business_cards_001_reference",
+      "category": "business_cards",
+      "file_name": "001.jpg",
+      "relative_path": "photos/stanford_mvs/business_cards/Reference/001.jpg",
+      "download": {"url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/business_cards/Reference/001.jpg", "sha256": "d9fe044fe6446d39636ded902faecb23b5bc24268148e67a3e505befd74932a9", "byte_size": 338608},
+      "source": {"dataset": "stanford_mobile_visual_search", "source_url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/business_cards/Reference/001.jpg", "landing_url": "https://purl.stanford.edu/rb470rw0983", "license": "stanford-mvs-research-dataset", "license_name": "Stanford Mobile Visual Search research dataset terms", "attribution": "Stanford Mobile Visual Search Dataset; Vijay Chandrasekhar, David Chen, Sam Tsai, Ngai-Man Cheung, Huizhong Chen, Gabriel Takacs, Yuriy Reznik, Ramakrishna Vedantham, Radek Grzeszczuk, Jeff Bach, and Bernd Girod", "citation_key": "chandrasekhar2011stanfordmvs", "redistribution": "download_by_script"},
+      "stanford_mvs": {"role": "reference", "group_id": "mvs_business_cards_001", "device": "Reference", "join_key": "001.jpg"},
+      "groups": {"retrieval_group": "mvs_business_cards_001"},
+      "selection_reasons": ["business_card", "reference_image", "query_reference_group", "research_dataset", "hash_pinned"]
+    },
+    {
+      "id": "stanford_mvs_business_cards_001_droid",
+      "category": "business_cards",
+      "file_name": "001.jpg",
+      "relative_path": "photos/stanford_mvs/business_cards/Droid/001.jpg",
+      "download": {"url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/business_cards/Droid/001.jpg", "sha256": "6911ef3a4442c1d1ec1ae0e2f55c8f018e9f40d2408fb36f251c1760233b9988", "byte_size": 1125892},
+      "source": {"dataset": "stanford_mobile_visual_search", "source_url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/business_cards/Droid/001.jpg", "landing_url": "https://purl.stanford.edu/rb470rw0983", "license": "stanford-mvs-research-dataset", "license_name": "Stanford Mobile Visual Search research dataset terms", "attribution": "Stanford Mobile Visual Search Dataset; Vijay Chandrasekhar, David Chen, Sam Tsai, Ngai-Man Cheung, Huizhong Chen, Gabriel Takacs, Yuriy Reznik, Ramakrishna Vedantham, Radek Grzeszczuk, Jeff Bach, and Bernd Girod", "citation_key": "chandrasekhar2011stanfordmvs", "redistribution": "download_by_script"},
+      "stanford_mvs": {"role": "query", "group_id": "mvs_business_cards_001", "device": "Droid", "join_key": "001.jpg"},
+      "groups": {"retrieval_group": "mvs_business_cards_001"},
+      "selection_reasons": ["business_card", "phone_query", "query_reference_group", "research_dataset", "hash_pinned"]
+    },
+    {
+      "id": "stanford_mvs_print_001_reference",
+      "category": "print",
+      "file_name": "001.jpg",
+      "relative_path": "photos/stanford_mvs/print/Reference/001.jpg",
+      "download": {"url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/print/Reference/001.jpg", "sha256": "93c58bae8bed6a5719d191dcd3a9edcc805a121298c928364a357a09008a2b40", "byte_size": 310610},
+      "source": {"dataset": "stanford_mobile_visual_search", "source_url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/print/Reference/001.jpg", "landing_url": "https://purl.stanford.edu/rb470rw0983", "license": "stanford-mvs-research-dataset", "license_name": "Stanford Mobile Visual Search research dataset terms", "attribution": "Stanford Mobile Visual Search Dataset; Vijay Chandrasekhar, David Chen, Sam Tsai, Ngai-Man Cheung, Huizhong Chen, Gabriel Takacs, Yuriy Reznik, Ramakrishna Vedantham, Radek Grzeszczuk, Jeff Bach, and Bernd Girod", "citation_key": "chandrasekhar2011stanfordmvs", "redistribution": "download_by_script"},
+      "stanford_mvs": {"role": "reference", "group_id": "mvs_print_001", "device": "Reference", "join_key": "001.jpg"},
+      "groups": {"retrieval_group": "mvs_print_001"},
+      "selection_reasons": ["text_document", "reference_image", "query_reference_group", "research_dataset", "hash_pinned"]
+    },
+    {
+      "id": "stanford_mvs_print_001_e63",
+      "category": "print",
+      "file_name": "001.jpg",
+      "relative_path": "photos/stanford_mvs/print/E63/001.jpg",
+      "download": {"url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/print/E63/001.jpg", "sha256": "55ca48381d6efcaab87690506310feca6d976e281789a2b416b09aab897d04d8", "byte_size": 240372},
+      "source": {"dataset": "stanford_mobile_visual_search", "source_url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/print/E63/001.jpg", "landing_url": "https://purl.stanford.edu/rb470rw0983", "license": "stanford-mvs-research-dataset", "license_name": "Stanford Mobile Visual Search research dataset terms", "attribution": "Stanford Mobile Visual Search Dataset; Vijay Chandrasekhar, David Chen, Sam Tsai, Ngai-Man Cheung, Huizhong Chen, Gabriel Takacs, Yuriy Reznik, Ramakrishna Vedantham, Radek Grzeszczuk, Jeff Bach, and Bernd Girod", "citation_key": "chandrasekhar2011stanfordmvs", "redistribution": "download_by_script"},
+      "stanford_mvs": {"role": "query", "group_id": "mvs_print_001", "device": "E63", "join_key": "001.jpg"},
+      "groups": {"retrieval_group": "mvs_print_001"},
+      "selection_reasons": ["text_document", "phone_query", "query_reference_group", "research_dataset", "hash_pinned"]
+    },
+    {
+      "id": "stanford_mvs_landmarks_001_reference",
+      "category": "landmarks",
+      "file_name": "001.jpg",
+      "relative_path": "photos/stanford_mvs/landmarks/Reference/001.jpg",
+      "download": {"url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/landmarks/Reference/001.jpg", "sha256": "fc82999e87f91e0f03ff10871d8642c3d50026613dc4ccec60da6182991d3675", "byte_size": 151622},
+      "source": {"dataset": "stanford_mobile_visual_search", "source_url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/landmarks/Reference/001.jpg", "landing_url": "https://purl.stanford.edu/rb470rw0983", "license": "stanford-mvs-research-dataset", "license_name": "Stanford Mobile Visual Search research dataset terms", "attribution": "Stanford Mobile Visual Search Dataset; Vijay Chandrasekhar, David Chen, Sam Tsai, Ngai-Man Cheung, Huizhong Chen, Gabriel Takacs, Yuriy Reznik, Ramakrishna Vedantham, Radek Grzeszczuk, Jeff Bach, and Bernd Girod", "citation_key": "chandrasekhar2011stanfordmvs", "redistribution": "download_by_script"},
+      "stanford_mvs": {"role": "reference", "group_id": "mvs_landmarks_001", "device": "Reference", "join_key": "001.jpg"},
+      "groups": {"retrieval_group": "mvs_landmarks_001"},
+      "selection_reasons": ["landmark", "reference_image", "query_reference_group", "research_dataset", "hash_pinned"]
+    },
+    {
+      "id": "stanford_mvs_landmarks_001_query",
+      "category": "landmarks",
+      "file_name": "001.jpg",
+      "relative_path": "photos/stanford_mvs/landmarks/Query/001.jpg",
+      "download": {"url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/landmarks/Query/001.jpg", "sha256": "6f52e651af4f7e0cff420ad1c98e40b3a571de4645249610e49684acab09bafe", "byte_size": 131620},
+      "source": {"dataset": "stanford_mobile_visual_search", "source_url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/landmarks/Query/001.jpg", "landing_url": "https://purl.stanford.edu/rb470rw0983", "license": "stanford-mvs-research-dataset", "license_name": "Stanford Mobile Visual Search research dataset terms", "attribution": "Stanford Mobile Visual Search Dataset; Vijay Chandrasekhar, David Chen, Sam Tsai, Ngai-Man Cheung, Huizhong Chen, Gabriel Takacs, Yuriy Reznik, Ramakrishna Vedantham, Radek Grzeszczuk, Jeff Bach, and Bernd Girod", "citation_key": "chandrasekhar2011stanfordmvs", "redistribution": "download_by_script"},
+      "stanford_mvs": {"role": "query", "group_id": "mvs_landmarks_001", "device": "Query", "join_key": "001.jpg"},
+      "groups": {"retrieval_group": "mvs_landmarks_001"},
+      "selection_reasons": ["landmark", "phone_query", "query_reference_group", "research_dataset", "hash_pinned"]
+    },
+    {
+      "id": "stanford_mvs_video_frames_001_reference",
+      "category": "video_frames",
+      "file_name": "001.jpg",
+      "relative_path": "photos/stanford_mvs/video_frames/Reference/001.jpg",
+      "download": {"url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/video_frames/Reference/001.jpg", "sha256": "40e33066d6ef43cba464a5f26d068fb816dd974b8e753d2d7df40c48d2ed97c2", "byte_size": 37598},
+      "source": {"dataset": "stanford_mobile_visual_search", "source_url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/video_frames/Reference/001.jpg", "landing_url": "https://purl.stanford.edu/rb470rw0983", "license": "stanford-mvs-research-dataset", "license_name": "Stanford Mobile Visual Search research dataset terms", "attribution": "Stanford Mobile Visual Search Dataset; Vijay Chandrasekhar, David Chen, Sam Tsai, Ngai-Man Cheung, Huizhong Chen, Gabriel Takacs, Yuriy Reznik, Ramakrishna Vedantham, Radek Grzeszczuk, Jeff Bach, and Bernd Girod", "citation_key": "chandrasekhar2011stanfordmvs", "redistribution": "download_by_script"},
+      "stanford_mvs": {"role": "reference", "group_id": "mvs_video_frames_001", "device": "Reference", "join_key": "001.jpg"},
+      "groups": {"retrieval_group": "mvs_video_frames_001"},
+      "selection_reasons": ["video_frame", "reference_image", "query_reference_group", "research_dataset", "hash_pinned"]
+    },
+    {
+      "id": "stanford_mvs_video_frames_001_iphone",
+      "category": "video_frames",
+      "file_name": "001.jpg",
+      "relative_path": "photos/stanford_mvs/video_frames/iPhone/001.jpg",
+      "download": {"url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/video_frames/iPhone/001.jpg", "sha256": "e30a215948e02d036cbc4dbe0796d020d0a52a84928fcf8724160e8c9f0bd8ae", "byte_size": 86315},
+      "source": {"dataset": "stanford_mobile_visual_search", "source_url": "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/mvs_images/video_frames/iPhone/001.jpg", "landing_url": "https://purl.stanford.edu/rb470rw0983", "license": "stanford-mvs-research-dataset", "license_name": "Stanford Mobile Visual Search research dataset terms", "attribution": "Stanford Mobile Visual Search Dataset; Vijay Chandrasekhar, David Chen, Sam Tsai, Ngai-Man Cheung, Huizhong Chen, Gabriel Takacs, Yuriy Reznik, Ramakrishna Vedantham, Radek Grzeszczuk, Jeff Bach, and Bernd Girod", "citation_key": "chandrasekhar2011stanfordmvs", "redistribution": "download_by_script"},
+      "stanford_mvs": {"role": "query", "group_id": "mvs_video_frames_001", "device": "iPhone", "join_key": "001.jpg"},
+      "groups": {"retrieval_group": "mvs_video_frames_001"},
+      "selection_reasons": ["video_frame", "phone_query", "query_reference_group", "research_dataset", "hash_pinned"]
+    }
+  ]
+}

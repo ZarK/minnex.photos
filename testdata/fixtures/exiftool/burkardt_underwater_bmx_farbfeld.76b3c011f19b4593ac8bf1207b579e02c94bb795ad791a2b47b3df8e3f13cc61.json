@@ -1,0 +1,37 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/burkardt_data/farbfeld/underwater_bmx.farbfeld"
+  ],
+  "exit_code": 1,
+  "parsed_json": [
+    {
+      "ExifTool:Error": "Unknown file type",
+      "ExifTool:ExifToolVersion": 13.55,
+      "SourceFile": "photos/burkardt_data/farbfeld/underwater_bmx.farbfeld",
+      "System:Directory": "photos/burkardt_data/farbfeld",
+      "System:FileName": "underwater_bmx.farbfeld",
+      "System:FileSize": 6654000
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 6654000,
+    "item_id": "burkardt_underwater_bmx_farbfeld",
+    "relative_path": "photos/burkardt_data/farbfeld/underwater_bmx.farbfeld",
+    "sha256": "76b3c011f19b4593ac8bf1207b579e02c94bb795ad791a2b47b3df8e3f13cc61"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/burkardt_data/farbfeld/underwater_bmx.farbfeld\",\n    \"ExifTool:ExifToolVersion\": 13.55,\n    \"ExifTool:Error\": \"Unknown file type\",\n    \"System:FileName\": \"underwater_bmx.farbfeld\",\n    \"System:Directory\": \"photos/burkardt_data/farbfeld\",\n    \"System:FileSize\": 6654000\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.55"
+}

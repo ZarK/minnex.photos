@@ -1,0 +1,37 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/twelvemonkeys/imageio/imageio-pnm/src/test/resources/pam/rgba.pam"
+  ],
+  "exit_code": 1,
+  "parsed_json": [
+    {
+      "ExifTool:Error": "Unknown file type",
+      "ExifTool:ExifToolVersion": 13.59,
+      "SourceFile": "photos/twelvemonkeys/imageio/imageio-pnm/src/test/resources/pam/rgba.pam",
+      "System:Directory": "photos/twelvemonkeys/imageio/imageio-pnm/src/test/resources/pam",
+      "System:FileName": "rgba.pam",
+      "System:FileSize": 97
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 97,
+    "item_id": "twelvemonkeys_pam_rgba",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-pnm/src/test/resources/pam/rgba.pam",
+    "sha256": "73e31d178a9c5654b9b722f23b75edd7339ee27f4e6f0384a0d73b264be294a9"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/twelvemonkeys/imageio/imageio-pnm/src/test/resources/pam/rgba.pam\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"ExifTool:Error\": \"Unknown file type\",\n    \"System:FileName\": \"rgba.pam\",\n    \"System:Directory\": \"photos/twelvemonkeys/imageio/imageio-pnm/src/test/resources/pam\",\n    \"System:FileSize\": 97\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

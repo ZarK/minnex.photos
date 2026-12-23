@@ -1,0 +1,268 @@
+{
+	"schemaVersion": 1,
+	"supportedRids": [
+		"win-x64",
+		"win-arm64",
+		"osx-arm64",
+		"osx-x64",
+		"linux-x64",
+		"linux-arm64"
+	],
+	"nativeLibraries": {
+		"win-x64": {
+			"executable": "minnex-photos.exe",
+			"requiredLibraries": [
+				"libvips-42.dll",
+				"e_sqlite3.dll",
+				"onnxruntime.dll",
+				"onnxruntime_providers_webgpu.dll",
+				"dxcompiler.dll",
+				"dxil.dll"
+			]
+		},
+		"win-arm64": {
+			"executable": "minnex-photos.exe",
+			"requiredLibraries": [
+				"libvips-42.dll",
+				"e_sqlite3.dll",
+				"onnxruntime.dll",
+				"onnxruntime_providers_webgpu.dll",
+				"dxcompiler.dll",
+				"dxil.dll"
+			]
+		},
+		"osx-arm64": {
+			"executable": "minnex-photos",
+			"requiredLibraries": [
+				"libvips.42.dylib",
+				"libe_sqlite3.dylib",
+				"libonnxruntime.dylib",
+				"libonnxruntime_providers_webgpu.dylib"
+			]
+		},
+		"osx-x64": {
+			"executable": "minnex-photos",
+			"requiredLibraries": [
+				"libvips.42.dylib",
+				"libe_sqlite3.dylib",
+				"libonnxruntime.dylib"
+			],
+			"stagedNativeOverrides": [
+				{
+					"name": "libonnxruntime.dylib",
+					"license": "MIT",
+					"sourceVersion": "1.30.0",
+					"architecture": "x86_64",
+					"providers": ["CPU", "CoreML"],
+					"notes": "Staged from reproducible upstream ONNX Runtime x86_64 build because Microsoft.ML.OnnxRuntime 1.30.0 omits osx-x64."
+				}
+			]
+		},
+		"linux-x64": {
+			"executable": "minnex-photos",
+			"requiredLibraries": [
+				"libvips.so.42",
+				"libe_sqlite3.so",
+				"libonnxruntime.so",
+				"libonnxruntime_providers_webgpu.so"
+			]
+		},
+		"linux-arm64": {
+			"executable": "minnex-photos",
+			"requiredLibraries": [
+				"libvips.so.42",
+				"libe_sqlite3.so",
+				"libonnxruntime.so",
+				"libonnxruntime_providers_webgpu.so"
+			]
+		}
+	},
+	"forbiddenSymbolExtensions": [".pdb", ".dbg", ".lib", ".exp"],
+	"forbiddenSymbolDirectories": [".dSYM"],
+	"tools": {
+		"exiftool": {
+			"displayName": "ExifTool",
+			"license": "Perl Artistic License 1.0",
+			"separateExecutable": true,
+			"versionArg": "-ver",
+			"executables": {
+				"win-x64": "exiftool.exe",
+				"win-arm64": "exiftool.exe",
+				"osx-arm64": "exiftool",
+				"osx-x64": "exiftool",
+				"linux-x64": "exiftool",
+				"linux-arm64": "exiftool"
+			}
+		},
+		"ffmpeg": {
+			"displayName": "FFmpeg",
+			"license": "LGPL-2.1-or-later",
+			"separateExecutable": true,
+			"sharedLibrariesRequired": true,
+			"sharedLibraryPrefix": "av",
+			"versionArg": "-version",
+			"buildConfArg": "-buildconf",
+			"licenseArg": "-L",
+			"forbiddenBuildFlags": ["--enable-gpl", "--enable-nonfree"],
+			"executables": {
+				"win-x64": "ffmpeg.exe",
+				"win-arm64": "ffmpeg.exe",
+				"osx-arm64": "ffmpeg",
+				"osx-x64": "ffmpeg",
+				"linux-x64": "ffmpeg",
+				"linux-arm64": "ffmpeg"
+			}
+		},
+		"ffprobe": {
+			"displayName": "FFprobe",
+			"license": "LGPL-2.1-or-later",
+			"separateExecutable": true,
+			"versionArg": "-version",
+			"executables": {
+				"win-x64": "ffprobe.exe",
+				"win-arm64": "ffprobe.exe",
+				"osx-arm64": "ffprobe",
+				"osx-x64": "ffprobe",
+				"linux-x64": "ffprobe",
+				"linux-arm64": "ffprobe"
+			}
+		},
+		"magick": {
+			"displayName": "ImageMagick 7",
+			"license": "ImageMagick License",
+			"separateExecutable": true,
+			"versionArg": "-version",
+			"forbiddenDelegates": ["gs", "gslib", "x11"],
+			"executables": {
+				"win-x64": "magick.exe",
+				"win-arm64": "magick.exe",
+				"osx-arm64": "magick",
+				"osx-x64": "magick",
+				"linux-x64": "magick",
+				"linux-arm64": "magick"
+			}
+		},
+		"dcraw_emu": {
+			"displayName": "LibRaw (dcraw_emu)",
+			"license": "LGPL-2.1-only OR CDDL-1.0",
+			"separateExecutable": true,
+			"sharedLibrariesRequired": true,
+			"sharedLibraryPrefix": "libraw",
+			"versionArg": "",
+			"executables": {
+				"win-x64": "dcraw_emu.exe",
+				"win-arm64": "dcraw_emu.exe",
+				"osx-arm64": "dcraw_emu",
+				"osx-x64": "dcraw_emu",
+				"linux-x64": "dcraw_emu",
+				"linux-arm64": "dcraw_emu"
+			}
+		}
+	},
+	"upstreamSources": {
+		"exiftool": {
+			"version": "13.65",
+			"releasedAt": "2026-12-03",
+			"commit": "7326db194efdfa620d16994b3e33e536850490dc",
+			"windowsArchive": {
+				"filename": "exiftool-13.65_64.zip",
+				"url": "https://sourceforge.net/projects/exiftool/files/exiftool-13.65_64.zip/download",
+				"sha256": "3ed377e69485924abd624b5d6ecbe568d628e0471351d8f1cde5af77e2075dce"
+			},
+			"unixArchive": {
+				"filename": "Image-ExifTool-13.65.tar.gz",
+				"url": "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.65.tar.gz/download",
+				"sha256": "bf3b7b3ab7da81a22245f53b77929cddcb1c5d22aeb9d77bb55905e265338b01"
+			}
+		},
+		"ffmpeg": {
+			"version": "7.1",
+			"releaseTag": "autobuild-2026-07-31-14-10",
+			"releasedAt": "2026-07-31",
+			"targets": {
+				"win-x64": {
+					"filename": "ffmpeg-n7.1.5-12-g1fdbca85aa-win64-lgpl-shared-7.1.zip",
+					"url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-07-31-14-10/ffmpeg-n7.1.5-12-g1fdbca85aa-win64-lgpl-shared-7.1.zip",
+					"sha256": "0f376f96fb38554ccefb1b2ae9c7c6a7b351f0e60a372b38262c320e8392c5d0"
+				},
+				"win-arm64": {
+					"filename": "ffmpeg-n7.1.5-12-g1fdbca85aa-winarm64-lgpl-shared-7.1.zip",
+					"url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-07-31-14-10/ffmpeg-n7.1.5-12-g1fdbca85aa-winarm64-lgpl-shared-7.1.zip",
+					"sha256": "d4c07a990ae4a0b185481cba63b2ff1b621fbec39c0c5c8d9b043f5efacfd09d"
+				},
+				"linux-x64": {
+					"filename": "ffmpeg-n7.1.5-12-g1fdbca85aa-linux64-lgpl-shared-7.1.tar.xz",
+					"url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-07-31-14-10/ffmpeg-n7.1.5-12-g1fdbca85aa-linux64-lgpl-shared-7.1.tar.xz",
+					"sha256": "f5f0ad52c6ee28a222eb10838c231469a10ad325f84063d3bc0aadf08164b3ec"
+				},
+				"linux-arm64": {
+					"filename": "ffmpeg-n7.1.5-12-g1fdbca85aa-linuxarm64-lgpl-shared-7.1.tar.xz",
+					"url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-07-31-14-10/ffmpeg-n7.1.5-12-g1fdbca85aa-linuxarm64-lgpl-shared-7.1.tar.xz",
+					"sha256": "28d2c354ad6cc360db0e932598f1cf5845887a1adc46415ded91baf1ca82a53b"
+				}
+			},
+			"sourceArchive": {
+				"filename": "ffmpeg-7.1.tar.xz",
+				"releasedAt": "2024-09-29",
+				"url": "https://ffmpeg.org/releases/ffmpeg-7.1.tar.xz",
+				"sha256": "40973d44970dbc83ef302b0609f2e74982be2d85916dd2ee7472d30678a7abe6"
+			}
+		},
+		"magick": {
+			"version": "7.1.2-36",
+			"releasedAt": "2026-11-16",
+			"targets": {
+				"win-x64": {
+					"filename": "ImageMagick-7.1.2-36-portable-Q16-x64.7z",
+					"url": "https://github.com/ImageMagick/ImageMagick/releases/download/7.1.2-36/ImageMagick-7.1.2-36-portable-Q16-x64.7z",
+					"sha256": "1d8f948f7ed789a74f69bf3dedc60c3935bbef69f283406cee01d35868c6d971"
+				},
+				"win-arm64": {
+					"filename": "ImageMagick-7.1.2-36-portable-Q16-arm64.7z",
+					"url": "https://github.com/ImageMagick/ImageMagick/releases/download/7.1.2-36/ImageMagick-7.1.2-36-portable-Q16-arm64.7z",
+					"sha256": "95865fa582d3e3dd014ec8b40f34f0d42fb5221ac412b0b44f2d2bdd6c3f2eee"
+				},
+				"linux-x64": {
+					"filename": "ImageMagick-7.1.2-36-portable-Q16-linux-x64.tar.xz",
+					"url": "https://github.com/ImageMagick/ImageMagick/releases/download/7.1.2-36/ImageMagick-7.1.2-36-portable-Q16-linux-x64.tar.xz",
+					"sha256": "db5584b837723420df5c44eeb10a561fe731c3367f29f277d1bc3defc40b7e0e"
+				},
+				"linux-arm64": {
+					"filename": "ImageMagick-7.1.2-36-portable-Q16-linux-arm64.tar.xz",
+					"url": "https://github.com/ImageMagick/ImageMagick/releases/download/7.1.2-36/ImageMagick-7.1.2-36-portable-Q16-linux-arm64.tar.xz",
+					"sha256": "eda705d549aa549f13498d93d1a2efc5d9837d3b691561288a6499913bab4892"
+				}
+			},
+			"sourceArchive": {
+				"filename": "ImageMagick-7.1.2-36.tar.xz",
+				"releasedAt": "2026-11-16",
+				"url": "https://github.com/ImageMagick/ImageMagick/releases/download/7.1.2-36/ImageMagick-7.1.2-36.tar.xz",
+				"sha256": "410cab5ed416329290e77cbd7833a76502671ea25a42d1cfe010f9067b27c2d6"
+			},
+			"libpngSourceArchive": {
+				"filename": "libpng-1.6.44.tar.gz",
+				"version": "1.6.44",
+				"releasedAt": "2024-09-12",
+				"url": "https://github.com/pnggroup/libpng/archive/refs/tags/v1.6.44.tar.gz",
+				"sha256": "0ef5b633d0c65f780c4fced27ff832998e71478c13b45dfb6e94f23a82f64f7c"
+			}
+		},
+		"libraw": {
+			"version": "0.22.3",
+			"releasedAt": "2026-10-26",
+			"targets": {
+				"win-x64": {
+					"filename": "LibRaw-0.22.3-Win64.zip",
+					"url": "https://www.libraw.org/data/LibRaw-0.22.3-Win64.zip",
+					"sha256": "4e2213a0b10e32199a30b9114a61376cdb40f94df861262b4a6dca659701276b"
+				}
+			},
+			"sourceArchive": {
+				"filename": "LibRaw-0.22.3.tar.gz",
+				"releasedAt": "2026-10-26",
+				"url": "https://www.libraw.org/data/LibRaw-0.22.3.tar.gz",
+				"sha256": "789f3c33466210a1a0907f747a97c715d21bbf4af712f257fcbbd90111b227e4"
+			}
+		}
+	}
+}

@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-12-23T19:11:05Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/burkardt_data/cin/underwater_bmx.cin"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 2497292,
+    "content_hash_hex": "1cd6bb6e47464ffd7200350c9d763f7c5ea95bed96e491b139fdf05d6a8673c7",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "image-prep",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "90693fb489c21551",
+    "fast_hash_xxh64_signed": -8040825615055448751,
+    "generator_dependencies": {
+      "ffmpeg": "9.1",
+      "imagemagick": "7.1.2-38"
+    },
+    "hash_segments": [
+      {
+        "hex": "3333",
+        "index": 0,
+        "value": 13107
+      },
+      {
+        "hex": "3e2c",
+        "index": 1,
+        "value": 15916
+      },
+      {
+        "hex": "0733",
+        "index": 2,
+        "value": 1843
+      },
+      {
+        "hex": "362f",
+        "index": 3,
+        "value": 13871
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "33333e2c0733362f",
+    "perceptual_hash_phash": "c144d7d595e83cd8",
+    "perceptual_input_artifact_class": "rendered_proxy",
+    "read_evidence": {
+      "bytes_hashed": 2497292,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 2497292
+    },
+    "source": {
+      "byte_size": 2497292,
+      "item_id": "burkardt_underwater_bmx_cin",
+      "relative_path": "photos/burkardt_data/cin/underwater_bmx.cin",
+      "sha256": "1cd6bb6e47464ffd7200350c9d763f7c5ea95bed96e491b139fdf05d6a8673c7"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 2497292,
+    "item_id": "burkardt_underwater_bmx_cin",
+    "relative_path": "photos/burkardt_data/cin/underwater_bmx.cin",
+    "sha256": "1cd6bb6e47464ffd7200350c9d763f7c5ea95bed96e491b139fdf05d6a8673c7"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 2497292,\n  \"content_hash_hex\": \"1cd6bb6e47464ffd7200350c9d763f7c5ea95bed96e491b139fdf05d6a8673c7\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"image-prep\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"90693fb489c21551\",\n  \"fast_hash_xxh64_signed\": -8040825615055448751,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"9.1\",\n    \"imagemagick\": \"7.1.2-38\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"3333\",\n      \"index\": 0,\n      \"value\": 13107\n    },\n    {\n      \"hex\": \"3e2c\",\n      \"index\": 1,\n      \"value\": 15916\n    },\n    {\n      \"hex\": \"0733\",\n      \"index\": 2,\n      \"value\": 1843\n    },\n    {\n      \"hex\": \"362f\",\n      \"index\": 3,\n      \"value\": 13871\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"33333e2c0733362f\",\n  \"perceptual_hash_phash\": \"c144d7d595e83cd8\",\n  \"perceptual_input_artifact_class\": \"rendered_proxy\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 2497292,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 2497292\n  },\n  \"source\": {\n    \"byte_size\": 2497292,\n    \"item_id\": \"burkardt_underwater_bmx_cin\",\n    \"relative_path\": \"photos/burkardt_data/cin/underwater_bmx.cin\",\n    \"sha256\": \"1cd6bb6e47464ffd7200350c9d763f7c5ea95bed96e491b139fdf05d6a8673c7\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=9.1; imagemagick=7.1.2-38"
+}

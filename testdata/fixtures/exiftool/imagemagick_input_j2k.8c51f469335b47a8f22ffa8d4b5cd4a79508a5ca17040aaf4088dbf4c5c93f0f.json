@@ -1,0 +1,43 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/PerlMagick/t/openjp2/input.j2k"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "70 46",
+      "Composite:Megapixels": 0.00322,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "J2C",
+      "File:FileTypeExtension": "J2C",
+      "File:ImageHeight": 46,
+      "File:ImageWidth": 70,
+      "File:MIMEType": "image/x-j2c",
+      "SourceFile": "photos/imagemagick/PerlMagick/t/openjp2/input.j2k",
+      "System:Directory": "photos/imagemagick/PerlMagick/t/openjp2",
+      "System:FileName": "input.j2k",
+      "System:FileSize": 6350
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 6350,
+    "item_id": "imagemagick_input_j2k",
+    "relative_path": "photos/imagemagick/PerlMagick/t/openjp2/input.j2k",
+    "sha256": "8c51f469335b47a8f22ffa8d4b5cd4a79508a5ca17040aaf4088dbf4c5c93f0f"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/PerlMagick/t/openjp2/input.j2k\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"input.j2k\",\n    \"System:Directory\": \"photos/imagemagick/PerlMagick/t/openjp2\",\n    \"System:FileSize\": 6350,\n    \"File:FileType\": \"J2C\",\n    \"File:FileTypeExtension\": \"J2C\",\n    \"File:MIMEType\": \"image/x-j2c\",\n    \"File:ImageWidth\": 70,\n    \"File:ImageHeight\": 46,\n    \"Composite:ImageSize\": \"70 46\",\n    \"Composite:Megapixels\": 0.00322\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

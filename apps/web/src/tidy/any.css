@@ -1,0 +1,33 @@
+/* The sheet that gives a time to photos chosen anywhere: its three ways, their fields, and before and after. */
+@layer app {
+  .ta-sheet .app-modal-box { width: min(34rem, 100%); }
+  .ta-sheet .app-modal-body { display: grid; gap: 1rem; align-content: start; }
+  .ta-sheet .ta-modes { justify-self: start; flex-direction: row; flex-wrap: wrap; }
+  .ta-sheet .ta-form { display: grid; gap: 0.5rem; }
+  .ta-sheet [data-way]:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.625rem; }
+  .ta-sheet .ta-form input:not([type=checkbox]), .ta-sheet .ta-form select { font: inherit; font-size: 0.875rem; color: var(--ink); padding: 0.4rem 0.5rem; border: 1px solid var(--line-2); border-radius: 0.4rem; background: var(--bg); min-height: 2.25rem; }
+  .ta-sheet .ta-form input:focus-visible, .ta-sheet .ta-form select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .ta-sheet .ta-form input:disabled { opacity: 0.5; }
+  .ta-sheet .ta-form input[type=number] { width: 4.5rem; }
+  .ta-sheet .ta-form .dp-field input { width: 10rem; }
+  .ta-sheet .ta-form .ta-clock { width: 5rem; text-align: center; }
+  .ta-sheet .ta-num, .ta-sheet .ta-check { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 0.875rem; color: var(--ink-2); }
+  .ta-sheet .ta-form p { flex: 1 1 100%; margin: 0; font-size: 0.78rem; color: var(--ink-3); }
+  .ta-sheet [hidden] { display: none; }
+
+  /* Before and after */
+  .ta-sheet .ta-prev { display: grid; gap: 0.375rem; font-size: 0.875rem; min-height: 1.5rem; }
+  .ta-sheet .ta-prev > div { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: baseline; }
+  .ta-sheet .ta-prev span { color: var(--ink-3); }
+  .ta-sheet .ta-prev b { font-weight: 600; color: var(--ink); }
+  .ta-sheet .ta-prev i { font-size: 0.78rem; color: var(--ink-3); }
+  .ta-sheet .ta-prev p { margin: 0; font-size: 0.78rem; color: var(--ink-3); }
+
+  .ta-sheet .app-modal-foot { align-items: center; gap: 0.5rem 0.875rem; }
+  .ta-sheet .ta-spacer { flex: 1; }
+  .ta-sheet .ta-done { font-size: 0.875rem; color: var(--ink-2); }
+
+  @media (pointer: coarse) {
+    .ta-sheet .ta-form input:not([type=checkbox]), .ta-sheet .ta-form select, .ta-sheet .seg button, .ta-sheet .app-modal-foot button { min-height: 2.75rem; }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "captured_at": "2026-07-10T10:14:02Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/ucf101/negative/v_ApplyEyeMakeup_g01_c01_truncated.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 256,
+    "content_hash_hex": "82e772b4d624769ffacb2bcf584567c2eaf9f14712bcdf12b925fddd677b04e2",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_error": "artifact helper failed (ffmpeg -v error -threads 1 -ss 0 -i videos/ucf101/negative/v_ApplyEyeMakeup_g01_c01_truncated.avi -frames:v 1 -f image2pipe -vcodec png -): [in#0 @ 0000021cbe6b93c0] Error opening input: Invalid data found when processing input\r\nError opening input file videos/ucf101/negative/v_ApplyEyeMakeup_g01_c01_truncated.avi.\r\nError opening input files: Invalid data found when processing input",
+    "decode_path": "none",
+    "expected_warnings": ["keyframe_unavailable"],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "c8ee0882f49364b5",
+    "fast_hash_xxh64_signed": -3968224863124757323,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": null,
+    "hash_status": "content_only",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": null,
+    "perceptual_hash_phash": null,
+    "perceptual_input_artifact_class": "none",
+    "read_evidence": {
+      "bytes_hashed": 256,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 256
+    },
+    "source": {
+      "byte_size": 256,
+      "item_id": "ucf101_applyeyemakeup_truncated_avi",
+      "relative_path": "videos/ucf101/negative/v_ApplyEyeMakeup_g01_c01_truncated.avi",
+      "sha256": "82e772b4d624769ffacb2bcf584567c2eaf9f14712bcdf12b925fddd677b04e2"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 256,
+    "item_id": "ucf101_applyeyemakeup_truncated_avi",
+    "relative_path": "videos/ucf101/negative/v_ApplyEyeMakeup_g01_c01_truncated.avi",
+    "sha256": "82e772b4d624769ffacb2bcf584567c2eaf9f14712bcdf12b925fddd677b04e2"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 256,\n  \"content_hash_hex\": \"82e772b4d624769ffacb2bcf584567c2eaf9f14712bcdf12b925fddd677b04e2\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_error\": \"artifact helper failed (ffmpeg -v error -threads 1 -ss 0 -i videos/ucf101/negative/v_ApplyEyeMakeup_g01_c01_truncated.avi -frames:v 1 -f image2pipe -vcodec png -): [in#0 @ 0000021cbe6b93c0] Error opening input: Invalid data found when processing input\\r\\nError opening input file videos/ucf101/negative/v_ApplyEyeMakeup_g01_c01_truncated.avi.\\r\\nError opening input files: Invalid data found when processing input\",\n  \"decode_path\": \"none\",\n  \"expected_warnings\": [\n    \"keyframe_unavailable\"\n  ],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"c8ee0882f49364b5\",\n  \"fast_hash_xxh64_signed\": -3968224863124757323,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": null,\n  \"hash_status\": \"content_only\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": null,\n  \"perceptual_hash_phash\": null,\n  \"perceptual_input_artifact_class\": \"none\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 256,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 256\n  },\n  \"source\": {\n    \"byte_size\": 256,\n    \"item_id\": \"ucf101_applyeyemakeup_truncated_avi\",\n    \"relative_path\": \"videos/ucf101/negative/v_ApplyEyeMakeup_g01_c01_truncated.avi\",\n    \"sha256\": \"82e772b4d624769ffacb2bcf584567c2eaf9f14712bcdf12b925fddd677b04e2\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

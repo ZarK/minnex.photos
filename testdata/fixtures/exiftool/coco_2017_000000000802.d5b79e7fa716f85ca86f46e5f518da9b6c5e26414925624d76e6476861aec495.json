@@ -1,0 +1,51 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/coco_2017/val2017/000000000802.jpg"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "424 640",
+      "Composite:Megapixels": 0.27136,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:BitsPerSample": 8,
+      "File:ColorComponents": 3,
+      "File:EncodingProcess": 0,
+      "File:FileType": "JPEG",
+      "File:FileTypeExtension": "JPG",
+      "File:ImageHeight": 640,
+      "File:ImageWidth": 424,
+      "File:MIMEType": "image/jpeg",
+      "File:YCbCrSubSampling": "1 1",
+      "JFIF:JFIFVersion": "1 1",
+      "JFIF:ResolutionUnit": 1,
+      "JFIF:XResolution": 300,
+      "JFIF:YResolution": 300,
+      "SourceFile": "photos/coco_2017/val2017/000000000802.jpg",
+      "System:Directory": "photos/coco_2017/val2017",
+      "System:FileName": "000000000802.jpg",
+      "System:FileSize": 62406
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 62406,
+    "item_id": "coco_2017_000000000802",
+    "relative_path": "photos/coco_2017/val2017/000000000802.jpg",
+    "sha256": "d5b79e7fa716f85ca86f46e5f518da9b6c5e26414925624d76e6476861aec495"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/coco_2017/val2017/000000000802.jpg\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"000000000802.jpg\",\n    \"System:Directory\": \"photos/coco_2017/val2017\",\n    \"System:FileSize\": 62406,\n    \"File:FileType\": \"JPEG\",\n    \"File:FileTypeExtension\": \"JPG\",\n    \"File:MIMEType\": \"image/jpeg\",\n    \"File:ImageWidth\": 424,\n    \"File:ImageHeight\": 640,\n    \"File:EncodingProcess\": 0,\n    \"File:BitsPerSample\": 8,\n    \"File:ColorComponents\": 3,\n    \"File:YCbCrSubSampling\": \"1 1\",\n    \"JFIF:JFIFVersion\": \"1 1\",\n    \"JFIF:ResolutionUnit\": 1,\n    \"JFIF:XResolution\": 300,\n    \"JFIF:YResolution\": 300,\n    \"Composite:ImageSize\": \"424 640\",\n    \"Composite:Megapixels\": 0.27136\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

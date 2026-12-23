@@ -1,0 +1,48 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/cur/hand.cur"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "32 32",
+      "Composite:Megapixels": 0.001024,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "CUR",
+      "File:FileTypeExtension": "CUR",
+      "File:HotspotX": 15,
+      "File:HotspotY": 15,
+      "File:ImageCount": 1,
+      "File:ImageHeight": 32,
+      "File:ImageLength": 304,
+      "File:ImageWidth": 32,
+      "File:MIMEType": "image/x-cursor",
+      "File:NumColors": 0,
+      "SourceFile": "photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/cur/hand.cur",
+      "System:Directory": "photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/cur",
+      "System:FileName": "hand.cur",
+      "System:FileSize": 326
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 326,
+    "item_id": "twelvemonkeys_hand_cur",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/cur/hand.cur",
+    "sha256": "13e327b334d10b2b24101040eecace86aaaa2eed03d282fa75a04aa3bebf69c1"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/cur/hand.cur\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"hand.cur\",\n    \"System:Directory\": \"photos/twelvemonkeys/imageio/imageio-bmp/src/test/resources/cur\",\n    \"System:FileSize\": 326,\n    \"File:FileType\": \"CUR\",\n    \"File:FileTypeExtension\": \"CUR\",\n    \"File:MIMEType\": \"image/x-cursor\",\n    \"File:ImageCount\": 1,\n    \"File:ImageWidth\": 32,\n    \"File:ImageHeight\": 32,\n    \"File:NumColors\": 0,\n    \"File:HotspotX\": 15,\n    \"File:HotspotY\": 15,\n    \"File:ImageLength\": 304,\n    \"Composite:ImageSize\": \"32 32\",\n    \"Composite:Megapixels\": 0.001024\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

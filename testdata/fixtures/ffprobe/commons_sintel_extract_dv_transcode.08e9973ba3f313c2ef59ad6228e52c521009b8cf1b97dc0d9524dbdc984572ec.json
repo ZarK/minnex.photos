@@ -1,0 +1,91 @@
+{
+  "command": [
+    "ffprobe",
+    "-v",
+    "quiet",
+    "-print_format",
+    "json",
+    "-show_format",
+    "-show_streams",
+    "photos/wikimedia_commons/video/sintel_webm_extract.dv"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "format": {
+      "bit_rate": "28800000",
+      "duration": "2.520000",
+      "filename": "photos/wikimedia_commons/video/sintel_webm_extract.dv",
+      "format_long_name": "DV (Digital Video)",
+      "format_name": "dv",
+      "nb_programs": 0,
+      "nb_stream_groups": 0,
+      "nb_streams": 1,
+      "probe_score": 75,
+      "size": "9072000",
+      "start_time": "0.000000",
+      "tags": {
+        "timecode": "00:00:00:00"
+      }
+    },
+    "streams": [
+      {
+        "avg_frame_rate": "60000/1",
+        "bit_rate": "28800000",
+        "chroma_location": "topleft",
+        "codec_long_name": "DV (Digital Video)",
+        "codec_name": "dvvideo",
+        "codec_tag": "0x0000",
+        "codec_tag_string": "[0][0][0][0]",
+        "codec_type": "video",
+        "coded_height": 576,
+        "coded_width": 720,
+        "display_aspect_ratio": "16:9",
+        "disposition": {
+          "attached_pic": 0,
+          "captions": 0,
+          "clean_effects": 0,
+          "comment": 0,
+          "default": 0,
+          "dependent": 0,
+          "descriptions": 0,
+          "dub": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "karaoke": 0,
+          "lyrics": 0,
+          "metadata": 0,
+          "multilayer": 0,
+          "non_diegetic": 0,
+          "original": 0,
+          "still_image": 0,
+          "timed_thumbnails": 0,
+          "visual_impaired": 0
+        },
+        "duration": "2.520000",
+        "duration_ts": 151200,
+        "has_b_frames": 0,
+        "height": 576,
+        "index": 0,
+        "level": -99,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "25/1",
+        "sample_aspect_ratio": "64:45",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "time_base": "1/60000",
+        "width": 720
+      }
+    ]
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 9072000,
+    "item_id": "commons_sintel_extract_dv_transcode",
+    "relative_path": "photos/wikimedia_commons/video/sintel_webm_extract.dv",
+    "sha256": "08e9973ba3f313c2ef59ad6228e52c521009b8cf1b97dc0d9524dbdc984572ec"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"format\": {\n    \"bit_rate\": \"28800000\",\n    \"duration\": \"2.520000\",\n    \"filename\": \"photos/wikimedia_commons/video/sintel_webm_extract.dv\",\n    \"format_long_name\": \"DV (Digital Video)\",\n    \"format_name\": \"dv\",\n    \"nb_programs\": 0,\n    \"nb_stream_groups\": 0,\n    \"nb_streams\": 1,\n    \"probe_score\": 75,\n    \"size\": \"9072000\",\n    \"start_time\": \"0.000000\",\n    \"tags\": {\n      \"timecode\": \"00:00:00:00\"\n    }\n  },\n  \"streams\": [\n    {\n      \"avg_frame_rate\": \"60000/1\",\n      \"bit_rate\": \"28800000\",\n      \"chroma_location\": \"topleft\",\n      \"codec_long_name\": \"DV (Digital Video)\",\n      \"codec_name\": \"dvvideo\",\n      \"codec_tag\": \"0x0000\",\n      \"codec_tag_string\": \"[0][0][0][0]\",\n      \"codec_type\": \"video\",\n      \"coded_height\": 576,\n      \"coded_width\": 720,\n      \"display_aspect_ratio\": \"16:9\",\n      \"disposition\": {\n        \"attached_pic\": 0,\n        \"captions\": 0,\n        \"clean_effects\": 0,\n        \"comment\": 0,\n        \"default\": 0,\n        \"dependent\": 0,\n        \"descriptions\": 0,\n        \"dub\": 0,\n        \"forced\": 0,\n        \"hearing_impaired\": 0,\n        \"karaoke\": 0,\n        \"lyrics\": 0,\n        \"metadata\": 0,\n        \"multilayer\": 0,\n        \"non_diegetic\": 0,\n        \"original\": 0,\n        \"still_image\": 0,\n        \"timed_thumbnails\": 0,\n        \"visual_impaired\": 0\n      },\n      \"duration\": \"2.520000\",\n      \"duration_ts\": 151200,\n      \"has_b_frames\": 0,\n      \"height\": 576,\n      \"index\": 0,\n      \"level\": -99,\n      \"pix_fmt\": \"yuv420p\",\n      \"r_frame_rate\": \"25/1\",\n      \"sample_aspect_ratio\": \"64:45\",\n      \"start_pts\": 0,\n      \"start_time\": \"0.000000\",\n      \"time_base\": \"1/60000\",\n      \"width\": 720\n    }\n  ]\n}\n",
+  "tool": "ffprobe",
+  "tool_version": "8.1.2-full_build-www.gyan.dev"
+}

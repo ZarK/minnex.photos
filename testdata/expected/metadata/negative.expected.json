@@ -1,0 +1,345 @@
+{
+	"$schema": "expected-output-manifest.schema.json",
+	"schema_version": 1,
+	"corpus_id": "negative",
+	"family": "metadata",
+	"generated_at": "2026-06-22T00:00:00Z",
+	"description": "Expected metadata extraction fixture coverage for the negative corpus profile.",
+	"source_manifest": "testdata/manifests/negative.manifest.json",
+	"summary": {
+		"item_count": 8,
+		"by_kind": {
+			"animated_image": 1,
+			"image": 6,
+			"sidecar": 1
+		},
+		"exiftool_items": 7,
+		"ffprobe_items": 0,
+		"sidecar_count": 1,
+		"fixture_lookup_order": [
+			"sha256",
+			"relative_path"
+		],
+		"representative_coverage": {
+			"zero_byte_media": [
+				"negative_zero_byte_jpg"
+			],
+			"truncated_corrupt_media": [
+				"negative_truncated_gif",
+				"negative_truncated_jpeg"
+			],
+			"malformed_sidecar": [
+				"negative_malformed_takeout_json"
+			],
+			"unsupported_noise": [
+				"negative_unsupported_noise_bin"
+			],
+			"wrong_extension": [
+				"negative_wrong_extension_jpg"
+			],
+			"warning_or_failure": [
+				"negative_truncated_gif",
+				"negative_truncated_jpeg",
+				"negative_unsupported_noise_bin",
+				"negative_zero_byte_jpg",
+				"negative_unsupported_raw",
+				"negative_unreadable_source"
+			],
+			"unsupported_raw": [
+				"negative_unsupported_raw"
+			],
+			"unreadable_source": [
+				"negative_unreadable_source"
+			]
+		}
+	},
+	"items": [
+		{
+			"source": {
+				"item_id": "negative_zero_byte_jpg",
+				"relative_path": "photos/minnex_fixtures/negative/zero_byte.jpg",
+				"sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+				"byte_size": 0
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/negative_zero_byte_jpg.e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.json",
+					"lookup": {
+						"sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+						"relative_path": "photos/minnex_fixtures/negative/zero_byte.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 1,
+				"embedded_source_families": [],
+				"warning": "File is empty"
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"negative_fixture",
+				"tool_warning_or_failure"
+			]
+		},
+		{
+			"source": {
+				"item_id": "negative_truncated_jpeg",
+				"relative_path": "photos/minnex_fixtures/negative/truncated.jpg",
+				"sha256": "e1ed29f0dc939114471188156392e0bd75ec0e884d06ca5b472d578083be9179",
+				"byte_size": 13
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/negative_truncated_jpeg.e1ed29f0dc939114471188156392e0bd75ec0e884d06ca5b472d578083be9179.json",
+					"lookup": {
+						"sha256": "e1ed29f0dc939114471188156392e0bd75ec0e884d06ca5b472d578083be9179",
+						"relative_path": "photos/minnex_fixtures/negative/truncated.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "image/jpeg",
+				"file_type": "JPEG",
+				"file_type_extension": "JPG",
+				"embedded_source_families": [],
+				"warning": "JPEG format error"
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"negative_fixture",
+				"tool_warning_or_failure"
+			]
+		},
+		{
+			"source": {
+				"item_id": "negative_wrong_extension_jpg",
+				"relative_path": "photos/minnex_fixtures/negative/plain_text.jpg",
+				"sha256": "49e35544319ff2e3699bdcd36fa12a76d10c5f363ff363e3315918d66b6a9cdc",
+				"byte_size": 42
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/negative_wrong_extension_jpg.49e35544319ff2e3699bdcd36fa12a76d10c5f363ff363e3315918d66b6a9cdc.json",
+					"lookup": {
+						"sha256": "49e35544319ff2e3699bdcd36fa12a76d10c5f363ff363e3315918d66b6a9cdc",
+						"relative_path": "photos/minnex_fixtures/negative/plain_text.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 0,
+				"mime_type": "text/plain",
+				"file_type": "TXT",
+				"file_type_extension": "TXT",
+				"embedded_source_families": []
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"negative_fixture"
+			]
+		},
+		{
+			"source": {
+				"item_id": "negative_unsupported_noise_bin",
+				"relative_path": "photos/minnex_fixtures/negative/noise.bin",
+				"sha256": "0ad70922907a65ddadd2ada6b3444c2950ace2a7417c1b02d0c3d6f4eda5737d",
+				"byte_size": 14
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/negative_unsupported_noise_bin.0ad70922907a65ddadd2ada6b3444c2950ace2a7417c1b02d0c3d6f4eda5737d.json",
+					"lookup": {
+						"sha256": "0ad70922907a65ddadd2ada6b3444c2950ace2a7417c1b02d0c3d6f4eda5737d",
+						"relative_path": "photos/minnex_fixtures/negative/noise.bin"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 1,
+				"embedded_source_families": [],
+				"warning": "Unknown file type"
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"negative_fixture",
+				"tool_warning_or_failure"
+			]
+		},
+		{
+			"source": {
+				"item_id": "negative_malformed_takeout_json",
+				"relative_path": "photos/minnex_fixtures/negative/IMG_0001.jpg.supplemental-metadata.json",
+				"sha256": "56647d72bc3365e53b4dbdefef1d3af647e6010ab7a1be4d3f1b27a83c5f1449",
+				"byte_size": 46
+			},
+			"expected_tools": [],
+			"raw_tool_fixture_refs": {},
+			"source_categories": [
+				"filename",
+				"filesystem",
+				"folder",
+				"negative_fixture",
+				"sidecar",
+				"takeout_json"
+			]
+		},
+		{
+			"source": {
+				"item_id": "negative_truncated_gif",
+				"relative_path": "photos/minnex_fixtures/negative/truncated.gif",
+				"sha256": "b725675ab08b318313d113c67bf427c181a2a7104c1e54a58c8bc680464b8f0c",
+				"byte_size": 13
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/negative_truncated_gif.b725675ab08b318313d113c67bf427c181a2a7104c1e54a58c8bc680464b8f0c.json",
+					"lookup": {
+						"sha256": "b725675ab08b318313d113c67bf427c181a2a7104c1e54a58c8bc680464b8f0c",
+						"relative_path": "photos/minnex_fixtures/negative/truncated.gif"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 1,
+				"mime_type": "image/gif",
+				"file_type": "GIF",
+				"file_type_extension": "GIF",
+				"width": 1,
+				"height": 1,
+				"embedded_source_families": [],
+				"warning": "File format error"
+			},
+			"source_categories": [
+				"animated_image",
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"negative_fixture",
+				"tool_warning_or_failure"
+			]
+		},
+		{
+			"source": {
+				"item_id": "negative_unsupported_raw",
+				"relative_path": "photos/minnex_fixtures/negative/unsupported.cr2",
+				"sha256": "440f6373db4da5d25260919235e6b01861b69e73d0d703789983c302ae4daff6",
+				"byte_size": 7
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/negative_unsupported_raw.440f6373db4da5d25260919235e6b01861b69e73d0d703789983c302ae4daff6.json",
+					"lookup": {
+						"sha256": "440f6373db4da5d25260919235e6b01861b69e73d0d703789983c302ae4daff6",
+						"relative_path": "photos/minnex_fixtures/negative/unsupported.cr2"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 1,
+				"embedded_source_families": [],
+				"warning": "File format is not recognized"
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"negative_fixture",
+				"tool_warning_or_failure"
+			]
+		},
+		{
+			"source": {
+				"item_id": "negative_unreadable_source",
+				"relative_path": "photos/minnex_fixtures/negative/unreadable.jpg",
+				"sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+				"byte_size": 1
+			},
+			"expected_tools": [
+				"exiftool"
+			],
+			"raw_tool_fixture_refs": {
+				"exiftool": {
+					"path": "testdata/fixtures/exiftool/negative_unreadable_source.6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d.json",
+					"lookup": {
+						"sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+						"relative_path": "photos/minnex_fixtures/negative/unreadable.jpg"
+					},
+					"lookup_order": [
+						"sha256",
+						"relative_path"
+					]
+				}
+			},
+			"normalized_field_expectations": {
+				"tool_exit_code": 1,
+				"embedded_source_families": [],
+				"warning": "File is empty or unreadable"
+			},
+			"source_categories": [
+				"exiftool",
+				"filename",
+				"filesystem",
+				"folder",
+				"negative_fixture",
+				"tool_warning_or_failure"
+			]
+		}
+	]
+}

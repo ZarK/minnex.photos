@@ -1,0 +1,289 @@
+{
+  "$schema": "expected-output-manifest.schema.json",
+  "corpus_id": "negative",
+  "description": "Negative thumbnail failure expectations for corrupt, empty, unsupported, and unreadable media.",
+  "excluded_profiles": {
+    "faces": "Face and biometric profiles do not require thumbnail expectations without visual-thumbnail coverage."
+  },
+  "family": "thumbnails",
+  "generated_at": "2026-08-13T00:00:00Z",
+  "items": [
+    {
+      "artifact_class": null,
+      "artifacts": [],
+      "corrected_aspect_ratio": null,
+      "corrected_dimensions": null,
+      "decode_path": "failed",
+      "encode_path": null,
+      "failure_reason": "zero_byte",
+      "orientation_applied": null,
+      "orientation_case": null,
+      "source": {
+        "byte_size": 0,
+        "item_id": "negative_zero_byte_jpg",
+        "relative_path": "photos/minnex_fixtures/negative/zero_byte.jpg",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "source_dimensions": null,
+      "thumbnail_path_template": null,
+      "thumbnail_status": "failed",
+      "warning_expectations": []
+    },
+    {
+      "artifact_class": null,
+      "artifacts": [],
+      "corrected_aspect_ratio": null,
+      "corrected_dimensions": null,
+      "decode_path": "failed",
+      "encode_path": null,
+      "failure_reason": "corrupt_truncated",
+      "orientation_applied": null,
+      "orientation_case": null,
+      "source": {
+        "byte_size": 13,
+        "item_id": "negative_truncated_jpeg",
+        "relative_path": "photos/minnex_fixtures/negative/truncated.jpg",
+        "sha256": "e1ed29f0dc939114471188156392e0bd75ec0e884d06ca5b472d578083be9179"
+      },
+      "source_dimensions": null,
+      "thumbnail_path_template": null,
+      "thumbnail_status": "failed",
+      "warning_expectations": []
+    },
+    {
+      "artifact_class": null,
+      "artifacts": [],
+      "corrected_aspect_ratio": null,
+      "corrected_dimensions": null,
+      "decode_path": "failed",
+      "encode_path": null,
+      "failure_reason": "wrong_extension",
+      "orientation_applied": null,
+      "orientation_case": null,
+      "source": {
+        "byte_size": 42,
+        "item_id": "negative_wrong_extension_jpg",
+        "relative_path": "photos/minnex_fixtures/negative/plain_text.jpg",
+        "sha256": "49e35544319ff2e3699bdcd36fa12a76d10c5f363ff363e3315918d66b6a9cdc"
+      },
+      "source_dimensions": null,
+      "thumbnail_path_template": null,
+      "thumbnail_status": "failed",
+      "warning_expectations": []
+    },
+    {
+      "artifact_class": null,
+      "artifacts": [],
+      "corrected_aspect_ratio": null,
+      "corrected_dimensions": null,
+      "decode_path": "failed",
+      "encode_path": null,
+      "failure_reason": "decode_failed",
+      "orientation_applied": null,
+      "orientation_case": null,
+      "source": {
+        "byte_size": 14,
+        "item_id": "negative_unsupported_noise_bin",
+        "relative_path": "photos/minnex_fixtures/negative/noise.bin",
+        "sha256": "0ad70922907a65ddadd2ada6b3444c2950ace2a7417c1b02d0c3d6f4eda5737d"
+      },
+      "source_dimensions": null,
+      "thumbnail_path_template": null,
+      "thumbnail_status": "failed",
+      "warning_expectations": []
+    },
+    {
+      "artifact_class": null,
+      "artifacts": [],
+      "corrected_aspect_ratio": null,
+      "corrected_dimensions": null,
+      "decode_path": null,
+      "encode_path": null,
+      "failure_reason": null,
+      "orientation_applied": null,
+      "orientation_case": null,
+      "source": {
+        "byte_size": 46,
+        "item_id": "negative_malformed_takeout_json",
+        "relative_path": "photos/minnex_fixtures/negative/IMG_0001.jpg.supplemental-metadata.json",
+        "sha256": "56647d72bc3365e53b4dbdefef1d3af647e6010ab7a1be4d3f1b27a83c5f1449"
+      },
+      "source_dimensions": null,
+      "thumbnail_path_template": null,
+      "thumbnail_status": "not_applicable",
+      "warning_expectations": []
+    },
+    {
+      "artifact_class": "derived_thumbnail",
+      "artifacts": [
+        {
+          "artifact_class": "derived_thumbnail",
+          "decode_path": "libvips-still",
+          "encode_path": "libvips-jpeg",
+          "format": "jpeg",
+          "height": 1,
+          "id": "negative_truncated_gif_small",
+          "max_dimension": 256,
+          "path": "thumbnails/ne/negative_truncated_gif_small.jpg",
+          "quality": 82,
+          "size_tier": "small",
+          "source_lineage": {
+            "byte_size": 13,
+            "item_id": "negative_truncated_gif",
+            "relative_path": "photos/minnex_fixtures/negative/truncated.gif",
+            "sha256": "b725675ab08b318313d113c67bf427c181a2a7104c1e54a58c8bc680464b8f0c"
+          },
+          "width": 1
+        },
+        {
+          "artifact_class": "derived_thumbnail",
+          "decode_path": "libvips-still",
+          "encode_path": "libvips-jpeg",
+          "format": "jpeg",
+          "height": 1,
+          "id": "negative_truncated_gif_medium",
+          "max_dimension": 512,
+          "path": "thumbnails/ne/negative_truncated_gif_medium.jpg",
+          "quality": 85,
+          "size_tier": "medium",
+          "source_lineage": {
+            "byte_size": 13,
+            "item_id": "negative_truncated_gif",
+            "relative_path": "photos/minnex_fixtures/negative/truncated.gif",
+            "sha256": "b725675ab08b318313d113c67bf427c181a2a7104c1e54a58c8bc680464b8f0c"
+          },
+          "width": 1
+        },
+        {
+          "artifact_class": "derived_thumbnail",
+          "decode_path": "libvips-still",
+          "encode_path": "libvips-jpeg",
+          "format": "jpeg",
+          "height": 1,
+          "id": "negative_truncated_gif_large",
+          "max_dimension": 1024,
+          "path": "thumbnails/ne/negative_truncated_gif_large.jpg",
+          "quality": 88,
+          "size_tier": "large",
+          "source_lineage": {
+            "byte_size": 13,
+            "item_id": "negative_truncated_gif",
+            "relative_path": "photos/minnex_fixtures/negative/truncated.gif",
+            "sha256": "b725675ab08b318313d113c67bf427c181a2a7104c1e54a58c8bc680464b8f0c"
+          },
+          "width": 1
+        }
+      ],
+      "corrected_aspect_ratio": 1.0,
+      "corrected_dimensions": {
+        "height": 1,
+        "width": 1
+      },
+      "decode_path": "libvips-still",
+      "encode_path": "libvips-jpeg",
+      "failure_reason": "suspiciously_small",
+      "orientation_applied": "none",
+      "orientation_case": "square",
+      "source": {
+        "byte_size": 13,
+        "item_id": "negative_truncated_gif",
+        "relative_path": "photos/minnex_fixtures/negative/truncated.gif",
+        "sha256": "b725675ab08b318313d113c67bf427c181a2a7104c1e54a58c8bc680464b8f0c"
+      },
+      "source_dimensions": {
+        "height": 1,
+        "width": 1
+      },
+      "thumbnail_path_template": "thumbnails/ne/negative_truncated_gif_{size}.jpg",
+      "thumbnail_status": "generated",
+      "warning_expectations": [
+        "suspiciously_small_decoded_image"
+      ]
+    },
+    {
+      "artifact_class": null,
+      "artifacts": [],
+      "corrected_aspect_ratio": null,
+      "corrected_dimensions": null,
+      "decode_path": "failed",
+      "encode_path": null,
+      "failure_reason": "unsupported_raw",
+      "orientation_applied": null,
+      "orientation_case": null,
+      "source": {
+        "byte_size": 7,
+        "item_id": "negative_unsupported_raw",
+        "relative_path": "photos/minnex_fixtures/negative/unsupported.cr2",
+        "sha256": "440f6373db4da5d25260919235e6b01861b69e73d0d703789983c302ae4daff6"
+      },
+      "source_dimensions": null,
+      "thumbnail_path_template": null,
+      "thumbnail_status": "failed",
+      "warning_expectations": []
+    },
+    {
+      "artifact_class": null,
+      "artifacts": [],
+      "corrected_aspect_ratio": null,
+      "corrected_dimensions": null,
+      "decode_path": "failed",
+      "encode_path": null,
+      "failure_reason": "source_unreadable",
+      "orientation_applied": null,
+      "orientation_case": null,
+      "source": {
+        "byte_size": 1,
+        "item_id": "negative_unreadable_source",
+        "relative_path": "photos/minnex_fixtures/negative/unreadable.jpg",
+        "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+      },
+      "source_dimensions": null,
+      "thumbnail_path_template": null,
+      "thumbnail_status": "failed",
+      "warning_expectations": []
+    }
+  ],
+  "schema_version": 1,
+  "source_manifest": "testdata/manifests/negative.manifest.json",
+  "summary": {
+    "artifact_count": 3,
+    "cache_miss_uses_same_generator": true,
+    "decode_path_distribution": {
+      "failed": 6,
+      "libvips-still": 1
+    },
+    "failed_count": 6,
+    "failure_coverage": {
+      "corrupt_truncated": [
+        "negative_truncated_jpeg"
+      ],
+      "source_unreadable": [
+        "negative_unreadable_source"
+      ],
+      "suspiciously_small": [
+        "negative_truncated_gif"
+      ],
+      "unsupported_raw": [
+        "negative_unsupported_raw"
+      ],
+      "wrong_extension": [
+        "negative_wrong_extension_jpg"
+      ],
+      "zero_byte": [
+        "negative_zero_byte_jpg"
+      ]
+    },
+    "generated_count": 1,
+    "item_count": 8,
+    "not_applicable_count": 1,
+    "orientation_coverage": {
+      "landscape": [],
+      "portrait": [],
+      "rotated": [],
+      "square": [
+        "negative_truncated_gif"
+      ]
+    },
+    "separate_artifacts_per_source_file": true
+  }
+}

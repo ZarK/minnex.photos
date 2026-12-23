@@ -1,0 +1,59 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/burkardt_data/ora/underwater_bmx.ora"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "1076 773",
+      "Composite:Megapixels": 0.831748,
+      "ExifTool:ExifToolVersion": 13.55,
+      "ExifTool:Warning": "[minor] Text/EXIF chunk(s) found after PNG IDAT (may be ignored by some readers) [x4]",
+      "File:FileType": "PNG",
+      "File:FileTypeExtension": "PNG",
+      "File:MIMEType": "image/png",
+      "PNG-pHYs:PixelUnits": 1,
+      "PNG-pHYs:PixelsPerUnitX": 7874,
+      "PNG-pHYs:PixelsPerUnitY": 7874,
+      "PNG:BitDepth": 8,
+      "PNG:ColorType": 2,
+      "PNG:Compression": 0,
+      "PNG:Datecreate": "2010-12-25T20:47:01-05:00",
+      "PNG:Datemodify": "2010-12-25T20:47:01-05:00",
+      "PNG:Filter": 0,
+      "PNG:ImageHeight": 773,
+      "PNG:ImageWidth": 1076,
+      "PNG:Interlace": 0,
+      "PNG:Jpegcolorspace": 2,
+      "PNG:Jpegsampling-factor": "2x2,1x1,1x1",
+      "PNG:VirtualImageHeight": 773,
+      "PNG:VirtualImageWidth": 1076,
+      "PNG:VirtualPageUnits": 0,
+      "SourceFile": "photos/burkardt_data/ora/underwater_bmx.ora",
+      "System:Directory": "/var/folders/pj/h85j6d5n3yq7rdqlgktnndkw0000gn/T/minnex-meta-archive-rnxmsf1l",
+      "System:FileName": "mergedimage.png",
+      "System:FileSize": 970459
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 2912133,
+    "item_id": "burkardt_underwater_bmx_ora_package",
+    "relative_path": "photos/burkardt_data/ora/underwater_bmx.ora",
+    "sha256": "446b8d42e6463ed0489c0e0087c568b828b9d6716052da9179bcdfd55a814b2e"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/burkardt_data/ora/underwater_bmx.ora\",\n    \"ExifTool:ExifToolVersion\": 13.55,\n    \"ExifTool:Warning\": \"[minor] Text/EXIF chunk(s) found after PNG IDAT (may be ignored by some readers) [x4]\",\n    \"System:FileName\": \"mergedimage.png\",\n    \"System:Directory\": \"/var/folders/pj/h85j6d5n3yq7rdqlgktnndkw0000gn/T/minnex-meta-archive-rnxmsf1l\",\n    \"System:FileSize\": 970459,\n    \"File:FileType\": \"PNG\",\n    \"File:FileTypeExtension\": \"PNG\",\n    \"File:MIMEType\": \"image/png\",\n    \"PNG:ImageWidth\": 1076,\n    \"PNG:ImageHeight\": 773,\n    \"PNG:BitDepth\": 8,\n    \"PNG:ColorType\": 2,\n    \"PNG:Compression\": 0,\n    \"PNG:Filter\": 0,\n    \"PNG:Interlace\": 0,\n    \"PNG:VirtualImageWidth\": 1076,\n    \"PNG:VirtualImageHeight\": 773,\n    \"PNG:VirtualPageUnits\": 0,\n    \"PNG:Datecreate\": \"2010-12-25T20:47:01-05:00\",\n    \"PNG:Datemodify\": \"2010-12-25T20:47:01-05:00\",\n    \"PNG:Jpegcolorspace\": 2,\n    \"PNG:Jpegsampling-factor\": \"2x2,1x1,1x1\",\n    \"PNG-pHYs:PixelsPerUnitX\": 7874,\n    \"PNG-pHYs:PixelsPerUnitY\": 7874,\n    \"PNG-pHYs:PixelUnits\": 1,\n    \"Composite:ImageSize\": \"1076 773\",\n    \"Composite:Megapixels\": 0.831748\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.55"
+}

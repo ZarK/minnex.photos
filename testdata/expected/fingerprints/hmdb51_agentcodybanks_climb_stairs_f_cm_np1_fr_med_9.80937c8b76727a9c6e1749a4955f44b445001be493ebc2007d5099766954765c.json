@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:20Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/hmdb51/climb_stairs/AgentCodyBanks_climb_stairs_f_cm_np1_fr_med_9.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 252416,
+    "content_hash_hex": "80937c8b76727a9c6e1749a4955f44b445001be493ebc2007d5099766954765c",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "f98780321a3c9168",
+    "fast_hash_xxh64_signed": -466263083732659864,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "7c6f",
+        "index": 0,
+        "value": 31855
+      },
+      {
+        "hex": "8bc9",
+        "index": 1,
+        "value": 35785
+      },
+      {
+        "hex": "d979",
+        "index": 2,
+        "value": 55673
+      },
+      {
+        "hex": "193f",
+        "index": 3,
+        "value": 6463
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "7c6f8bc9d979193f",
+    "perceptual_hash_phash": "ec3b43607e2f83a8",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 252416,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 252416
+    },
+    "source": {
+      "byte_size": 252416,
+      "item_id": "hmdb51_agentcodybanks_climb_stairs_f_cm_np1_fr_med_9",
+      "relative_path": "videos/hmdb51/climb_stairs/AgentCodyBanks_climb_stairs_f_cm_np1_fr_med_9.avi",
+      "sha256": "80937c8b76727a9c6e1749a4955f44b445001be493ebc2007d5099766954765c"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 252416,
+    "item_id": "hmdb51_agentcodybanks_climb_stairs_f_cm_np1_fr_med_9",
+    "relative_path": "videos/hmdb51/climb_stairs/AgentCodyBanks_climb_stairs_f_cm_np1_fr_med_9.avi",
+    "sha256": "80937c8b76727a9c6e1749a4955f44b445001be493ebc2007d5099766954765c"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 252416,\n  \"content_hash_hex\": \"80937c8b76727a9c6e1749a4955f44b445001be493ebc2007d5099766954765c\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"f98780321a3c9168\",\n  \"fast_hash_xxh64_signed\": -466263083732659864,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"7c6f\",\n      \"index\": 0,\n      \"value\": 31855\n    },\n    {\n      \"hex\": \"8bc9\",\n      \"index\": 1,\n      \"value\": 35785\n    },\n    {\n      \"hex\": \"d979\",\n      \"index\": 2,\n      \"value\": 55673\n    },\n    {\n      \"hex\": \"193f\",\n      \"index\": 3,\n      \"value\": 6463\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"7c6f8bc9d979193f\",\n  \"perceptual_hash_phash\": \"ec3b43607e2f83a8\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 252416,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 252416\n  },\n  \"source\": {\n    \"byte_size\": 252416,\n    \"item_id\": \"hmdb51_agentcodybanks_climb_stairs_f_cm_np1_fr_med_9\",\n    \"relative_path\": \"videos/hmdb51/climb_stairs/AgentCodyBanks_climb_stairs_f_cm_np1_fr_med_9.avi\",\n    \"sha256\": \"80937c8b76727a9c6e1749a4955f44b445001be493ebc2007d5099766954765c\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

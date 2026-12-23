@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:07Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/ucf101/CleanAndJerk/v_CleanAndJerk_g01_c02.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 351944,
+    "content_hash_hex": "f37f7e93adc713c20598bcf31367f3185cda2bf722eb0e39e5beed5957ffefb4",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "ea02d652aec5b4cc",
+    "fast_hash_xxh64_signed": -1584468468273138484,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "0505",
+        "index": 0,
+        "value": 1285
+      },
+      {
+        "hex": "0cdc",
+        "index": 1,
+        "value": 3292
+      },
+      {
+        "hex": "9c1b",
+        "index": 2,
+        "value": 39963
+      },
+      {
+        "hex": "3776",
+        "index": 3,
+        "value": 14198
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "05050cdc9c1b3776",
+    "perceptual_hash_phash": "ce2930562dd336e9",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 351944,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 351944
+    },
+    "source": {
+      "byte_size": 351944,
+      "item_id": "ucf101_v_cleanandjerk_g01_c02",
+      "relative_path": "videos/ucf101/CleanAndJerk/v_CleanAndJerk_g01_c02.avi",
+      "sha256": "f37f7e93adc713c20598bcf31367f3185cda2bf722eb0e39e5beed5957ffefb4"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 351944,
+    "item_id": "ucf101_v_cleanandjerk_g01_c02",
+    "relative_path": "videos/ucf101/CleanAndJerk/v_CleanAndJerk_g01_c02.avi",
+    "sha256": "f37f7e93adc713c20598bcf31367f3185cda2bf722eb0e39e5beed5957ffefb4"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 351944,\n  \"content_hash_hex\": \"f37f7e93adc713c20598bcf31367f3185cda2bf722eb0e39e5beed5957ffefb4\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"ea02d652aec5b4cc\",\n  \"fast_hash_xxh64_signed\": -1584468468273138484,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"0505\",\n      \"index\": 0,\n      \"value\": 1285\n    },\n    {\n      \"hex\": \"0cdc\",\n      \"index\": 1,\n      \"value\": 3292\n    },\n    {\n      \"hex\": \"9c1b\",\n      \"index\": 2,\n      \"value\": 39963\n    },\n    {\n      \"hex\": \"3776\",\n      \"index\": 3,\n      \"value\": 14198\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"05050cdc9c1b3776\",\n  \"perceptual_hash_phash\": \"ce2930562dd336e9\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 351944,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 351944\n  },\n  \"source\": {\n    \"byte_size\": 351944,\n    \"item_id\": \"ucf101_v_cleanandjerk_g01_c02\",\n    \"relative_path\": \"videos/ucf101/CleanAndJerk/v_CleanAndJerk_g01_c02.avi\",\n    \"sha256\": \"f37f7e93adc713c20598bcf31367f3185cda2bf722eb0e39e5beed5957ffefb4\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-12-13T16:54:03Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/fusion_sets/names_sync_service/Trip/IMG_3001.JPG"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 119521,
+    "content_hash_hex": "5bfec85c40197744fc7fa8262a0a0e14ad1a6fc0e11cee4b7b0c5df97a146107",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "libvips-still",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "a6aa6a56ebf099b6",
+    "fast_hash_xxh64_signed": -6437215795814557258,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.2-full_build-www.gyan.dev",
+      "imagemagick": "7.1.2-30"
+    },
+    "hash_segments": [
+      {
+        "hex": "1f0b",
+        "index": 0,
+        "value": 7947
+      },
+      {
+        "hex": "4f6f",
+        "index": 1,
+        "value": 20335
+      },
+      {
+        "hex": "2f1f",
+        "index": 2,
+        "value": 12063
+      },
+      {
+        "hex": "8707",
+        "index": 3,
+        "value": 34567
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "1f0b4f6f2f1f8707",
+    "perceptual_hash_phash": "c0c48707739b9bb9",
+    "perceptual_input_artifact_class": "source_decode",
+    "read_evidence": {
+      "bytes_hashed": 119521,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 119521
+    },
+    "source": {
+      "byte_size": 119521,
+      "item_id": "fusion_names_sync_service_2",
+      "relative_path": "photos/fusion_sets/names_sync_service/Trip/IMG_3001.JPG",
+      "sha256": "5bfec85c40197744fc7fa8262a0a0e14ad1a6fc0e11cee4b7b0c5df97a146107"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 119521,
+    "item_id": "fusion_names_sync_service_2",
+    "relative_path": "photos/fusion_sets/names_sync_service/Trip/IMG_3001.JPG",
+    "sha256": "5bfec85c40197744fc7fa8262a0a0e14ad1a6fc0e11cee4b7b0c5df97a146107"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 119521,\n  \"content_hash_hex\": \"5bfec85c40197744fc7fa8262a0a0e14ad1a6fc0e11cee4b7b0c5df97a146107\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"libvips-still\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"a6aa6a56ebf099b6\",\n  \"fast_hash_xxh64_signed\": -6437215795814557258,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.2-full_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-30\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"1f0b\",\n      \"index\": 0,\n      \"value\": 7947\n    },\n    {\n      \"hex\": \"4f6f\",\n      \"index\": 1,\n      \"value\": 20335\n    },\n    {\n      \"hex\": \"2f1f\",\n      \"index\": 2,\n      \"value\": 12063\n    },\n    {\n      \"hex\": \"8707\",\n      \"index\": 3,\n      \"value\": 34567\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"1f0b4f6f2f1f8707\",\n  \"perceptual_hash_phash\": \"c0c48707739b9bb9\",\n  \"perceptual_input_artifact_class\": \"source_decode\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 119521,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 119521\n  },\n  \"source\": {\n    \"byte_size\": 119521,\n    \"item_id\": \"fusion_names_sync_service_2\",\n    \"relative_path\": \"photos/fusion_sets/names_sync_service/Trip/IMG_3001.JPG\",\n    \"sha256\": \"5bfec85c40197744fc7fa8262a0a0e14ad1a6fc0e11cee4b7b0c5df97a146107\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.2-full_build-www.gyan.dev; imagemagick=7.1.2-30"
+}

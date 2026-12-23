@@ -1,0 +1,549 @@
+schema_version: 1
+
+sources:
+  inria_holidays:
+    name: "INRIA Holidays and Copydays"
+    homepage: "https://lear.inrialpes.fr/~jegou/data.php.html"
+    type: "image_retrieval"
+    redistribution: "download_by_script"
+    license:
+      id: "inria-research-dataset"
+      summary: "INRIA copyright; research dataset; cite paper"
+      attribution_required: true
+      license_file: "licenses/inria_holidays.txt"
+      acceptance:
+        required: false
+    citation:
+      required: true
+      preferred: "jegou2008hamming"
+      keys:
+        - "jegou2008hamming"
+    setup_profiles:
+      - "standard"
+      - "retrieval"
+      - "import-10k"
+
+  open_images_v7:
+    name: "Open Images V7"
+    homepage: "https://storage.googleapis.com/openimages/web/index.html"
+    type: "scene_object_dataset"
+    redistribution: "download_by_script"
+    license:
+      id: "open-images-v7-mixed-cc"
+      summary: "Annotations are CC BY 4.0; selected images must retain per-image license and author metadata"
+      attribution_required: true
+      license_file: "licenses/open_images_v7.txt"
+      acceptance:
+        required: false
+    citation:
+      required: true
+      preferred: "kuznetsova2020openimages"
+      keys:
+        - "kuznetsova2020openimages"
+    setup_profiles:
+      - "standard"
+      - "import-10k"
+
+  coco_2017:
+    name: "COCO 2017 val2017"
+    homepage: "https://cocodataset.org/dataset/detection-2017.htm"
+    type: "scene_object_dataset"
+    redistribution: "download_by_script"
+    license:
+      id: "coco-2017-mixed-source-licenses"
+      summary: "Images retain source licenses; annotations and dataset metadata require COCO attribution"
+      attribution_required: true
+      license_file: "licenses/coco_2017.txt"
+      acceptance:
+        required: false
+    citation:
+      required: true
+      preferred: "lin2014microsoftcoco"
+      keys:
+        - "lin2014microsoftcoco"
+    setup_profiles:
+      - "standard"
+      - "import-10k"
+
+  stanford_mobile_visual_search:
+    name: "Stanford Mobile Visual Search"
+    homepage: "https://web.cs.wpi.edu/~claypool/mmsys-dataset/2011/stanford/"
+    type: "image_retrieval"
+    redistribution: "download_by_script"
+    license:
+      id: "stanford-mvs-research-dataset"
+      summary: "Research dataset; cite dataset publication or landing page"
+      attribution_required: true
+      license_file: "licenses/stanford_mobile_visual_search.txt"
+      acceptance:
+        required: false
+    citation:
+      required: true
+      preferred: "chandrasekhar2011stanfordmvs"
+      keys:
+        - "chandrasekhar2011stanfordmvs"
+    setup_profiles:
+      - "standard"
+      - "retrieval"
+      - "import-10k"
+
+  raw_pixls_us:
+    name: "raw.pixls.us"
+    homepage: "https://raw.pixls.us/"
+    type: "raw_camera_samples"
+    redistribution: "download_by_script"
+    license:
+      id: "raw-pixls-us-cc0"
+      summary: "CC0/public-domain declaration per uploaded file where available; sole per-file CC BY-NC-SA 4.0 exception for local-download Mamiya ZD .mef sample"
+      attribution_required: true
+      license_file: "licenses/raw_pixls_us.txt"
+      acceptance:
+        required: false
+      exceptions:
+        mef:
+          item_id: "raw_pixls_mef_zd"
+          filelist_path: "Mamiya/ZD/RAW_MAMIYA_ZD.MEF"
+          license_id: "CC-BY-NC-SA-4.0"
+          license_url: "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+          license_name: "Creative Commons - Attribution, Non-Commercial, ShareAlike 4.0"
+          redistribution: "download_by_script"
+          reason: "Sole .mef sample in raw.pixls.us (imported from rawsamples.ch); downloaded locally into disposable cache, never redistributed in git"
+    citation:
+      required: true
+      preferred: "raw_pixls_us"
+      keys:
+        - "raw_pixls_us"
+    setup_profiles:
+      - "standard"
+      - "extended-formats"
+      - "import-10k"
+
+  lfw:
+    name: "Labeled Faces in the Wild"
+    homepage: "https://vis-www.cs.umass.edu/lfw/"
+    type: "face_dataset"
+    redistribution: "download_by_script"
+    license:
+      id: "lfw-research-biometric-dataset"
+      summary: "Research dataset containing biometric face data; explicit local opt-in required"
+      attribution_required: true
+      license_file: "licenses/lfw.txt"
+      data_sensitivity: "biometric"
+      acceptance:
+        required: true
+        flag: "accept-biometric-data"
+        reason: "faces profile contains biometric data"
+    citation:
+      required: true
+      preferred: "huang2007lfw"
+      keys:
+        - "huang2007lfw"
+    setup_profiles:
+      - "faces"
+      - "import-10k"
+
+  wikimedia_commons:
+    name: "Wikimedia Commons"
+    homepage: "https://commons.wikimedia.org/wiki/Commons:Project_scope"
+    type: "commons_open_media"
+    redistribution: "download_by_script"
+    license:
+      id: "wikimedia-commons-per-file-free-license"
+      summary: "Per-file free license or public-domain declaration from Wikimedia Commons file metadata"
+      attribution_required: true
+      license_file: "licenses/wikimedia_commons.txt"
+      acceptance:
+        required: false
+    citation:
+      required: true
+      preferred: "wikimedia_commons"
+      keys:
+        - "wikimedia_commons"
+    setup_profiles:
+      - "standard"
+      - "extended-formats"
+      - "video"
+      - "realworld"
+      - "import-10k"
+
+  poly_haven:
+    name: "Poly Haven"
+    homepage: "https://polyhaven.com/"
+    type: "hdr_panorama_samples"
+    redistribution: "download_by_script"
+    license:
+      id: "poly-haven-cc0"
+      summary: "CC0 HDRI assets downloaded from official Poly Haven download URLs"
+      attribution_required: false
+      license_file: "licenses/poly_haven.txt"
+      acceptance:
+        required: false
+    citation:
+      required: true
+      preferred: "poly_haven"
+      keys:
+        - "poly_haven"
+    setup_profiles:
+      - "extended-formats"
+      - "import-10k"
+
+  ucf101:
+    name: "UCF101"
+    homepage: "https://www.crcv.ucf.edu/research/data-sets/ucf101/"
+    type: "video_dataset"
+    redistribution: "download_by_script"
+    license:
+      id: "ucf101-research-video-dataset"
+      summary: "Research video dataset; explicit terms acceptance required before setup"
+      attribution_required: true
+      license_file: "licenses/ucf101.txt"
+      acceptance:
+        required: true
+        flag: "accept-research-video-terms"
+        reason: "video profile includes research video datasets with additional terms"
+    citation:
+      required: true
+      preferred: "soomro2012ucf101"
+      keys:
+        - "soomro2012ucf101"
+    setup_profiles:
+      - "video"
+      - "import-10k"
+
+  hmdb51:
+    name: "HMDB51"
+    homepage: "https://serre-lab.clps.brown.edu/resource/hmdb-a-large-human-motion-database/"
+    type: "video_dataset"
+    redistribution: "download_by_script"
+    license:
+      id: "hmdb51-research-video-dataset"
+      summary: "Research video dataset; explicit terms acceptance required before setup"
+      attribution_required: true
+      license_file: "licenses/hmdb51.txt"
+      acceptance:
+        required: true
+        flag: "accept-research-video-terms"
+        reason: "video profile includes research video datasets with additional terms"
+    citation:
+      required: true
+      preferred: "kuehne2011hmdb"
+      keys:
+        - "kuehne2011hmdb"
+    setup_profiles:
+      - "video"
+      - "import-10k"
+
+  krita:
+    name: "Krita"
+    homepage: "https://krita.org/"
+    type: "editor_authoring_samples"
+    redistribution: "download_by_script"
+    license:
+      id: "krita-gpl-3-or-later"
+      summary: "GPL-3.0-or-later source-tree test fixtures downloaded from pinned Git commits"
+      attribution_required: true
+      license_file: "licenses/krita.txt"
+      acceptance:
+        required: false
+    citation:
+      required: true
+      preferred: "krita_project"
+      keys:
+        - "krita_project"
+    setup_profiles:
+      - "extended-formats"
+      - "import-10k"
+
+  gimp:
+    name: "GNU Image Manipulation Program"
+    homepage: "https://www.gimp.org/"
+    type: "editor_authoring_samples"
+    redistribution: "download_by_script"
+    license:
+      id: "gimp-gpl-3-or-later"
+      summary: "GPL-3.0-or-later source-tree test fixtures downloaded from pinned Git commits"
+      attribution_required: true
+      license_file: "licenses/gimp.txt"
+      acceptance:
+        required: false
+    citation:
+      required: true
+      preferred: "gimp_project"
+      keys:
+        - "gimp_project"
+    setup_profiles:
+      - "extended-formats"
+      - "import-10k"
+
+  gopro_gpr:
+    name: "GoPro GPR SDK samples"
+    homepage: "https://github.com/gopro/gpr"
+    type: "raw_camera_samples"
+    redistribution: "download_by_script"
+    license:
+      id: "gopro-gpr-apache-2-mit"
+      summary: "Dual Apache-2.0 or MIT licensed GoPro GPR SDK sample files downloaded from pinned Git commits"
+      attribution_required: true
+      license_file: "licenses/gopro_gpr.txt"
+      acceptance:
+        required: false
+    citation:
+      required: true
+      preferred: "gopro_gpr_project"
+      keys:
+        - "gopro_gpr_project"
+    setup_profiles:
+      - "extended-formats"
+      - "import-10k"
+
+  capitaine_cursors:
+    name: "Capitaine Cursors"
+    homepage: "https://github.com/keeferrourke/capitaine-cursors"
+    type: "cursor_theme_samples"
+    redistribution: "download_by_script"
+    license:
+      id: "capitaine-cursors-lgpl-3-or-later"
+      summary: "LGPL-3.0-or-later cursor artwork library files downloaded from pinned Git commits"
+      attribution_required: true
+      license_file: "licenses/capitaine_cursors.txt"
+      acceptance:
+        required: false
+    citation:
+      required: true
+      preferred: "capitaine_cursors_project"
+      keys:
+        - "capitaine_cursors_project"
+    setup_profiles:
+      - "extended-formats"
+      - "import-10k"
+
+  libheif:
+    name: "libheif"
+    homepage: "https://github.com/strukturag/libheif"
+    type: "codec_image_samples"
+    redistribution: "download_by_script"
+    license:
+      id: "libheif-mit-lgpl-samples"
+      summary: "Pinned libheif HEIF/HEIC/AVIF sample and test-data files under MIT or LGPL-3.0 terms"
+      attribution_required: true
+      license_file: "licenses/libheif.txt"
+      acceptance:
+        required: false
+    citation:
+      required: true
+      preferred: "libheif_project"
+      keys:
+        - "libheif_project"
+    setup_profiles:
+      - "extended-formats"
+      - "import-10k"
+
+  jpegxl_conformance:
+    name: "JPEG XL conformance test bitstreams"
+    homepage: "https://github.com/libjxl/conformance"
+    type: "codec_image_samples"
+    redistribution: "download_by_script"
+    license:
+      id: "jpegxl-conformance-bsd-3-clause"
+      summary: "BSD-3-Clause JPEG XL conformance bitstreams downloaded from pinned Git commits"
+      attribution_required: true
+      license_file: "licenses/jpegxl_conformance.txt"
+      acceptance:
+        required: false
+    citation:
+      required: true
+      preferred: "jpegxl_conformance"
+      keys:
+        - "jpegxl_conformance"
+    setup_profiles:
+      - "extended-formats"
+      - "import-10k"
+
+  twelvemonkeys:
+    name: "TwelveMonkeys ImageIO test fixtures"
+    homepage: "https://github.com/haraldk/TwelveMonkeys"
+    type: "imageio_test_fixtures"
+    redistribution: "download_by_script"
+    license:
+      id: "twelvemonkeys-bsd-3-clause"
+      summary: "BSD-3-Clause ImageIO test fixtures downloaded from pinned Git commits"
+      attribution_required: true
+      license_file: "licenses/twelvemonkeys.txt"
+      acceptance:
+        required: false
+    citation:
+      required: true
+      preferred: "twelvemonkeys_project"
+      keys:
+        - "twelvemonkeys_project"
+    setup_profiles:
+      - "extended-formats"
+      - "import-10k"
+
+  imagemagick:
+    name: "ImageMagick test fixtures"
+    homepage: "https://github.com/ImageMagick/ImageMagick"
+    type: "image_test_fixtures"
+    redistribution: "download_by_script"
+    license:
+      id: "imagemagick-license"
+      summary: "ImageMagick License test fixtures downloaded from pinned Git commits"
+      attribution_required: true
+      license_file: "licenses/imagemagick.txt"
+      acceptance:
+        required: false
+    citation:
+      required: true
+      preferred: "imagemagick_project"
+      keys:
+        - "imagemagick_project"
+    setup_profiles:
+      - "extended-formats"
+      - "import-10k"
+
+  burkardt_data:
+    name: "John Burkardt data files"
+    homepage: "https://people.math.sc.edu/Burkardt/data/data.html"
+    type: "format_sample_files"
+    redistribution: "download_by_script"
+    license:
+      id: "burkardt-data-lgpl-3"
+      summary: "GNU LGPL v3 sample data files downloaded from pinned Burkardt format directories"
+      attribution_required: true
+      license_file: "licenses/burkardt_data.txt"
+      acceptance:
+        required: false
+    citation:
+      required: true
+      preferred: "burkardt_data"
+      keys:
+        - "burkardt_data"
+    setup_profiles:
+      - "extended-formats"
+      - "import-10k"
+
+  libreoffice:
+    name: "LibreOffice test fixtures"
+    homepage: "https://github.com/LibreOffice/core"
+    type: "office_suite_test_fixtures"
+    redistribution: "download_by_script"
+    license:
+      id: "libreoffice-mpl-2-lgpl-3-or-later"
+      summary: "LibreOffice source-tree QA fixtures downloaded from pinned Git commits under MPL-2.0/LGPLv3+ project terms"
+      attribution_required: true
+      license_file: "licenses/libreoffice.txt"
+      acceptance:
+        required: false
+    citation:
+      required: true
+      preferred: "libreoffice_project"
+      keys:
+        - "libreoffice_project"
+    setup_profiles:
+      - "extended-formats"
+      - "import-10k"
+
+  minnex_test_fixture:
+    name: "Minnex.Photos deterministic test fixtures"
+    homepage: "https://github.com/ZarK/minnex.photos/issues/142"
+    type: "deterministic_test_fixture"
+    redistribution: "download_by_script"
+    license:
+      id: "minnex-test-fixture-cc0"
+      summary: "Repository-authored deterministic sidecar fixtures released under CC0 for sidecar association coverage"
+      attribution_required: false
+      license_file: "licenses/minnex_test_fixture.txt"
+      acceptance:
+        required: false
+    citation:
+      required: true
+      preferred: "minnex_test_fixture"
+      keys:
+        - "minnex_test_fixture"
+    setup_profiles:
+      - "extended-formats"
+      - "realworld"
+      - "import-10k"
+      - "negative"
+
+  stackview:
+    name: "StackView PaintShop Pro UI fixtures"
+    homepage: "https://github.com/jimpudar/StackView"
+    type: "editor_authoring_samples"
+    redistribution: "download_by_script"
+    license:
+      id: "stackview-gpl-3"
+      summary: "GPL-3.0 PaintShop Pro UI control fixtures downloaded from pinned Git commits"
+      attribution_required: true
+      license_file: "licenses/stackview.txt"
+      acceptance:
+        required: false
+    citation:
+      required: true
+      preferred: "stackview_project"
+      keys:
+        - "stackview_project"
+    setup_profiles:
+      - "extended-formats"
+      - "import-10k"
+
+  aperture_ar:
+    name: "aperture_ar Apple Aperture 3.1.2 test library"
+    homepage: "https://github.com/kayoom/aperture_ar"
+    type: "catalogue_test_fixtures"
+    redistribution: "download_by_script"
+    license:
+      id: "aperture-ar-mit"
+      summary: "MIT-licensed Apple Aperture 3.1.2 test library downloaded from a pinned Git commit"
+      attribution_required: true
+      license_file: "licenses/aperture_ar.txt"
+      acceptance:
+        required: false
+    citation:
+      required: true
+      preferred: "aperture_ar_project"
+      keys:
+        - "aperture_ar_project"
+    setup_profiles:
+      - "extended-formats"
+
+  openlens:
+    name: "OpenLens Apple Aperture 3.6 test library"
+    homepage: "https://github.com/danielsza/OpenLens"
+    type: "catalogue_test_fixtures"
+    redistribution: "download_by_script"
+    license:
+      id: "openlens-mit"
+      summary: "MIT-licensed Apple Aperture 3.6 test library downloaded from a pinned Git commit"
+      attribution_required: true
+      license_file: "licenses/openlens.txt"
+      acceptance:
+        required: false
+    citation:
+      required: true
+      preferred: "openlens_project"
+      keys:
+        - "openlens_project"
+    setup_profiles:
+      - "extended-formats"
+
+  pydicom:
+    name: "pydicom DICOM test fixtures"
+    homepage: "https://github.com/pydicom/pydicom"
+    type: "image_test_fixtures"
+    redistribution: "download_by_script"
+    license:
+      id: "pydicom-mit"
+      summary: "MIT-licensed DICOM Part-10 test fixture downloaded from a pinned Git commit"
+      attribution_required: true
+      license_file: "licenses/pydicom.txt"
+      acceptance:
+        required: false
+    citation:
+      required: true
+      preferred: "pydicom_project"
+      keys:
+        - "pydicom_project"
+    setup_profiles:
+      - "extended-formats"
+      - "import-10k"

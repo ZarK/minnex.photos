@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:30Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/hmdb51/flic_flac/17flaks_flic_flac_f_cm_np1_fr_med_0.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 405504,
+    "content_hash_hex": "58a099b3f1ba223446a3ce61bc010324284e4aea44341ce75c8d1f160931f5d5",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "cc1d9d1c6eb68c83",
+    "fast_hash_xxh64_signed": -3738659370205541245,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "9f0f",
+        "index": 0,
+        "value": 40719
+      },
+      {
+        "hex": "0f0f",
+        "index": 1,
+        "value": 3855
+      },
+      {
+        "hex": "0f13",
+        "index": 2,
+        "value": 3859
+      },
+      {
+        "hex": "1202",
+        "index": 3,
+        "value": 4610
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "9f0f0f0f0f131202",
+    "perceptual_hash_phash": "8c4c66664c4e6ede",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 405504,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 405504
+    },
+    "source": {
+      "byte_size": 405504,
+      "item_id": "hmdb51_17flaks_flic_flac_f_cm_np1_fr_med_0",
+      "relative_path": "videos/hmdb51/flic_flac/17flaks_flic_flac_f_cm_np1_fr_med_0.avi",
+      "sha256": "58a099b3f1ba223446a3ce61bc010324284e4aea44341ce75c8d1f160931f5d5"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 405504,
+    "item_id": "hmdb51_17flaks_flic_flac_f_cm_np1_fr_med_0",
+    "relative_path": "videos/hmdb51/flic_flac/17flaks_flic_flac_f_cm_np1_fr_med_0.avi",
+    "sha256": "58a099b3f1ba223446a3ce61bc010324284e4aea44341ce75c8d1f160931f5d5"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 405504,\n  \"content_hash_hex\": \"58a099b3f1ba223446a3ce61bc010324284e4aea44341ce75c8d1f160931f5d5\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"cc1d9d1c6eb68c83\",\n  \"fast_hash_xxh64_signed\": -3738659370205541245,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"9f0f\",\n      \"index\": 0,\n      \"value\": 40719\n    },\n    {\n      \"hex\": \"0f0f\",\n      \"index\": 1,\n      \"value\": 3855\n    },\n    {\n      \"hex\": \"0f13\",\n      \"index\": 2,\n      \"value\": 3859\n    },\n    {\n      \"hex\": \"1202\",\n      \"index\": 3,\n      \"value\": 4610\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"9f0f0f0f0f131202\",\n  \"perceptual_hash_phash\": \"8c4c66664c4e6ede\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 405504,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 405504\n  },\n  \"source\": {\n    \"byte_size\": 405504,\n    \"item_id\": \"hmdb51_17flaks_flic_flac_f_cm_np1_fr_med_0\",\n    \"relative_path\": \"videos/hmdb51/flic_flac/17flaks_flic_flac_f_cm_np1_fr_med_0.avi\",\n    \"sha256\": \"58a099b3f1ba223446a3ce61bc010324284e4aea44341ce75c8d1f160931f5d5\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:32Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/hmdb51/golf/Angel_Cabrera_s_Golf_Swing_golf_f_cm_np1_ri_med_0.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 297984,
+    "content_hash_hex": "85453928b3e31afe551b3403474d85783194cecdafa2cc8cb7021aa01a5bdea0",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "5238abd2af44b80f",
+    "fast_hash_xxh64_signed": 5924674231177885711,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "0301",
+        "index": 0,
+        "value": 769
+      },
+      {
+        "hex": "2121",
+        "index": 1,
+        "value": 8481
+      },
+      {
+        "hex": "61eb",
+        "index": 2,
+        "value": 25067
+      },
+      {
+        "hex": "ab39",
+        "index": 3,
+        "value": 43833
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "0301212161ebab39",
+    "perceptual_hash_phash": "9183cef8f94f4126",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 297984,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 297984
+    },
+    "source": {
+      "byte_size": 297984,
+      "item_id": "hmdb51_angel_cabrera_s_golf_swing_golf_f_cm_np1_ri_med_0",
+      "relative_path": "videos/hmdb51/golf/Angel_Cabrera_s_Golf_Swing_golf_f_cm_np1_ri_med_0.avi",
+      "sha256": "85453928b3e31afe551b3403474d85783194cecdafa2cc8cb7021aa01a5bdea0"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 297984,
+    "item_id": "hmdb51_angel_cabrera_s_golf_swing_golf_f_cm_np1_ri_med_0",
+    "relative_path": "videos/hmdb51/golf/Angel_Cabrera_s_Golf_Swing_golf_f_cm_np1_ri_med_0.avi",
+    "sha256": "85453928b3e31afe551b3403474d85783194cecdafa2cc8cb7021aa01a5bdea0"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 297984,\n  \"content_hash_hex\": \"85453928b3e31afe551b3403474d85783194cecdafa2cc8cb7021aa01a5bdea0\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"5238abd2af44b80f\",\n  \"fast_hash_xxh64_signed\": 5924674231177885711,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"0301\",\n      \"index\": 0,\n      \"value\": 769\n    },\n    {\n      \"hex\": \"2121\",\n      \"index\": 1,\n      \"value\": 8481\n    },\n    {\n      \"hex\": \"61eb\",\n      \"index\": 2,\n      \"value\": 25067\n    },\n    {\n      \"hex\": \"ab39\",\n      \"index\": 3,\n      \"value\": 43833\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"0301212161ebab39\",\n  \"perceptual_hash_phash\": \"9183cef8f94f4126\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 297984,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 297984\n  },\n  \"source\": {\n    \"byte_size\": 297984,\n    \"item_id\": \"hmdb51_angel_cabrera_s_golf_swing_golf_f_cm_np1_ri_med_0\",\n    \"relative_path\": \"videos/hmdb51/golf/Angel_Cabrera_s_Golf_Swing_golf_f_cm_np1_ri_med_0.avi\",\n    \"sha256\": \"85453928b3e31afe551b3403474d85783194cecdafa2cc8cb7021aa01a5bdea0\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

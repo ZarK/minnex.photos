@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:41:49Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/ucf101/BaseballPitch/v_BaseballPitch_g01_c01.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 318098,
+    "content_hash_hex": "276195be9df1b8c34e06e07631d4bce2cfe9a3e4a47f7944678d65649d181a41",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "6e2b5a3345e92726",
+    "fast_hash_xxh64_signed": 7938537944433370918,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "3938",
+        "index": 0,
+        "value": 14648
+      },
+      {
+        "hex": "b6b3",
+        "index": 1,
+        "value": 46771
+      },
+      {
+        "hex": "c7cf",
+        "index": 2,
+        "value": 51151
+      },
+      {
+        "hex": "991b",
+        "index": 3,
+        "value": 39195
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "3938b6b3c7cf991b",
+    "perceptual_hash_phash": "e7e7a48cb4f3c00c",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 318098,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 318098
+    },
+    "source": {
+      "byte_size": 318098,
+      "item_id": "ucf101_v_baseballpitch_g01_c01",
+      "relative_path": "videos/ucf101/BaseballPitch/v_BaseballPitch_g01_c01.avi",
+      "sha256": "276195be9df1b8c34e06e07631d4bce2cfe9a3e4a47f7944678d65649d181a41"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 318098,
+    "item_id": "ucf101_v_baseballpitch_g01_c01",
+    "relative_path": "videos/ucf101/BaseballPitch/v_BaseballPitch_g01_c01.avi",
+    "sha256": "276195be9df1b8c34e06e07631d4bce2cfe9a3e4a47f7944678d65649d181a41"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 318098,\n  \"content_hash_hex\": \"276195be9df1b8c34e06e07631d4bce2cfe9a3e4a47f7944678d65649d181a41\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"6e2b5a3345e92726\",\n  \"fast_hash_xxh64_signed\": 7938537944433370918,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"3938\",\n      \"index\": 0,\n      \"value\": 14648\n    },\n    {\n      \"hex\": \"b6b3\",\n      \"index\": 1,\n      \"value\": 46771\n    },\n    {\n      \"hex\": \"c7cf\",\n      \"index\": 2,\n      \"value\": 51151\n    },\n    {\n      \"hex\": \"991b\",\n      \"index\": 3,\n      \"value\": 39195\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"3938b6b3c7cf991b\",\n  \"perceptual_hash_phash\": \"e7e7a48cb4f3c00c\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 318098,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 318098\n  },\n  \"source\": {\n    \"byte_size\": 318098,\n    \"item_id\": \"ucf101_v_baseballpitch_g01_c01\",\n    \"relative_path\": \"videos/ucf101/BaseballPitch/v_BaseballPitch_g01_c01.avi\",\n    \"sha256\": \"276195be9df1b8c34e06e07631d4bce2cfe9a3e4a47f7944678d65649d181a41\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

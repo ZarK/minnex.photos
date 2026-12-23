@@ -1,0 +1,309 @@
+/* The Tidy section: the overview, its rooms, the day line and the sorter. */
+@layer app {
+  .area-tidy, .td-sorter { --td-blank: #e9e3d6; --td-near: #d4b27a; --td-like: #3f8a86; --td-person: #b5566a; --td-home: #5a8a4a; --td-visit: #4a6fa5; --td-name: #7a6a9a; }
+  .area-tidy { padding: 1.5rem 1.75rem 3rem; }
+  .area-tidy .td-page { max-width: 72rem; }
+  .area-tidy .td-page.td-page-wide { max-width: none; }
+  .area-tidy .td-view[hidden] { display: none; }
+  .area-tidy a { color: inherit; text-decoration: none; }
+
+  /* Heads */
+  .td-head { padding: 0 0 0.25rem; }
+  .td-head h1 { font: 500 2.125rem/1.1 var(--serif); letter-spacing: -0.015em; margin: 0; }
+  .td-sub { margin: 0.375rem 0 0; color: var(--ink-2); font-size: 0.8125rem; min-height: 1.2em; max-width: 44rem; }
+  .td-back { display: inline-block; color: var(--ink-3); font-size: 0.78rem; margin-bottom: 0.25rem; border-radius: 0.25rem; }
+  .td-back::before { content: "‹ "; }
+  .td-back:hover { color: var(--ink); }
+  .td-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem 1.25rem; margin: 0.875rem 0 0.25rem; }
+  .td-ctl { display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+  .td-list { padding: 0.75rem 0 2rem; }
+  .td-more { padding-bottom: 2rem; }
+  .td-more:empty { display: none; }
+  .td-empty, .td-left { color: var(--ink-3); font-size: 0.875rem; margin: 0.5rem 0; }
+  .td-lead { margin: 0 0 1rem; color: var(--ink-2); }
+  .td-lead b { color: var(--ink); }
+
+  /* The overview */
+  .td-rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr)); gap: 1.5rem 1.25rem; padding: 1.25rem 0 2rem; }
+  .td-room { display: grid; align-content: start; gap: 0.25rem; text-align: left; border-radius: 0.625rem; }
+  .td-room[hidden] { display: none; }
+  .td-cover { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 2px; width: 100%; aspect-ratio: 16 / 10; border-radius: 0.625rem; overflow: hidden; background: var(--td-blank); margin-bottom: 0.5rem; box-shadow: 0 1px 3px rgba(42, 33, 24, 0.2); transition: transform 150ms ease, box-shadow 150ms ease; }
+  .td-cover img { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 0; }
+  .td-cover.n1 { grid-template-columns: 1fr; }
+  .td-cover.n2 { grid-auto-rows: 100%; }
+  .td-cover.n3 img:first-child { grid-row: span 2; }
+  .td-room:hover .td-cover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(42, 33, 24, 0.2); }
+  .td-rt { font: italic 1.125rem/1.2 var(--serif); }
+  .td-rs { display: grid; gap: 0.15rem; color: var(--ink-2); font-size: 0.7813rem; line-height: 1.4; min-height: 1.4em; }
+  .td-rs b { color: var(--ink); font-weight: 600; font-size: 0.8125rem; }
+  .td-rs-sub { color: var(--ink-3); font-size: 0.75rem; }
+  .td-ph { display: inline-block; width: 6rem; height: 0.75rem; border-radius: 0.375rem; background: var(--line); vertical-align: middle; }
+
+  /* Clutter piles */
+  .td-piles { display: grid; gap: 0.75rem; }
+  .td-pile { display: grid; grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 0.875rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 0.75rem; }
+  .td-pt { display: grid; gap: 0.2rem; min-width: 0; }
+  .td-pt-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; min-width: 0; }
+  .td-pt b { font: 500 1rem/1.25 var(--serif); }
+  .td-pt > span { color: var(--ink-3); font-size: 0.75rem; line-height: 1.35; }
+  .td-badge { display: inline-flex; align-items: center; padding: 0.1rem 0.45rem; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-2); color: var(--ink-2); font: 500 0.6875rem/1.3 var(--sans); white-space: nowrap; }
+  .td-pth { display: flex; gap: 0.25rem; overflow: hidden; min-width: 0; }
+  .td-pth img { flex: none; width: 3.5rem; height: 3.5rem; border-radius: 0.375rem; object-fit: cover; background: var(--td-blank); }
+  .td-pact { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; justify-content: flex-end; }
+  .td-hidden-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-top: 1rem; padding: 0.875rem 1rem; border-radius: 0.75rem; border: 1px dashed var(--line-2); background: var(--bg); color: var(--ink-2); font-size: 0.8125rem; }
+  .td-hidden-bar p { margin: 0; }
+  .td-hidden-bar b { color: var(--ink); font-weight: 600; }
+
+  /* A card: one stretch of a day, or one day */
+  .td-card { background: var(--card); border: 1px solid var(--line); border-radius: 0.875rem; padding: 0.9375rem 1.125rem 0.8125rem; margin: 0 0 1rem; box-shadow: 0 1px 2px rgba(42, 33, 24, 0.04); }
+  .td-h { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .td-date b { display: block; font: 500 1.125rem/1.25 var(--serif); }
+  .td-date .app-daycap { margin-left: 0.5rem; }
+  .td-cap { display: block; color: var(--ink-2); font-size: 0.78rem; margin-top: 0.1rem; }
+  .td-count { color: var(--ink-2); font-size: 0.8125rem; }
+  .td-photos { display: flex; align-items: center; gap: 4px; margin: 0.75rem 0 0.5rem; overflow: hidden; }
+  .td-photos img { flex: none; width: 4.5rem; height: 4.5rem; border-radius: 0.3rem; object-fit: cover; background: var(--td-blank); }
+  .td-photos b, .td-ev b { margin-left: 0.3rem; font-size: 0.7rem; font-weight: 500; color: var(--ink-3); white-space: nowrap; }
+  .td-clock { margin: 0.25rem 0; color: var(--ink-2); font-size: 0.78rem; }
+  .td-wh { margin: 0.75rem 0 0.375rem; font: 500 0.75rem var(--sans); letter-spacing: 0.02em; color: var(--ink-3); }
+  .td-wh span { font-weight: 400; }
+  .td-hints { display: grid; gap: 0.375rem; }
+  .td-hint { display: grid; grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr) auto auto; align-items: center; gap: 0.5rem 0.75rem; padding: 0.5rem 0.75rem; border-radius: 0.625rem; background: var(--bg); }
+  .td-card { container-type: inline-size; }
+  @container (max-width: 46rem) {
+    .td-hint { grid-template-columns: minmax(0, 1fr) auto; }
+    .td-hint .td-why { grid-column: 1 / -1; grid-row: 2; }
+    .td-hint .td-ev { grid-column: 1; grid-row: 3; }
+    .td-hint .td-n { grid-column: 2; grid-row: 1; }
+  }
+  .td-dot { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--dc, var(--accent)); flex: none; display: inline-block; }
+  .td-hint > .td-dot { display: none; }
+  .td-hp b { display: block; font: 500 0.9375rem/1.25 var(--serif); overflow-wrap: anywhere; }
+  .td-hp span { display: block; color: var(--ink-3); font-size: 0.72rem; }
+  .td-hint .td-hp { position: relative; padding-left: 1.125rem; }
+  .td-hint .td-hp::before { content: ""; position: absolute; left: 0; top: 0.4rem; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--dc, var(--accent)); }
+  .td-hint.td-unsure { background: transparent; border: 1px dashed var(--line-2); }
+  .td-hint.td-unsure .td-hp::before { background: transparent; border: 1.5px solid var(--ink-3); box-sizing: border-box; }
+  .td-why { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  /* Why a place: the photos already placed there, small and set apart from the photos being placed. */
+  .td-whyhere { margin: 0.5rem 0.75rem 0.625rem; padding: 0.5rem 0.625rem; border-radius: 0.5rem; background: var(--bg-2); }
+  .td-whyhere > p { margin: 0 0 0.375rem; font-size: 0.75rem; color: var(--ink-2); }
+  .td-whyhere > p b { font-weight: 600; color: var(--ink); margin-right: 0.375rem; }
+  .td-wthumbs { display: flex; flex-wrap: wrap; gap: 0.375rem; align-items: flex-start; }
+  .td-wthumbs figure { margin: 0; width: 2.75rem; }
+  .td-wthumbs img { width: 2.75rem; height: 2.75rem; object-fit: cover; border-radius: 0.25rem; display: block; opacity: 0.9; }
+  .td-wthumbs figcaption { display: flex; align-items: center; gap: 2px; margin-top: 2px; font-size: 0.625rem; color: var(--ink-3); }
+  .td-wthumbs figcaption span { margin-right: auto; }
+  .td-wthumbs figcaption i { width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--ink-3); }
+  .td-wthumbs figcaption i.k-time, .td-wthumbs figcaption i.k-day { background: var(--accent); }
+  .td-wthumbs figcaption i.k-like { background: var(--td-like); }
+  .td-wthumbs figcaption i.k-near { background: var(--td-near); }
+  .td-wthumbs figcaption i.k-person { background: var(--td-person); }
+  .td-wthumbs > b { align-self: center; font-size: 0.75rem; color: var(--ink-3); }
+  .td-r { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.125rem 0.5rem; border-radius: 62.4375rem; background: var(--card); border: 1px solid var(--line); color: var(--ink-2); font-size: 0.72rem; white-space: nowrap; }
+  .td-r::before { content: ""; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--ink-3); }
+  .td-r.k-time::before, .td-r.k-day::before { background: var(--accent); }
+  .td-r.k-near::before { background: var(--td-near); }
+  .td-r.k-like::before { background: var(--td-like); }
+  .td-r.k-person::before { background: var(--td-person); }
+  .td-r.k-home::before { background: var(--td-home); }
+  .td-r.k-visit::before { background: var(--td-visit); }
+  .td-r.k-name::before { background: var(--td-name); }
+  .td-r.k-usual::before { background: var(--line-2); }
+  .td-r.k-you::before { background: var(--ink); }
+  button.td-r { font-family: inherit; cursor: help; }
+  button.td-r:hover, button.td-r:focus-visible { border-color: var(--ink); color: var(--ink); }
+  .td-ev { display: flex; align-items: center; gap: 2px; min-width: 0; overflow: hidden; }
+  .td-ev img { flex: none; width: 4.5rem; height: 4.5rem; border-radius: 0.25rem; object-fit: cover; background: var(--td-blank); }
+  .td-n { min-width: 1.5rem; text-align: right; font-weight: 600; font-size: 0.8125rem; }
+  /* Why a place: the evidence sits with the place, each photo with when it was taken. */
+  .td-maybes { display: grid; gap: 0.625rem; }
+  .td-maybe { padding: 0.625rem 0.75rem; border-radius: 0.625rem; background: var(--bg); }
+  .td-mh { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+  .td-mh .td-hp b { display: block; font: 500 1rem/1.3 var(--serif); }
+  .td-mh .td-hp span { font-size: 0.75rem; color: var(--ink-3); }
+  .td-bphotos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.375rem; }
+  .td-bphotos figure { margin: 0; display: grid; justify-items: center; gap: 0.15rem; }
+  .td-bphotos img { width: 5rem; height: 5rem; border-radius: 0.3rem; object-fit: cover; background: var(--td-blank); }
+  .td-bphotos figcaption { min-height: 0.9rem; font-size: 0.6875rem; line-height: 0.9rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .td-bphotos > b { align-self: center; font-size: 0.7rem; font-weight: 500; color: var(--ink-3); }
+  .td-srow .td-bphotos img { width: 3.5rem; height: 3.5rem; }
+  .td-none { color: var(--ink-3); font-style: italic; margin: 0.5rem 0; font-size: 0.8125rem; }
+  .td-f { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: 0.875rem; }
+  .td-setline { color: var(--ink-2); font-size: 0.75rem; }
+  .td-fail { flex-basis: 100%; margin: 0.5rem 0 0; color: var(--accent-ink); font-size: 0.78rem; }
+  .td-fail[hidden] { display: none; }
+  .td-card.done { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem; padding: 0.625rem 1rem; background: var(--bg-2); box-shadow: none; }
+  .td-ok { display: grid; place-items: center; width: 1.375rem; height: 1.375rem; border-radius: 50%; background: var(--accent); color: var(--card); font-size: 0.75rem; }
+  .td-dt { color: var(--ink-2); font-size: 0.8125rem; }
+
+  /* The hours of a day */
+  .td-day { position: relative; margin: 0.875rem 0 0.625rem; padding-top: 1.125rem; }
+  .td-axis { position: absolute; top: 0; left: 0; right: 0; height: 1rem; border-bottom: 1px solid var(--line); }
+  .td-axis span { position: absolute; top: 0; transform: translateX(-50%); font-size: 0.625rem; color: var(--ink-3); }
+  .td-axis span:first-child { transform: none; }
+  .td-axis span:last-child { transform: translateX(-100%); }
+  .td-lanes { position: relative; min-height: 3.625rem; margin-top: 0.25rem; }
+  .td-at { position: absolute; width: 3.5rem; height: 3.5rem; transform: translateX(-50%); border-radius: 0.3rem; overflow: hidden; background: var(--td-blank); box-shadow: 0 0 0 1.5px var(--card); padding: 0; }
+  .td-at img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .td-at b { position: absolute; right: 1px; bottom: 1px; padding: 0 0.2rem; border-radius: 62.4375rem; background: var(--card); font-size: 0.5625rem; font-weight: 600; }
+  .td-at:hover, .td-at:focus-visible { z-index: 3; }
+  .td-quiet { position: absolute; left: 0; top: 0.5rem; color: var(--ink-3); font-size: 0.75rem; font-style: italic; }
+  .td-ghosts { position: relative; margin-top: 0.5rem; border-radius: 0.5rem; background: var(--bg-2); border: 1px dashed var(--line-2); }
+  .td-zone { position: absolute; left: 0.5rem; top: 0.3rem; font-size: 0.66rem; letter-spacing: 0.02em; color: var(--ink-3); pointer-events: none; }
+  .td-ghost { position: absolute; margin-top: 1.1rem; width: 3.5rem; height: 3.5rem; transform: translateX(-50%); border: 2px dashed var(--gc, var(--accent)); border-radius: 0.35rem; background: var(--card); padding: 0; }
+  .td-ghost img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0.2rem; opacity: 0.85; }
+  .td-ghost b { position: absolute; right: -0.4rem; top: -0.4rem; min-width: 1rem; padding: 0 0.25rem; border-radius: 62.4375rem; background: var(--gc, var(--accent)); color: var(--card); font-size: 0.625rem; font-weight: 700; line-height: 1rem; text-align: center; }
+  .td-ghost em { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 1px; font: 600 0.6rem var(--sans); font-style: normal; color: var(--gc, var(--accent)); white-space: nowrap; }
+  .td-ghost:hover, .td-ghost:focus-visible, .td-ghost.tdg-on { border-style: solid; z-index: 3; box-shadow: 0 0 0 3px color-mix(in srgb, var(--gc, var(--accent)) 25%, transparent); }
+  .td-cursor { position: absolute; top: 0.75rem; bottom: 0; width: 0; border-left: 2px solid var(--accent); pointer-events: none; z-index: 4; }
+  .td-cursor[hidden] { display: none; }
+  .td-cursor span { position: absolute; top: -1.35rem; left: 0.25rem; padding: 0.1rem 0.4rem; border-radius: 0.25rem; background: var(--ink); color: var(--bg); font-size: 0.7rem; white-space: nowrap; }
+  .td-trayhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; margin: 0.75rem 0 0.3rem; font-size: 0.75rem; color: var(--ink-3); }
+  .td-trayhead b { font-weight: 600; color: var(--ink-2); }
+  .td-tray { display: flex; flex-wrap: wrap; gap: 4px; padding: 0.5rem; border-radius: 0.625rem; background: var(--bg); border: 1px dashed var(--line-2); }
+  .td-th { position: relative; flex: none; width: 7rem; height: 7rem; border-radius: 0.375rem; overflow: hidden; background: var(--td-blank); padding: 0; }
+  .td-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .td-tt { cursor: grab; touch-action: pan-y; }
+  .td-tt i { position: absolute; left: 2px; bottom: 6px; padding: 0 0.2rem; border-radius: 0.2rem; background: rgba(255, 253, 248, 0.92); color: var(--accent-ink); font: 600 0.625rem var(--sans); font-style: normal; }
+  .td-tt.grp { box-shadow: inset 0 -4px 0 var(--gc); }
+  .td-tt.grp::after { content: ""; position: absolute; inset: auto 0 0; height: 4px; background: var(--gc); }
+  .td-tt[aria-pressed="true"] { outline: 2.5px solid var(--gc, var(--accent)); outline-offset: -2px; }
+  .td-tt.tdg-on { outline: 2.5px solid var(--gc); outline-offset: -2px; }
+  .td-setat { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: 0.5rem; font-size: 0.8125rem; color: var(--ink-2); }
+  .td-setat[hidden] { display: none; }
+  .td-setat input { font: inherit; padding: 0.25rem 0.5rem; border: 1px solid var(--line-2); border-radius: 0.5rem; background: var(--card); color: var(--ink); }
+  /* Why each coloured group would go where its mark is, and the photos that point at another day. */
+  .td-whys { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.125rem; }
+  .td-whyg { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.25rem 0.5rem; border-radius: 0.375rem; font-size: 0.8125rem; color: var(--ink-2); cursor: help; }
+  .td-whyg b { font: 600 0.8125rem var(--sans); color: var(--gc, var(--accent)); white-space: nowrap; }
+  .td-whyg:hover, .td-whyg:focus-visible, .td-whyg.tdg-on { background: color-mix(in srgb, var(--gc, var(--accent)) 12%, transparent); outline: none; }
+  .td-gdot { flex: none; align-self: center; width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--gc, var(--accent)); }
+  .td-other { display: grid; gap: 0.5rem; margin-top: 0.75rem; }
+  .td-orow { border-radius: 0.625rem; background: var(--bg); padding: 0.5rem 0.75rem 0.5rem; }
+  .td-orow > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; cursor: help; }
+  .td-orow > header b { font: 500 1rem var(--serif); }
+  .td-orow > header span { flex: 1 1 12rem; color: var(--ink-2); font-size: 0.8125rem; }
+  .td-orow > header .btn { margin-left: auto; align-self: center; cursor: pointer; }
+  .td-oday { margin-top: 0.5rem; }
+  /* The photos to move, queued under the hours they would go to, each in the colour of its mark. */
+  .td-queue { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; padding: 0.5rem; border-radius: 0.5rem; border: 1px dashed var(--line-2); }
+  .td-qt { position: relative; width: 4.5rem; height: 4.5rem; padding: 0; border-radius: 0.375rem; border: 3px solid var(--gc, var(--line-2)); background: var(--card); }
+  .td-qt img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 0.2rem; }
+  .td-qt i { position: absolute; left: 50%; bottom: -0.55rem; transform: translateX(-50%); padding: 0 0.3rem; border-radius: 62.4375rem; background: var(--gc, var(--ink-3)); color: var(--card); font: 600 0.625rem/1rem var(--sans); font-style: normal; white-space: nowrap; }
+  .td-qt i:empty { display: none; }
+  .td-away .td-other { margin-top: 0.25rem; }
+  /* Where the photos are now, folded away at the bottom of a card whose photos all belong elsewhere. */
+  .td-now { margin-top: 0.75rem; border-top: 1px solid var(--line); padding-top: 0.5rem; }
+  .td-now > summary { cursor: pointer; color: var(--ink-2); font-size: 0.8125rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; align-items: baseline; }
+  .td-now > summary b { font-weight: 500; color: var(--ink); }
+  .td-now > summary::-webkit-details-marker { display: none; }
+  .td-now > summary::before { content: "▸"; color: var(--ink-3); transition: transform 150ms ease; }
+  .td-now[open] > summary::before { transform: rotate(90deg); }
+  .td-now > .td-day { margin-top: 0.5rem; }
+  .td-dragghost { position: fixed; left: 0; top: 0; width: 3.5rem; height: 3.5rem; z-index: 90; pointer-events: none; border-radius: 0.375rem; overflow: hidden; box-shadow: 0 6px 18px rgba(42, 33, 24, 0.3); }
+  .td-dragghost img { width: 100%; height: 100%; object-fit: cover; }
+  .td-dragghost b { position: absolute; right: 2px; bottom: 2px; padding: 0 0.3rem; border-radius: 62.4375rem; background: var(--ink); color: var(--bg); font-size: 0.6875rem; }
+  .td-dragging, .td-dragging * { cursor: grabbing !important; user-select: none; }
+
+  /* The sorter */
+  .td-sorter .app-modal-box { width: min(96rem, 100%); height: min(62rem, 100%); }
+  .td-sorter .app-modal-foot { align-items: center; gap: 0.5rem 0.875rem; justify-content: flex-start; }
+  .td-sorter .td-sbody { display: grid; grid-template-columns: minmax(0, 1fr) minmax(22rem, 34%); padding: 0; overflow: hidden; }
+  .td-smap { position: relative; min-height: 16rem; background: var(--bg-2); }
+  .td-smap.over { box-shadow: inset 0 0 0 3px var(--accent); z-index: 1; }
+  .td-smapnote { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--ink-3); font-size: 0.8125rem; }
+  .td-smap .dm-mk { opacity: 0.55; filter: grayscale(0.7); }
+  .td-smap .dm-mk:hover, .td-smap .dm-mk:focus-visible { opacity: 1; filter: none; }
+  .td-spanel { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.875rem 1rem; overflow: auto; overscroll-behavior: contain; border-left: 1px solid var(--line); user-select: none; -webkit-user-select: none; }
+  .td-ssearch { position: relative; }
+  .td-ssearch input { width: 100%; font: inherit; padding: 0.5rem 0.75rem; border: 1px solid var(--line-2); border-radius: 0.625rem; background: var(--card); color: var(--ink); user-select: text; -webkit-user-select: text; }
+  .td-sresults { position: absolute; z-index: 5; left: 0; right: 0; top: 100%; margin-top: 0.25rem; max-height: 18rem; overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 0.625rem; box-shadow: 0 8px 24px rgba(42, 33, 24, 0.18); }
+  .td-sresults[hidden] { display: none; }
+  .td-sresults button { display: grid; width: 100%; text-align: left; padding: 0.4rem 0.75rem; gap: 0.1rem; }
+  .td-sresults button:hover, .td-sresults button:focus-visible { background: var(--bg-2); }
+  .td-sresults span { color: var(--ink-3); font-size: 0.72rem; }
+  .td-sresults .td-none { padding: 0.5rem 0.75rem; margin: 0; }
+  /* The arrival: the moment's photos lie in a pile and land in their rows */
+  .td-arrive { position: relative; flex: none; height: 7.5rem; margin: 0 -1rem; border-bottom: 1px solid var(--line); overflow: hidden; transition: height 400ms ease, opacity 400ms ease; }
+  .td-arrive.done { height: 0; opacity: 0; border: 0; margin-block: -0.25rem; }
+  .td-spile { position: absolute; width: 4.25rem; height: 3.25rem; object-fit: cover; border: 0.1875rem solid #fffdf8; border-radius: 2px; box-shadow: 0 0.1875rem 0.5rem rgba(42, 33, 24, 0.2); filter: blur(0.3rem) saturate(0.3); transition: filter 500ms ease; pointer-events: none; }
+  /* Sharp once its picture is there and the veil has cleared it. */
+  .td-spile.sharp[data-clear] { filter: none; }
+  /* Rows */
+  .td-srows { display: grid; gap: 0.5rem; }
+  .td-srow { border: 1px solid var(--line); border-radius: 0.625rem; background: var(--card); padding: 0.375rem 0.5rem 0.5rem; transition: background 150ms ease; }
+  .td-srow.td-unsure { border-style: dashed; background: transparent; }
+  .td-srow.td-also { opacity: 0.85; }
+  .td-srow.over { background: var(--accent-soft); }
+  .td-srow.flash { animation: flash 1.2s ease; }
+  .td-srh { display: flex; align-items: center; flex-wrap: wrap; gap: 0.375rem 0.625rem; }
+  .td-srn { display: flex; align-items: center; gap: 0.5rem; flex: 1; min-width: 8rem; text-align: left; padding: 0.25rem 0; border-radius: 0.375rem; }
+  .td-srn[disabled] { cursor: default; }
+  .td-srow.td-unsure .td-dot, .td-srow.td-also .td-dot { background: transparent; border: 1.5px solid var(--ink-3); box-sizing: border-box; }
+  .td-srcount { font-weight: 600; font-size: 0.8125rem; }
+  .td-srow .td-shere { display: none; }
+  .td-choosing .td-srow .td-shere { display: inline-flex; }
+  .td-srow[data-n="0"] [data-all] { display: none; }
+  .td-swhy { margin: 0.1rem 0 0 1.5rem; color: var(--ink-3); font: italic 0.75rem var(--serif); }
+  .td-salsoh { margin: 1rem 0 0.25rem; font: 500 0.8125rem var(--serif); color: var(--ink-2); }
+  .td-also { display: grid; gap: 0.5rem; align-content: start; }
+  .td-stiles { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 0.25rem; min-height: 0.5rem; }
+  .td-stile { position: relative; width: 3.5rem; height: 3.5rem; border-radius: 0.25rem; overflow: hidden; padding: 0; background: var(--td-blank); cursor: grab; animation: settle 300ms ease-out; }
+  .td-stile img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .td-stile.on { box-shadow: 0 0 0 2.5px var(--accent); touch-action: none; }
+  .td-stile.suggest { box-shadow: 0 0 0 2px var(--sc, var(--accent)); outline: 1.5px dashed #fffdf8; outline-offset: -3px; }
+  .td-stile.suggest.on { box-shadow: 0 0 0 2.5px var(--accent); }
+  .td-smore { margin-top: 0.25rem; }
+  .td-soffer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.5rem; margin: 0.4rem 0 0.2rem 1.5rem; padding: 0.4rem 0.5rem 0.4rem 0.625rem; border-radius: 0.5rem; background: var(--accent-soft); font-size: 0.78rem; color: var(--ink-2); }
+  .td-soffer[hidden] { display: none; }
+  .td-soffertext { flex: 1 1 100%; }
+  .td-sofferphotos { display: flex; flex-wrap: wrap; gap: 3px; flex: 1 1 100%; }
+  .td-sofferphotos img { width: 3.5rem; height: 3.5rem; border-radius: 0.25rem; object-fit: cover; background: var(--td-blank); }
+  .td-shelp { margin: 0.25rem 0 0; color: var(--ink-3); font-size: 0.72rem; }
+  /* Dragging photos and sweeping over them */
+  .td-sghost { position: fixed; left: 0; top: 0; z-index: 200; width: 3.5rem; height: 3.5rem; border-radius: 0.4rem; overflow: hidden; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); pointer-events: none; }
+  .td-sghost img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .td-sghost b { position: absolute; right: 2px; top: 2px; padding: 0 0.3rem; border-radius: 62.4375rem; background: var(--accent); color: var(--card); font-size: 0.7rem; }
+  .td-ssweep { position: fixed; z-index: 130; border: 1.5px solid var(--accent); border-radius: 0.375rem; background: var(--accent-soft); pointer-events: none; }
+  body.td-sdragging { cursor: grabbing; }
+  body.td-sdragging * { cursor: grabbing; }
+  body.td-sweeping { user-select: none; }
+  /* The footer: what goes where, what is chosen, and the ways out */
+  .td-ssum { color: var(--ink-2); font-size: 0.8125rem; }
+  .td-schosen { color: var(--ink-2); font-size: 0.8125rem; }
+  .td-schosen[hidden], .td-ssum[hidden] { display: none; }
+  .td-schosen b { color: var(--ink); font-weight: 600; }
+  .td-schosen .linkbtn { color: var(--accent-ink); }
+  .td-sspacer { flex: 1; }
+  .td-snote { color: var(--ink-3); font-size: 0.75rem; }
+  .td-sorter .td-pinwrap { z-index: 5; }
+  .td-sorter .td-pinwrap:hover { z-index: 6; }
+  .td-sorter .td-pin { position: relative; }
+  .td-sorter .td-pin.moved { transform: translateY(var(--dy)); }
+  .td-sorter .td-pin.moved::before { content: ""; position: absolute; left: 0.9rem; bottom: 100%; height: calc(var(--dy) - 0.75rem); border-left: 1.5px solid var(--dc); }
+  .td-sorter .td-pin.over { box-shadow: 0 0 0 3px var(--accent), 0 2px 8px rgba(42, 33, 24, 0.28); }
+  .td-pin { display: flex; align-items: center; gap: 0.375rem; padding: 0.125rem 0.5rem 0.125rem 0.125rem; border-radius: 62.4375rem; background: var(--card); border: 2px solid var(--dc); box-shadow: 0 2px 6px rgba(42, 33, 24, 0.25); cursor: grab; font-size: 0.75rem; }
+  .td-pin b { min-width: 1.25rem; height: 1.25rem; border-radius: 62.4375rem; background: var(--dc); color: var(--card); display: grid; place-items: center; font-size: 0.6875rem; padding: 0 0.25rem; }
+  .td-pin.empty b { background: transparent; color: var(--ink); border: 1.5px solid var(--dc); }
+  .td-pin span { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+
+  /* Small screens and touch */
+  body.narrow .td-pile { grid-template-columns: minmax(0, 1fr) auto; }
+  body.narrow .td-pile .td-pth { grid-column: 1 / -1; grid-row: 2; }
+  body.narrow .td-hint { grid-template-columns: minmax(0, 1fr) auto; }
+  body.narrow .td-hint .td-why, body.narrow .td-hint .td-ev { grid-column: 1 / -1; }
+  body.mobile .area-tidy { padding: 1rem 1rem 2.5rem; }
+  body.mobile .td-head h1 { font-size: 1.75rem; }
+  body.mobile .td-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 0.7rem; }
+  body.mobile .td-card { padding: 0.75rem 0.875rem; }
+  body.mobile .td-sorter .td-sbody { grid-template-columns: 1fr; grid-template-rows: 45% minmax(0, 1fr); }
+  body.mobile .td-sorter .td-spanel { border-left: 0; border-top: 1px solid var(--line); }
+  @media (pointer: coarse) {
+    .td-r, .td-orow .btn, .td-f .btn, .td-f .linkbtn, .td-setline .linkbtn, .td-back, .td-srh .btn, .td-srh .linkbtn, .td-schosen .linkbtn, .td-empty .linkbtn, .td-left .linkbtn, .td-done .linkbtn, .td-card.done .linkbtn, .td-pile .btn, .td-hidden-bar .btn, .td-more .btn, .td-controls .seg button, .td-srn { min-height: 2.75rem; }
+    .td-back { display: inline-flex; align-items: center; }
+    .td-sorter .app-modal-foot .btn, .td-sorter .app-modal-foot .linkbtn, .td-soffer .btn, .td-soffer .linkbtn, .td-smore, .td-sresults button { min-height: 2.75rem; }
+    .td-setat .btn, .td-setat input { min-height: 2.75rem; }
+    .td-pile .btn { padding-inline: 1rem; }
+  }
+}

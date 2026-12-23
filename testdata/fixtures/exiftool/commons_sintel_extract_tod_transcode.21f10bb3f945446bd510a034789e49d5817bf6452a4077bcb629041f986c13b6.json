@@ -1,0 +1,47 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/wikimedia_commons/video/sintel_webm_extract.tod"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "640 360",
+      "Composite:Megapixels": 0.2304,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "M2T",
+      "File:FileTypeExtension": "M2T",
+      "File:MIMEType": "video/mpeg",
+      "M2TS:Duration": 2.45689144444444,
+      "MPEG:AspectRatio": 0.7031,
+      "MPEG:FrameRate": 24,
+      "MPEG:ImageHeight": 360,
+      "MPEG:ImageWidth": 640,
+      "MPEG:VideoBitrate": "Variable",
+      "SourceFile": "photos/wikimedia_commons/video/sintel_webm_extract.tod",
+      "System:Directory": "photos/wikimedia_commons/video",
+      "System:FileName": "sintel_webm_extract.tod",
+      "System:FileSize": 432776
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 432776,
+    "item_id": "commons_sintel_extract_tod_transcode",
+    "relative_path": "photos/wikimedia_commons/video/sintel_webm_extract.tod",
+    "sha256": "21f10bb3f945446bd510a034789e49d5817bf6452a4077bcb629041f986c13b6"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/wikimedia_commons/video/sintel_webm_extract.tod\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"sintel_webm_extract.tod\",\n    \"System:Directory\": \"photos/wikimedia_commons/video\",\n    \"System:FileSize\": 432776,\n    \"File:FileType\": \"M2T\",\n    \"File:FileTypeExtension\": \"M2T\",\n    \"File:MIMEType\": \"video/mpeg\",\n    \"MPEG:ImageWidth\": 640,\n    \"MPEG:ImageHeight\": 360,\n    \"MPEG:AspectRatio\": 0.7031,\n    \"MPEG:FrameRate\": 24,\n    \"MPEG:VideoBitrate\": \"Variable\",\n    \"M2TS:Duration\": 2.45689144444444,\n    \"Composite:ImageSize\": \"640 360\",\n    \"Composite:Megapixels\": 0.2304\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

@@ -1,0 +1,1045 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://minnex.app/schemas/testdata/corpus-manifest.schema.json",
+	"title": "Minnex.Photos test media corpus manifest",
+	"description": "Schema for testdata/manifests/*.manifest.json files. It defines corpus item identity, source provenance, pinned hashes, expected pipeline participation, and deterministic derived-real media metadata. Cross-item checks such as unique ids, case-insensitive path uniqueness, and derived_from references are enforced by runtime validators.",
+	"type": "object",
+	"required": [
+		"$schema",
+		"schema_version",
+		"corpus_id",
+		"generated_at",
+		"items"
+	],
+	"properties": {
+		"$schema": {
+			"type": "string",
+			"const": "corpus-manifest.schema.json"
+		},
+		"schema_version": {
+			"type": "integer",
+			"const": 1
+		},
+		"corpus_id": {
+			"$ref": "#/$defs/corpusProfile"
+		},
+		"generated_at": {
+			"type": "string",
+			"format": "date-time"
+		},
+		"description": {
+			"type": "string",
+			"minLength": 1
+		},
+		"scale_template_expectations": {
+			"description": "Generated scale manifests may store template expectations once and let generated items reference them by template item id.",
+			"type": "array",
+			"minItems": 1,
+			"uniqueItems": true,
+			"items": {
+				"$ref": "#/$defs/scaleTemplateExpectation"
+			}
+		},
+		"scale_manifest_bounds": {
+			"description": "Generated scale manifests record compact expectation representation bounds so high-item filesystem runs remain measurable.",
+			"$ref": "#/$defs/scaleManifestBounds"
+		},
+		"items": {
+			"type": "array",
+			"minItems": 1,
+			"items": {
+				"$ref": "#/$defs/item"
+			}
+		}
+	},
+	"unevaluatedProperties": false,
+	"$defs": {
+		"corpusProfile": {
+			"type": "string",
+			"enum": [
+				"smoke",
+				"standard",
+				"extended-formats",
+				"realworld",
+				"retrieval",
+				"faces",
+				"video",
+				"import-10k",
+				"scale",
+				"negative"
+			]
+		},
+		"itemId": {
+			"type": "string",
+			"pattern": "^[a-z0-9][a-z0-9_-]*$"
+		},
+		"groupId": {
+			"type": "string",
+			"pattern": "^[a-z0-9][a-z0-9_-]*$"
+		},
+		"optionalGroupId": {
+			"anyOf": [
+				{
+					"$ref": "#/$defs/groupId"
+				},
+				{
+					"type": "null"
+				}
+			]
+		},
+		"sha256": {
+			"type": "string",
+			"pattern": "^[0-9a-f]{64}$"
+		},
+		"safeRelativePath": {
+			"type": "string",
+			"minLength": 1,
+			"pattern": "^(?!/)(?!.*\\\\)(?!.*(?:^|/)\\.\\.?(?:/|$))(?!.*//)(?!.*/$)[^\\u0000]+$"
+		},
+		"mediaClass": {
+			"type": "string",
+			"enum": ["native_real", "derived_real", "negative"]
+		},
+		"kind": {
+			"type": "string",
+			"enum": ["image", "animated_image", "video", "sidecar"]
+		},
+		"format": {
+			"type": "string",
+			"pattern": "^[a-z0-9][a-z0-9_+-]*$"
+		},
+		"source": {
+			"type": "object",
+			"required": [
+				"dataset",
+				"license",
+				"attribution",
+				"citation_key",
+				"redistribution"
+			],
+			"anyOf": [
+				{
+					"required": ["source_url"]
+				},
+				{
+					"required": ["landing_url"]
+				}
+			],
+			"allOf": [
+				{
+					"if": {
+						"properties": {
+							"dataset": {
+								"const": "owner_provider"
+							}
+						}
+					},
+					"then": {
+						"properties": {
+							"redistribution": {
+								"const": "owner_provider_approved"
+							}
+						}
+					},
+					"else": {
+						"properties": {
+							"redistribution": {
+								"const": "download_by_script"
+							}
+						}
+					}
+				}
+			],
+			"properties": {
+				"dataset": {
+					"type": "string",
+					"enum": [
+						"inria_holidays",
+						"open_images_v7",
+						"coco_2017",
+						"stanford_mobile_visual_search",
+						"raw_pixls_us",
+						"lfw",
+						"wikimedia_commons",
+						"poly_haven",
+						"ucf101",
+						"hmdb51",
+						"krita",
+						"gimp",
+						"gopro_gpr",
+						"capitaine_cursors",
+						"libheif",
+						"jpegxl_conformance",
+						"twelvemonkeys",
+						"imagemagick",
+						"burkardt_data",
+						"libreoffice",
+						"minnex_test_fixture",
+						"stackview",
+						"aperture_ar",
+						"openlens",
+						"pydicom",
+						"owner_provider"
+					]
+				},
+				"source_url": {
+					"type": "string",
+					"format": "uri"
+				},
+				"landing_url": {
+					"type": "string",
+					"format": "uri"
+				},
+				"license": {
+					"type": "string",
+					"minLength": 1
+				},
+				"license_name": {
+					"type": "string",
+					"minLength": 1
+				},
+				"attribution": {
+					"type": "string",
+					"minLength": 1
+				},
+				"citation_key": {
+					"type": "string",
+					"pattern": "^[A-Za-z0-9_:-]+$"
+				},
+				"redistribution": {
+					"type": "string",
+					"enum": ["download_by_script", "owner_provider_approved"]
+				},
+				"source_category": {
+					"type": "string",
+					"enum": ["difficult_formats", "provider_owner"]
+				},
+				"intake_category": {
+					"type": "string",
+					"enum": ["difficult-formats", "provider-owner"]
+				},
+				"review_status": {
+					"type": "string",
+					"const": "approved"
+				}
+			},
+			"unevaluatedProperties": false
+		},
+		"expected": {
+			"type": "object",
+			"properties": {
+				"capabilities": {
+					"$ref": "#/$defs/capabilities"
+				},
+				"metadata_profile": {
+					"type": "string",
+					"minLength": 1
+				},
+				"coverage_tags": {
+					"type": "array",
+					"minItems": 1,
+					"uniqueItems": true,
+					"items": {
+						"type": "string",
+						"minLength": 1
+					}
+				},
+				"scale_template_item_id": {
+					"description": "Generated scale items identify the real template item whose capability expectations they copy.",
+					"type": "string",
+					"minLength": 1
+				},
+				"scale_template_expectation_ref": {
+					"description": "Generated scale items may reference a shared entry in the manifest-level scale_template_expectations registry instead of duplicating expected.capabilities.",
+					"$ref": "#/$defs/itemId"
+				},
+				"scale_template_relative_path": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"additionalProperties": {
+				"description": "Profile-specific expected-output fields may extend this object, but legacy capability flags are forbidden by the not clause.",
+				"type": [
+					"boolean",
+					"string",
+					"number",
+					"integer",
+					"object",
+					"array",
+					"null"
+				]
+			},
+			"anyOf": [
+				{
+					"required": ["capabilities"]
+				},
+				{
+					"required": ["scale_template_expectation_ref"]
+				}
+			],
+			"not": {
+				"anyOf": [
+					{
+						"required": ["capabilities", "scale_template_expectation_ref"]
+					},
+					{
+						"required": ["discovered"]
+					},
+					{
+						"required": ["thumbnail"]
+					},
+					{
+						"required": ["fingerprint"]
+					},
+					{
+						"required": ["assertion_scopes"]
+					}
+				]
+			}
+		},
+		"scaleTemplateExpectation": {
+			"type": "object",
+			"required": ["item_id", "relative_path", "expected"],
+			"properties": {
+				"item_id": {
+					"$ref": "#/$defs/itemId"
+				},
+				"relative_path": {
+					"$ref": "#/$defs/safeRelativePath"
+				},
+				"expected": {
+					"allOf": [
+						{
+							"$ref": "#/$defs/expected"
+						},
+						{
+							"required": ["capabilities"]
+						}
+					]
+				}
+			},
+			"unevaluatedProperties": false
+		},
+		"scaleManifestBounds": {
+			"type": "object",
+			"required": [
+				"expected_representation",
+				"items",
+				"template_items",
+				"template_expectations_bytes",
+				"generated_item_expectation_ref_bytes",
+				"duplicated_template_expectation_bytes_avoided"
+			],
+			"properties": {
+				"expected_representation": {
+					"type": "string",
+					"const": "scale_template_expectation_ref"
+				},
+				"items": {
+					"type": "integer",
+					"minimum": 1
+				},
+				"template_items": {
+					"type": "integer",
+					"minimum": 1
+				},
+				"template_expectations_bytes": {
+					"type": "integer",
+					"minimum": 1
+				},
+				"generated_item_expectation_ref_bytes": {
+					"type": "integer",
+					"minimum": 1
+				},
+				"duplicated_template_expectation_bytes_avoided": {
+					"type": "integer",
+					"minimum": 0
+				}
+			},
+			"unevaluatedProperties": false
+		},
+		"groups": {
+			"type": "object",
+			"properties": {
+				"duplicate_group": {
+					"$ref": "#/$defs/optionalGroupId"
+				},
+				"similarity_group": {
+					"$ref": "#/$defs/optionalGroupId"
+				},
+				"burst_group": {
+					"$ref": "#/$defs/optionalGroupId"
+				},
+				"raw_jpeg_group": {
+					"$ref": "#/$defs/optionalGroupId"
+				},
+				"live_photo_group": {
+					"$ref": "#/$defs/optionalGroupId"
+				},
+				"related_asset_group": {
+					"$ref": "#/$defs/optionalGroupId"
+				}
+			},
+			"unevaluatedProperties": false
+		},
+		"derivedFrom": {
+			"type": "object",
+			"required": ["item_id", "relative_path", "sha256"],
+			"properties": {
+				"item_id": {
+					"$ref": "#/$defs/itemId"
+				},
+				"relative_path": {
+					"$ref": "#/$defs/safeRelativePath"
+				},
+				"sha256": {
+					"$ref": "#/$defs/sha256"
+				}
+			},
+			"unevaluatedProperties": false
+		},
+		"download": {
+			"type": "object",
+			"required": ["sha256", "byte_size"],
+			"anyOf": [
+				{
+					"required": ["url"],
+					"not": {
+						"anyOf": [
+							{
+								"required": ["archive_url"]
+							},
+							{
+								"required": ["archive_member"]
+							},
+							{
+								"required": ["archive_sha256"]
+							},
+							{
+								"required": ["archive_byte_size"]
+							}
+						]
+					}
+				},
+				{
+					"required": [
+						"archive_url",
+						"archive_member",
+						"archive_sha256",
+						"archive_byte_size"
+					],
+					"not": {
+						"required": ["url"]
+					}
+				}
+			],
+			"properties": {
+				"url": {
+					"type": "string",
+					"format": "uri"
+				},
+				"archive_url": {
+					"type": "string",
+					"format": "uri"
+				},
+				"archive_member": {
+					"$ref": "#/$defs/safeRelativePath"
+				},
+				"archive_sha256": {
+					"$ref": "#/$defs/sha256"
+				},
+				"archive_byte_size": {
+					"type": "integer",
+					"minimum": 1
+				},
+				"sha256": {
+					"$ref": "#/$defs/sha256"
+				},
+				"byte_size": {
+					"type": "integer",
+					"minimum": 1
+				},
+				"cache_name": {
+					"type": "string",
+					"minLength": 1,
+					"pattern": "^(?!\\.\\.?$)(?!.*[\\\\/])[^\\u0000]+$"
+				}
+			},
+			"unevaluatedProperties": false
+		},
+		"fixture": {
+			"type": "object",
+			"required": ["encoding", "content", "sha256", "byte_size"],
+			"properties": {
+				"encoding": {
+					"type": "string",
+					"enum": ["utf-8", "base64"]
+				},
+				"content": {
+					"type": "string"
+				},
+				"sha256": {
+					"$ref": "#/$defs/sha256"
+				},
+				"byte_size": {
+					"type": "integer",
+					"minimum": 0
+				}
+			},
+			"unevaluatedProperties": false
+		},
+		"command": {
+			"type": "array",
+			"minItems": 1,
+			"items": {
+				"type": "string",
+				"minLength": 1
+			}
+		},
+		"decodeVerification": {
+			"type": "object",
+			"required": ["tool", "command"],
+			"properties": {
+				"tool": {
+					"type": "string",
+					"minLength": 1
+				},
+				"command": {
+					"allOf": [
+						{
+							"$ref": "#/$defs/command"
+						},
+						{
+							"contains": {
+								"type": "string",
+								"pattern": "\\{output\\}"
+							}
+						}
+					]
+				}
+			},
+			"unevaluatedProperties": false
+		},
+		"structuralVerification": {
+			"type": "object",
+			"required": [
+				"type",
+				"tool",
+				"min_anmf_frames",
+				"requires_vp8x_animation_flag",
+				"requires_anim_chunk"
+			],
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "webp_animation_structure"
+				},
+				"tool": {
+					"type": "string",
+					"const": "minnex-webp-riff-parser"
+				},
+				"min_anmf_frames": {
+					"type": "integer",
+					"minimum": 2
+				},
+				"requires_vp8x_animation_flag": {
+					"type": "boolean",
+					"const": true
+				},
+				"requires_anim_chunk": {
+					"type": "boolean",
+					"const": true
+				}
+			},
+			"unevaluatedProperties": false
+		},
+		"conversion": {
+			"type": "object",
+			"properties": {
+				"available": {
+					"type": "boolean",
+					"default": true
+				},
+				"unavailable_reason": {
+					"type": "string",
+					"minLength": 1
+				},
+				"reason": {
+					"type": "string",
+					"minLength": 1
+				},
+				"tool": {
+					"type": "string",
+					"minLength": 1
+				},
+				"tool_version": {
+					"type": "string",
+					"minLength": 1
+				},
+				"requires_network": {
+					"type": "boolean",
+					"const": false,
+					"default": false
+				},
+				"command": {
+					"allOf": [
+						{
+							"$ref": "#/$defs/command"
+						},
+						{
+							"contains": {
+								"type": "string",
+								"pattern": "\\{source\\}"
+							}
+						},
+						{
+							"contains": {
+								"type": "string",
+								"pattern": "\\{output\\}"
+							}
+						}
+					]
+				},
+				"decode_verification": {
+					"$ref": "#/$defs/decodeVerification"
+				},
+				"structural_verification": {
+					"$ref": "#/$defs/structuralVerification"
+				}
+			},
+			"allOf": [
+				{
+					"if": {
+						"properties": {
+							"available": {
+								"const": false
+							}
+						},
+						"required": ["available"]
+					},
+					"then": {
+						"required": ["available", "unavailable_reason"]
+					},
+					"else": {
+						"required": [
+							"reason",
+							"tool",
+							"tool_version",
+							"command",
+							"decode_verification"
+						]
+					}
+				}
+			],
+			"unevaluatedProperties": false
+		},
+		"item": {
+			"type": "object",
+			"required": [
+				"id",
+				"relative_path",
+				"media_class",
+				"kind",
+				"format",
+				"source",
+				"sha256",
+				"byte_size"
+			],
+			"properties": {
+				"id": {
+					"$ref": "#/$defs/itemId"
+				},
+				"relative_path": {
+					"$ref": "#/$defs/safeRelativePath"
+				},
+				"media_class": {
+					"$ref": "#/$defs/mediaClass"
+				},
+				"kind": {
+					"$ref": "#/$defs/kind"
+				},
+				"format": {
+					"$ref": "#/$defs/format"
+				},
+				"source": {
+					"$ref": "#/$defs/source"
+				},
+				"sha256": {
+					"$ref": "#/$defs/sha256"
+				},
+				"byte_size": {
+					"type": "integer",
+					"minimum": 0
+				},
+				"expected": {
+					"$ref": "#/$defs/expected"
+				},
+				"groups": {
+					"$ref": "#/$defs/groups"
+				},
+				"required": {
+					"type": "boolean",
+					"default": true
+				},
+				"derived_from": {
+					"$ref": "#/$defs/derivedFrom"
+				},
+				"conversion": {
+					"$ref": "#/$defs/conversion"
+				},
+				"download": {
+					"$ref": "#/$defs/download"
+				},
+				"fixture": {
+					"$ref": "#/$defs/fixture"
+				}
+			},
+			"allOf": [
+				{
+					"if": {
+						"properties": {
+							"media_class": {
+								"const": "derived_real"
+							}
+						},
+						"required": ["media_class"]
+					},
+					"then": {
+						"required": ["derived_from", "conversion"],
+						"not": {
+							"anyOf": [
+								{
+									"required": ["download"]
+								},
+								{
+									"required": ["fixture"]
+								}
+							]
+						}
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"media_class": {
+								"const": "derived_real"
+							},
+							"kind": {
+								"const": "animated_image"
+							},
+							"format": {
+								"const": "webp"
+							}
+						},
+						"required": ["media_class", "kind", "format"]
+					},
+					"then": {
+						"properties": {
+							"conversion": {
+								"required": ["structural_verification"]
+							}
+						}
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"media_class": {
+								"enum": ["native_real", "negative"]
+							}
+						},
+						"required": ["media_class"]
+					},
+					"then": {
+						"not": {
+							"anyOf": [
+								{
+									"required": ["derived_from"]
+								},
+								{
+									"required": ["conversion"]
+								},
+								{
+									"required": ["download", "fixture"]
+								}
+							]
+						}
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"media_class": {
+								"const": "negative"
+							}
+						},
+						"required": ["media_class"]
+					},
+					"then": {
+						"not": {
+							"required": ["download"]
+						}
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"media_class": {
+								"enum": ["native_real", "derived_real"]
+							}
+						},
+						"required": ["media_class"]
+					},
+					"then": {
+						"properties": {
+							"byte_size": {
+								"minimum": 1
+							}
+						}
+					}
+				}
+			],
+			"unevaluatedProperties": false
+		},
+		"capabilityName": {
+			"type": "string",
+			"enum": [
+				"file_discovery",
+				"magic_container_detection",
+				"kind_normalization",
+				"metadata_exiftool",
+				"metadata_ffprobe",
+				"metadata_file_magic",
+				"metadata_imagemagick_libvips",
+				"metadata_libraw_preview",
+				"metadata_codec_probe",
+				"canonical_time",
+				"camera_device_lens",
+				"gps_location",
+				"technical_dimensions",
+				"technical_orientation",
+				"technical_duration",
+				"technical_frame_count",
+				"technical_frame_rate",
+				"technical_streams_tracks",
+				"technical_color_profile",
+				"technical_bit_depth",
+				"technical_alpha_hdr_depth_gain_map",
+				"thumbnail_generation",
+				"ai_resize_input",
+				"content_hash",
+				"perceptual_hash",
+				"color_analysis",
+				"ai_object_scene",
+				"face_detection_recognition",
+				"video_keyframe_poster",
+				"animated_frame_extraction",
+				"sidecar_association",
+				"related_asset_grouping",
+				"failure_classification"
+			]
+		},
+		"capabilityState": {
+			"type": "string",
+			"enum": ["required", "allowed", "not_applicable", "blocked"]
+		},
+		"capabilityExpectation": {
+			"type": "object",
+			"required": ["state"],
+			"properties": {
+				"state": {
+					"$ref": "#/$defs/capabilityState"
+				},
+				"source": {
+					"type": "string",
+					"minLength": 1
+				},
+				"assertion": {
+					"type": "string",
+					"minLength": 1
+				},
+				"reason": {
+					"type": "string",
+					"minLength": 1
+				},
+				"strategy": {
+					"type": "string",
+					"minLength": 1
+				}
+			},
+			"allOf": [
+				{
+					"if": {
+						"required": ["state"],
+						"properties": {
+							"state": {
+								"const": "required"
+							}
+						}
+					},
+					"then": {
+						"required": ["source", "assertion"],
+						"not": {
+							"required": ["reason"]
+						}
+					}
+				},
+				{
+					"if": {
+						"required": ["state"],
+						"properties": {
+							"state": {
+								"enum": ["allowed", "not_applicable", "blocked"]
+							}
+						}
+					},
+					"then": {
+						"required": ["reason"]
+					}
+				}
+			],
+			"unevaluatedProperties": false
+		},
+		"capabilities": {
+			"type": "object",
+			"required": [
+				"file_discovery",
+				"magic_container_detection",
+				"kind_normalization",
+				"metadata_exiftool",
+				"metadata_ffprobe",
+				"metadata_file_magic",
+				"metadata_imagemagick_libvips",
+				"metadata_libraw_preview",
+				"metadata_codec_probe",
+				"canonical_time",
+				"camera_device_lens",
+				"gps_location",
+				"technical_dimensions",
+				"technical_orientation",
+				"technical_duration",
+				"technical_frame_count",
+				"technical_frame_rate",
+				"technical_streams_tracks",
+				"technical_color_profile",
+				"technical_bit_depth",
+				"technical_alpha_hdr_depth_gain_map",
+				"thumbnail_generation",
+				"ai_resize_input",
+				"content_hash",
+				"perceptual_hash",
+				"color_analysis",
+				"ai_object_scene",
+				"face_detection_recognition",
+				"video_keyframe_poster",
+				"animated_frame_extraction",
+				"sidecar_association",
+				"related_asset_grouping",
+				"failure_classification"
+			],
+			"properties": {
+				"file_discovery": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"magic_container_detection": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"kind_normalization": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"metadata_exiftool": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"metadata_ffprobe": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"metadata_file_magic": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"metadata_imagemagick_libvips": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"metadata_libraw_preview": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"metadata_codec_probe": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"canonical_time": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"camera_device_lens": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"gps_location": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"technical_dimensions": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"technical_orientation": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"technical_duration": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"technical_frame_count": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"technical_frame_rate": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"technical_streams_tracks": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"technical_color_profile": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"technical_bit_depth": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"technical_alpha_hdr_depth_gain_map": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"thumbnail_generation": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"ai_resize_input": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"content_hash": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"perceptual_hash": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"color_analysis": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"ai_object_scene": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"face_detection_recognition": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"video_keyframe_poster": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"animated_frame_extraction": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"sidecar_association": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"related_asset_grouping": {
+					"$ref": "#/$defs/capabilityExpectation"
+				},
+				"failure_classification": {
+					"$ref": "#/$defs/capabilityExpectation"
+				}
+			},
+			"unevaluatedProperties": false
+		}
+	}
+}

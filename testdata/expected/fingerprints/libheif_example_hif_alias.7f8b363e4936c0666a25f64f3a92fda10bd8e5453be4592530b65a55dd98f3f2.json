@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-12-13T00:12:18Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "photos/libheif/examples/example.hif"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 718114,
+    "content_hash_hex": "7f8b363e4936c0666a25f64f3a92fda10bd8e5453be4592530b65a55dd98f3f2",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "image-prep",
+    "decode_source": {
+      "fixture_backend": "imagemagick",
+      "frame": "first"
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "3572cf0488140f45",
+    "fast_hash_xxh64_signed": 3851368249725030213,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.2-full_build-www.gyan.dev",
+      "imagemagick": "7.1.2-30"
+    },
+    "hash_segments": [
+      {
+        "hex": "3f3f",
+        "index": 0,
+        "value": 16191
+      },
+      {
+        "hex": "3e32",
+        "index": 1,
+        "value": 15922
+      },
+      {
+        "hex": "1205",
+        "index": 2,
+        "value": 4613
+      },
+      {
+        "hex": "4770",
+        "index": 3,
+        "value": 18288
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "3f3f3e3212054770",
+    "perceptual_hash_phash": "80c5f13fa6bb4899",
+    "perceptual_input_artifact_class": "rendered_proxy",
+    "read_evidence": {
+      "bytes_hashed": 718114,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 718114
+    },
+    "source": {
+      "byte_size": 718114,
+      "item_id": "libheif_example_hif_alias",
+      "relative_path": "photos/libheif/examples/example.hif",
+      "sha256": "7f8b363e4936c0666a25f64f3a92fda10bd8e5453be4592530b65a55dd98f3f2"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 718114,
+    "item_id": "libheif_example_hif_alias",
+    "relative_path": "photos/libheif/examples/example.hif",
+    "sha256": "7f8b363e4936c0666a25f64f3a92fda10bd8e5453be4592530b65a55dd98f3f2"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 718114,\n  \"content_hash_hex\": \"7f8b363e4936c0666a25f64f3a92fda10bd8e5453be4592530b65a55dd98f3f2\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"image-prep\",\n  \"decode_source\": {\n    \"fixture_backend\": \"imagemagick\",\n    \"frame\": \"first\"\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"3572cf0488140f45\",\n  \"fast_hash_xxh64_signed\": 3851368249725030213,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.2-full_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-30\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"3f3f\",\n      \"index\": 0,\n      \"value\": 16191\n    },\n    {\n      \"hex\": \"3e32\",\n      \"index\": 1,\n      \"value\": 15922\n    },\n    {\n      \"hex\": \"1205\",\n      \"index\": 2,\n      \"value\": 4613\n    },\n    {\n      \"hex\": \"4770\",\n      \"index\": 3,\n      \"value\": 18288\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"3f3f3e3212054770\",\n  \"perceptual_hash_phash\": \"80c5f13fa6bb4899\",\n  \"perceptual_input_artifact_class\": \"rendered_proxy\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 718114,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 718114\n  },\n  \"source\": {\n    \"byte_size\": 718114,\n    \"item_id\": \"libheif_example_hif_alias\",\n    \"relative_path\": \"photos/libheif/examples/example.hif\",\n    \"sha256\": \"7f8b363e4936c0666a25f64f3a92fda10bd8e5453be4592530b65a55dd98f3f2\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.2-full_build-www.gyan.dev; imagemagick=7.1.2-30"
+}

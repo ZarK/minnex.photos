@@ -1,0 +1,47 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/twelvemonkeys/imageio/imageio-webp/src/test/resources/webp/animated-webp-supported.webp"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "400 400",
+      "Composite:Megapixels": 0.16,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "Extended WEBP",
+      "File:FileTypeExtension": "WEBP",
+      "File:MIMEType": "image/webp",
+      "RIFF:AnimationLoopCount": 0,
+      "RIFF:BackgroundColor": "0 0 0 255",
+      "RIFF:Duration": 0.84,
+      "RIFF:ImageHeight": 400,
+      "RIFF:ImageWidth": 400,
+      "RIFF:WebP_Flags": 18,
+      "SourceFile": "photos/twelvemonkeys/imageio/imageio-webp/src/test/resources/webp/animated-webp-supported.webp",
+      "System:Directory": "photos/twelvemonkeys/imageio/imageio-webp/src/test/resources/webp",
+      "System:FileName": "animated-webp-supported.webp",
+      "System:FileSize": 37342
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 37342,
+    "item_id": "twelvemonkeys_webp_animated_supported",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-webp/src/test/resources/webp/animated-webp-supported.webp",
+    "sha256": "df1160649539a1f73d4c52043358092c59c584763daf18007ff73b72865ddbc1"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/twelvemonkeys/imageio/imageio-webp/src/test/resources/webp/animated-webp-supported.webp\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"animated-webp-supported.webp\",\n    \"System:Directory\": \"photos/twelvemonkeys/imageio/imageio-webp/src/test/resources/webp\",\n    \"System:FileSize\": 37342,\n    \"File:FileType\": \"Extended WEBP\",\n    \"File:FileTypeExtension\": \"WEBP\",\n    \"File:MIMEType\": \"image/webp\",\n    \"RIFF:WebP_Flags\": 18,\n    \"RIFF:ImageWidth\": 400,\n    \"RIFF:ImageHeight\": 400,\n    \"RIFF:BackgroundColor\": \"0 0 0 255\",\n    \"RIFF:AnimationLoopCount\": 0,\n    \"RIFF:Duration\": 0.84,\n    \"Composite:ImageSize\": \"400 400\",\n    \"Composite:Megapixels\": 0.16\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

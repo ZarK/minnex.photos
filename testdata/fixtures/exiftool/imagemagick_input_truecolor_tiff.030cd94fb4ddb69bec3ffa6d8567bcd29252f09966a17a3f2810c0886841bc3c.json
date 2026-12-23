@@ -1,0 +1,58 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/PerlMagick/t/tiff/input_truecolor.tiff"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "70 46",
+      "Composite:Megapixels": 0.00322,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:ExifByteOrder": "MM",
+      "File:FileType": "TIFF",
+      "File:FileTypeExtension": "TIF",
+      "File:MIMEType": "image/tiff",
+      "IFD0:BitsPerSample": "8 8 8",
+      "IFD0:Compression": 1,
+      "IFD0:DocumentName": "input_truecolor.tmp",
+      "IFD0:FillOrder": 1,
+      "IFD0:ImageHeight": 46,
+      "IFD0:ImageWidth": 70,
+      "IFD0:Orientation": 1,
+      "IFD0:PhotometricInterpretation": 2,
+      "IFD0:PlanarConfiguration": 1,
+      "IFD0:ResolutionUnit": 1,
+      "IFD0:RowsPerStrip": 39,
+      "IFD0:SamplesPerPixel": 3,
+      "IFD0:StripByteCounts": "8190 1470",
+      "IFD0:StripOffsets": "8 8198",
+      "IFD0:XResolution": 1,
+      "IFD0:YResolution": 1,
+      "SourceFile": "photos/imagemagick/PerlMagick/t/tiff/input_truecolor.tiff",
+      "System:Directory": "photos/imagemagick/PerlMagick/t/tiff",
+      "System:FileName": "input_truecolor.tiff",
+      "System:FileSize": 9924
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 9924,
+    "item_id": "imagemagick_input_truecolor_tiff",
+    "relative_path": "photos/imagemagick/PerlMagick/t/tiff/input_truecolor.tiff",
+    "sha256": "030cd94fb4ddb69bec3ffa6d8567bcd29252f09966a17a3f2810c0886841bc3c"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/PerlMagick/t/tiff/input_truecolor.tiff\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"input_truecolor.tiff\",\n    \"System:Directory\": \"photos/imagemagick/PerlMagick/t/tiff\",\n    \"System:FileSize\": 9924,\n    \"File:FileType\": \"TIFF\",\n    \"File:FileTypeExtension\": \"TIF\",\n    \"File:MIMEType\": \"image/tiff\",\n    \"File:ExifByteOrder\": \"MM\",\n    \"IFD0:ImageWidth\": 70,\n    \"IFD0:ImageHeight\": 46,\n    \"IFD0:BitsPerSample\": \"8 8 8\",\n    \"IFD0:Compression\": 1,\n    \"IFD0:PhotometricInterpretation\": 2,\n    \"IFD0:FillOrder\": 1,\n    \"IFD0:DocumentName\": \"input_truecolor.tmp\",\n    \"IFD0:StripOffsets\": \"8 8198\",\n    \"IFD0:Orientation\": 1,\n    \"IFD0:SamplesPerPixel\": 3,\n    \"IFD0:RowsPerStrip\": 39,\n    \"IFD0:StripByteCounts\": \"8190 1470\",\n    \"IFD0:XResolution\": 1,\n    \"IFD0:YResolution\": 1,\n    \"IFD0:PlanarConfiguration\": 1,\n    \"IFD0:ResolutionUnit\": 1,\n    \"Composite:ImageSize\": \"70 46\",\n    \"Composite:Megapixels\": 0.00322\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

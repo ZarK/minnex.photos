@@ -1,0 +1,52 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/wikimedia_commons/animated/muybridge_race_horse_small_red.gif"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "203 135",
+      "Composite:Megapixels": 0.027405,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:Comment": "?dirk?   mmix-vii-xxviii",
+      "File:FileType": "GIF",
+      "File:FileTypeExtension": "GIF",
+      "File:MIMEType": "image/gif",
+      "GIF:AnimationIterations": 0,
+      "GIF:BackgroundColor": 0,
+      "GIF:BitsPerPixel": 5,
+      "GIF:ColorResolutionDepth": 5,
+      "GIF:Duration": 1.65,
+      "GIF:FrameCount": 15,
+      "GIF:GIFVersion": "89a",
+      "GIF:HasColorMap": 1,
+      "GIF:ImageHeight": 135,
+      "GIF:ImageWidth": 203,
+      "SourceFile": "photos/wikimedia_commons/animated/muybridge_race_horse_small_red.gif",
+      "System:Directory": "photos/wikimedia_commons/animated",
+      "System:FileName": "muybridge_race_horse_small_red.gif",
+      "System:FileSize": 48128
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 48128,
+    "item_id": "commons_muybridge_race_horse_gif",
+    "relative_path": "photos/wikimedia_commons/animated/muybridge_race_horse_small_red.gif",
+    "sha256": "1589f992b14fae5289169b22fea41590fbde4a4fc9203d13f1f2dfe264b98db1"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/wikimedia_commons/animated/muybridge_race_horse_small_red.gif\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"muybridge_race_horse_small_red.gif\",\n    \"System:Directory\": \"photos/wikimedia_commons/animated\",\n    \"System:FileSize\": 48128,\n    \"File:FileType\": \"GIF\",\n    \"File:FileTypeExtension\": \"GIF\",\n    \"File:MIMEType\": \"image/gif\",\n    \"File:Comment\": \"?dirk?   mmix-vii-xxviii\",\n    \"GIF:GIFVersion\": \"89a\",\n    \"GIF:ImageWidth\": 203,\n    \"GIF:ImageHeight\": 135,\n    \"GIF:HasColorMap\": 1,\n    \"GIF:ColorResolutionDepth\": 5,\n    \"GIF:BitsPerPixel\": 5,\n    \"GIF:BackgroundColor\": 0,\n    \"GIF:AnimationIterations\": 0,\n    \"GIF:FrameCount\": 15,\n    \"GIF:Duration\": 1.65,\n    \"Composite:ImageSize\": \"203 135\",\n    \"Composite:Megapixels\": 0.027405\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

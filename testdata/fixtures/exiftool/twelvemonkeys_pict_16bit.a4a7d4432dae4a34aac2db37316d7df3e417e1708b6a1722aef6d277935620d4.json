@@ -1,0 +1,45 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict/16bit.pict"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "268 268",
+      "Composite:Megapixels": 0.071824,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "PICT",
+      "File:FileTypeExtension": "PICT",
+      "File:ImageHeight": 268,
+      "File:ImageWidth": 268,
+      "File:MIMEType": "image/pict",
+      "File:XResolution": 96,
+      "File:YResolution": 96,
+      "SourceFile": "photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict/16bit.pict",
+      "System:Directory": "photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict",
+      "System:FileName": "16bit.pict",
+      "System:FileSize": 144064
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 144064,
+    "item_id": "twelvemonkeys_pict_16bit",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict/16bit.pict",
+    "sha256": "a4a7d4432dae4a34aac2db37316d7df3e417e1708b6a1722aef6d277935620d4"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict/16bit.pict\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"16bit.pict\",\n    \"System:Directory\": \"photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict\",\n    \"System:FileSize\": 144064,\n    \"File:FileType\": \"PICT\",\n    \"File:FileTypeExtension\": \"PICT\",\n    \"File:MIMEType\": \"image/pict\",\n    \"File:ImageWidth\": 268,\n    \"File:ImageHeight\": 268,\n    \"File:XResolution\": 96,\n    \"File:YResolution\": 96,\n    \"Composite:ImageSize\": \"268 268\",\n    \"Composite:Megapixels\": 0.071824\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

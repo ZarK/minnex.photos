@@ -1,0 +1,43 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/imagemagick/PerlMagick/t/input.xbm"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "TXT",
+      "File:FileTypeExtension": "TXT",
+      "File:LineCount": 38,
+      "File:MIMEEncoding": "us-ascii",
+      "File:MIMEType": "text/plain",
+      "File:Newlines": "\n",
+      "File:WordCount": 426,
+      "SourceFile": "photos/imagemagick/PerlMagick/t/input.xbm",
+      "System:Directory": "photos/imagemagick/PerlMagick/t",
+      "System:FileName": "input.xbm",
+      "System:FileSize": 2667
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 2667,
+    "item_id": "imagemagick_input_xbm",
+    "relative_path": "photos/imagemagick/PerlMagick/t/input.xbm",
+    "sha256": "dd2327755341c53eb9bfb7832d3d0a9eabb49fd5652857d6247636b6a61c841c"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/imagemagick/PerlMagick/t/input.xbm\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"input.xbm\",\n    \"System:Directory\": \"photos/imagemagick/PerlMagick/t\",\n    \"System:FileSize\": 2667,\n    \"File:FileType\": \"TXT\",\n    \"File:FileTypeExtension\": \"TXT\",\n    \"File:MIMEType\": \"text/plain\",\n    \"File:MIMEEncoding\": \"us-ascii\",\n    \"File:Newlines\": \"\\n\",\n    \"File:LineCount\": 38,\n    \"File:WordCount\": 426\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

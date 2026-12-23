@@ -1,0 +1,81 @@
+{
+  "captured_at": "2026-07-10T09:42:19Z",
+  "command": [
+    "minnex-fingerprint-artifacts",
+    "videos/hmdb51/climb/(HQ)_Rock_Climbing_-_Free_Solo_Speed_Climb_-_Dan_Osman_climb_f_cm_np1_ba_med_0.avi"
+  ],
+  "exit_code": 0,
+  "parsed_json": {
+    "artifact_version": "minnex-fingerprint-expected-v2",
+    "bytes_hashed": 356864,
+    "content_hash_hex": "7f8630ffbfd9abecf35fc821ad0c51c0d855d911b3f63b6c164d51c6864804bf",
+    "content_hash_storage": "blob32_with_hex_display_copy",
+    "decode_path": "ffmpeg-keyframe",
+    "decode_source": {
+      "fixture_backend": "ffmpeg",
+      "seek_seconds": 1
+    },
+    "expected_warnings": [],
+    "fast_hash_algorithm": "xxh64-seed0",
+    "fast_hash_xxh64_hex": "5ee1814c13aea5e7",
+    "fast_hash_xxh64_signed": 6836887873072834023,
+    "generator_dependencies": {
+      "ffmpeg": "8.1.1-essentials_build-www.gyan.dev",
+      "imagemagick": "7.1.2-25"
+    },
+    "hash_segments": [
+      {
+        "hex": "111b",
+        "index": 0,
+        "value": 4379
+      },
+      {
+        "hex": "3939",
+        "index": 1,
+        "value": 14649
+      },
+      {
+        "hex": "5971",
+        "index": 2,
+        "value": 22897
+      },
+      {
+        "hex": "3101",
+        "index": 3,
+        "value": 12545
+      }
+    ],
+    "hash_status": "complete",
+    "perceptual_hash_algorithm": {
+      "dhash": "horizontal-9x8-grayscale-triangle-msb-v1",
+      "phash": "dct-32x32-grayscale-triangle-8x8-median-msb-v1",
+      "segment_source": "dhash-four-uint16-big-endian"
+    },
+    "perceptual_hash_dhash": "111b393959713101",
+    "perceptual_hash_phash": "a4da1b256e3de11a",
+    "perceptual_input_artifact_class": "video_keyframe",
+    "read_evidence": {
+      "bytes_hashed": 356864,
+      "matches_source_size": true,
+      "read_status": "complete",
+      "source_size": 356864
+    },
+    "source": {
+      "byte_size": 356864,
+      "item_id": "hmdb51_hq_rock_climbing_free_solo_speed_climb_dan_osman_climb_f_cm_np1_ba_med_0",
+      "relative_path": "videos/hmdb51/climb/(HQ)_Rock_Climbing_-_Free_Solo_Speed_Climb_-_Dan_Osman_climb_f_cm_np1_ba_med_0.avi",
+      "sha256": "7f8630ffbfd9abecf35fc821ad0c51c0d855d911b3f63b6c164d51c6864804bf"
+    }
+  },
+  "schema_version": 1,
+  "source": {
+    "byte_size": 356864,
+    "item_id": "hmdb51_hq_rock_climbing_free_solo_speed_climb_dan_osman_climb_f_cm_np1_ba_med_0",
+    "relative_path": "videos/hmdb51/climb/(HQ)_Rock_Climbing_-_Free_Solo_Speed_Climb_-_Dan_Osman_climb_f_cm_np1_ba_med_0.avi",
+    "sha256": "7f8630ffbfd9abecf35fc821ad0c51c0d855d911b3f63b6c164d51c6864804bf"
+  },
+  "stderr": "",
+  "stdout": "{\n  \"artifact_version\": \"minnex-fingerprint-expected-v2\",\n  \"bytes_hashed\": 356864,\n  \"content_hash_hex\": \"7f8630ffbfd9abecf35fc821ad0c51c0d855d911b3f63b6c164d51c6864804bf\",\n  \"content_hash_storage\": \"blob32_with_hex_display_copy\",\n  \"decode_path\": \"ffmpeg-keyframe\",\n  \"decode_source\": {\n    \"fixture_backend\": \"ffmpeg\",\n    \"seek_seconds\": 1\n  },\n  \"expected_warnings\": [],\n  \"fast_hash_algorithm\": \"xxh64-seed0\",\n  \"fast_hash_xxh64_hex\": \"5ee1814c13aea5e7\",\n  \"fast_hash_xxh64_signed\": 6836887873072834023,\n  \"generator_dependencies\": {\n    \"ffmpeg\": \"8.1.1-essentials_build-www.gyan.dev\",\n    \"imagemagick\": \"7.1.2-25\"\n  },\n  \"hash_segments\": [\n    {\n      \"hex\": \"111b\",\n      \"index\": 0,\n      \"value\": 4379\n    },\n    {\n      \"hex\": \"3939\",\n      \"index\": 1,\n      \"value\": 14649\n    },\n    {\n      \"hex\": \"5971\",\n      \"index\": 2,\n      \"value\": 22897\n    },\n    {\n      \"hex\": \"3101\",\n      \"index\": 3,\n      \"value\": 12545\n    }\n  ],\n  \"hash_status\": \"complete\",\n  \"perceptual_hash_algorithm\": {\n    \"dhash\": \"horizontal-9x8-grayscale-triangle-msb-v1\",\n    \"phash\": \"dct-32x32-grayscale-triangle-8x8-median-msb-v1\",\n    \"segment_source\": \"dhash-four-uint16-big-endian\"\n  },\n  \"perceptual_hash_dhash\": \"111b393959713101\",\n  \"perceptual_hash_phash\": \"a4da1b256e3de11a\",\n  \"perceptual_input_artifact_class\": \"video_keyframe\",\n  \"read_evidence\": {\n    \"bytes_hashed\": 356864,\n    \"matches_source_size\": true,\n    \"read_status\": \"complete\",\n    \"source_size\": 356864\n  },\n  \"source\": {\n    \"byte_size\": 356864,\n    \"item_id\": \"hmdb51_hq_rock_climbing_free_solo_speed_climb_dan_osman_climb_f_cm_np1_ba_med_0\",\n    \"relative_path\": \"videos/hmdb51/climb/(HQ)_Rock_Climbing_-_Free_Solo_Speed_Climb_-_Dan_Osman_climb_f_cm_np1_ba_med_0.avi\",\n    \"sha256\": \"7f8630ffbfd9abecf35fc821ad0c51c0d855d911b3f63b6c164d51c6864804bf\"\n  }\n}\n",
+  "tool": "fingerprints",
+  "tool_version": "minnex-fingerprint-expected-v2; ffmpeg=8.1.1-essentials_build-www.gyan.dev; imagemagick=7.1.2-25"
+}

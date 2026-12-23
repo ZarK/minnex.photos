@@ -1,0 +1,144 @@
+{
+	"allow": [
+		{
+			"rule": "personal-path",
+			"files": [
+				"apps/web/src/vendor/scalar-api-reference-1.86.2/standalone.js",
+				"testdata/fixtures/**",
+				"sidecar/Minnex.Photos.Sidecar.Tests/**",
+				"tests/web/**",
+				"scripts/testdata/**",
+				"scripts/validate-test-media-corpus.sh",
+				"docs/M3-import-wizard-file-discovery.md"
+			]
+		},
+		{
+			"rule": "private-host",
+			"files": [
+				"apps/web/src/vendor/scalar-api-reference-1.86.2/standalone.js",
+				"apps/web/src/engine/tidy-any.mjs",
+				"apps/web/src/engine/tidy.mjs",
+				"apps/web/src/grid/trip-legs.mjs",
+				"apps/web/src/photo/compare.mjs",
+				"apps/web/src/photo/details-actions.mjs",
+				"apps/web/src/photo/photo-view.mjs",
+				"apps/web/src/photo/rows-files.mjs",
+				"apps/web/src/photo/rows-place.mjs",
+				"apps/web/src/photo/rows-taken.mjs",
+				"apps/web/src/photo/rows-weather.mjs",
+				"apps/web/src/tidy/any-logic.mjs",
+				"apps/web/src/tidy/tidy-logic.mjs",
+				"apps/web/src/ui/photo-preview.mjs",
+				"sidecar/Minnex.Photos.Sidecar.Tests/ApplePlaceNameTests.cs",
+				"sidecar/Minnex.Photos.Sidecar.Tests/AppHostingTests.cs",
+				"sidecar/Minnex.Photos.Sidecar.Tests/CaptureTimeTests.cs",
+				"sidecar/Minnex.Photos.Sidecar.Tests/CopyStageTestLibrary.cs",
+				"sidecar/Minnex.Photos.Sidecar.Tests/GeodataTests.cs",
+				"sidecar/Minnex.Photos.Sidecar.Tests/McpServerTests.cs",
+				"sidecar/Minnex.Photos.Sidecar.Tests/PathTimeStageTests.cs",
+				"sidecar/Minnex.Photos.Sidecar.Tests/Stories/StoriesScaleTests.cs",
+				"sidecar/Minnex.Photos.Sidecar.Tests/Stories/TimeZoneStageTests.cs",
+				"sidecar/Minnex.Photos.Sidecar/PlaceNameMerge.cs",
+				"sidecar/Minnex.Photos.Sidecar/CaptureProfileStore.cs",
+				"sidecar/Minnex.Photos.Sidecar/CaptureTimeZones.cs",
+				"sidecar/Minnex.Photos.Sidecar/CopiesQueries.cs",
+				"sidecar/Minnex.Photos.Sidecar/CopyFileFacts.cs",
+				"sidecar/Minnex.Photos.Sidecar/CopyRules.cs",
+				"sidecar/Minnex.Photos.Sidecar/FileCaptureTimes.cs",
+				"sidecar/Minnex.Photos.Sidecar/FileCopyResolutionStore.cs",
+				"sidecar/Minnex.Photos.Sidecar/FileNameTimeStore.cs",
+				"sidecar/Minnex.Photos.Sidecar/FusionStore.cs",
+				"sidecar/Minnex.Photos.Sidecar/MinnexItemFusion.cs",
+				"sidecar/Minnex.Photos.Sidecar/MetadataNamePatternParsers.cs",
+				"sidecar/Minnex.Photos.Sidecar/PathDateCatalog.cs",
+				"sidecar/Minnex.Photos.Sidecar/PathTimes.cs",
+				"sidecar/Minnex.Photos.Sidecar/PlaceDerivation.cs",
+				"sidecar/Minnex.Photos.Sidecar/PlaceDetailPart.cs",
+				"sidecar/Minnex.Photos.Sidecar/PlaceInTimeStageExecutor.cs",
+				"sidecar/Minnex.Photos.Sidecar/PlaceInputs.cs",
+				"sidecar/Minnex.Photos.Sidecar/PlaceNamer.cs",
+				"sidecar/Minnex.Photos.Sidecar/Stories/FetchWeatherStageExecutor.cs",
+				"sidecar/Minnex.Photos.Sidecar/Stories/FindTripsStageExecutor.cs",
+				"sidecar/Minnex.Photos.Sidecar/Stories/MergeTimelineStageExecutor.cs",
+				"sidecar/Minnex.Photos.Sidecar/Stories/PlaceInTime.cs",
+				"sidecar/Minnex.Photos.Sidecar/Stories/StoryQueries.cs",
+				"sidecar/Minnex.Photos.Sidecar/Stories/StoryWeatherFacets.cs",
+				"sidecar/Minnex.Photos.Sidecar/Stories/SummarizeDaysStageExecutor.cs",
+				"sidecar/Minnex.Photos.Sidecar/Stories/TrackTimeZones.cs",
+				"sidecar/Minnex.Photos.Sidecar/Stories/TripFinder.cs",
+				"sidecar/Minnex.Photos.Sidecar/Stories/WeatherLocations.cs",
+				"sidecar/Minnex.Photos.Sidecar/Stories/WorkoutLinker.cs",
+				"tests/web/photo-when-place.test.mjs",
+				"tests/web/tidy-plan-sorting.test.mjs"
+			]
+		},
+		{
+			"rule": "deny-list",
+			"files": [
+				"sidecar/Minnex.Photos.Sidecar/SchoolCalendars/school-holidays-no.json",
+				"testdata/expected/ai/text-reading-references.json",
+				"testdata/manifests/import-10k.manifest.json",
+				"testdata/sources/citations.bib"
+			]
+		},
+		{
+			"rule": "large-blob",
+			"files": [
+				"apps/web/src/vendor/scalar-api-reference-1.86.2/standalone.js",
+				"testdata/manifests/faces.manifest.json",
+				"testdata/manifests/import-10k.manifest.json",
+				"testdata/manifests/retrieval.manifest.json"
+			]
+		},
+		{
+			"rule": "forbidden-file",
+			"files": ["sidecar/Minnex.Photos.Sidecar/Calendar/calendar-pack.zip"]
+		},
+		{
+			"rule": "agent-tooling",
+			"files": [
+				"AGENTS.md",
+				"CLAUDE.md",
+				".codex/**",
+				".qube/aie/config.json",
+				".qube/aiq/config.json"
+			]
+		},
+		{
+			"rule": "deny-list",
+			"files": ["sidecar/Minnex.Photos.Sidecar/Stories/timezone-names-1970.json"]
+		},
+		{
+			"rule": "email",
+			"files": [
+				"apps/web/src/vendor/scalar-api-reference-1.86.2/standalone.js",
+				"pnpm-lock.yaml",
+				"scripts/testdata/build-large-corpus-manifests.py",
+				"sidecar/Minnex.Photos.Sidecar.Tests/CameraQuirksTests.cs",
+				"testdata/fixtures/exiftool/**",
+				"testdata/selections/**"
+			]
+		},
+		{
+			"rule": "personal-path",
+			"files": [
+				"sidecar/Tjalve.Minnex.Storage/Folders/WindowsListingBackend.cs",
+				"sidecar/Tjalve.Minnex.Storage/PlatformPath.cs"
+			]
+		},
+		{
+			"rule": "private-host",
+			"files": [
+				"sidecar/Tjalve.Minnex.Storage/Location.cs",
+				"sidecar/Tjalve.Minnex.Storage/Warnings.cs",
+				"sidecar/Minnex.Photos.Sidecar.Tests/SortTests.cs",
+				"sidecar/Minnex.Photos.Sidecar/OwnEvidence.cs",
+				"sidecar/Minnex.Photos.Sidecar/SortAnchors.cs"
+			]
+		},
+		{
+			"rule": "machine-name",
+			"files": ["sidecar/Minnex.Photos.Sidecar.Tests/IntentSidecarProcess.cs"]
+		}
+	]
+}

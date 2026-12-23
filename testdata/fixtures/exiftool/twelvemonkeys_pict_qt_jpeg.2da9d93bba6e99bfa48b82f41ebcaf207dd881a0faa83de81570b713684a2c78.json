@@ -1,0 +1,45 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict/qt_jpeg.pict"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "Composite:ImageSize": "500 662",
+      "Composite:Megapixels": 0.331,
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "PICT",
+      "File:FileTypeExtension": "PICT",
+      "File:ImageHeight": 662,
+      "File:ImageWidth": 500,
+      "File:MIMEType": "image/pict",
+      "File:XResolution": 72,
+      "File:YResolution": 72,
+      "SourceFile": "photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict/qt_jpeg.pict",
+      "System:Directory": "photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict",
+      "System:FileName": "qt_jpeg.pict",
+      "System:FileSize": 38072
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 38072,
+    "item_id": "twelvemonkeys_pict_qt_jpeg",
+    "relative_path": "photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict/qt_jpeg.pict",
+    "sha256": "2da9d93bba6e99bfa48b82f41ebcaf207dd881a0faa83de81570b713684a2c78"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict/qt_jpeg.pict\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"qt_jpeg.pict\",\n    \"System:Directory\": \"photos/twelvemonkeys/imageio/imageio-pict/src/test/resources/pict\",\n    \"System:FileSize\": 38072,\n    \"File:FileType\": \"PICT\",\n    \"File:FileTypeExtension\": \"PICT\",\n    \"File:MIMEType\": \"image/pict\",\n    \"File:ImageWidth\": 500,\n    \"File:ImageHeight\": 662,\n    \"File:XResolution\": 72,\n    \"File:YResolution\": 72,\n    \"Composite:ImageSize\": \"500 662\",\n    \"Composite:Megapixels\": 0.331\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}

@@ -1,0 +1,41 @@
+{
+  "command": [
+    "exiftool",
+    "-json",
+    "-a",
+    "-G1:4",
+    "-n",
+    "--FileModifyDate",
+    "--FileAccessDate",
+    "--FileInodeChangeDate",
+    "--FilePermissions",
+    "--FileCreateDate",
+    "photos/libheif/tests/data/simple_osm_tile_alpha.avif"
+  ],
+  "exit_code": 0,
+  "parsed_json": [
+    {
+      "ExifTool:ExifToolVersion": 13.59,
+      "File:FileType": "MP4",
+      "File:FileTypeExtension": "MP4",
+      "File:MIMEType": "video/mp4",
+      "QuickTime:MajorBrand": "mif3",
+      "QuickTime:MinorVersion": "6176.69.66",
+      "SourceFile": "photos/libheif/tests/data/simple_osm_tile_alpha.avif",
+      "System:Directory": "photos/libheif/tests/data",
+      "System:FileName": "simple_osm_tile_alpha.avif",
+      "System:FileSize": 1939
+    }
+  ],
+  "schema_version": 1,
+  "source": {
+    "byte_size": 1939,
+    "item_id": "libheif_simple_osm_tile_alpha_avif",
+    "relative_path": "photos/libheif/tests/data/simple_osm_tile_alpha.avif",
+    "sha256": "6d78af07fbad358f4240820331074fff215ae8559bf4756ec480c6a6be2a68d9"
+  },
+  "stderr": "",
+  "stdout": "[\n  {\n    \"SourceFile\": \"photos/libheif/tests/data/simple_osm_tile_alpha.avif\",\n    \"ExifTool:ExifToolVersion\": 13.59,\n    \"System:FileName\": \"simple_osm_tile_alpha.avif\",\n    \"System:Directory\": \"photos/libheif/tests/data\",\n    \"System:FileSize\": 1939,\n    \"File:FileType\": \"MP4\",\n    \"File:FileTypeExtension\": \"MP4\",\n    \"File:MIMEType\": \"video/mp4\",\n    \"QuickTime:MajorBrand\": \"mif3\",\n    \"QuickTime:MinorVersion\": \"6176.69.66\"\n  }\n]\n",
+  "tool": "exiftool",
+  "tool_version": "13.59"
+}
