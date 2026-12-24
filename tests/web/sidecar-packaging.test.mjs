@@ -1240,7 +1240,12 @@ test("LibRaw staging builders support prebuilt win-x64 and source builds for osx
 				fs.writeFileSync(path.join(src, "LICENSE.LGPL"), "LGPL-2.1");
 			},
 			runCommandImpl: (cmd, args, opts = {}) => {
-				winCmds.push({ cmd, args, timeout: opts.timeout });
+				winCmds.push({
+					cmd,
+					args,
+					timeout: opts.timeout,
+					windowsVerbatimArguments: opts.windowsVerbatimArguments,
+				});
 				fs.mkdirSync(path.join(opts.cwd, "bin"), { recursive: true });
 				fs.writeFileSync(path.join(opts.cwd, "bin", "dcraw_emu.exe"), "arm64-dcraw");
 				fs.writeFileSync(path.join(opts.cwd, "bin", "libraw.dll"), "arm64-libraw");
@@ -1249,7 +1254,8 @@ test("LibRaw staging builders support prebuilt win-x64 and source builds for osx
 		});
 		assert.equal(winCmds.length, 1);
 		assert.ok(Number.isFinite(winCmds[0].timeout) && winCmds[0].timeout > 0);
-		assert.match(winCmds[0].args[3], /vcvarsall\.bat" arm64 && nmake .*DUSE_X3FTOOLS/);
+		assert.equal(winCmds[0].windowsVerbatimArguments, true);
+		assert.match(winCmds[0].args[3], /^"call ".*vcvarsall\.bat" arm64 && nmake .*DUSE_X3FTOOLS.*"$/);
 		assert.ok(winArmEntries.some((e) => e.path === "dcraw_emu.exe"));
 		assert.ok(winArmEntries.some((e) => e.path === "libraw.dll"));
 	} finally {

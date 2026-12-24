@@ -1449,14 +1449,20 @@ export function stageLibrawWindowsFromSource({
 	if (vcvars) {
 		runCommandImpl(
 			"cmd.exe",
-			["/d", "/s", "/c", `call "${vcvars}" ${msvcArch} && ${nmakeCmd}`],
-			{ cwd: srcDir, env, timeout: LIBRAW_SOURCE_BUILD_TIMEOUT_MS },
+			["/d", "/s", "/c", `"call "${vcvars}" ${msvcArch} && ${nmakeCmd}"`],
+			{
+				cwd: srcDir,
+				env,
+				timeout: LIBRAW_SOURCE_BUILD_TIMEOUT_MS,
+				windowsVerbatimArguments: true,
+			},
 		);
 	} else {
-		runCommandImpl("cmd.exe", ["/d", "/s", "/c", nmakeCmd], {
+		runCommandImpl("cmd.exe", ["/d", "/s", "/c", `"${nmakeCmd}"`], {
 			cwd: srcDir,
 			env,
 			timeout: LIBRAW_SOURCE_BUILD_TIMEOUT_MS,
+			windowsVerbatimArguments: true,
 		});
 	}
 

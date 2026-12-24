@@ -156,7 +156,7 @@ jobs:
     runs-on: ${{ matrix.runsOn }}
     permissions:
       contents: read
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.plan.outputs.desktop-matrix) }}
@@ -229,6 +229,12 @@ jobs:
           else
             echo "APPLE_CERT_P12_B64 not set; building ad-hoc signed macOS installer."
           fi
+      - name: Restore cached osx-x64 ONNX Runtime dylib
+        if: matrix.rid == 'osx-x64'
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: build/onnxruntime-osx-x64
+          key: onnxruntime-osx-x64-f2c39fe2f838cf35ce7da92824f5a5e3ee6e88a7-v1
       - name: Publish sidecar, generate notices, fetch verified Electron, and pack installers
         env:
           TARGET_ID: ${{ matrix.id }}
@@ -257,36 +263,39 @@ jobs:
             ort_work="$RUNNER_TEMP/minnex-ort-osx-x64"
             ort_src="$ort_work/src"
             ort_out="build/onnxruntime-osx-x64"
-            rm -rf "$ort_work" "$ort_out"
-            mkdir -p "$ort_src" "$ort_out"
-            git init "$ort_src"
-            git -C "$ort_src" remote add origin https://github.com/microsoft/onnxruntime.git
-            git -C "$ort_src" fetch --depth 1 origin "$ort_pin"
-            git -C "$ort_src" checkout --detach "$ort_pin"
-            test "$(git -C "$ort_src" rev-parse HEAD)" = "$ort_pin"
-            (
-              export CMAKE_POLICY_VERSION_MINIMUM=3.5
-              "$ort_src/build.sh" \
-                --config Release \
-                --build_shared_lib \
-                --use_coreml \
-                --osx_arch x86_64 \
-                --no_kleidiai \
-                --no_sve \
-                --cmake_extra_defines CMAKE_OSX_DEPLOYMENT_TARGET=13.0 CMAKE_POLICY_VERSION_MINIMUM=3.5 \
-                --skip_tests \
-                --compile_no_warning_as_error \
-                --parallel
-            )
-            ort_dylib="$(find "$ort_src/build/MacOS/Release" -maxdepth 2 -type f -name 'libonnxruntime.*.dylib' | head -n 1)"
-            if [ -z "$ort_dylib" ] || [ ! -f "$ort_dylib" ]; then
-              ort_dylib="$ort_src/build/MacOS/Release/libonnxruntime.dylib"
+            if [ ! -f "$ort_out/libonnxruntime.dylib" ]; then
+              rm -rf "$ort_work" "$ort_out"
+              mkdir -p "$ort_src" "$ort_out"
+              git init "$ort_src"
+              git -C "$ort_src" remote add origin https://github.com/microsoft/onnxruntime.git
+              git -C "$ort_src" fetch --depth 1 origin "$ort_pin"
+              git -C "$ort_src" checkout --detach "$ort_pin"
+              test "$(git -C "$ort_src" rev-parse HEAD)" = "$ort_pin"
+              (
+                export CMAKE_POLICY_VERSION_MINIMUM=3.5
+                "$ort_src/build.sh" \
+                  --config Release \
+                  --build_shared_lib \
+                  --use_coreml \
+                  --osx_arch x86_64 \
+                  --no_kleidiai \
+                  --no_sve \
+                  --cmake_extra_defines CMAKE_OSX_DEPLOYMENT_TARGET=13.0 CMAKE_POLICY_VERSION_MINIMUM=3.5 \
+                  --skip_tests \
+                  --compile_no_warning_as_error \
+                  --parallel
+              )
+              ort_dylib="$(find "$ort_src/build/MacOS/Release" -maxdepth 2 -type f -name 'libonnxruntime.*.dylib' | head -n 1)"
+              if [ -z "$ort_dylib" ] || [ ! -f "$ort_dylib" ]; then
+                ort_dylib="$ort_src/build/MacOS/Release/libonnxruntime.dylib"
+              fi
+              test -f "$ort_dylib"
+              cp "$ort_dylib" "$ort_out/libonnxruntime.dylib"
+              chmod 0755 "$ort_out/libonnxruntime.dylib"
+              install_name_tool -id "@rpath/libonnxruntime.dylib" "$ort_out/libonnxruntime.dylib"
             fi
-            test -f "$ort_dylib"
-            lipo -info "$ort_dylib" | grep -q "x86_64"
-            cp "$ort_dylib" "$ort_out/libonnxruntime.dylib"
-            chmod 0755 "$ort_out/libonnxruntime.dylib"
-            install_name_tool -id "@rpath/libonnxruntime.dylib" "$ort_out/libonnxruntime.dylib"
+            test -f "$ort_out/libonnxruntime.dylib"
+            lipo -info "$ort_out/libonnxruntime.dylib" | grep -q "x86_64"
             ort_sha="$(shasum -a 256 "$ort_out/libonnxruntime.dylib" | awk '{print $1}')"
             onnx_args=(--osx-x64-onnx-source "$ort_out" --osx-x64-onnx-sha256 "$ort_sha")
           fi
