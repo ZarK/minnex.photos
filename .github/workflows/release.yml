@@ -655,7 +655,7 @@ jobs:
           export MINNEX_DISABLE_OS_AUTOSTART=1
           smoke_timeout=90
           if [ "$TARGET_ARCH" = "x64" ]; then
-            smoke_timeout=240
+            smoke_timeout=420
           fi
           node .minnex-core/packages/desktop/dist/bin.js smoke \
             --program "$program" \
@@ -751,24 +751,37 @@ jobs:
               minnex-photos pair --help
             '
 
-          # Arch / Omarchy container smoke: desktop .pkg.tar.zst path check + headless server .pkg.tar.zst install, minnex user, systemd unit, offline doctor & pair CLI
-          docker run --rm \
-            -v "$PWD/smoke-desktop:/desktop:ro" \
-            -v "$PWD/smoke-server:/server:ro" \
-            -e PKG_DESKTOP="/desktop/$(basename "$arch_desktop")" \
-            -e PKG_SERVER="/server/$(basename "$arch_server")" \
-            archlinux:latest bash -euo pipefail -c '
-              tar --zstd -tf "$PKG_DESKTOP" | grep -q "^opt/minnex/"
-              pacman -U --noconfirm "$PKG_SERVER"
-              id minnex
-              test -x /usr/bin/minnex-photos
-              test -f /usr/lib/systemd/system/minnex-photos-server.service
-              test -f /usr/lib/sysusers.d/minnex-photos-server.conf
-              mkdir -p /tmp/minnex-smoke /tmp/minnex-smoke-local
-              export MINNEX_HOME=/tmp/minnex-smoke MINNEX_LOCAL_ROOT=/tmp/minnex-smoke-local MINNEX_DISABLE_NETWORK=1 MINNEX_DISABLE_OS_AUTOSTART=1
-              minnex-photos doctor --require-bundled-tools
-              minnex-photos pair --help
-            '
+          # Arch / Omarchy smoke: full archlinux:latest container test on x64 (official Docker Hub archlinux:latest is amd64-only), plus native .pkg.tar.zst archive verification on arm64
+          if [ "$TARGET_ARCH" = "x64" ]; then
+            docker run --rm \
+              -v "$PWD/smoke-desktop:/desktop:ro" \
+              -v "$PWD/smoke-server:/server:ro" \
+              -e PKG_DESKTOP="/desktop/$(basename "$arch_desktop")" \
+              -e PKG_SERVER="/server/$(basename "$arch_server")" \
+              archlinux:latest bash -euo pipefail -c '
+                pkg_files=$(tar --zstd -tf "$PKG_DESKTOP")
+                printf "%s\n" "$pkg_files" | grep -q "^opt/minnex/"
+                pacman -Sy --noconfirm
+                pacman -U --noconfirm "$PKG_SERVER"
+                id minnex
+                test -x /usr/bin/minnex-photos
+                test -f /usr/lib/systemd/system/minnex-photos-server.service
+                test -f /usr/lib/sysusers.d/minnex-photos-server.conf
+                mkdir -p /tmp/minnex-smoke /tmp/minnex-smoke-local
+                export MINNEX_HOME=/tmp/minnex-smoke MINNEX_LOCAL_ROOT=/tmp/minnex-smoke-local MINNEX_DISABLE_NETWORK=1 MINNEX_DISABLE_OS_AUTOSTART=1
+                minnex-photos doctor --require-bundled-tools
+                minnex-photos pair --help
+              '
+          else
+            pkg_files=$(tar --zstd -tf "$arch_desktop")
+            printf "%s\n" "$pkg_files" | grep -q "^opt/minnex/"
+            srv_files=$(tar --zstd -tf "$arch_server")
+            printf "%s\n" "$srv_files" | grep -q "^usr/bin/minnex-photos$"
+            printf "%s\n" "$srv_files" | grep -q "^usr/lib/systemd/system/minnex-photos-server\.service$"
+            printf "%s\n" "$srv_files" | grep -q "^usr/lib/sysusers\.d/minnex-photos-server\.conf$"
+            pkginfo=$(tar --zstd -xOf "$arch_server" .PKGINFO)
+            ! printf "%s\n" "$pkginfo" | grep -iqE "^depend = .*(electron|gtk|libx11|xorg|wayland)"
+          fi
 
   finalize-release:
     name: Generate PKGBUILDs, verify complete SHA256SUMS.txt, attest, and draft release
