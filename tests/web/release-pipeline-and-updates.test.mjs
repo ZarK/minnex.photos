@@ -1216,12 +1216,17 @@ test("release-version.mjs resolves automatic patch versions from v<Major>.<Minor
 			"release",
 			"release-version.mjs",
 		);
+		const cleanCliEnv = { ...process.env };
+		delete cleanCliEnv.GITHUB_REF;
+		delete cleanCliEnv.GITHUB_REF_TYPE;
+		delete cleanCliEnv.GITHUB_REF_NAME;
+		delete cleanCliEnv.MINNEX_RELEASE_TAG;
 
 		// 1. No v0.8.* tags yet -> resolves 0.8.0.
 		const firstCli = spawnSync(
 			process.execPath,
 			[scriptPath, "resolve", "--root", scratch, "--json"],
-			{ encoding: "utf8" },
+			{ encoding: "utf8", env: cleanCliEnv },
 		);
 		assert.equal(firstCli.status, 0, firstCli.stderr);
 		assert.deepEqual(JSON.parse(firstCli.stdout), {
@@ -1345,7 +1350,7 @@ test("release-version.mjs resolves automatic patch versions from v<Major>.<Minor
 		const ghOutCli = spawnSync(
 			process.execPath,
 			[scriptPath, "resolve", "--root", scratch, "--github-output", ghOutFile],
-			{ encoding: "utf8" },
+			{ encoding: "utf8", env: cleanCliEnv },
 		);
 		assert.equal(ghOutCli.status, 0, ghOutCli.stderr);
 		const ghOutText = fs.readFileSync(ghOutFile, "utf8");
@@ -1359,7 +1364,7 @@ test("release-version.mjs resolves automatic patch versions from v<Major>.<Minor
 		const unknownFlagCli = spawnSync(
 			process.execPath,
 			[scriptPath, "resolve", "--root", scratch, "--unknown-flag"],
-			{ encoding: "utf8" },
+			{ encoding: "utf8", env: cleanCliEnv },
 		);
 		assert.notEqual(unknownFlagCli.status, 0);
 		assert.match(unknownFlagCli.stderr, /Unsupported flag/);
@@ -1367,7 +1372,7 @@ test("release-version.mjs resolves automatic patch versions from v<Major>.<Minor
 		const missingStampVerCli = spawnSync(
 			process.execPath,
 			[scriptPath, "stamp", "--root", scratch],
-			{ encoding: "utf8" },
+			{ encoding: "utf8", env: cleanCliEnv },
 		);
 		assert.notEqual(missingStampVerCli.status, 0);
 		assert.match(missingStampVerCli.stderr, /stamp requires --version/);
@@ -1375,7 +1380,7 @@ test("release-version.mjs resolves automatic patch versions from v<Major>.<Minor
 		const badCliOverride = spawnSync(
 			process.execPath,
 			[scriptPath, "resolve", "--root", scratch, "--version", "1.0.0"],
-			{ encoding: "utf8" },
+			{ encoding: "utf8", env: cleanCliEnv },
 		);
 		assert.notEqual(badCliOverride.status, 0);
 		assert.match(badCliOverride.stderr, /does not match committed series 0\.8/);
@@ -1410,7 +1415,7 @@ test("release-version.mjs resolves automatic patch versions from v<Major>.<Minor
 		const stampCli = spawnSync(
 			process.execPath,
 			[scriptPath, "stamp", "--root", scratch, "--version", "0.8.2", "--json"],
-			{ encoding: "utf8" },
+			{ encoding: "utf8", env: cleanCliEnv },
 		);
 		assert.equal(stampCli.status, 0, stampCli.stderr);
 		assert.equal(
