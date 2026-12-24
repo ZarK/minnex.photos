@@ -212,7 +212,10 @@ internal static class CopiesQueryTests
     Require(Text(lent, "nameWords") == "Swimming clear bay after Aigina" && Text(lent, "ownName") == "Swimming clear bay after Aigina", "The words of the file name.");
 
     // A look-alike the library does not show is no look-alike here: not listed, not counted, not evidence.
-    library.Execute("UPDATE item_sensitivity SET state = 'blurred', out_of_sight = 1 WHERE minnex_item_id = 'minnex_item_b';");
+    library.Execute("""
+        INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'true', 'c', '2026-01-01T00:00:00.000Z');
+        UPDATE item_sensitivity SET state = 'blurred', out_of_sight = 1 WHERE minnex_item_id = 'minnex_item_b';
+        """);
     var veiled = queries.Similar("minnex_item_a")!;
     Require(
         veiled["similar"]!.AsArray().Select(node => Text(node!.AsObject(), "minnexItemId")).SequenceEqual(new[] { "minnex_item_c" }) && veiled["smallerCopyOf"] is null && veiled["nearDuplicateGroup"]!["size"]!.GetValue<int>() == 1,
@@ -285,7 +288,10 @@ internal static class CopiesQueryTests
     Require(view["members"]![0]!["tally"]!["mainFaces"]!.GetValue<long>() == 0, "Without face readings no faces are counted.");
     Require(Text(CopiesQueries.StackView(connection, "minnex_item_z"), "state") == "none", "An item outside a burst is in no stack.");
 
-    library.Execute("UPDATE item_sensitivity SET state = 'blurred', out_of_sight = 1 WHERE minnex_item_id IN ('minnex_item_a', 'minnex_item_c');");
+    library.Execute("""
+        INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'true', 'c', '2026-01-01T00:00:00.000Z');
+        UPDATE item_sensitivity SET state = 'blurred', out_of_sight = 1 WHERE minnex_item_id IN ('minnex_item_a', 'minnex_item_c');
+        """);
     var veiled = CopiesQueries.StackView(connection, "minnex_item_b");
     Require(
         veiled["members"]!.AsArray().Select(member => Text(member!.AsObject(), "minnexItemId")).SequenceEqual(new[] { "minnex_item_b" }) && veiled["memberCount"]!.GetValue<int>() == 1 && veiled["coverMinnexItemId"] is null,

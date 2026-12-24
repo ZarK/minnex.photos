@@ -520,10 +520,8 @@ test("Options collapses by default with dynamic summary, expands into two column
 		const includeFieldset = panel.querySelector("fieldset.exp-include");
 		assert.ok(includeFieldset);
 		assert.deepEqual(includeFieldset.querySelectorAll('input[type="checkbox"]').map((box) => [box.getAttribute("name"), box.checked]), [
-			["includeBlurred", true],
 			["includeExcluded", false],
 			["includeHidden", false],
-			["includeSensitive", false],
 		]);
 		const fileFieldset = panel.querySelector("fieldset.exp-options");
 		assert.deepEqual(fileFieldset.querySelectorAll('input[type="checkbox"]').map((box) => [box.getAttribute("name"), box.checked]), [
@@ -571,6 +569,22 @@ test("Options collapses by default with dynamic summary, expands into two column
 	await settle();
 	const start = sent.find((call) => call.path === "/exports");
 	assert.deepEqual(Object.keys(start.body).sort(), ["aiValues", "allRegions", "editedVersions", "embedMetadataInFiles", "folder", "includeCompanionRaw", "layout", "photos"]);
+
+	// When sensitivity detection is enabled, only the checkbox matching the active flagged mode shows.
+	for (const [flagged, expected] of [
+		["blur", [["includeBlurred", true], ["includeExcluded", false], ["includeHidden", false]]],
+		["hide", [["includeExcluded", false], ["includeHidden", false], ["includeSensitive", false]]],
+		["show", [["includeExcluded", false], ["includeHidden", false]]],
+	]) {
+		const { engine: sensEngine } = fakeEngine();
+		openExportSheet({ scope: { view: {} }, count: 2, sensitivity: { enabled: true, flagged }, engine: sensEngine });
+		const sensSheet = sheetEl();
+		assert.deepEqual(
+			sensSheet.querySelector("fieldset.exp-include").querySelectorAll('input[type="checkbox"]').map((box) => [box.getAttribute("name"), box.checked]),
+			expected,
+		);
+		await click(sensSheet.querySelector("[data-modal-close]"));
+	}
 });
 
 test("the folder window is offered only on the engine's computer, and the folder chosen fills the field", async () => {

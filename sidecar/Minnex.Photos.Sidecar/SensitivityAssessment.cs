@@ -72,13 +72,13 @@ public enum NotAssessedReason
 }
 
 /// <summary>
-/// The library settings of sensitive content. The defaults are Strictest with flagged items shown (FR-36-004,
-/// AM18): items display immediately; blurring or hiding flagged items is the user's setting.
+/// The library settings of sensitive content. Sensitivity detection is off by default; when enabled,
+/// the defaults are Standard with flagged items blurred.
 /// </summary>
 public sealed record SensitivitySettings(
-        SensitivityLevel Level = SensitivityLevel.Strictest,
-        FlaggedDisplay Flagged = FlaggedDisplay.Show,
-        bool Checking = true)
+        SensitivityLevel Level = SensitivityLevel.Standard,
+        FlaggedDisplay Flagged = FlaggedDisplay.Blur,
+        bool Checking = false)
 {
   public static SensitivitySettings Default { get; } = new();
 }
@@ -257,7 +257,7 @@ public sealed class SensitivityAssessor
       }
     }
 
-    var state = inputs.Override is { } chosen ? StateOf(chosen) : classifier;
+    var state = !checking ? SensitiveState.NotSensitive : inputs.Override is { } chosen ? StateOf(chosen) : classifier;
     return new SensitivityAssessment(
             policy.Id,
             level,

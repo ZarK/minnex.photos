@@ -11,14 +11,14 @@ test("the line says how many are flagged and what happens to them", () => {
 	assert.equal(flaggedLine(null, "hide"), null);
 });
 
-function fakeEngine({ level = "strictest", flagged = "hide", fail = false } = {}) {
+function fakeEngine({ enabled = true, level = "strictest", flagged = "hide", fail = false } = {}) {
 	const written = [];
 	const asked = [];
 	return {
 		written,
 		asked,
 		intent: {
-			settings: async () => ({ library: { "sensitive.level": { value: level }, "sensitive.flagged": { value: flagged } } }),
+			settings: async () => ({ library: { "sensitive.enabled": { value: enabled }, "sensitive.level": { value: level }, "sensitive.flagged": { value: flagged } } }),
 			setSetting: async (key, value, surface) => {
 				if (fail) throw new Error("engine away");
 				written.push({ key, value, surface });
@@ -50,17 +50,20 @@ test("a change made in Settings is noticed when the choices are read again", asy
 	const sens = createSensitivity(engine);
 	await sens.load();
 	assert.equal(await sens.reload(), false);
-	engine.intent.settings = async () => ({ library: { "sensitive.level": { value: "standard" }, "sensitive.flagged": { value: "hide" } } });
+	engine.intent.settings = async () => ({ library: { "sensitive.enabled": { value: true }, "sensitive.level": { value: "standard" }, "sensitive.flagged": { value: "hide" } } });
 	assert.equal(await sens.reload(), true);
-	assert.equal(sens.key, "standard/hide");
+	assert.equal(sens.key, "true/standard/hide");
 });
 
-test("without a saved choice, flagged photos are shown at strictest, as the engine has it", async () => {
+test("without a saved choice, sensitivity detection defaults to off (with standard/blur when turned on)", async () => {
 	const engine = fakeEngine();
 	engine.intent.settings = async () => ({ library: {} });
 	const sens = createSensitivity(engine);
 	await sens.load();
-	assert.equal(sens.key, "strictest/show");
+	assert.equal(sens.enabled, false);
+	assert.equal(sens.key, "false/standard/blur");
+	await sens.refreshCount();
+	assert.equal(engine.asked.length, 0, "does not query sensitive counts while off");
 });
 
 test("a saved choice whose value is gone keeps a chip with the saved label, marked missing", () => {
@@ -86,7 +89,7 @@ function fakeEvents() {
 function countingEngine() {
 	const engine = fakeEngine();
 	let reads = 0;
-	let answer = { library: { "sensitive.level": { value: "strictest" }, "sensitive.flagged": { value: "hide" } } };
+	let answer = { library: { "sensitive.enabled": { value: true }, "sensitive.level": { value: "strictest" }, "sensitive.flagged": { value: "hide" } } };
 	engine.intent.settings = async ({ fresh = false } = {}) => {
 		reads += 1;
 		engine.reads.push(fresh);
@@ -120,7 +123,7 @@ test("intents of faces read no settings, and a settings write reads them fresh a
 	t.mock.timers.tick(5000);
 	await new Promise((resolve) => setImmediate(resolve));
 	assert.equal(engine.count, 1, "ten face confirmations read nothing");
-	engine.change({ library: { "sensitive.level": { value: "standard" }, "sensitive.flagged": { value: "hide" } } });
+	engine.change({ library: { "sensitive.enabled": { value: true }, "sensitive.level": { value: "standard" }, "sensitive.flagged": { value: "hide" } } });
 	events.emit({ command: "settings.set" });
 	t.mock.timers.tick(1000);
 	await new Promise((resolve) => setImmediate(resolve));
@@ -128,7 +131,7 @@ test("intents of faces read no settings, and a settings write reads them fresh a
 	assert.deepEqual(engine.reads.slice(1), [true]);
 	assert.equal(engine.invalidated, 1);
 	assert.equal(differed, 1);
-	assert.equal(sens.key, "standard/hide");
+	assert.equal(sens.key, "true/standard/hide");
 });
 
 test("an announcement that names no command reads the settings the way every reader does, not fresh", async (t) => {

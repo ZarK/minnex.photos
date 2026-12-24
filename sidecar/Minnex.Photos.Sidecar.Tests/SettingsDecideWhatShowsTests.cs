@@ -21,6 +21,7 @@ internal static class SettingsDecideWhatShowsTests
 
   public static async Task RunAsync()
   {
+    await WhenSensitivityIsOffOnlyUserHidingAppliesAsync();
     var checkedCombinations = 0;
     foreach (var level in Levels)
     {
@@ -34,7 +35,50 @@ internal static class SettingsDecideWhatShowsTests
       }
     }
 
-    Console.WriteLine($"Settings decide what shows: Sort, filters, counts and trips show what the Library shows in all {checkedCombinations} combinations of level, flagged photos and Apple-hidden photos.");
+    Console.WriteLine($"Settings decide what shows: Sort, filters, counts and trips show what the Library shows in all {checkedCombinations} combinations of level, flagged photos and Apple-hidden photos (plus sensitivity-off default).");
+  }
+
+  private static async Task WhenSensitivityIsOffOnlyUserHidingAppliesAsync()
+  {
+    foreach (var apple in AppleChoices)
+    {
+      await using var library = new LibraryViewTestLibrary();
+      var ids = new Dictionary<string, (string Id, int Ordinal)>(StringComparer.Ordinal);
+      var day = 1;
+      foreach (var photo in Photos)
+      {
+        ids[photo.Key] = library.AddItem(photo.Key, $"Photos/{photo.Key}.jpg", $"2024-07-{day++:D2}T10:00:00");
+      }
+
+      Seed(library, ids);
+      library.Execute("INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES ($key, $value, 'c', '2026-01-01T00:00:00.000Z');",
+          ("$key", IntentSettings.AppleHidden), ("$value", JsonSerializer.Serialize(apple)));
+      ApplySettings(library);
+
+      var expected = Photos.Where(photo => !KeptOutByTheUser(photo, apple)).Select(photo => ids[photo.Key].Id).Order(StringComparer.Ordinal).ToArray();
+      var feed = await library.StartFeedAsync(
+          new IFacetSource[] { new AiFacetSource(Vocabularies(), new ReferenceStatisticsStore(), AiItemSignals.None, _ => null), new PersonFacetSource(), new LeftOutFacetSource(), new AppleHiddenFacetSource() },
+          new ILibraryRowSource[] { new SensitivityRowSource() });
+      var queries = new LibraryQueries(library.DatabasePath, feed, new LibrarySearches(library.DatabasePath, feed, null, null, null));
+      var ordinals = ids.Values.ToDictionary(item => item.Ordinal, item => item.Id);
+
+      var grid = (await MembersAsync(queries, LibraryQueryRequest.Library)).Select(ordinal => ordinals[ordinal]).Order(StringComparer.Ordinal).ToArray();
+      Require(grid.SequenceEqual(expected), $"sensitivity off, Apple-hidden {apple}: only user hiding (hidden person, left-out folder, Apple-hidden) keeps photos out.");
+
+      var gridTiles = queries.Tiles(ids.Values.Where(item => grid.Contains(item.Id)).Select(item => item.Ordinal).ToArray(), "http://localhost", CancellationToken.None)["tiles"]!.AsArray();
+      Require(gridTiles.All(tile => !tile!["blurred"]!.GetValue<bool>() && !tile["veiled"]!.GetValue<bool>()),
+          $"sensitivity off, Apple-hidden {apple}: no tile is blurred or veiled by sensitivity.");
+
+      var dimensions = JsonNode.Parse(queries.Dimensions(null, withEmpty: true).Json)!["dimensions"]!.AsArray().Select(d => d!["key"]!.GetValue<string>()).ToArray();
+      Require(!dimensions.Contains("sensitive", StringComparer.Ordinal),
+          $"sensitivity off, Apple-hidden {apple}: Dimensions(withEmpty: true) omits the sensitive dimension.");
+
+      using (var connection = library.Open())
+      {
+        var shown = ShownItems.Of(connection, ids.Values.Select(item => item.Id).ToArray()).Order(StringComparer.Ordinal).ToArray();
+        Require(shown.SequenceEqual(expected), $"sensitivity off, Apple-hidden {apple}: ShownItems matches the Library.");
+      }
+    }
   }
 
   /// <summary>One photo of the library: how its check reads at each level (none: the check has not run) and what the user did with it.</summary>
@@ -226,6 +270,7 @@ internal static class SettingsDecideWhatShowsTests
 
   private static void WriteSettings(LibraryViewTestLibrary library, string level, string flagged, string apple)
   {
+    library.Execute("INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES ($key, 'true', 'c', '2026-01-01T00:00:00.000Z');", ("$key", IntentSettings.SensitiveEnabled));
     foreach (var (key, value) in new[] { (IntentSettings.SensitiveLevel, level), (IntentSettings.SensitiveFlagged, flagged), (IntentSettings.AppleHidden, apple) })
     {
       library.Execute("INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES ($key, $value, 'c', '2026-01-01T00:00:00.000Z');", ("$key", key), ("$value", JsonSerializer.Serialize(value)));

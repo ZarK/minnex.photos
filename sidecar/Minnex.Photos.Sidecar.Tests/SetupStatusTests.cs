@@ -185,7 +185,17 @@ internal static class SetupStatusTests
       Require(root.GetProperty("node").GetProperty("reachable").GetBoolean() && root.GetProperty("node").GetProperty("state").GetString() == "running" && root.GetProperty("map").GetProperty("state").GetString() == "missing", "The status tells the map is missing.");
       var progress = root.GetProperty("sensitivity").GetProperty("progress");
       Require(progress.GetProperty("photos").GetInt32() == 5 && progress.EnumerateObject().Count() == 1, "The status says how many photos the library holds, and nothing else of them.");
-      Require(root.GetProperty("sensitivity").GetProperty("need").GetProperty("state").GetString() == "missing" && root.GetProperty("sensitivity").EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal).SequenceEqual(["need", "progress"]), "Without the models the sensitivity check is missing its packs: the need is told, for the setup words.");
+      Require(root.GetProperty("sensitivity").GetProperty("need").GetProperty("state").GetString() == "ready"
+          && root.GetProperty("sensitivity").GetProperty("need").GetProperty("packs").GetArrayLength() == 0
+          && root.GetProperty("sensitivity").EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal).SequenceEqual(["need", "progress"]),
+          "With sensitivity detection off by default, the status asks for no sensitivity packs.");
+
+      Execute(library, "INSERT OR REPLACE INTO library_settings (key, value) VALUES ('sensitive.enabled', 'true');");
+      using var enabledStatus = JsonDocument.Parse(await client.GetStringAsync("/api/app/setup/status"));
+      var enabledRoot = enabledStatus.RootElement;
+      Require(enabledRoot.GetProperty("sensitivity").GetProperty("need").GetProperty("state").GetString() == "missing"
+          && enabledRoot.GetProperty("sensitivity").EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal).SequenceEqual(["need", "progress"]),
+          "Once sensitivity detection is enabled without its models, the sensitivity check is missing its packs.");
       NothingCountsThePhotosLeft(await client.GetStringAsync("/api/app/setup/status"), "with photos left and no job");
 
       Execute(library, "INSERT INTO jobs VALUES ('paused', 'paused', '[\"embed_image\", \"assess_sensitivity\"]');");
@@ -300,6 +310,11 @@ internal static class SetupStatusTests
     try
     {
       var library = WriteLibrary(folder);
+      var offRequests = new EngineDerivationRequests();
+      Require(new UncheckedPhotos(library, offRequests, () => false).Ask() == 0 && offRequests.Take(_ => false).Count == 0,
+          "With sensitivity detection off by default, no unchecked photos are asked for.");
+
+      Execute(library, "INSERT OR REPLACE INTO library_settings (key, value) VALUES ('sensitive.enabled', 'true');");
       var requests = new EngineDerivationRequests();
       var start = new UncheckedPhotos(library, requests, () => false);
       Require(start.Ask() == 3, "At the start, with no job that checks photos, the photos left are asked for: the failed one, the one waiting and the one without a row.");
@@ -336,6 +351,7 @@ internal static class SetupStatusTests
     try
     {
       var library = WriteLibrary(folder);
+      Execute(library, "INSERT OR REPLACE INTO library_settings (key, value) VALUES ('sensitive.enabled', 'true');");
       foreach (var state in new[] { "running", "resuming", "paused", "pending", "creating" })
       {
         Execute(library, $"INSERT OR REPLACE INTO jobs VALUES ('check', '{state}', '[\"embed_image\", \"assess_sensitivity\"]');");

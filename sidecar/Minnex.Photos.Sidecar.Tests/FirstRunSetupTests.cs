@@ -294,16 +294,19 @@ internal static class FirstRunSetupTests
     Require(fx.Packs.InstalledCalls.Count == 0, "Onboarding read must trigger zero downloads");
 
     var features = json.GetProperty("features").EnumerateArray().ToArray();
-    Require(features.Length == 5, $"Expected 5 features, got {features.Length}");
+    Require(features.Length == 6, $"Expected 6 features (including optional sensitivity), got {features.Length}");
     Require(!features.Any(f => (f.GetProperty("name").GetString() ?? "").Contains("Video", StringComparison.OrdinalIgnoreCase)), "Must not expose Video & RAW metadata tools toggle");
+
+    var sensitivity = features.Single(f => f.GetProperty("id").GetString() == SetupFeatureCatalog.Sensitivity);
+    Require(!sensitivity.GetProperty("recommended").GetBoolean() && !sensitivity.GetProperty("full").GetBoolean(),
+        "Optional sensitivity classifier must not be in Recommended or Full presets.");
 
     var expectedVisualBytes = 388_000_000L
         + ModelCatalog.Embedded("image-tag-labels").TotalBytes
-        + ModelCatalog.Embedded("vit-base-sensitivity-detector").TotalBytes
         + ModelCatalog.Embedded("copynce-vits-224").TotalBytes;
     var visual = features.Single(f => f.GetProperty("id").GetString() == SetupFeatureCatalog.VisualSearch);
     Require(visual.GetProperty("fromNodeCatalog").GetBoolean(), "Visual search must report fromNodeCatalog=true when Minnex.Node returns pack sizes");
-    Require(visual.GetProperty("sizeBytes").GetInt64() == expectedVisualBytes, "Visual search must sum live Minnex.Node byte total plus embedded manifest estimates");
+    Require(visual.GetProperty("sizeBytes").GetInt64() == expectedVisualBytes, "Visual search must sum live Minnex.Node byte total plus embedded manifest estimates (without sensitivity detector)");
 
     var maps = features.Single(f => f.GetProperty("id").GetString() == SetupFeatureCatalog.OfflineMaps);
     var regions = maps.GetProperty("regions").EnumerateArray().ToArray();
@@ -892,12 +895,11 @@ internal static class FirstRunSetupTests
             ["norway"]),
         CancellationToken.None);
 
-    // Seed all recommended + norway packs: 18 installed, 1 installing (map-nordics-z15).
+    // Seed all recommended + norway packs: 17 installed, 1 installing (map-nordics-z15).
     var installedPackIds = new[]
     {
       "siglip2-base-patch16-224",
       "image-tag-labels",
-      "vit-base-sensitivity-detector",
       "copynce-vits-224",
       "yunet-2023mar",
       "auraface-glintr100",
@@ -940,8 +942,8 @@ internal static class FirstRunSetupTests
     var embeddedDownloads = onboardingJson.GetProperty("downloads");
     Require(embeddedDownloads.GetProperty("state").GetString() == "downloading", "Onboarding must embed active downloads summary.");
     Require(embeddedDownloads.GetProperty("coreState").GetString() == "ready", "Core base packs are all installed so coreState must be ready.");
-    Require(embeddedDownloads.GetProperty("packsTotal").GetInt32() == 19, $"Expected 19 tracked packs, got {embeddedDownloads.GetProperty("packsTotal").GetInt32()}.");
-    Require(embeddedDownloads.GetProperty("packsDone").GetInt32() == 18, $"Expected 18 done packs, got {embeddedDownloads.GetProperty("packsDone").GetInt32()}.");
+    Require(embeddedDownloads.GetProperty("packsTotal").GetInt32() == 18, $"Expected 18 tracked packs, got {embeddedDownloads.GetProperty("packsTotal").GetInt32()}.");
+    Require(embeddedDownloads.GetProperty("packsDone").GetInt32() == 17, $"Expected 17 done packs, got {embeddedDownloads.GetProperty("packsDone").GetInt32()}.");
     Require(embeddedDownloads.GetProperty("etaSeconds").ValueKind == JsonValueKind.Null, "ETA must be null before 2 s have elapsed.");
 
     // 2. Host HTTP /api/app/setup/downloads: zero GetPackLocationAsync calls, computes sliding-window rate & ETA.
@@ -990,25 +992,24 @@ internal static class FirstRunSetupTests
     var idleRoot = idleDoc.RootElement;
     Require(idleRoot.GetProperty("state").GetString() == "idle", "All installed packs must report state=idle.");
     Require(idleRoot.GetProperty("coreState").GetString() == "ready", "All core packs installed must report coreState=ready.");
-    Require(idleRoot.GetProperty("packsDone").GetInt32() == 19 && idleRoot.GetProperty("packsTotal").GetInt32() == 19, "All 19 tracked packs must be done.");
+    Require(idleRoot.GetProperty("packsDone").GetInt32() == 18 && idleRoot.GetProperty("packsTotal").GetInt32() == 18, "All 18 tracked packs must be done.");
     Require(idleRoot.GetProperty("etaSeconds").ValueKind == JsonValueKind.Null, "Idle state must return etaSeconds=null.");
   }
 
   private static async Task AutoReconcilesNewlyAddedPackOnSelectedFeatureOncePerSessionAndReportsPartialRemainingBytesAsync()
   {
-    // 1. BuildFeaturePayload reports remaining bytes and partial pack counts when 3 of 4 visual-search packs are installed.
+    // 1. BuildFeaturePayload reports remaining bytes and partial pack counts when 2 of 3 visual-search packs are installed.
     var visualSpec = SetupFeatureCatalog.FindFeature(SetupFeatureCatalog.VisualSearch)!;
     var tagLabelsBytes = ModelCatalog.Embedded("image-tag-labels").TotalBytes;
     var partialLookup = new Dictionary<string, ManagedPackInfo>(StringComparer.Ordinal)
     {
       ["siglip2-base-patch16-224"] = new("siglip2-base-patch16-224", "installed", "/packs/siglip2", 350_000_000, 350_000_000, 350_000_000, "Apache-2.0", null),
-      ["vit-base-sensitivity-detector"] = new("vit-base-sensitivity-detector", "installed", "/packs/vit", 160_000_000, 160_000_000, 160_000_000, "Apache-2.0", null),
       ["copynce-vits-224"] = new("copynce-vits-224", "installed", "/packs/copynce", 90_000_000, 90_000_000, 90_000_000, "Apache-2.0", null),
       ["image-tag-labels"] = new("image-tag-labels", "not-installed", null, 0, tagLabelsBytes, tagLabelsBytes, "CC-BY-4.0 AND Apache-2.0", null),
     };
     var partialPayload = FirstRunSetupService.BuildFeaturePayload(visualSpec, partialLookup, nodeReachable: true);
     Require(partialPayload.State == "not-installed", $"Expected partial visual-search state 'not-installed', got '{partialPayload.State}'.");
-    Require(partialPayload.InstalledPackCount == 3 && partialPayload.TotalPackCount == 4, $"Expected 3/4 installed packs, got {partialPayload.InstalledPackCount}/{partialPayload.TotalPackCount}.");
+    Require(partialPayload.InstalledPackCount == 2 && partialPayload.TotalPackCount == 3, $"Expected 2/3 installed packs, got {partialPayload.InstalledPackCount}/{partialPayload.TotalPackCount}.");
     Require(partialPayload.RemainingBytes == tagLabelsBytes && partialPayload.SizeBytes == tagLabelsBytes,
         $"Expected remainingBytes and display sizeBytes to equal image-tag-labels ({tagLabelsBytes}), got {partialPayload.RemainingBytes}/{partialPayload.SizeBytes}.");
 

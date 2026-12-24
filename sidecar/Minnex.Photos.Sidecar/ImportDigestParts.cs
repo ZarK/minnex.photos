@@ -264,6 +264,7 @@ internal sealed class AiImportDigestPart(ImageReadingVocabularies vocabularies) 
       cancellationToken.ThrowIfCancellationRequested();
       context.Read(connection =>
       {
+        var sensitivityOn = SensitivitySettingsStore.Read(connection).Checking;
         using var command = connection.CreateCommand();
         command.CommandText = readingsSql;
         command.Parameters.AddWithValue("$ids", part);
@@ -295,16 +296,19 @@ internal sealed class AiImportDigestPart(ImageReadingVocabularies vocabularies) 
             }
           }
 
-          switch (reader.IsDBNull(2) ? null : reader.GetString(2))
+          if (sensitivityOn)
           {
-            case "blurred":
-              flagged++;
-              blurred++;
-              break;
-            case "needs_review":
-              flagged++;
-              needsReview++;
-              break;
+            switch (reader.IsDBNull(2) ? null : reader.GetString(2))
+            {
+              case "blurred":
+                flagged++;
+                blurred++;
+                break;
+              case "needs_review":
+                flagged++;
+                needsReview++;
+                break;
+            }
           }
         }
       });

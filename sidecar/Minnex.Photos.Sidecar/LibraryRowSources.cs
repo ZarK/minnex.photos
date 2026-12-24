@@ -91,9 +91,19 @@ internal sealed class SensitivityRowSource : ILibraryRowSource
   {
     ArgumentNullException.ThrowIfNull(connection);
     ArgumentNullException.ThrowIfNull(minnexItemIds);
+    var flags = new Dictionary<string, TileFlags>(StringComparer.Ordinal);
+    if (!settings.Checking)
+    {
+      foreach (var id in minnexItemIds)
+      {
+        flags[id] = TileFlags.None;
+      }
+
+      return flags;
+    }
+
     var rows = TileParts.Has(connection, "item_sensitivity") ? ItemSensitivityRow.Find(connection, minnexItemIds) : null;
     var overrides = TileParts.Has(connection, "sensitive_content_overrides") ? ItemSensitivityRow.Overrides(connection, minnexItemIds) : null;
-    var flags = new Dictionary<string, TileFlags>(StringComparer.Ordinal);
     foreach (var id in minnexItemIds)
     {
       var state = SensitivityNames.ParseState(ItemSensitivityRow.StateOf(rows?.GetValueOrDefault(id), settings, overrides?.GetValueOrDefault(id)));

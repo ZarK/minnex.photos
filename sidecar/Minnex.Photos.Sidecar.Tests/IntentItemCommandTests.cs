@@ -389,7 +389,7 @@ internal static class IntentItemCommandTests
     var item = library.AddItem();
     library.Evidence.ClassifierStates[item] = "blurred";
     library.Run("setSensitivity", new { state = "sensitive" }, new[] { item });
-    Require(library.Scalar<string>("SELECT override_state || '|' || classifier_state_at_override || '|' || level_at_override FROM sensitive_content_overrides;") == "sensitive|blurred|strictest", "An override records the classifier's state and the level in force.");
+    Require(library.Scalar<string>("SELECT override_state || '|' || classifier_state_at_override || '|' || level_at_override FROM sensitive_content_overrides;") == "sensitive|blurred|standard", "An override records the classifier's state and the level in force.");
     library.Run("settings.set", new { key = "sensitive.level", value = "strict" }, surface: "sensitive_filter");
     library.Run("setSensitivity", new { state = "not" }, new[] { item });
     Require(library.Scalar<string>("SELECT override_state || '|' || level_at_override FROM sensitive_content_overrides;") == "not_sensitive|strict", "The level in force is the library's setting.");

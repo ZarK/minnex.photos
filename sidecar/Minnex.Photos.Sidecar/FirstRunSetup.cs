@@ -398,7 +398,7 @@ internal sealed class NodePackManager : IPackManager
   }
 }
 
-/// <summary>Canonical catalog of the five AI and map features and regional street/trail map packs.</summary>
+/// <summary>Canonical catalog of the AI and map features and regional street/trail map packs.</summary>
 public static class SetupFeatureCatalog
 {
   public const string VisualSearch = "visual-search";
@@ -406,6 +406,7 @@ public static class SetupFeatureCatalog
   public const string OfflineMaps = "offline-maps";
   public const string TextOcr = "text-ocr";
   public const string Food = "food";
+  public const string Sensitivity = "sensitivity";
 
   public sealed record PackSpec(string Id, string Label, long EstimateBytes, string LicenseSpdx, string LicenseSummary)
   {
@@ -494,13 +495,12 @@ public static class SetupFeatureCatalog
     new FeatureSpec(
         VisualSearch,
         "Visual search & tagging",
-        "Search by objects and scenes, detect visual duplicates, and flag sensitive content.",
+        "Search by objects and scenes, and detect visual duplicates.",
         Recommended: true,
         Full: true,
         [
           PackSpec.FromNodeCatalog("siglip2-base-patch16-224", "SigLIP 2 visual embeddings", "Google SigLIP 2 (Apache-2.0)"),
           PackSpec.FromNodeCatalog("image-tag-labels", "Photo tag vocabulary", "Open Images V7 & Recognize Anything tag lists (CC-BY-4.0 AND Apache-2.0)"),
-          PackSpec.FromNodeCatalog("vit-base-sensitivity-detector", "Sensitivity classifier", "ViT sensitivity model (Apache-2.0)"),
           PackSpec.FromNodeCatalog("copynce-vits-224", "Visual copy descriptor", "CopyNCE visual descriptor (Apache-2.0)"),
         ],
         Array.Empty<RegionPackSpec>()),
@@ -561,6 +561,16 @@ public static class SetupFeatureCatalog
           PackSpec.FromNodeCatalog("caloriek", "Meal & dish classifier", "CalorieK meal detector (MIT)"),
         ],
         Array.Empty<RegionPackSpec>()),
+    new FeatureSpec(
+        Sensitivity,
+        "Sensitive photo detection",
+        "Optional ViT classifier for higher-accuracy sensitive photo detection when enabled in Settings.",
+        Recommended: false,
+        Full: false,
+        [
+          PackSpec.FromNodeCatalog("vit-base-sensitivity-detector", "Sensitivity classifier", "ViT sensitivity model (Apache-2.0)"),
+        ],
+        Array.Empty<RegionPackSpec>()),
   ];
 
   public static IReadOnlyList<PackSpec> AllPacks { get; } = Features
@@ -615,6 +625,7 @@ internal sealed class FirstRunSetupService
   private readonly SetupStatus setupStatus;
   private readonly Func<DateTimeOffset> utcNow;
   private readonly Action? onFaceAgeModelChanged;
+  private readonly Action? onSensitivityModelChanged;
   private readonly Func<string, bool>? isPackRereading;
   private readonly object stateGate = new();
   private readonly object rateGate = new();
@@ -629,6 +640,7 @@ internal sealed class FirstRunSetupService
   private bool autoReconcileTriggered;
   private Task? activeReconcileTask;
   private string? lastObservedFaceAgeTier;
+  private int lastObservedSensitivityInstalled = -1;
 
   internal Task? ActiveReconcileTask
   {
@@ -664,7 +676,8 @@ internal sealed class FirstRunSetupService
       SetupStatus setupStatus,
       Func<DateTimeOffset>? utcNow = null,
       Action? onFaceAgeModelChanged = null,
-      Func<string, bool>? isPackRereading = null)
+      Func<string, bool>? isPackRereading = null,
+      Action? onSensitivityModelChanged = null)
   {
     this.libraryHome = libraryHome;
     this.packManager = packManager;
@@ -673,6 +686,7 @@ internal sealed class FirstRunSetupService
     this.utcNow = utcNow ?? (() => DateTimeOffset.UtcNow);
     this.onFaceAgeModelChanged = onFaceAgeModelChanged;
     this.isPackRereading = isPackRereading;
+    this.onSensitivityModelChanged = onSensitivityModelChanged;
   }
 
   /// <summary>
@@ -842,6 +856,7 @@ internal sealed class FirstRunSetupService
     var listing = await packManager.ListPacksAsync(cancellationToken).ConfigureAwait(false);
     var packLookup = listing.Packs.ToDictionary(pack => pack.Id, StringComparer.Ordinal);
     ObserveFaceAgePackTransition(packLookup);
+    ObserveSensitivityPackTransition(packLookup);
     _ = TryQueueAutoReconcile(persisted, listing, packLookup);
     var packLocation = await packManager.GetPackLocationAsync(listing, cancellationToken).ConfigureAwait(false);
 
@@ -907,6 +922,7 @@ internal sealed class FirstRunSetupService
     var listing = await packManager.ListPacksAsync(cancellationToken).ConfigureAwait(false);
     var packLookup = listing.Packs.ToDictionary(pack => pack.Id, StringComparer.Ordinal);
     ObserveFaceAgePackTransition(packLookup);
+    ObserveSensitivityPackTransition(packLookup);
     _ = TryQueueAutoReconcile(persisted, listing, packLookup);
     return BuildDownloadSummary(persisted, listing, packLookup);
   }
@@ -952,6 +968,31 @@ internal sealed class FirstRunSetupService
     }
   }
 
+  private void ObserveSensitivityPackTransition(IReadOnlyDictionary<string, ManagedPackInfo> packLookup)
+  {
+    if (onSensitivityModelChanged is null)
+    {
+      return;
+    }
+
+    var installed = packLookup.TryGetValue(ModelCatalog.SensitivityDetectorId, out var pack)
+        && string.Equals(pack.State, "installed", StringComparison.OrdinalIgnoreCase)
+        ? 1
+        : 0;
+    var prev = Interlocked.Exchange(ref lastObservedSensitivityInstalled, installed);
+    if (prev == 0 && installed == 1)
+    {
+      try
+      {
+        onSensitivityModelChanged();
+      }
+      catch (Exception ex)
+      {
+        Console.Error.WriteLine($"Sensitivity detector refresh failed: {ex.Message}");
+      }
+    }
+  }
+
   /// <summary>
   /// Checks completed local setup features for newly added catalog packs (when the user already has at least one pack
   /// of that feature installed) and starts installing the missing non-gated pack(s) once per sidecar session.
@@ -974,6 +1015,7 @@ internal sealed class FirstRunSetupService
 
       var packLookup = listing.Packs.ToDictionary(pack => pack.Id, StringComparer.Ordinal);
       ObserveFaceAgePackTransition(packLookup);
+    ObserveSensitivityPackTransition(packLookup);
       var task = TryQueueAutoReconcile(persisted, listing, packLookup, cancellationToken);
       if (task is not null)
       {
@@ -1093,7 +1135,9 @@ internal sealed class FirstRunSetupService
             var updatedListing = await packManager.ListPacksAsync(cancellationToken).ConfigureAwait(false);
             if (updatedListing.Reachable)
             {
-              ObserveFaceAgePackTransition(updatedListing.Packs.ToDictionary(pack => pack.Id, StringComparer.Ordinal));
+              var updatedLookup = updatedListing.Packs.ToDictionary(pack => pack.Id, StringComparer.Ordinal);
+              ObserveFaceAgePackTransition(updatedLookup);
+              ObserveSensitivityPackTransition(updatedLookup);
             }
           }
         }

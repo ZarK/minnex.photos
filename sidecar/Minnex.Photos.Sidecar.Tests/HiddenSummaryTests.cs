@@ -117,6 +117,7 @@ internal static class HiddenSummaryTests
     Require(before["title"]!.GetValue<string>() == "Italy and France", "A flagged photo that is only blurred still shows, so it still tells.");
     var stored = trip.StoredTrips();
 
+    await trip.IntentAsync("settings.set", new { surface = "settings", payload = new { key = "sensitive.enabled", value = true } });
     await trip.IntentAsync("settings.set", new { surface = "settings", payload = new { key = "sensitive.flagged", value = "hide" } });
     var after = await trip.WaitForTripAsync(summary => summary["title"]!.GetValue<string>() == "Rome, Italy");
     Require(after["temperatureMax"]!.GetValue<double>() == 20, "The summary follows the setting.");
@@ -474,6 +475,7 @@ internal static class HiddenSummaryTests
           WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM n WHERE i + 1 < $items)
           SELECT printf('minnex_item_%032d', i), printf('file_copy_%032d', i),
                  strftime('%Y-%m-%dT%H:%M:%S', '2006-01-01', (i * 3) || ' minutes'), 'datetime', 41.9 + (i % 50) * 0.01, 12.5, 'p.jpg', '2026-01-01', '2026-01-01' FROM n;
+          INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'true', 'c', '2026-01-01');
           INSERT INTO item_sensitivity (minnex_item_id, assessed, policy_id, faces, detector, state, out_of_sight, assessed_at)
           SELECT id, 1, 'p', 'no_faces', 'not_installed', CASE WHEN rowid % 50 = 7 THEN 'blurred' ELSE 'not_sensitive' END, CASE WHEN rowid % 50 = 7 THEN 1 ELSE 0 END, '2026-01-01' FROM minnex_items;
           INSERT INTO item_days (minnex_item_id, date, rough, located, video) SELECT id, substr(captured_at, 1, 10), 0, 1, 0 FROM minnex_items;
@@ -857,6 +859,7 @@ internal static class HiddenSummaryTests
           SELECT id, 'read', 0.0, 'detector', shown_revision_id, 'medium', 1, '2026-01-01' FROM minnex_items WHERE id = $id;
           """,
           ("$id", minnexItemId));
+      await IntentAsync("settings.set", new { surface = "settings", payload = new { key = "sensitive.enabled", value = true } });
       await IntentAsync("settings.set", new { surface = "settings", payload = new { key = "sensitive.flagged", value = "hide" } });
       await IntentAsync("setSensitivity", new { surface = "photo_view", targets = new[] { minnexItemId }, payload = new { state = "sensitive" } });
       await WaitForAsync(ShownCountAsync, count => count == shown - 1);
@@ -913,8 +916,12 @@ internal static class HiddenSummaryTests
       library.Execute(
           """
           UPDATE item_sensitivity SET strictest_state = 'blurred', state = 'blurred' WHERE minnex_item_id = $flagged;
-          INSERT INTO item_sensitivity_settings (id, level, flagged_display, applied_at) VALUES (1, 'strictest', 'blur', '2026-01-01')
-          ON CONFLICT (id) DO UPDATE SET level = excluded.level, flagged_display = excluded.flagged_display;
+          INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES
+              ('sensitive.enabled', 'true', 'c', '2026-01-01'),
+              ('sensitive.level', '"strictest"', 'c', '2026-01-01'),
+              ('sensitive.flagged', '"blur"', 'c', '2026-01-01');
+          INSERT INTO item_sensitivity_settings (id, level, flagged_display, checking, applied_at) VALUES (1, 'strictest', 'blur', 1, '2026-01-01')
+          ON CONFLICT (id) DO UPDATE SET level = excluded.level, flagged_display = excluded.flagged_display, checking = excluded.checking;
           INSERT INTO pick_scores (minnex_item_id, pick_score, sensitive_penalty, scored_at) VALUES
               ($flagged, -910, 1, '2026-01-01'), ($plain, 50, 0, '2026-01-01');
           INSERT INTO stacks (id, cover_minnex_item_id, cover_by, member_count, device_label, first_captured_at, last_captured_at, found_at)

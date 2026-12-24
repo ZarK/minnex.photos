@@ -103,9 +103,11 @@ export function mountFilters(els, hooks) {
 	const pictures = createPictures(engine);
 	const watcher = watchPictures(els.panel, pictures);
 	const sensitivity = createSensitivity(engine);
-	// How strict the check is, and what happens to flagged photos, are chosen in Settings: the photos follow a change.
+	// Whether sensitivity detection is enabled, how strict it is, and what happens to flagged photos are chosen in Settings.
 	const settingsLive = sensitivity.follow(engine.events, () => {
 		trees.delete("sensitive");
+		if (!sensitivity.enabled && selections.sensitive) selections.sensitive = emptySelection();
+		relistPending = true;
 		baseKeys.clear();
 		ui.order = {};
 		pictures.forget();
@@ -139,7 +141,7 @@ export function mountFilters(els, hooks) {
 	/** The dimensions in the order the viewer put them in; the ones never moved keep the engine's order after them. */
 	const ordered = () => orderedBy(dims, prefs.get("ui.filterOrder"));
 	/** The dimensions the engine offers as filters, in that order. */
-	const listed = () => ordered().filter((dim) => !dim.hidden);
+	const listed = () => ordered().filter((dim) => !dim.hidden && !(dim.key === "sensitive" && sensitivity.loaded && !sensitivity.enabled));
 	/**
 	 * Whether the user hid a dimension in Settings. Its section is not drawn, read or counted; a value chosen in it still
 	 * counts, and keeps its chip.
@@ -190,7 +192,10 @@ export function mountFilters(els, hooks) {
 		adopt(dims);
 		// The sections show their labels at once; their rows follow.
 		render();
-		sensitivity.load().then(() => render(), () => undefined);
+		sensitivity.load().then(() => {
+			render();
+			hooks.onSettings?.();
+		}, () => undefined);
 		const keys = shownKeys();
 		rowsUnread = keys.length === 0 && openKeys().length > 0;
 		try {
@@ -247,7 +252,7 @@ export function mountFilters(els, hooks) {
 
 	/** The Sensitive section's number of flagged photos, when that section is open. It is never allowed to fail the panel. */
 	async function refreshSensitive() {
-		if (!shownKeys().includes("sensitive")) return false;
+		if (!sensitivity.enabled || !shownKeys().includes("sensitive")) return false;
 		const before = sensitivity.html();
 		try {
 			if (!sensitivity.loaded) await sensitivity.load();
@@ -1093,6 +1098,8 @@ export function mountFilters(els, hooks) {
 		},
 		/** The engine's dimensions, in their order. */
 		dims: () => dims,
+		/** Current library sensitivity settings (`enabled` and `flagged`). */
+		sensitivity: () => ({ enabled: sensitivity.enabled, flagged: sensitivity.flagged }),
 		hides,
 		/** The trees of the named dimensions, loaded when they were not. */
 		async trees(keys) {

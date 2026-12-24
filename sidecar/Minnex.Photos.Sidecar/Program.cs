@@ -1184,6 +1184,11 @@ var setupStatus = new SetupStatus(
     databaseBootstrap.DatabasePath,
     () => LibraryPhotos.InView(libraryFeed.View));
 app.MapSetupEndpoints(setupStatus);
+// The photos the sensitivity check left are checked without a user action when sensitivity detection is enabled.
+var uncheckedPhotos = new UncheckedPhotos(
+    databaseBootstrap.DatabasePath,
+    engineDerivations,
+    () => SetupNeeds.ModelFiles(modelRuntime.Registry, Minnex.Node.Runtime.ModelCatalog.SensitivityDetectorId).State == SetupNeeds.Ready);
 var packManager = composition.PackManager ?? new NodePackManager(nodeLink, composition.UseNode, libraryHome);
 var firstRunSetup = new FirstRunSetupService(
     libraryHome,
@@ -1205,6 +1210,11 @@ var firstRunSetup = new FirstRunSetupService(
       var expected = ReadFacesStageExecutor.ExpectedAttributesModel(modelRuntime.Options.ImageModelId, packId);
       using var connection = PipelineSqlite.OpenRead(databaseBootstrap.DatabasePath);
       return ReadFacesStageExecutor.HasStaleAttributeItems(connection, expected);
+    },
+    onSensitivityModelChanged: () =>
+    {
+      uncheckedPhotos.ResetAsked();
+      uncheckedPhotos.Ask();
     });
 firstRunSetupRef = firstRunSetup;
 app.MapFirstRunSetupEndpoints(firstRunSetup);
@@ -1217,11 +1227,6 @@ app.MapAboutEndpoints(new AboutCatalog(
     dataFolderProvider: () => libraryHome.Folders.Data,
     appsDirProvider: () => libraryHome.Folders.Paths.Apps,
     stateDirProvider: () => libraryHome.Folders.Paths.State));
-// The photos the sensitivity check left are checked without a user action: at the start, and when a job ends.
-var uncheckedPhotos = new UncheckedPhotos(
-    databaseBootstrap.DatabasePath,
-    engineDerivations,
-    () => SetupNeeds.ModelFiles(modelRuntime.Registry, Minnex.Node.Runtime.ModelCatalog.SensitivityDetectorId).State == SetupNeeds.Ready);
 app.MapPlaceEndpoints(databaseBootstrap.DatabasePath, mapPoints);
 geodata.StartLoading();
 mapPoints.StartLoading();
@@ -1489,6 +1494,19 @@ try
       // Photos merged by older rules for the file they show are merged again to show their richer file.
       Check("shown file rules", () => ShownFileRules.RequestStale(databaseBootstrap.DatabasePath, engineDerivations));
       Check("pet detections", RequestPets);
+      Check("sensitivity settings", () =>
+      {
+        using var connection = PipelineSqlite.OpenReadWrite(databaseBootstrap.DatabasePath);
+        using var transaction = connection.BeginTransaction();
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        var applied = aiFastPath.Sensitivity.ApplySettings(command);
+        transaction.Commit();
+        if (applied.Any)
+        {
+          aiFastPath.Changes.Publish(applied, LibraryChangeCause.Sweep);
+        }
+      });
       Check("unchecked photos", () => uncheckedPhotos.Ask());
     });
     // The photos read before their tags' species were kept get them from their stored tags, batch by batch.

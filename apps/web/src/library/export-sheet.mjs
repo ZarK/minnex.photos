@@ -133,13 +133,23 @@ const SAMPLE_VALUES = {
 };
 
 // Which photos the gallery keeps out or blurs are in an export of albums or a view (FR-32-022), with their defaults. A
-// selection is exported as it is given, so it has none.
-const INCLUDE = [
-	{ name: "includeBlurred", label: "Blurred photos", checked: true },
+// selection is exported as it is given, so it has none. Sensitivity checkboxes appear only when sensitivity detection is
+// enabled in library settings and match the active flagged display mode.
+const BASE_INCLUDE = [
 	{ name: "includeExcluded", label: "Excluded items", checked: false },
 	{ name: "includeHidden", label: "Hidden photos", checked: false },
-	{ name: "includeSensitive", label: "Hidden sensitive photos", checked: false },
 ];
+const SENSITIVE_INCLUDE_BLUR = { name: "includeBlurred", label: "Blurred sensitive photos", checked: true };
+const SENSITIVE_INCLUDE_HIDE = { name: "includeSensitive", label: "Hidden sensitive photos", checked: false };
+
+function includeOptionsFor(scope, sensitivity) {
+	if (scope.photos) return [];
+	const options = [];
+	if (sensitivity?.enabled === true && sensitivity.flagged === "blur") options.push(SENSITIVE_INCLUDE_BLUR);
+	options.push(...BASE_INCLUDE);
+	if (sensitivity?.enabled === true && sensitivity.flagged === "hide") options.push(SENSITIVE_INCLUDE_HIDE);
+	return options;
+}
 
 // File and metadata options available for every export scope (FR-32-008, FR-32-013, FR-32-018, FR-32-019, FR-32-020, FR-32-021).
 // XMP sidecars are written unconditionally by ExportMetadataWriter and therefore have no toggle.
@@ -374,15 +384,18 @@ function browserCrumbsHtml(browser, host) {
  * @param {number | null} options.count  how many photos that is, when known
  * @param {(started: { jobId: string, items: number, files: number, bytes: number, folder: string }) => void} [options.onStarted]
  * @param {() => void} [options.onClose]  after the sheet closed, started or not
+ * @param {{ enabled?: boolean, flagged?: string } | null} [options.sensitivity]  active sensitivity state (read from engine when omitted)
  * @param {object} [options.engine]
  */
-export function openExportSheet({ scope, count, onStarted, onClose, engine: given = engine }) {
+export function openExportSheet({ scope, count, onStarted, onClose, sensitivity: givenSensitivity = null, engine: given = engine }) {
 	const imports = createImports(given.client);
 	const sub = count == null ? "" : `${fmt(count)} ${count === 1 ? "photo" : "photos"}`;
-	const includeOptions = scope.photos ? [] : INCLUDE;
+	let sensitivityState = givenSensitivity ? { enabled: givenSensitivity.enabled === true, flagged: givenSensitivity.flagged ?? "blur" } : { enabled: false, flagged: "blur" };
+	let includeOptions = includeOptionsFor(scope, sensitivityState);
+	const renderIncludeInner = (options) => `<legend>Include</legend>${options.map((option) => `<label class="exp-check"><input type="checkbox" name="${option.name}"${option.checked ? " checked" : ""}><span>${option.label}</span></label>`).join("")}`;
 	const includeHtml = includeOptions.length === 0
 		? ""
-		: `<fieldset class="exp-opt-col exp-include"><legend>Include</legend>${includeOptions.map((option) => `<label class="exp-check"><input type="checkbox" name="${option.name}"${option.checked ? " checked" : ""}><span>${option.label}</span></label>`).join("")}</fieldset>`;
+		: `<fieldset class="exp-opt-col exp-include">${renderIncludeInner(includeOptions)}</fieldset>`;
 	const fileOptionsHtml = `<fieldset class="exp-opt-col exp-options"><legend>Files &amp; metadata</legend>${FILE_OPTIONS.map((option) => `<label class="exp-check"><input type="checkbox" name="${option.name}"${option.checked ? " checked" : ""}><span>${option.label}</span></label>`).join("")}</fieldset>`;
 
 	const desktopPickFolder = typeof window?.minnexDesktop?.pickFolder === "function"
@@ -570,7 +583,13 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 			body.folderTemplate = folderTemplate.value.trim();
 			body.fileNameTemplate = fileNameTemplate.value.trim();
 		}
-		for (const option of includeOptions) body[option.name] = form.querySelector(`input[name="${option.name}"]`).checked;
+		if (!scope.photos) {
+			const box = (name, fallback) => form.querySelector(`input[name="${name}"]`)?.checked ?? fallback;
+			body.includeExcluded = box("includeExcluded", false);
+			body.includeHidden = box("includeHidden", false);
+			body.includeBlurred = box("includeBlurred", true);
+			body.includeSensitive = box("includeSensitive", false);
+		}
 		for (const option of FILE_OPTIONS) body[option.name] = form.querySelector(`input[name="${option.name}"]`).checked;
 		return body;
 	};
@@ -593,11 +612,32 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 		if (includeOptions.length > 0) {
 			if (isChecked("includeExcluded")) parts.push("excluded");
 			if (isChecked("includeHidden")) parts.push("hidden");
-			if (isChecked("includeSensitive")) parts.push("sensitive");
-			if (!isChecked("includeBlurred")) parts.push("no blurred");
+			if (form.querySelector('input[name="includeSensitive"]') && isChecked("includeSensitive")) parts.push("sensitive");
+			if (form.querySelector('input[name="includeBlurred"]') && !isChecked("includeBlurred")) parts.push("no blurred");
 		}
 		parts.push("automatic XMP sidecars");
 		optionsSummaryEl.textContent = parts.join(", ");
+	}
+
+	if (!scope.photos && !givenSensitivity && typeof given.intent?.settings === "function") {
+		given.intent.settings().then((answer) => {
+			if (closed) return;
+			const lib = answer?.library ?? {};
+			const nextState = {
+				enabled: lib["sensitive.enabled"]?.value === true,
+				flagged: lib["sensitive.flagged"]?.value ?? "blur",
+			};
+			if (nextState.enabled === sensitivityState.enabled && nextState.flagged === sensitivityState.flagged) return;
+			sensitivityState = nextState;
+			const nextOptions = includeOptionsFor(scope, sensitivityState);
+			const prevValues = new Map(includeOptions.map((option) => [option.name, form.querySelector(`input[name="${option.name}"]`)?.checked ?? option.checked]));
+			includeOptions = nextOptions;
+			const fieldset = form.querySelector("fieldset.exp-include");
+			if (fieldset) {
+				fieldset.innerHTML = renderIncludeInner(nextOptions.map((option) => ({ ...option, checked: prevValues.get(option.name) ?? option.checked })));
+			}
+			updateOptionsSummary();
+		}, () => undefined);
 	}
 
 	function updateTemplateUi() {

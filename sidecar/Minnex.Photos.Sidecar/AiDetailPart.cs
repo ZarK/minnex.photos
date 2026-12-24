@@ -79,7 +79,11 @@ internal sealed class AiDetailPart : IMinnexItemDetailPart
       writer.WriteNumber("pickScore", score);
     }
 
-    WriteSensitive(writer, sensitivity, currentReading, detector, overrideRow, settings);
+    if (settings.Checking)
+    {
+      WriteSensitive(writer, sensitivity, currentReading, detector, overrideRow, settings);
+    }
+
     WriteText(writer, text, shown?.RevisionId);
     writer.WriteEndObject();
   }

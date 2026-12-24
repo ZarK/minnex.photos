@@ -846,10 +846,11 @@ internal static class ExplainQueryPlanScaleTests
     };
     Require(actual.SetEquals(expected), $"MapAreas.OfPhotos should match exact shown cells. Expected [{string.Join(", ", expected)}], got [{string.Join(", ", actual)}].");
 
-    // When sensitive.flagged = 'hide', unchecked items without a not_sensitive override are also hidden.
+    // When sensitive.enabled = true and sensitive.flagged = 'hide', unchecked items without a not_sensitive override are also hidden.
     Execute(database.Path, $"""
         INSERT INTO library_settings (key, value, change_id, updated_at)
-        VALUES ('{IntentSettings.SensitiveFlagged}', '"hide"', 'c1', '{Now}');
+        VALUES ('{IntentSettings.SensitiveEnabled}', 'true', 'c1', '{Now}'),
+               ('{IntentSettings.SensitiveFlagged}', '"hide"', 'c1', '{Now}');
         INSERT INTO sensitive_content_overrides (minnex_item_id, override_state, created_at, updated_at)
         VALUES ('{shownA.MinnexItemId}', 'not_sensitive', '{Now}', '{Now}');
         """);
@@ -1404,10 +1405,11 @@ internal static class ExplainQueryPlanScaleTests
       Require(Convert.ToInt64(cmd.ExecuteScalar(), CultureInfo.InvariantCulture) == 0, "AppleHiddenPhotos must return 0 rows when apple.hidden='show'.");
     }
 
-    // Set sensitive.flagged = 'hide' and verify UncheckedKeptOutSet returns all 2,000 unchecked items via idx_mi_active_id.
+    // Set sensitive.enabled = true and sensitive.flagged = 'hide' and verify UncheckedKeptOutSet returns all 2,000 unchecked items via idx_mi_active_id.
     Execute(database.Path, $"""
         INSERT INTO library_settings (key, value, change_id, updated_at)
-        VALUES ('{IntentSettings.SensitiveFlagged}', '"hide"', 'c_flagged_hide', '{Now}');
+        VALUES ('{IntentSettings.SensitiveEnabled}', 'true', 'c_flagged_hide', '{Now}'),
+               ('{IntentSettings.SensitiveFlagged}', '"hide"', 'c_flagged_hide', '{Now}');
         """);
     using (var read = PipelineSqlite.OpenRead(database.Path))
     {

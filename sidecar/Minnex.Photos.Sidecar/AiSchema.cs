@@ -188,6 +188,7 @@ public static class AiSchema
             id INTEGER PRIMARY KEY CHECK (id = 1),
             level TEXT NOT NULL CHECK (level IN ('standard', 'strict', 'strictest')),
             flagged_display TEXT NOT NULL CHECK (flagged_display IN ('hide', 'blur', 'show')),
+            checking INTEGER NOT NULL DEFAULT 1 CHECK (checking IN (0, 1)),
             applied_at TEXT NOT NULL
     );
     """,
@@ -225,8 +226,20 @@ public static class AiSchema
   {
     command.CommandText = "INSERT OR IGNORE INTO item_sight_stamp (id, n) VALUES (1, 0);";
     command.ExecuteNonQuery();
+    EnsureItemSensitivitySettingsCheckingColumn(command);
     NormalizeItemSensitivitySchema(command);
   });
+
+  private static void EnsureItemSensitivitySettingsCheckingColumn(Microsoft.Data.Sqlite.SqliteCommand command)
+  {
+    command.Parameters.Clear();
+    command.CommandText = "SELECT COUNT(*) FROM pragma_table_info('item_sensitivity_settings') WHERE name = 'checking';";
+    if (Convert.ToInt64(command.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture) == 0)
+    {
+      command.CommandText = "ALTER TABLE item_sensitivity_settings ADD COLUMN checking INTEGER NOT NULL DEFAULT 1 CHECK (checking IN (0, 1));";
+      command.ExecuteNonQuery();
+    }
+  }
 
   /// <summary>
   /// Rebuilds <c>item_sensitivity</c> once when opened from a library created with the legacy 4-way override CHECK
@@ -309,6 +322,27 @@ public static class AiSchema
   public static LibrarySchemaPart UncheckedSightPart { get; } = new("ai-unchecked-sight", new[]
   {
     $"""
+    CREATE TRIGGER IF NOT EXISTS item_sight_stamp_enabled_setting_added AFTER INSERT ON library_settings
+    WHEN new.key = '{IntentSettings.SensitiveEnabled}'
+    BEGIN
+            UPDATE item_sight_stamp SET n = n + 1 WHERE id = 1;
+    END;
+    """,
+    $"""
+    CREATE TRIGGER IF NOT EXISTS item_sight_stamp_enabled_setting_changed AFTER UPDATE ON library_settings
+    WHEN new.key = '{IntentSettings.SensitiveEnabled}'
+    BEGIN
+            UPDATE item_sight_stamp SET n = n + 1 WHERE id = 1;
+    END;
+    """,
+    $"""
+    CREATE TRIGGER IF NOT EXISTS item_sight_stamp_enabled_setting_removed AFTER DELETE ON library_settings
+    WHEN old.key = '{IntentSettings.SensitiveEnabled}'
+    BEGIN
+            UPDATE item_sight_stamp SET n = n + 1 WHERE id = 1;
+    END;
+    """,
+    $"""
     CREATE TRIGGER IF NOT EXISTS item_sight_stamp_flagged_setting_added AFTER INSERT ON library_settings
     WHEN new.key = '{IntentSettings.SensitiveFlagged}'
     BEGIN
@@ -348,6 +382,19 @@ public static class AiSchema
             UPDATE item_sight_stamp SET n = n + 1 WHERE id = 1;
     END;
     """,
+  }, Seed: command =>
+  {
+    // Preserve opt-in blurring/hiding for existing libraries upgraded from releases before sensitive.enabled existed.
+    command.Parameters.Clear();
+    command.CommandText = $"""
+        INSERT OR IGNORE INTO library_settings (key, value, change_id, updated_at)
+        SELECT '{IntentSettings.SensitiveEnabled}', 'true', change_id, updated_at
+        FROM library_settings
+        WHERE key = '{IntentSettings.SensitiveFlagged}'
+          AND json_extract(value, '$') IN ('blur', 'hide')
+          AND NOT EXISTS (SELECT 1 FROM library_settings WHERE key = '{IntentSettings.SensitiveEnabled}');
+        """;
+    command.ExecuteNonQuery();
   });
 
   /// <summary>The sight stamp (<c>item_sight_stamp</c>): it moves whenever which minnex items can be seen may have changed.</summary>

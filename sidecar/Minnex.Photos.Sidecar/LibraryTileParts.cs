@@ -152,14 +152,15 @@ internal static class ShownItems
 
   /// <summary>
   /// An SQL condition that holds when the minnex item named by <paramref name="minnexItemId"/> may show (<see cref="Where"/>)
-  /// and is clear: assessed and not flagged (<c>blurred</c>/<c>needs_review</c>), or unassessed when flagged photos are
-  /// shown normally (unless marked <c>sensitive</c>) or explicitly marked <c>not_sensitive</c>.
+  /// and is clear: sensitivity detection is off, or the item is assessed and not flagged (<c>blurred</c>/<c>needs_review</c>),
+  /// or unassessed when flagged photos are shown normally (unless marked <c>sensitive</c>) or explicitly marked <c>not_sensitive</c>.
   /// </summary>
   public static string Clear(string minnexItemId, string? exceptPerson = null) => $"""
       ({Where(minnexItemId, exceptPerson)}
-       AND (EXISTS (SELECT 1 FROM item_sensitivity AS clear_veil
-                    WHERE clear_veil.minnex_item_id = {minnexItemId} AND clear_veil.assessed = 1
-                      AND clear_veil.state NOT IN ('blurred', 'needs_review'))
+       AND (NOT ({SensitivityEnabled})
+            OR EXISTS (SELECT 1 FROM item_sensitivity AS clear_veil
+                       WHERE clear_veil.minnex_item_id = {minnexItemId} AND clear_veil.assessed = 1
+                         AND clear_veil.state NOT IN ('blurred', 'needs_review'))
             OR ({Unchecked(minnexItemId)}
                 AND (({FlaggedShown}
                       AND NOT EXISTS (SELECT 1 FROM sensitive_content_overrides AS clear_override
@@ -172,26 +173,31 @@ internal static class ShownItems
 
   /// <summary>
   /// An SQL condition that holds when the minnex item named by <paramref name="minnexItemId"/> is kept out of sight
-  /// wherever it would be drawn: its check put it out of sight (hidden, or flagged while flagged photos are hidden),
-  /// it has no assessment and is kept out as a flagged photo is (<see cref="UncheckedKeptOut"/>), it shows a person or
-  /// a pet the user hid (<see cref="ShowsHiddenPerson"/>), or it was left out through its folders.
+  /// wherever it would be drawn: sensitivity detection is enabled and its check put it out of sight (or it has no assessment
+  /// while flagged photos are hidden), it shows a person or a pet the user hid (<see cref="ShowsHiddenPerson"/>), it was
+  /// left out through its folders, or it is hidden in Apple Photos.
   /// </summary>
   public static string KeptOut(string minnexItemId, string? exceptPerson = null) => $"""
-      (EXISTS (SELECT 1 FROM item_sensitivity AS kept_veil
-               WHERE kept_veil.minnex_item_id = {minnexItemId} AND kept_veil.assessed = 1 AND kept_veil.out_of_sight = 1)
+      (({SensitivityEnabled}
+        AND EXISTS (SELECT 1 FROM item_sensitivity AS kept_veil
+                    WHERE kept_veil.minnex_item_id = {minnexItemId} AND kept_veil.assessed = 1 AND kept_veil.out_of_sight = 1))
        OR {UncheckedKeptOut(minnexItemId)}
        OR {ShowsHiddenPerson(minnexItemId, exceptPerson)}
        OR EXISTS (SELECT 1 FROM left_out_photos AS kept_out_photo WHERE kept_out_photo.minnex_item_id = {minnexItemId})
        OR {AppleHidden(minnexItemId)})
       """;
 
-  /// <summary>An SQL condition that holds while the library hides flagged photos (the <c>sensitive.flagged</c> setting; absent, its default).</summary>
-  public static readonly string FlaggedHidden =
-      $"COALESCE((SELECT json_extract(value, '$') FROM library_settings WHERE key = '{IntentSettings.SensitiveFlagged}'), '{SensitivityNames.Display(SensitivitySettings.Default.Flagged)}') = '{SensitivityNames.Display(FlaggedDisplay.Hide)}'";
+  /// <summary>An SQL condition that holds while sensitivity detection is enabled (<c>sensitive.enabled</c>; off by default).</summary>
+  public static readonly string SensitivityEnabled =
+      $"COALESCE((SELECT json_extract(value, '$') FROM library_settings WHERE key = '{IntentSettings.SensitiveEnabled}'), {(SensitivitySettings.Default.Checking ? 1 : 0)}) = 1";
 
-  /// <summary>An SQL condition that holds while the library shows flagged photos normally (the <c>sensitive.flagged</c> setting; absent, its default).</summary>
+  /// <summary>An SQL condition that holds while sensitivity detection is on and hides flagged photos (the <c>sensitive.flagged</c> setting).</summary>
+  public static readonly string FlaggedHidden =
+      $"({SensitivityEnabled} AND COALESCE((SELECT json_extract(value, '$') FROM library_settings WHERE key = '{IntentSettings.SensitiveFlagged}'), '{SensitivityNames.Display(SensitivitySettings.Default.Flagged)}') = '{SensitivityNames.Display(FlaggedDisplay.Hide)}')";
+
+  /// <summary>An SQL condition that holds while sensitivity detection is off or shows flagged photos normally.</summary>
   public static readonly string FlaggedShown =
-      $"COALESCE((SELECT json_extract(value, '$') FROM library_settings WHERE key = '{IntentSettings.SensitiveFlagged}'), '{SensitivityNames.Display(SensitivitySettings.Default.Flagged)}') = '{SensitivityNames.Display(FlaggedDisplay.Show)}'";
+      $"(NOT ({SensitivityEnabled}) OR COALESCE((SELECT json_extract(value, '$') FROM library_settings WHERE key = '{IntentSettings.SensitiveFlagged}'), '{SensitivityNames.Display(SensitivitySettings.Default.Flagged)}') = '{SensitivityNames.Display(FlaggedDisplay.Show)}')";
 
   private static readonly string Sensitive = SensitiveOverrides.ToStored(SensitiveOverride.Sensitive);
 
@@ -286,7 +292,7 @@ internal static class ShownItems
   /// index of out of sight items, the people's index, the pets' photos, the left-out photos and the Apple records.
   /// </summary>
   public static readonly string CheckedKeptOutSet = $"""
-      SELECT minnex_item_id FROM item_sensitivity WHERE out_of_sight = 1
+      SELECT minnex_item_id FROM item_sensitivity WHERE out_of_sight = 1 AND {SensitivityEnabled}
       UNION
       SELECT kept_people.minnex_item_id FROM persons AS kept_person JOIN item_people AS kept_people ON kept_people.person_id = kept_person.id
       WHERE kept_person.hidden = 1

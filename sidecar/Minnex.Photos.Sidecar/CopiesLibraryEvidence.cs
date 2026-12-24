@@ -80,9 +80,9 @@ internal sealed class CopiesTidyEvidence : ITidyEvidence
         }
       }
     }
-    // Veiled: sensitive or unchecked when flagged photos are blurred or hidden, or showing a hidden person/pet or Apple-hidden.
-    var flagged = SensitivitySettingsStore.Read(connection).Flagged;
-    var veiled = flagged == FlaggedDisplay.Show
+    // Veiled: sensitive or unchecked when sensitivity detection is on and flagged photos are blurred or hidden, or showing a hidden person/pet or Apple-hidden.
+    var sensitivity = SensitivitySettingsStore.Read(connection);
+    var veiled = !sensitivity.Checking || sensitivity.Flagged == FlaggedDisplay.Show
         ? new Dictionary<string, string>(StringComparer.Ordinal)
         : Column(connection, minnexItemIds, "item_sensitivity", $"""
             SELECT s.minnex_item_id, 'veiled' FROM item_sensitivity AS s

@@ -417,7 +417,7 @@ internal static class LibraryFeedTests
     var withoutCheck = library.AddItem("v4", "d.jpg", "2021-01-04T10:00:00");
     var ofHiddenPerson = library.AddItem("v5", "e.jpg", "2021-01-05T10:00:00");
     library.MarkAllChecked();
-    library.Execute("INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.flagged', '\"blur\"', 'seed', '2026-01-01T00:00:00.000Z');");
+    library.Execute("INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'true', 'seed', '2026-01-01T00:00:00.000Z'), ('sensitive.flagged', '\"blur\"', 'seed', '2026-01-01T00:00:00.000Z');");
     library.Execute("INSERT INTO persons (id, name, hidden, state, created_by, created_at, updated_at) VALUES ('person_view', 'Person', 0, 'active', 'user', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');");
     library.Execute("INSERT INTO item_people (minnex_item_id, person_id, faced) VALUES ($id, 'person_view', 1);", ("$id", ofHiddenPerson.Id));
     var build = new HeldBuild(clear.Ordinal);
@@ -466,7 +466,7 @@ internal static class LibraryFeedTests
         .Select(index => library.AddItem(string.Create(CultureInfo.InvariantCulture, $"w{index:D2}"), string.Create(CultureInfo.InvariantCulture, $"many/{index}.jpg"), "2021-02-02T10:00:00"))
         .ToArray();
     library.MarkAllChecked();
-    library.Execute("INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.flagged', '\"blur\"', 'seed', '2026-01-01T00:00:00.000Z');");
+    library.Execute("INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'true', 'seed', '2026-01-01T00:00:00.000Z'), ('sensitive.flagged', '\"blur\"', 'seed', '2026-01-01T00:00:00.000Z');");
     var build = new HeldBuild(items[^1].Ordinal);
     var first = await library.StartFeedAsync(SensitivitySources(build), new ILibraryRowSource[] { new SensitivityRowSource() }, options);
     var lineage = first.View.Index.Lineage;

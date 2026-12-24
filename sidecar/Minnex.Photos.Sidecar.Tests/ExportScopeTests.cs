@@ -67,12 +67,15 @@ internal static class ExportScopeTests
           """
           INSERT OR IGNORE INTO image_readings (minnex_item_id, model_id, vocabulary_id, policy_id, content_type, content_share, appeal_raw, sensitive_scores, source_revision_id, stage_version, read_at)
           SELECT id, 'model', 'vocabulary', 'policy', 'photo', 0.9, 0.1, '{}', shown_revision_id, 1, '2026-01-01' FROM minnex_items WHERE id = $id;
-          INSERT OR IGNORE INTO item_sensitivity (minnex_item_id, assessed, not_assessed_reason, policy_id, faces, detector, standard_state, standard_categories, standard_p, strict_state, strict_categories, strict_p, strictest_state, strictest_categories, strictest_p, override_state, state, out_of_sight, assessed_at)
-          VALUES ($id, 1, NULL, 'policy', 'no_faces', 'not_installed', 'not_sensitive', '[]', 0, 'not_sensitive', '[]', 0, 'not_sensitive', '[]', 0, NULL, 'not_sensitive', 0, '2026-01-01');
+          INSERT OR IGNORE INTO sensitivity_detector_readings (minnex_item_id, state, score, model_id, source_revision_id, source_tier, stage_version, read_at)
+          SELECT id, 'read', 0.0, 'detector', shown_revision_id, 'medium', 1, '2026-01-01' FROM minnex_items WHERE id = $id;
+          INSERT OR REPLACE INTO item_sensitivity (minnex_item_id, assessed, not_assessed_reason, policy_id, faces, detector, standard_state, standard_categories, standard_p, strict_state, strict_categories, strict_p, strictest_state, strictest_categories, strictest_p, override_state, state, out_of_sight, assessed_at)
+          VALUES ($id, 1, NULL, 'policy', 'no_faces', 'read', 'not_sensitive', '[]', 0, 'not_sensitive', '[]', 0, 'not_sensitive', '[]', 0, NULL, 'not_sensitive', 0, '2026-01-01');
           """,
           ("$id", id));
     }
 
+    await IntentAsync(http, "settings.set", new { surface = "settings", payload = new { key = "sensitive.enabled", value = true } });
     await IntentAsync(http, "settings.set", new { surface = "settings", payload = new { key = "sensitive.flagged", value = "hide" } });
     await IntentAsync(http, "setSensitivity", new { surface = "photo_view", targets = new[] { d.Id }, payload = new { state = "sensitive" } });
     var everything = Visual(await WaitForPreviewAsync(http, new JsonObject { ["view"] = new JsonObject(), ["folder"] = target, ["layout"] = "source_folders" }, rows => !rows.Contains(d.Id)));
@@ -203,8 +206,10 @@ internal static class ExportScopeTests
           """
           INSERT OR IGNORE INTO image_readings (minnex_item_id, model_id, vocabulary_id, policy_id, content_type, content_share, appeal_raw, sensitive_scores, source_revision_id, stage_version, read_at)
           SELECT id, 'model', 'vocabulary', 'policy', 'photo', 0.9, 0.1, '{}', shown_revision_id, 1, '2026-01-01' FROM minnex_items WHERE id = $id;
-          INSERT OR IGNORE INTO item_sensitivity (minnex_item_id, assessed, not_assessed_reason, policy_id, faces, detector, standard_state, standard_categories, standard_p, strict_state, strict_categories, strict_p, strictest_state, strictest_categories, strictest_p, override_state, state, out_of_sight, assessed_at)
-          VALUES ($id, 1, NULL, 'policy', 'no_faces', 'not_installed', 'not_sensitive', '[]', 0, 'not_sensitive', '[]', 0, 'not_sensitive', '[]', 0, NULL, 'not_sensitive', 0, '2026-01-01');
+          INSERT OR IGNORE INTO sensitivity_detector_readings (minnex_item_id, state, score, model_id, source_revision_id, source_tier, stage_version, read_at)
+          SELECT id, 'read', 0.0, 'detector', shown_revision_id, 'medium', 1, '2026-01-01' FROM minnex_items WHERE id = $id;
+          INSERT OR REPLACE INTO item_sensitivity (minnex_item_id, assessed, not_assessed_reason, policy_id, faces, detector, standard_state, standard_categories, standard_p, strict_state, strict_categories, strict_p, strictest_state, strictest_categories, strictest_p, override_state, state, out_of_sight, assessed_at)
+          VALUES ($id, 1, NULL, 'policy', 'no_faces', 'read', 'not_sensitive', '[]', 0, 'not_sensitive', '[]', 0, 'not_sensitive', '[]', 0, NULL, 'not_sensitive', 0, '2026-01-01');
           """,
           ("$id", id));
     }
@@ -227,12 +232,13 @@ internal static class ExportScopeTests
 
     async Task<string[]> Rows(JsonObject body) => Visual(await PreviewAsync(http, body));
 
-    // Default flagged display is Show: sensitive and unchecked items display and export normally.
+    // Default sensitivity detection is off: sensitive and unchecked items display and export normally.
     var shownDefault = Visual(await WaitForPreviewAsync(http, View(new JsonObject()), rows => rows.Contains(d.Id) && rows.Contains(e.Id) && rows.Contains(g.Id) && !rows.Contains(f.Id)));
     Require(shownDefault.Contains(d.Id) && shownDefault.Contains(e.Id) && shownDefault.Contains(g.Id) && !shownDefault.Contains(f.Id),
-        $"Under default Show display, sensitive and unchecked photos export normally: {string.Join(",", shownDefault)}.");
+        $"Under default sensitivity-off, sensitive and unchecked photos export normally: {string.Join(",", shownDefault)}.");
 
-    // Flagged display blur: sensitive and unchecked photos stay in by default, out with includeBlurred false.
+    // Enable sensitivity detection (defaults to Blur): sensitive and unchecked photos stay in by default, out with includeBlurred false.
+    await IntentAsync(http, "settings.set", new { surface = "settings", payload = new { key = "sensitive.enabled", value = true } });
     await IntentAsync(http, "settings.set", new { surface = "settings", payload = new { key = "sensitive.flagged", value = "blur" } });
     var defaults = Visual(await WaitForPreviewAsync(http, View(new JsonObject()), rows => rows.Contains(e.Id) && rows.Contains(d.Id) && !rows.Contains(f.Id)));
     var notBlurred = Visual(await WaitForPreviewAsync(http, View(new JsonObject(), ("includeBlurred", false)), rows => !rows.Contains(e.Id) && !rows.Contains(d.Id) && !rows.Contains(g.Id) && !rows.Contains(f.Id)));
@@ -251,6 +257,7 @@ internal static class ExportScopeTests
     Require(!(await Rows(View(new JsonObject(), ("includeBlurred", false)))).Contains(g.Id) && (await Rows(View(new JsonObject(), ("includeBlurred", true)))).Contains(g.Id), "The photo whose check has not run goes as a blurred photo does: out with includeBlurred false, in with it true.");
 
     // Flagged display hide: sensitive and unchecked photos are kept out unless includeSensitive is true.
+    await IntentAsync(http, "settings.set", new { surface = "settings", payload = new { key = "sensitive.enabled", value = true } });
     await IntentAsync(http, "settings.set", new { surface = "settings", payload = new { key = "sensitive.flagged", value = "hide" } });
     var hidden = Visual(await WaitForPreviewAsync(http, View(new JsonObject()), rows => !rows.Contains(e.Id) && !rows.Contains(d.Id)));
     var hiddenGallery = await WaitForMembersAsync(http, library, new JsonObject(), members => !members.Contains(e.Id) && !members.Contains(d.Id));
@@ -276,7 +283,7 @@ internal static class ExportScopeTests
       return body;
     }
 
-    var smartDefaults = Visual(await WaitForPreviewAsync(http, Albums(smartId), rows => rows.Contains(a.Id) && !rows.Contains(d.Id)));
+    var smartDefaults = Visual(await WaitForPreviewAsync(http, Albums(smartId), rows => rows.Contains(c.Id) && !rows.Contains(d.Id)));
     var smartShown = await MembersAsync(http, library, new JsonObject { ["scope"] = new JsonObject { ["albumId"] = smartId } });
     Require(smartDefaults.SequenceEqual(smartShown) && !smartDefaults.Contains(d.Id) && !smartDefaults.Contains(e.Id), $"A smart album with defaults holds what it shows: {string.Join(",", smartDefaults)} against {string.Join(",", smartShown)}.");
     var smartSensitive = await Rows(Albums(smartId, ("includeSensitive", true)));

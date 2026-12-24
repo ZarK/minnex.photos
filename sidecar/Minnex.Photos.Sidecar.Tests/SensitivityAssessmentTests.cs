@@ -27,7 +27,7 @@ internal static class SensitivityAssessmentTests
     AllLevelsAtOnce();
     VeilRules();
     OverrideNamesAndMerge();
-    Check(SensitivitySettings.Default is { Level: SensitivityLevel.Strictest, Flagged: FlaggedDisplay.Show, Checking: true }, "The default is Strictest with flagged items shown and checking on.");
+    Check(SensitivitySettings.Default is { Level: SensitivityLevel.Standard, Flagged: FlaggedDisplay.Blur, Checking: false }, "Sensitivity detection defaults to off (Standard + Blur once enabled).");
   }
 
   private static void LevelTableIsThePolicy()
@@ -192,14 +192,14 @@ internal static class SensitivityAssessmentTests
     Check(notInstalled.Assessed, "Without the detector installed, the item is assessed from the zero-shot readings.");
   }
 
-  /// <summary>Acceptance check 49: checking off flags nothing, and overrides still apply.</summary>
+  /// <summary>With sensitivity checking off, nothing is flagged and overrides stay inactive until checking is enabled.</summary>
   private static void CheckingOff()
   {
     var off = Assessor.Assess(Inputs(Scores(explicitExposure: 0.9), withoutStatistics: true, detectorState: DetectorState.Pending), SensitivityLevel.Strictest, checking: false);
-    Check(off.Assessed && off.Assessment!.ClassifierState == SensitiveState.NotSensitive && off.Assessment.FlaggedCategories.Count == 0 && off.Assessment.TopCategory is null,
+    Check(off.Assessed && off.Assessment!.ClassifierState == SensitiveState.NotSensitive && off.Assessment.State == SensitiveState.NotSensitive && off.Assessment.FlaggedCategories.Count == 0 && off.Assessment.TopCategory is null,
             "With checking off an item is assessed once the fast path read it, and nothing is flagged.");
     var marked = Assessor.Assess(Inputs(Scores(), overrideState: SensitiveOverride.Sensitive), SensitivityLevel.Strictest, checking: false);
-    Check(marked.Assessment!.State == SensitiveState.Blurred && SensitivityVeil.SensitiveVeil(marked.Assessment.State, FlaggedDisplay.Hide) && !SensitivityVeil.SensitiveVeil(marked.Assessment.State, FlaggedDisplay.Show), "Sensitive override follows FlaggedDisplay also with checking off.");
+    Check(marked.Assessment!.State == SensitiveState.NotSensitive && marked.Assessment.Override == SensitiveOverride.Sensitive, "Overrides stay recorded but inactive while checking is off.");
   }
 
   private static void OverridesReplaceTheStateNotTheFlag()

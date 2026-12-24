@@ -77,6 +77,16 @@ internal static class SavedViewVeils
   /// </summary>
   private static string Candidates(SensitivitySettings settings)
   {
+    if (!settings.Checking)
+    {
+      return $"""
+          WITH kept(id) AS ({ShownItems.CheckedKeptOutSet})
+          SELECT m.ordinal, k.id, 1
+          FROM kept AS k
+          CROSS JOIN minnex_items AS m ON m.id = k.id;
+          """;
+    }
+
     var level = SensitivityLevels.ToId(settings.Level);
     var notSensitive = SensitivityNames.State(SensitiveState.NotSensitive);
     var uncheckedKeptOut = settings.Flagged == FlaggedDisplay.Hide ? 1 : 0;

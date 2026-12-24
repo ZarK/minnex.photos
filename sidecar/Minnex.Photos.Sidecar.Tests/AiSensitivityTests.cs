@@ -19,6 +19,8 @@ internal static class AiSensitivityTests
   {
     var fixture = ReadingsTestSupport.ReferenceFixture.Load(repoRoot);
     var vocabularies = FixtureVocabularies(fixture);
+    SensitivityOffByDefaultHidesPenaltiesAndRederivesWhenTurnedOn(vocabularies);
+    UpgradeMigrationPreservesExistingBlurOrHideSetting();
     PersonGateFollowsTheFaceState(vocabularies);
     DetectorReadingArrivingLaterAssessesAgain(vocabularies);
     OverridesAreRecordedWithTheClassifierStateAndApplied(vocabularies);
@@ -26,6 +28,92 @@ internal static class AiSensitivityTests
     RejectedLabelsAreTheItemsKeywordsAndTags(fixture, vocabularies);
     TheSetupRuleFollowsTheAssessor(vocabularies);
     Console.WriteLine("Image reading sensitivity tests passed.");
+  }
+
+  /// <summary>
+  /// By default sensitivity detection is off: nothing is flagged, no pick-score penalty applies, and turning
+  /// sensitivity on later immediately re-derives stored readings without re-running models; turning it back off
+  /// clears penalties and veils while keeping stored overrides intact.
+  /// </summary>
+  private static void SensitivityOffByDefaultHidesPenaltiesAndRederivesWhenTurnedOn(ImageReadingVocabularies vocabularies)
+  {
+    using var library = new SyntheticLibrary(vocabularies, enableSensitivity: false);
+    library.Add("clean", Scores());
+    library.Add("flagged", Scores(("violence_or_threat", 0.9)));
+    library.Derive("clean", "flagged");
+    var rowsOff = library.Rows();
+    Require(rowsOff["flagged"] is { Assessed: true, State: "not_sensitive", OutOfSight: false }, "With sensitivity off, high readings stay not_sensitive and not out of sight.");
+    var scoreClean = library.PickScore("clean");
+    var scoreFlagged = library.PickScore("flagged");
+    Require(Math.Abs(scoreFlagged - scoreClean) < 1e-6, "With sensitivity off, no pick-score penalty applies.");
+
+    var (intent, _) = LibraryIdentityIntent.Create(library.Database.Path, "host_test", () => Now, new AiIntentEvidence(vocabularies));
+    intent.Execute(IntentTestLibrary.Request("settings.set", new { key = "sensitive.enabled", value = true }, surface: "settings"));
+    var enabledChanges = library.ApplySettings();
+    var rowsOn = library.Rows();
+    Require(enabledChanges.WholeLibrary && rowsOn["flagged"] is { Assessed: true, State: "blurred", OutOfSight: false }, "Turning sensitivity on re-derives stored readings at default Standard + Blur.");
+    Require(library.PickScore("flagged") == scoreFlagged - PickScores.SensitivePenalty, "Turning sensitivity on applies the pick-score penalty.");
+
+    intent.Execute(IntentTestLibrary.Request("setSensitivity", new { state = "sensitive" }, new[] { "clean" }));
+    library.Derive("clean");
+    Require(library.Rows()["clean"] is { State: "blurred", OverrideState: "sensitive" }, "Manual override applies while sensitivity is on.");
+
+    intent.Execute(IntentTestLibrary.Request("settings.set", new { key = "sensitive.enabled", value = false }, surface: "settings"));
+    library.ApplySettings();
+    var rowsBackOff = library.Rows();
+    Require(rowsBackOff["flagged"] is { State: "not_sensitive", OutOfSight: false } && rowsBackOff["clean"] is { State: "not_sensitive", OutOfSight: false }, "Turning sensitivity back off clears flagged states and overrides.");
+    Require(Math.Abs(library.PickScore("flagged") - scoreFlagged) < 1e-6 && Math.Abs(library.PickScore("clean") - scoreClean) < 1e-6, "Turning sensitivity off clears all pick-score penalties.");
+
+    intent.Execute(IntentTestLibrary.Request("settings.set", new { key = "sensitive.enabled", value = true }, surface: "settings"));
+    library.ApplySettings();
+    Require(library.Rows()["clean"] is { State: "blurred", OverrideState: "sensitive" }, "Stored overrides return when sensitivity is enabled again.");
+  }
+
+  /// <summary>
+  /// Libraries upgraded from releases prior to <c>sensitive.enabled</c> keep sensitivity checking on if the user
+  /// had explicitly configured <c>sensitive.flagged</c> to <c>blur</c> or <c>hide</c>, while <c>show</c> or fresh
+  /// libraries stay off by default.
+  /// </summary>
+  private static void UpgradeMigrationPreservesExistingBlurOrHideSetting()
+  {
+    foreach (var (flaggedValue, existingEnabled, expectedChecking) in new (string, string?, bool)[]
+    {
+      ("\"hide\"", null, true),
+      ("\"blur\"", null, true),
+      ("\"show\"", null, false),
+      ("\"blur\"", "false", false),
+    })
+    {
+      using var database = ThumbnailTestSupport.CreateDatabase();
+      using var connection = PipelineSqlite.OpenReadWrite(database.Path);
+      using (var tx = connection.BeginTransaction())
+      using (var command = connection.CreateCommand())
+      {
+        command.Transaction = tx;
+        command.CommandText = """
+            DELETE FROM library_settings WHERE key IN ('sensitive.enabled', 'sensitive.flagged');
+            INSERT INTO library_settings (key, value, change_id, updated_at)
+            VALUES ('sensitive.flagged', $flagged, 'upgrade', '2026-01-01T00:00:00Z');
+            """;
+        command.Parameters.AddWithValue("$flagged", flaggedValue);
+        command.ExecuteNonQuery();
+        if (existingEnabled is not null)
+        {
+          command.Parameters.Clear();
+          command.CommandText = "INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', $enabled, 'upgrade', '2026-01-01T00:00:00Z');";
+          command.Parameters.AddWithValue("$enabled", existingEnabled);
+          command.ExecuteNonQuery();
+        }
+
+        // Re-running LibrarySchema.Apply simulates upgrading an existing library on boot.
+        LibrarySchema.Apply(command);
+        tx.Commit();
+      }
+
+      var settings = SensitivitySettingsStore.Read(connection);
+      Require(settings.Checking == expectedChecking,
+          $"Library with sensitive.flagged={flaggedValue}, sensitive.enabled={existingEnabled ?? "<unset>"} should resolve to Checking={expectedChecking}, got {settings.Checking}.");
+    }
   }
 
   /// <summary>
@@ -229,10 +317,19 @@ internal static class AiSensitivityTests
     private readonly string tier;
 
     /// <param name="signals">What the assessment reads of faces and look-alikes; the test's own <see cref="Signals"/> when not given.</param>
-    public SyntheticLibrary(ImageReadingVocabularies vocabularies, IAiItemSignals? signals = null)
+    public SyntheticLibrary(ImageReadingVocabularies vocabularies, IAiItemSignals? signals = null, bool enableSensitivity = true, string level = "strictest", string flagged = "show")
     {
       this.vocabularies = vocabularies;
       Database = ThumbnailTestSupport.CreateDatabase();
+      if (enableSensitivity)
+      {
+        Execute(Database.Path, """
+            INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES
+              ('sensitive.enabled', 'true', 'c_init', '2026-01-01T00:00:00.000Z'),
+              ('sensitive.level', $level, 'c_init', '2026-01-01T00:00:00.000Z'),
+              ('sensitive.flagged', $flagged, 'c_init', '2026-01-01T00:00:00.000Z');
+            """, ("$level", $"\"{level}\""), ("$flagged", $"\"{flagged}\""));
+      }
       tier = WriteTier(Path.Combine(Database.Root, "tiers"), "medium.jpg");
       var statistics = new ReferenceStatisticsStore();
       var pickScores = new PickScoreDerivation(statistics, signals ?? Signals, () => Now);

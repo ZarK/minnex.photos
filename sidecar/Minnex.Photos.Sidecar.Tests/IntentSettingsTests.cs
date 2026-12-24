@@ -234,8 +234,9 @@ internal static class IntentSettingsTests
     var settings = library.Service.Settings();
     var expected = new Dictionary<string, string>
     {
-      ["sensitive.level"] = "\"strictest\"",
-      ["sensitive.flagged"] = "\"show\"",
+      ["sensitive.enabled"] = "false",
+      ["sensitive.level"] = "\"standard\"",
+      ["sensitive.flagged"] = "\"blur\"",
       ["faces.autoNaming"] = "\"on\"",
       ["weather.enabled"] = "false",
       ["albums.importFromSources"] = "false",

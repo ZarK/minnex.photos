@@ -1053,7 +1053,7 @@ internal static class TidyQueryTests
         VALUES ('minnex_item_veiled', 1, NULL, 'policy_test', 'no_faces', 'read', 'blurred', 1, '2026-01-01T00:00:00Z'),
                ('minnex_item_waiting', 0, 'waiting_for_fast_path', 'policy_test', 'pending', 'pending', NULL, 0, '2026-01-01T00:00:00Z'),
                ('minnex_item_cam', 1, NULL, 'policy_test', 'no_faces', 'read', 'not_sensitive', 0, '2026-01-01T00:00:00Z');
-        INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.flagged', '"blur"', 'seed', '2026-01-01T00:00:00Z');
+        INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'true', 'seed', '2026-01-01T00:00:00Z'), ('sensitive.flagged', '"blur"', 'seed', '2026-01-01T00:00:00Z');
         INSERT INTO persons (id, name, hidden, state, created_by, created_at, updated_at) VALUES ('person_hidden', 'Hidden', 1, 'active', 'user', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z');
         INSERT INTO item_people (minnex_item_id, person_id, faced) VALUES ('minnex_item_hidden', 'person_hidden', 1);
         INSERT INTO places (id, level, kind, label, name, country, latitude, longitude, updated_at)

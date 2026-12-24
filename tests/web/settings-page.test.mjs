@@ -514,43 +514,58 @@ test("a run that does not go online has no switch for detailed maps", async () =
 	);
 });
 
-test("sensitive settings default to Strictest and Show and describe the 3-way selection-bar overrides", async () => {
+test("sensitive settings default to off, keep Hidden in Apple Photos separate, and reveal Standard + Blur once toggled on", async () => {
+	const writes = [];
+	let countCalls = 0;
+	let stored = {};
 	const engine = makeEngine({
 		library: {
-			dimensions: async () => ({ dimensions: [] }),
-			counts: async () => ({
-				counts: { sensitive: { nodes: { "sensitive:category": 0 } } },
+			dimensions: async () => ({
+				dimensions: stored["sensitive.enabled"]?.value === true
+					? [{ key: "date", label: "Date", position: 0 }, { key: "sensitive", label: "Sensitive", position: 1 }]
+					: [{ key: "date", label: "Date", position: 0 }],
 			}),
+			counts: async () => {
+				countCalls += 1;
+				return {
+					counts: { sensitive: { nodes: { "sensitive:category": 0 } } },
+				};
+			},
+		},
+		intent: {
+			settings: async () => ({ library: stored, viewer: {} }),
+			setSetting: async (key, value) => {
+				writes.push([key, value]);
+				stored = { ...stored, [key]: { value, isDefault: false } };
+				return { changeSetId: `cs_${writes.length}` };
+			},
 		},
 	});
 	const host = new Element("div");
 	const page = mount(host, { engine, status: () => {} });
 	page.show({});
 	await settle();
+
 	const sensitive = host.querySelector("[data-part=sensitive]");
-	assert.equal(
-		sensitive
-			.querySelector('[data-level="strictest"]')
-			.getAttribute("aria-checked"),
-		"true",
-	);
-	assert.equal(
-		sensitive
-			.querySelector('[data-flagged="show"]')
-			.getAttribute("aria-checked"),
-		"true",
-	);
-	assert.equal(
-		sensitive
-			.querySelector('[data-flagged="blur"]')
-			.getAttribute("aria-checked"),
-		"false",
-	);
-	assert.match(sensitive.textContent, /Sensitive, Not sensitive and Reset/);
-	assert.doesNotMatch(
-		sensitive.textContent,
-		/Keep blurred|Always show|nudity/i,
-	);
+	const appleHidden = host.querySelector("[data-part=applehidden]");
+	assert.equal(sensitive.querySelector("[data-sensenabled]").getAttribute("aria-checked"), "false");
+	assert.equal(sensitive.querySelector("[data-level]"), null, "strictness choices stay hidden while off");
+	assert.equal(sensitive.querySelector("[data-flagged]"), null, "flagged display choices stay hidden while off");
+	assert.equal(sensitive.querySelector('[data-testid="settings-sensitive-summary"]'), null, "flagged summary stays hidden while off");
+	assert.equal(sensitive.querySelector("[data-sensactions]"), null, "redundant bulk-bar toggle is consolidated away");
+	assert.equal(countCalls, 0, "does not query sensitive counts while off");
+	assert.equal(appleHidden.querySelector('[data-applehidden="hide"]').getAttribute("aria-checked"), "true", "Hidden in Apple Photos remains visible and independent");
+	assert.equal(host.querySelector('[data-part="details"] [data-key="sensitive"]'), null, "Sensitive details section is hidden while off");
+
+	await click(sensitive.querySelector("[data-sensenabled]"));
+	await settle();
+	assert.deepEqual(writes, [["sensitive.enabled", true]]);
+	assert.equal(sensitive.querySelector("[data-sensenabled]").getAttribute("aria-checked"), "true");
+	assert.equal(sensitive.querySelector('[data-level="standard"]').getAttribute("aria-checked"), "true");
+	assert.equal(sensitive.querySelector('[data-flagged="blur"]').getAttribute("aria-checked"), "true");
+	assert.equal(sensitive.querySelector('[data-flagged="show"]').getAttribute("aria-checked"), "false");
+	assert.ok(host.querySelector('[data-part="details"] [data-key="sensitive"]'), "Sensitive details section appears once enabled");
+	assert.doesNotMatch(sensitive.textContent, /Keep blurred|Always show|nudity/i);
 });
 
 test("default stack level exposes the five levels, persists per computer without undo, and keeps focus", async () => {
@@ -654,6 +669,7 @@ test("Settings -> Sensitive photos shows live flagged count and opens Library fi
 		intent: {
 			settings: async () => ({
 				library: {
+					"sensitive.enabled": { value: true },
 					"sensitive.level": { value: "strict" },
 					"sensitive.flagged": { value: "show" },
 				},
@@ -1404,13 +1420,12 @@ test("interactive Settings viewer toggles flush immediately without waiting for 
 
 	await click(host.querySelector("[data-autoplay]"));
 	await click(host.querySelector('[data-start="open"]'));
-	await click(host.querySelector("[data-sensactions]"));
 	await click(host.querySelector('[data-part="filters"] [data-show]'));
 	await click(host.querySelector('[data-part="details"] [data-show]'));
 
 	assert.deepEqual(
 		written.map(([key]) => key),
-		["ui.videoAutoplay", "ui.detailsStart", "ui.sensitiveActions", "ui.filterHidden", "ui.detailsHidden"],
+		["ui.videoAutoplay", "ui.detailsStart", "ui.filterHidden", "ui.detailsHidden"],
 		"every interactive Settings toggle must flush immediately rather than waiting on debounce",
 	);
 });

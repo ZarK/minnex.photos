@@ -110,7 +110,9 @@ internal static class IntentEndpointTests
   private static async Task SettingsHistoriesAndTheChangeFeed(HttpClient http)
   {
     using var settings = await Get(http, "/api/app/settings");
-    Require(settings.Json.RootElement.GetProperty("library").GetProperty("sensitive.level").GetProperty("value").GetString() == "strictest", "Settings answer the library's defaults.");
+    Require(settings.Json.RootElement.GetProperty("library").GetProperty("sensitive.enabled").GetProperty("value").GetBoolean() == false
+        && settings.Json.RootElement.GetProperty("library").GetProperty("sensitive.level").GetProperty("value").GetString() == "standard"
+        && settings.Json.RootElement.GetProperty("library").GetProperty("sensitive.flagged").GetProperty("value").GetString() == "blur", "Settings answer the library's defaults.");
     Require(settings.Json.RootElement.GetProperty("hostId").GetString()?.StartsWith("host_", StringComparison.Ordinal) == true, "Settings name this host.");
     using var set = await Post(http, "settings.set", new { surface = "sensitive_filter", payload = new { key = "sensitive.level", value = "strict" } });
     Require(set.StatusCode == HttpStatusCode.OK, $"A library setting is set: {set.Body}");

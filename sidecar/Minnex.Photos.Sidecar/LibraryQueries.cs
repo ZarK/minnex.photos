@@ -555,7 +555,17 @@ internal sealed class LibraryQueries
     var view = feed.View;
     var index = view.Index;
     var version = index.Version;
-    var cacheKey = (withNodes ? "+" : "-") + (withEmpty ? "e" : "") + (keys is null ? "*" : string.Join('\n', keys));
+    var sensitivityEnabled = false;
+    try
+    {
+      using var connection = PipelineSqlite.OpenRead(databasePath);
+      sensitivityEnabled = SensitivitySettingsStore.Read(connection).Checking;
+    }
+    catch (SqliteException)
+    {
+    }
+
+    var cacheKey = (sensitivityEnabled ? "S" : "s") + (withNodes ? "+" : "-") + (withEmpty ? "e" : "") + (keys is null ? "*" : string.Join('\n', keys));
     lock (dimensionsGate)
     {
       if (dimensionsCache is { } cached && ReferenceEquals(cached.Index, index) && cached.Version == version && cached.Keys == cacheKey)
@@ -573,6 +583,11 @@ internal sealed class LibraryQueries
       var position = 0;
       foreach (var definition in index.Dimensions.OrderBy(definition => PanelOrder(definition.Key)))
       {
+        if (definition.Key == AiDimensions.Sensitive && !sensitivityEnabled)
+        {
+          continue;
+        }
+
         var hasValues = index.HasValues(definition.Key);
         if (!hasValues && !withEmpty)
         {

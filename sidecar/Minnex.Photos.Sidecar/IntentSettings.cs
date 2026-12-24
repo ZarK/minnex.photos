@@ -12,6 +12,7 @@ namespace Minnex.Photos.Sidecar;
 /// </summary>
 internal static class IntentSettings
 {
+  public const string SensitiveEnabled = "sensitive.enabled";
   public const string SensitiveLevel = "sensitive.level";
   public const string SensitiveFlagged = "sensitive.flagged";
   public const string AutoNaming = "faces.autoNaming";
@@ -108,8 +109,9 @@ internal static class IntentSettings
 
   public static readonly IReadOnlyList<Definition> All = new Definition[]
   {
-    new(SensitiveLevel, true, "strictest", "Sensitive level", IntentWriteKind.SensitivitySetting, Choice("standard", "strict", "strictest")),
-    new(SensitiveFlagged, true, "show", "Flagged photos", IntentWriteKind.SensitivitySetting, Choice("hide", "blur", "show")),
+    new(SensitiveEnabled, true, false, "Detect sensitive photos", IntentWriteKind.SensitivitySetting, Flag),
+    new(SensitiveLevel, true, "standard", "Sensitive level", IntentWriteKind.SensitivitySetting, Choice("standard", "strict", "strictest")),
+    new(SensitiveFlagged, true, "blur", "Flagged photos", IntentWriteKind.SensitivitySetting, Choice("hide", "blur", "show")),
     new(AutoNaming, true, "on", "Automatic naming", IntentWriteKind.AutoNamingSetting, Choice("on", "off")),
     new(Weather, true, false, "Weather lookups", IntentWriteKind.WeatherSetting, Flag),
     new(AppleHidden, true, "hide", "Photos hidden in Apple Photos", IntentWriteKind.AppleHiddenSetting, Choice("hide", "show")),

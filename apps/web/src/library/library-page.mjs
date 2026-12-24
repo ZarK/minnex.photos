@@ -389,7 +389,7 @@ export function mountLibrary(els, hooks) {
 		selection,
 		inView: () => result?.header.itemCount ?? 0,
 		allOrdinals: () => result?.columns.members ?? [],
-		sensitiveActions: () => prefs.get("ui.sensitiveActions") === true,
+		sensitiveActions: () => filters.sensitivity().enabled,
 		onDone: (message, undo, options) => {
 			hooks.onStatus?.(message, undo ? async () => {
 				await undo();
@@ -656,10 +656,13 @@ export function mountLibrary(els, hooks) {
 			resetStationaryAnchor();
 			return refresh();
 		},
-		// A change of what Settings says is sensitive changes what the tiles show, whatever the library says.
+		// A change of what Settings says is sensitive changes what the tiles and bulk actions show.
 		onSettings: () => {
 			grid.forgetTiles();
 			facets.forgetCovers();
+			if (selection.choosing || selection.ordinals().length > 0) {
+				selectionBar.render(new Set(selection.ordinals()));
+			}
 		},
 		scope: () => scoped?.scope ?? {},
 		view: () => viewQuery(),
@@ -1316,6 +1319,7 @@ export function mountLibrary(els, hooks) {
 		openExportSheet({
 			scope: exportScope({ album: scoped?.album ?? null, filtered: filters.active > 0 || Boolean(state.distance), search: state.search, view: viewQuery() }),
 			count: result?.header.itemCount ?? null,
+			sensitivity: filters.sensitivity(),
 			onStarted: (started) => hooks.onStatus?.(exportingText(started), null),
 		});
 	}

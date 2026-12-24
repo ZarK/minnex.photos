@@ -99,7 +99,13 @@ internal static class ExportScope
   private static List<int> LeaveOut(IReadOnlyList<int> ordinals, ExportSettings settings, string databasePath, CancellationToken cancellationToken)
   {
     using var connection = PipelineSqlite.OpenRead(databasePath);
-    var flagged = SensitivitySettingsStore.Read(connection).Flagged switch
+    var sensitivity = SensitivitySettingsStore.Read(connection);
+    if (!sensitivity.Checking)
+    {
+      return ordinals.ToList();
+    }
+
+    var flagged = sensitivity.Flagged switch
     {
       FlaggedDisplay.Hide => settings.IncludeSensitive,
       FlaggedDisplay.Blur => settings.IncludeBlurred,

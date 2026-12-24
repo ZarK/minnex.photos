@@ -41,7 +41,16 @@ internal sealed class UncheckedPhotos
     this.detectorReady = detectorReady ?? throw new ArgumentNullException(nameof(detectorReady));
   }
 
-  /// <summary>Asks for the check of the photos left, when no job that has not ended includes the check.</summary>
+  /// <summary>Clears the per-start cache so newly enabled sensitivity or a newly installed detector checks the library.</summary>
+  public void ResetAsked()
+  {
+    lock (gate)
+    {
+      asked.Clear();
+    }
+  }
+
+  /// <summary>Asks for the check of the photos left, when sensitivity detection is enabled and no job that has not ended includes the check.</summary>
   /// <returns>How many photos were asked for.</returns>
   public int Ask()
   {
@@ -50,7 +59,7 @@ internal sealed class UncheckedPhotos
       var ids = new List<string>();
       using (var connection = PipelineSqlite.OpenRead(databasePath))
       {
-        if (!Has(connection, "item_sensitivity") || Checking(connection))
+        if (!Has(connection, "item_sensitivity") || !SensitivitySettingsStore.Read(connection).Checking || Checking(connection))
         {
           return 0;
         }

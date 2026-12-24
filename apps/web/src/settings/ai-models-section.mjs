@@ -21,6 +21,7 @@ export function renderAiModelsSection(
 		hardware = null,
 		discoveredBackends = null,
 		discoveredScanned = false,
+		sensitivityEnabled = false,
 	} = {},
 ) {
 	const cpuNoteHtml = isCpuOnlyHardware(hardware)
@@ -62,6 +63,7 @@ export function renderAiModelsSection(
 	].join("");
 
 	const featureRows = (data.features ?? [])
+		.filter((feature) => feature.id !== "sensitivity" || sensitivityEnabled || feature.state !== "not-installed")
 		.map((feature) => {
 			const featureBusy = busyId === feature.id;
 			const isPartialNotInstalled = feature.state === "not-installed"

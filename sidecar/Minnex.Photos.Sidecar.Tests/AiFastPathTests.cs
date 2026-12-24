@@ -73,6 +73,12 @@ internal static class AiFastPathTests
   private static void ImportThroughTheEngineReadsEveryItemLikeTheReference(ReadingsTestSupport.ReferenceFixture fixture, ImageReadingVocabularies vocabularies, ImageReadingSetup setup)
   {
     using var database = ThumbnailTestSupport.CreateDatabase();
+    Execute(database.Path, """
+        INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES
+          ('sensitive.enabled', 'true', 'c_ref', '2026-01-01T00:00:00.000Z'),
+          ('sensitive.level', '"strictest"', 'c_ref', '2026-01-01T00:00:00.000Z'),
+          ('sensitive.flagged', '"show"', 'c_ref', '2026-01-01T00:00:00.000Z');
+        """);
     using var runtime = RuntimeWithoutModels(database.Root);
     var tier = WriteTier(Path.Combine(database.Root, "tiers"), "medium.jpg");
     var items = fixture.Items.EnumerateArray().ToArray();
@@ -163,6 +169,12 @@ internal static class AiFastPathTests
     accumulator.AddAll(Enumerable.Range(half, items.Length - half).Select(index => new ReferenceSample(fixture.Embeddings[index], Sharp(index))).ToArray(), 2);
     var prior = accumulator.ToSnapshot(Now, ReferenceStatisticsPriors.IdOf(setup.ModelId, 1, accumulator.Count));
     using var database = ThumbnailTestSupport.CreateDatabase();
+    Execute(database.Path, """
+        INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES
+          ('sensitive.enabled', 'true', 'c_prior', '2026-01-01T00:00:00.000Z'),
+          ('sensitive.level', '"strictest"', 'c_prior', '2026-01-01T00:00:00.000Z'),
+          ('sensitive.flagged', '"show"', 'c_prior', '2026-01-01T00:00:00.000Z');
+        """);
     using var runtime = RuntimeWithoutModels(database.Root);
     var tier = WriteTier(Path.Combine(database.Root, "tiers"), "medium.jpg");
     var ids = Enumerable.Range(0, half).Select(index => $"item{index:000}").ToArray();
@@ -494,6 +506,12 @@ internal static class AiFastPathTests
   private static void RenewalWritesAgainOnlyTheReadingsWhoseDecisionsChange(ReadingsTestSupport.ReferenceFixture fixture, ImageReadingVocabularies vocabularies, ImageReadingSetup setup)
   {
     using var database = ThumbnailTestSupport.CreateDatabase();
+    Execute(database.Path, """
+        INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES
+          ('sensitive.enabled', 'true', 'c_ref', '2026-01-01T00:00:00.000Z'),
+          ('sensitive.level', '"strictest"', 'c_ref', '2026-01-01T00:00:00.000Z'),
+          ('sensitive.flagged', '"show"', 'c_ref', '2026-01-01T00:00:00.000Z');
+        """);
     using var runtime = RuntimeWithoutModels(database.Root);
     var tier = WriteTier(Path.Combine(database.Root, "tiers"), "medium.jpg");
     var items = fixture.Items.EnumerateArray().ToArray();
@@ -571,6 +589,11 @@ internal static class AiFastPathTests
     Require(embedded["photo"].BlockedReason == AiResults.ImageModelNotInstalledReason, "Without the image model, items are blocked with the reason.");
     Require(embedded["untiered"].BlockedReason == EmbedImageStageExecutor.MissingTierReason, "An item without its medium tier is blocked with the reason.");
     Require(embedded["unknown"].BlockedReason == AiResults.MissingMinnexItemReason, "A work item without a minnex item is blocked.");
+    // While sensitivity detection is off (default), detect_sensitivity skips cleanly with zero warnings and no reads.
+    var disabledDetected = RunLane(stages.Detect, database.Path, "photo");
+    Require(disabledDetected["photo"].Success && disabledDetected["photo"].OutputFields![AiStages.SensitivityDetectorScoreField.Value] == DetectSensitivityStageExecutor.DisabledOutput && (disabledDetected["photo"].Warnings is null || disabledDetected["photo"].Warnings!.Count == 0), "With sensitivity off, detect_sensitivity completes with disabled and no warnings.");
+
+    Execute(database.Path, "INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'true', 'c_test', '2026-01-01T00:00:00.000Z');");
     var detected = RunLane(stages.Detect, database.Path, "photo", "untiered");
     Require(detected["photo"].Success && detected["photo"].OutputFields![AiStages.SensitivityDetectorScoreField.Value] == DetectSensitivityStageExecutor.NotInstalledOutput && detected["photo"].Warnings!.Single().Message == DetectSensitivityStageExecutor.NotInstalledWarning, "Without the detector, items complete with a warning and no reading.");
     Require(detected["untiered"].BlockedReason == DetectSensitivityStageExecutor.MissingTierReason, "The detector blocks an item without its tier.");
@@ -609,6 +632,8 @@ internal static class AiFastPathTests
     }
 
     var requests = new EngineDerivationRequests();
+    Require(new UncheckedPhotos(database.Path, requests, () => false).Ask() == 0, "With sensitivity off, UncheckedPhotos asks for nothing.");
+    Execute(database.Path, "INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'true', 'c_test', '2026-01-01T00:00:00.000Z');");
     Require(new UncheckedPhotos(database.Path, requests, () => false).Ask() == left.Length, "The photos not checked are asked for, and no other.");
     var batch = requests.Take(_ => false).Single();
     var route = IntentDerivationRoutes.For(batch.Derivation)!;

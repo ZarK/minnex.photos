@@ -473,6 +473,8 @@ internal static class ImportProgressTests
   {
     using var library = new IncomingLibrary();
     library.Execute("""
+        INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES
+          ('sensitive.enabled', 'true', 'c', '2026-09-29T12:00:00.000Z');
         INSERT INTO item_sensitivity (minnex_item_id, assessed, not_assessed_reason, policy_id, faces, detector, state, out_of_sight, assessed_at) VALUES
           ('minnex_item_b', 1, NULL, 'p', 'faces', 'not_installed', 'blurred', 1, '2026-09-29T12:00:00.000Z');
         INSERT INTO persons (id, name, hidden, state, created_by, created_at, updated_at) VALUES

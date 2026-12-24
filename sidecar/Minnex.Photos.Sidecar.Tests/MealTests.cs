@@ -343,10 +343,12 @@ internal static class MealTests
     library.Execute("INSERT INTO left_out_photos (minnex_item_id, reason, left_at) VALUES ($id, 'photo', '2024-06-01T13:00:00Z');", ("$id", keptOut));
     SeedBasicFoodInputs(library, ready, withProfile: true, withFingerprint: true);
     library.MarkAllChecked();
+    var (uncheckedReady, _) = library.AddItem("ok_unchecked", "2024/06/ok_unchecked.jpg", "2024-06-01T12:00:30");
+    SeedBasicFoodInputs(library, uncheckedReady, withProfile: true, withFingerprint: true);
 
     var backfill = new MealBackfill(library.DatabasePath, new EngineDerivationRequests(library.DatabasePath), _ => { });
     var step = backfill.NextStep();
-    Require(step.SequenceEqual(new[] { ready }), $"NextStep must skip unready and kept-out photos; got [{string.Join(", ", step)}].");
+    Require(step.SequenceEqual(new[] { ready, uncheckedReady }), $"NextStep must skip unready and kept-out photos while accepting unchecked photos when sensitivity is off; got [{string.Join(", ", step)}].");
 
     using var connection = library.Open();
     using var command = connection.CreateCommand();
@@ -602,6 +604,11 @@ internal static class MealTests
 
   private static void SetOutOfSight(LibraryViewTestLibrary library, string id, int value)
   {
+    if (value != 0)
+    {
+      library.Execute("INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'true', 'c', '2024-06-01T13:00:00Z');");
+    }
+
     library.Execute("""
         INSERT INTO item_sensitivity (minnex_item_id, assessed, state, policy_id, faces, detector, out_of_sight, assessed_at)
         VALUES ($id, 1, 'not_sensitive', 'p', 'pending', 'pending', $value, '2024-06-01T13:00:00Z')

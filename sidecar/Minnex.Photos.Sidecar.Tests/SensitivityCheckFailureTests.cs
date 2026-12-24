@@ -45,8 +45,11 @@ internal static class SensitivityCheckFailureTests
         _ => 0.25,
       }).ToArray());
 
-  private static AiTestSupport.Stages StagesOf(string databasePath, ModelRuntime runtime) =>
-      new(databasePath, runtime, new MissingSetup(), new ImageReadingVocabularies(ImageVocabulary.LoadDefault(), SensitivePolicy.LoadDefault(), () => null), detectorInstalled: () => true);
+  private static AiTestSupport.Stages StagesOf(string databasePath, ModelRuntime runtime)
+  {
+    Execute(databasePath, "INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'true', 'c_test', '2026-01-01T00:00:00.000Z');");
+    return new(databasePath, runtime, new MissingSetup(), new ImageReadingVocabularies(ImageVocabulary.LoadDefault(), SensitivePolicy.LoadDefault(), () => null), detectorInstalled: () => true);
+  }
 
   private static DetectSensitivityStageExecutor Detector(string databasePath, ModelRuntime runtime, AiTestSupport.Stages stages) =>
       new(databasePath, runtime, stages.Sensitivity, new AiChangePublisher(() => stages.Sink), () => Now, _ => WidthReader());

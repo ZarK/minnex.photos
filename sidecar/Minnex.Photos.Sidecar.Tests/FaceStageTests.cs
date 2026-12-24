@@ -1084,6 +1084,7 @@ internal static class FaceStageTests
         ("$sensitive", items[2]),
         ("$clean", items[1]),
         ("$now", "2026-09-29T10:00:00.000Z"));
+    library.Run("settings.set", new { key = IntentSettings.SensitiveEnabled, value = true }, surface: "settings");
     Require(PhotoCount(anna) == 3, "A photo out of sight counts for nobody, as soon as it is out of sight; a photo not assessed yet counts as a flagged photo does.");
     library.Run("settings.set", new { key = IntentSettings.SensitiveFlagged, value = "hide" }, surface: "settings");
     Require(PhotoCount(anna) == 1, "While flagged photos are hidden, the photos not assessed yet are out of sight with them, as soon as the setting says so.");

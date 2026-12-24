@@ -92,41 +92,54 @@ internal static class SensitivityNames
 }
 
 /// <summary>
-/// The library settings of sensitive content (engine contract 4.3.14): the level and what happens to
-/// flagged items, read from the intent settings store, strictest and hidden by default. The engine
-/// has no switch that turns checking off, so checking is always on.
+/// The library settings of sensitive content (engine contract 4.3.14): whether sensitivity detection
+/// is enabled, the strictness level, and what happens to flagged items, read from the intent
+/// settings store. Off by default; when enabled, Standard and blurred by default.
 /// </summary>
 internal static class SensitivitySettingsStore
 {
   public static SensitivitySettings Read(SqliteConnection connection, SqliteTransaction? transaction = null)
   {
     ArgumentNullException.ThrowIfNull(connection);
+    var checking = SensitivitySettings.Default.Checking;
     var level = SensitivitySettings.Default.Level;
     var flagged = SensitivitySettings.Default.Flagged;
     using var command = connection.CreateCommand();
     command.Transaction = transaction;
-    command.CommandText = "SELECT key, value FROM library_settings WHERE key IN ($level, $flagged);";
+    command.CommandText = "SELECT key, value FROM library_settings WHERE key IN ($enabled, $level, $flagged);";
+    command.Parameters.AddWithValue("$enabled", IntentSettings.SensitiveEnabled);
     command.Parameters.AddWithValue("$level", IntentSettings.SensitiveLevel);
     command.Parameters.AddWithValue("$flagged", IntentSettings.SensitiveFlagged);
     using var reader = command.ExecuteReader();
     while (reader.Read())
     {
-      if (JsonNode.Parse(reader.GetString(1)) is not JsonValue value || !value.TryGetValue<string>(out var text))
+      if (JsonNode.Parse(reader.GetString(1)) is not JsonValue value)
       {
         continue;
       }
 
-      if (reader.GetString(0) == IntentSettings.SensitiveLevel)
+      var key = reader.GetString(0);
+      if (key == IntentSettings.SensitiveEnabled)
       {
-        level = SensitivityLevels.Parse(text);
+        if (value.TryGetValue<bool>(out var enabled))
+        {
+          checking = enabled;
+        }
       }
-      else
+      else if (value.TryGetValue<string>(out var text))
       {
-        flagged = SensitivityNames.ParseDisplay(text);
+        if (key == IntentSettings.SensitiveLevel)
+        {
+          level = SensitivityLevels.Parse(text);
+        }
+        else if (key == IntentSettings.SensitiveFlagged)
+        {
+          flagged = SensitivityNames.ParseDisplay(text);
+        }
       }
     }
 
-    return new SensitivitySettings(level, flagged, Checking: true);
+    return new SensitivitySettings(level, flagged, Checking: checking);
   }
 
   /// <summary>The settings the stored states and veils follow, or none before the first assessment.</summary>
@@ -135,10 +148,13 @@ internal static class SensitivitySettingsStore
     ArgumentNullException.ThrowIfNull(connection);
     using var command = connection.CreateCommand();
     command.Transaction = transaction;
-    command.CommandText = "SELECT level, flagged_display FROM item_sensitivity_settings WHERE id = 1;";
+    command.CommandText = "SELECT level, flagged_display, checking FROM item_sensitivity_settings WHERE id = 1;";
     using var reader = command.ExecuteReader();
     return reader.Read()
-        ? new SensitivitySettings(SensitivityLevels.Parse(reader.GetString(0)), SensitivityNames.ParseDisplay(reader.GetString(1)), Checking: true)
+        ? new SensitivitySettings(
+            SensitivityLevels.Parse(reader.GetString(0)),
+            SensitivityNames.ParseDisplay(reader.GetString(1)),
+            Checking: reader.GetInt64(2) != 0)
         : null;
   }
 }
@@ -264,7 +280,10 @@ internal sealed class SensitivityDerivation
     var connection = command.Connection ?? throw new InvalidOperationException("The command has no connection.");
     var settings = SensitivitySettingsStore.Read(connection, command.Transaction);
     var applied = SensitivitySettingsStore.ReadApplied(connection, command.Transaction);
-    if (applied is not null && applied.Level == settings.Level && applied.Flagged == settings.Flagged)
+    if (applied is not null
+        && applied.Level == settings.Level
+        && applied.Flagged == settings.Flagged
+        && applied.Checking == settings.Checking)
     {
       return SensitivityChanges.None;
     }
@@ -272,37 +291,134 @@ internal sealed class SensitivityDerivation
     var level = SensitivityLevels.ToId(settings.Level);
     var display = SensitivityNames.Display(settings.Flagged);
     var changed = new HashSet<string>(StringComparer.Ordinal);
-    command.Parameters.Clear();
-    command.CommandText = $"""
-        UPDATE item_sensitivity SET state = {StateExpression}
-        WHERE assessed = 1 AND state IS NOT {StateExpression}
-        RETURNING minnex_item_id;
-        """;
-    command.Parameters.AddWithValue("$level", level);
-    Collect(command, changed);
-    command.Parameters.Clear();
-    command.CommandText = $"""
-        UPDATE item_sensitivity SET out_of_sight = {VeilExpression}
-        WHERE out_of_sight IS NOT {VeilExpression}
-        RETURNING minnex_item_id;
-        """;
-    command.Parameters.AddWithValue("$display", display);
-    Collect(command, changed);
+    if (!settings.Checking)
+    {
+      command.Parameters.Clear();
+      command.CommandText = """
+          UPDATE item_sensitivity
+          SET state = CASE WHEN assessed = 1 THEN 'not_sensitive' ELSE state END,
+              out_of_sight = 0
+          WHERE (assessed = 1 AND state IS NOT 'not_sensitive') OR out_of_sight <> 0
+          RETURNING minnex_item_id;
+          """;
+      Collect(command, changed);
+    }
+    else
+    {
+      if (applied is { Checking: false })
+      {
+        RederiveStoredReadings(command, settings, changed);
+      }
+
+      command.Parameters.Clear();
+      command.CommandText = $"""
+          UPDATE item_sensitivity SET state = {StateExpression}
+          WHERE assessed = 1 AND state IS NOT {StateExpression}
+          RETURNING minnex_item_id;
+          """;
+      command.Parameters.AddWithValue("$level", level);
+      Collect(command, changed);
+      command.Parameters.Clear();
+      command.CommandText = $"""
+          UPDATE item_sensitivity SET out_of_sight = {VeilExpression}
+          WHERE out_of_sight IS NOT {VeilExpression}
+          RETURNING minnex_item_id;
+          """;
+      command.Parameters.AddWithValue("$display", display);
+      Collect(command, changed);
+    }
+
     command.Parameters.Clear();
     command.CommandText = """
-        INSERT INTO item_sensitivity_settings (id, level, flagged_display, applied_at) VALUES (1, $level, $display, $now)
-        ON CONFLICT (id) DO UPDATE SET level = excluded.level, flagged_display = excluded.flagged_display, applied_at = excluded.applied_at;
+        INSERT INTO item_sensitivity_settings (id, level, flagged_display, checking, applied_at) VALUES (1, $level, $display, $checking, $now)
+        ON CONFLICT (id) DO UPDATE SET
+            level = excluded.level,
+            flagged_display = excluded.flagged_display,
+            checking = excluded.checking,
+            applied_at = excluded.applied_at;
         """;
     command.Parameters.AddWithValue("$level", level);
     command.Parameters.AddWithValue("$display", display);
+    command.Parameters.AddWithValue("$checking", settings.Checking ? 1 : 0);
     command.Parameters.AddWithValue("$now", ReferenceStatisticsStore.Format(utcNow()));
     command.ExecuteNonQuery();
     command.Parameters.Clear();
     var picked = PickScoreDerivation.ApplySensitivePenalty(command);
     var covers = StackSweep.RefreshCoversOf(command, picked, readings);
 
-    // The flagged display changes which rows the Sensitive filter keeps out by default, for every item.
-    return new SensitivityChanges(changed.ToArray(), picked.Concat(covers).Distinct(StringComparer.Ordinal).ToArray(), WholeLibrary: applied is null || applied.Flagged != settings.Flagged || applied.Level != settings.Level);
+    // The flagged display or enabled toggle changes which rows the Sensitive filter keeps out by default, for every item.
+    return new SensitivityChanges(
+        changed.ToArray(),
+        picked.Concat(covers).Distinct(StringComparer.Ordinal).ToArray(),
+        WholeLibrary: applied is null || applied.Flagged != settings.Flagged || applied.Level != settings.Level || applied.Checking != settings.Checking);
+  }
+
+  /// <summary>
+  /// Re-assesses every active item with stored readings after sensitivity checking transitions from off to on,
+  /// so per-level classifier columns written while checking was off are recomputed immediately.
+  /// </summary>
+  private void RederiveStoredReadings(SqliteCommand command, SensitivitySettings settings, HashSet<string> changed)
+  {
+    var connection = command.Connection!;
+    var transaction = command.Transaction;
+    var candidateIds = new List<string>();
+    command.Parameters.Clear();
+    command.CommandText = """
+        SELECT m.id FROM minnex_items AS m
+        JOIN image_readings AS r ON r.minnex_item_id = m.id AND r.source_revision_id = m.shown_revision_id
+        WHERE m.state = 'active';
+        """;
+    using (var reader = command.ExecuteReader())
+    {
+      while (reader.Read())
+      {
+        candidateIds.Add(reader.GetString(0));
+      }
+    }
+
+    if (candidateIds.Count == 0)
+    {
+      return;
+    }
+
+    var installed = detectorInstalled();
+    var now = ReferenceStatisticsStore.Format(utcNow());
+    const int chunkSize = 2_000;
+    foreach (var chunk in candidateIds.Chunk(chunkSize))
+    {
+      var items = ReadItems(connection, transaction, chunk);
+      var embeddings = ImageReadingStore.FindEmbeddings(connection, chunk, transaction);
+      var storedReadings = ImageReadingStore.FindReadings(connection, chunk, vocabularies, transaction);
+      var detector = ImageReadingStore.FindSensitivityDetectorReadings(connection, chunk, transaction);
+      var overrides = ItemSensitivityRow.Overrides(connection, chunk, transaction);
+      var previous = ReadRows(connection, transaction, chunk);
+      var itemSignals = signals.Read(connection, transaction, chunk);
+      foreach (var id in chunk)
+      {
+        if (!items.TryGetValue(id, out var shownRevisionId))
+        {
+          continue;
+        }
+
+        var row = Assess(
+            id,
+            shownRevisionId,
+            embeddings.GetValueOrDefault(id),
+            storedReadings.GetValueOrDefault(id),
+            detector.GetValueOrDefault(id),
+            overrides.GetValueOrDefault(id),
+            previous.GetValueOrDefault(id),
+            itemSignals.GetValueOrDefault(id) ?? AiItemSignal.Unknown,
+            installed,
+            settings);
+        if (previous.GetValueOrDefault(id) is not { } before || before.Fingerprint != row.Fingerprint)
+        {
+          changed.Add(id);
+        }
+
+        Upsert(command, row, now);
+      }
+    }
   }
 
   /// <summary>The effective state: the override, else the classifier at the level of <c>$level</c>.</summary>
@@ -345,7 +461,7 @@ internal sealed class SensitivityDerivation
     var fastPathFailed = shownReading is null && embedding is { IsRead: false } && embedding.SourceRevisionId == shownRevisionId;
     var detector = detectorReading is not null && detectorReading.SourceRevisionId == shownRevisionId
         ? detectorReading.IsRead ? DetectorState.Read : DetectorState.Failed
-        : !installed
+        : !settings.Checking || !installed
             ? DetectorState.NotInstalled
             // A detector installed after an item was assessed without it does not take the item back
             // to not assessed; its state is derived again when the reading arrives.
@@ -379,7 +495,7 @@ internal sealed class SensitivityDerivation
         levels,
         storedOverride,
         state,
-        state is not null && SensitivityVeil.SensitiveVeil(active.Assessment!.State, settings.Flagged),
+        settings.Checking && state is not null && SensitivityVeil.SensitiveVeil(active.Assessment!.State, settings.Flagged),
         shownReading?.SourceRevisionId,
         shownReading?.Reading.StatisticsId,
         detector == DetectorState.Read ? detectorReading!.ModelId : null);
@@ -581,7 +697,8 @@ internal sealed record ItemSensitivityRow(
   /// user intent now (<paramref name="storedOverride"/>), which the row copies at its next assessment.
   /// </summary>
   public static string StateOf(ItemSensitivityRow? row, SensitivitySettings settings, string? storedOverride) =>
-      storedOverride is { } chosen ? SensitivityNames.OverrideState(chosen)
+      !settings.Checking ? SensitivityNames.State(SensitiveState.NotSensitive)
+      : storedOverride is { } chosen ? SensitivityNames.OverrideState(chosen)
       : row is { Assessed: true } && row.Levels.GetValueOrDefault(settings.Level)?.ClassifierState is { } classified ? classified
       : SensitivityNames.State(SensitivityVeil.Unchecked);
 

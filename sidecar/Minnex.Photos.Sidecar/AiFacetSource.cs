@@ -232,6 +232,12 @@ internal sealed class AiFacetSource : IFacetSource
       }
     }
 
+    if (!settings.Checking)
+    {
+      batch.SetDefaultExclusions(AiDimensions.Sensitive, Array.Empty<string>());
+      return;
+    }
+
     batch.UpsertNode(AiDimensions.Sensitive, new FacetNodeSpec("sensitive:state", "Status", Order: 0));
     batch.UpsertNode(AiDimensions.Sensitive, new FacetNodeSpec(StateNode("not_sensitive"), "Not sensitive", "sensitive:state", 0));
     batch.UpsertNode(AiDimensions.Sensitive, new FacetNodeSpec(StateNode("blurred"), FlaggedStateLabel(settings.Flagged), "sensitive:state", 1));
@@ -357,6 +363,11 @@ internal sealed class AiFacetSource : IFacetSource
   /// </summary>
   private void AddSensitiveLeaves(FacetIndexBatch batch, HashSet<string> upserted, ItemSensitivityRow? stored, string? storedOverride, string? imageModelId, SensitivitySettings settings, List<string> leaves)
   {
+    if (!settings.Checking)
+    {
+      return;
+    }
+
     var row = stored is { Assessed: true } ? stored : null;
     leaves.Add(StateNode(ItemSensitivityRow.StateOf(row, settings, storedOverride)));
     if (storedOverride is not null)

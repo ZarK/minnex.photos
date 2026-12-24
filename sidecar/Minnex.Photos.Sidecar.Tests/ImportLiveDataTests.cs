@@ -66,6 +66,12 @@ internal static class ImportLiveDataTests
     Require(recognized.Count == 1 && recognized[0]!["name"]!.GetValue<string>() == "Anna" && recognized[0]!["face"]!["minnexItemId"]!.GetValue<string>() == "minnex_item_a", "Named people are recognised in items that arrive; a hidden person is left out.");
     var groups = faces["groups"]!.AsArray();
     Require(groups.Count == 1 && groups[0]!["faces"]!.GetValue<long>() == 1 && faces["newGroupCount"]!.GetValue<long>() == 0, "An unknown group in one photo is not yet a new person.");
+
+    // When sensitivity detection is off, flagged/blurred/needsReview counts stay at 0.
+    library.Execute("INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'false', 'c2', '2026-09-29T12:01:00.000Z');");
+    var digestOff = Service(library).Tallies(ImportProgressTests.JobId)!;
+    Require(digestOff["flagged"]!.GetValue<long>() == 0 && digestOff["blurred"]!.GetValue<long>() == 0 && digestOff["needsReview"]!.GetValue<long>() == 0,
+        "When sensitivity detection is off, the import digest reports no flagged items.");
   }
 
   private static void RunningImportsPushArrivalsAndTheChangedDigestParts()
@@ -192,6 +198,8 @@ internal static class ImportLiveDataTests
     string Assessed(string key, string state, int outOfSight = 0) =>
         $"('minnex_item_{key}', 1, NULL, 'p', 'faces', 'not_installed', '{state}', {outOfSight}, '2026-09-29T12:00:00.000Z')";
     library.Execute($"""
+        INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES
+          ('sensitive.enabled', 'true', 'c', '2026-09-29T12:00:00.000Z');
         INSERT INTO item_sensitivity (minnex_item_id, assessed, not_assessed_reason, policy_id, faces, detector, state, out_of_sight, assessed_at) VALUES
           {Assessed("a", "not_sensitive")}, {Assessed("b", "blurred", 1)}, {Assessed("c", "needs_review", 1)}, {Assessed("e", "not_sensitive")};
         INSERT INTO pick_scores (minnex_item_id, pick_score, sensitive_penalty, scored_at) VALUES

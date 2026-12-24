@@ -150,6 +150,7 @@ internal static partial class PeopleQueryTests
     var stories = new Minnex.Photos.Sidecar.Stories.StoryQueries(library.Path);
     int Count() => stories.Trips()["trips"]!.AsArray().Single()!["itemCount"]!.GetValue<int>();
     Require(Count() == 3, "A trip counts the photos that show.");
+    library.Execute("INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'true', 'c', '2026-09-29T10:00:00.000Z');");
     library.Execute("UPDATE item_sensitivity SET state = 'blurred', out_of_sight = 1 WHERE minnex_item_id = $id;", ("$id", items[0]));
     Require(Count() == 2, "A photo of a trip the settings keep out after its check leaves the trip's count at once.");
     library.Execute("UPDATE item_sensitivity SET assessed = 0, not_assessed_reason = 'waiting_for_fast_path', state = NULL, out_of_sight = 0 WHERE minnex_item_id = $id;", ("$id", items[0]));
@@ -1078,7 +1079,8 @@ internal static partial class PeopleQueryTests
         .Select(entry => $"{entry!["name"]}:{entry["count"]}")
         .ToArray();
 
-    // Default Show mode: unassessed photos remain counted, while context-only, excluded, Apple-hidden, hidden-person, and out-of-sight photos do not.
+    // Enable sensitivity with Show mode: unassessed photos remain counted, while context-only, excluded, Apple-hidden, hidden-person, and out-of-sight photos do not.
+    library.Execute("INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'true', 'c0', '2026-11-23T10:00:00.000Z'), ('sensitive.flagged', '\"show\"', 'c0', '2026-11-23T10:00:00.000Z');");
     var underShow = Places();
     var expectedUnderShow = new[] { "Oslo:2", "Alesund:1", "Bergen:1", "Bodo:1", "Photo area near Finse:1" };
     Require(underShow.SequenceEqual(expectedUnderShow), $"Under default Show mode, Places returns shown places including unassessed photos and omits context-only and hidden items; got [{string.Join(", ", underShow)}].");

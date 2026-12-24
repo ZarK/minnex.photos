@@ -248,7 +248,7 @@ internal static class LibraryQueryServiceTests
     var items = Enumerable.Range(1, 3).Select(day => library.AddItem($"l{day}", $"l/{day}.jpg", $"2022-02-0{day}T10:00:00")).ToArray();
     var (shown, hidden, leftOut) = (items[0], items[1], items[2]);
     library.Execute("""
-        INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.flagged', '"hide"', 'seed', 'now');
+        INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'true', 'seed', 'now'), ('sensitive.flagged', '"hide"', 'seed', 'now');
         INSERT INTO item_sensitivity (minnex_item_id, assessed, not_assessed_reason, policy_id, faces, detector,
             standard_state, standard_categories, standard_p, strict_state, strict_categories, strict_p, strictest_state, strictest_categories, strictest_p,
             override_state, state, out_of_sight, assessed_at)
@@ -441,7 +441,7 @@ internal static class LibraryQueryServiceTests
     Require(tiles[0]!["veiled"]!.GetValue<bool>(), "A tile of a photo that shows a hidden person is veiled.");
     Require(!first["veiled"]!.GetValue<bool>() && !first["blurred"]!.GetValue<bool>(), "A checked photo of nobody hidden is not veiled, and is drawn as it is.");
     Require(!tiles[0]!["blurred"]!.GetValue<bool>() && tiles.All(tile => tile!["assessed"] is null), "Under the default Show setting, a photo without an assessment displays immediately without blur, and no tile says whether its check has run.");
-    library.Execute("INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.flagged', '\"blur\"', 'seed_blur', '2026-01-01T00:00:00.000Z');");
+    library.Execute("INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'true', 'seed_blur', '2026-01-01T00:00:00.000Z'), ('sensitive.flagged', '\"blur\"', 'seed_blur', '2026-01-01T00:00:00.000Z');");
     var blurTiles = queries.Tiles(new[] { clip.Ordinal, photo.Ordinal }, "http://127.0.0.1:1", CancellationToken.None)["tiles"]!.AsArray();
     Require(blurTiles[0]!["blurred"]!.GetValue<bool>() && !blurTiles[1]!["blurred"]!.GetValue<bool>(), "Under Blur, an unassessed photo is blurred while a checked clean photo stays clear.");
     try
@@ -595,7 +595,7 @@ internal static class LibraryQueryServiceTests
     Require(showPick.Count == 1 && showPick[0]!["ordinal"]!.GetValue<int>() == ordinals[2] && !showPick[0]!["blurred"]!.GetValue<bool>(), "Under Show default, an unassessed item is eligible for picks immediately.");
     await showFeed.DisposeAsync();
 
-    library.Execute("INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.flagged', '\"blur\"', 'seed', '2026-01-01T00:00:00.000Z');");
+    library.Execute("INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'true', 'seed', '2026-01-01T00:00:00.000Z'), ('sensitive.flagged', '\"blur\"', 'seed', '2026-01-01T00:00:00.000Z');");
     var feed = await library.StartFeedAsync(Array.Empty<IFacetSource>(), new ILibraryRowSource[] { new SensitivityRowSource() });
     // Under Blur, the sensitive and the unchecked photo score best, so a cover has to pass them over.
     var queries = new LibraryQueries(library.DatabasePath, feed, new LibrarySearches(library.DatabasePath, feed, null, null, null), new[] { new ScoreSource(scores) });

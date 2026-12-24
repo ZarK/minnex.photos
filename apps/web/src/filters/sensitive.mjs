@@ -3,6 +3,7 @@
 import { createLive } from "../shell/live.mjs";
 import { esc, fmt } from "../ui/format.mjs";
 
+const ENABLED_KEY = "sensitive.enabled";
 const LEVEL_KEY = "sensitive.level";
 const FLAGGED_KEY = "sensitive.flagged";
 const FLAGGED_NODE = "sensitive:category";
@@ -18,18 +19,25 @@ export function flaggedLine(count, mode) {
  * @param {ReturnType<typeof import("../engine/index.mjs").createEngine>} engine
  */
 export function createSensitivity(engine) {
+	let enabled = null;
 	let level = null;
 	let mode = null;
 	let count = null;
 
 	async function load({ fresh = false } = {}) {
 		const settings = (await engine.intent.settings({ fresh })).library ?? {};
-		level = settings[LEVEL_KEY]?.value ?? "strictest";
-		mode = settings[FLAGGED_KEY]?.value ?? "show";
+		enabled = settings[ENABLED_KEY]?.value === true;
+		level = settings[LEVEL_KEY]?.value ?? "standard";
+		mode = settings[FLAGGED_KEY]?.value ?? "blur";
+		if (!enabled) count = null;
 	}
 
 	/** The number of photos the check flags: the photos that have a flagged category, whatever was decided for them. */
 	async function refreshCount() {
+		if (!enabled) {
+			count = null;
+			return;
+		}
 		const answer = await engine.library.counts({}, [{ dimension: "sensitive", nodes: [FLAGGED_NODE] }], "flagged");
 		count = answer.counts?.sensitive?.nodes?.[FLAGGED_NODE] ?? 0;
 	}
@@ -48,7 +56,7 @@ export function createSensitivity(engine) {
 			const asFresh = fresh;
 			fresh = false;
 			// Nothing to compare with before the first read.
-			if (level == null || mode == null) return;
+			if (enabled == null || level == null || mode == null) return;
 			if (await reload({ fresh: asFresh }).catch(() => false)) onDiffers();
 		}, {
 			quietMs: 400,
@@ -66,9 +74,9 @@ export function createSensitivity(engine) {
 
 	/** Reads the choices again after a change in Settings (`fresh`: not from the settings read a moment ago); true when they differ from what was shown. */
 	async function reload({ fresh = false } = {}) {
-		const before = `${level}/${mode}`;
+		const before = `${enabled}/${level}/${mode}`;
 		await load({ fresh });
-		return `${level}/${mode}` !== before;
+		return `${enabled}/${level}/${mode}` !== before;
 	}
 
 	return Object.freeze({
@@ -78,11 +86,19 @@ export function createSensitivity(engine) {
 		reload,
 		/** Whether the settings have been read. */
 		get loaded() {
-			return level != null && mode != null;
+			return enabled != null && level != null && mode != null;
+		},
+		/** Whether sensitivity detection is enabled in library settings. */
+		get enabled() {
+			return enabled === true;
+		},
+		/** How flagged photos are displayed when sensitivity detection is enabled. */
+		get flagged() {
+			return mode ?? "blur";
 		},
 		/** What the panel's other counts depend on: a new level or mode makes different photos count. */
 		get key() {
-			return `${level}/${mode}`;
+			return `${enabled}/${level}/${mode}`;
 		},
 		/** The Sensitive filter group uses the standard rail chrome without extra status/link text. */
 		html() {

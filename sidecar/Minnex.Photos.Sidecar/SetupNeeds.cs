@@ -125,6 +125,9 @@ public static class SetupNeeds
     return Of(Sensitivity, packs.Where(pack => pack.State != Ready).ToArray(), packs.All(pack => pack.State == Ready));
   }
 
+  /// <summary>A need that is satisfied (or not enabled) and asks for no packs.</summary>
+  public static SetupNeed ReadyNeed(string id) => new(id, Ready, [], []);
+
   /// <summary>A need judged from Node's packs while Node cannot say which it has: no pack is said to be missing.</summary>
   private static SetupNeed UnknownNeed(string id) => new(id, Unknown, [], []);
 

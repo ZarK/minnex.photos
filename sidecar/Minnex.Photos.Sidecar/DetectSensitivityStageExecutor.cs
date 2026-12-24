@@ -21,6 +21,9 @@ public sealed class DetectSensitivityStageExecutor : IBatchStageExecutor, IPrepa
   /// <summary>The output of an item read while the detector is not installed.</summary>
   public const string NotInstalledOutput = "not_installed";
 
+  /// <summary>The output of an item skipped while sensitivity detection is turned off.</summary>
+  public const string DisabledOutput = "disabled";
+
   public const string NotInstalledWarning = "These photos are checked again later.";
 
   private static readonly StageLaneProfile Profile = new(SensitivityDetector.DefaultBatchSize, MaxLanes: 4);
@@ -76,6 +79,19 @@ public sealed class DetectSensitivityStageExecutor : IBatchStageExecutor, IPrepa
 
     try
     {
+      using var connection = PipelineSqlite.OpenRead(databasePath);
+      if (!SensitivitySettingsStore.Read(connection).Checking)
+      {
+        return;
+      }
+    }
+    catch (Microsoft.Data.Sqlite.SqliteException)
+    {
+      return;
+    }
+
+    try
+    {
       detector.Get(CancellationToken.None).PrepareSession();
     }
     catch (Exception ex) when (ex is ModelUnavailableException or IOException or InvalidOperationException)
@@ -94,6 +110,20 @@ public sealed class DetectSensitivityStageExecutor : IBatchStageExecutor, IPrepa
     var pending = new List<(PipelineWorkItem Item, ShownTier Tier)>();
     using (var connection = PipelineSqlite.OpenRead(databasePath))
     {
+      if (!SensitivitySettingsStore.Read(connection).Checking)
+      {
+        foreach (var item in items)
+        {
+          results.Add(new StageItemResult(
+              item.ItemId,
+              item.MinnexItemId is null
+                  ? AiResults.Blocked(AiResults.MissingMinnexItemReason)
+                  : Completed(item.MinnexItemId, DisabledOutput)));
+        }
+
+        return StageBatch.Results(results);
+      }
+
       foreach (var item in items)
       {
         var tier = item.MinnexItemId is null ? null : ShownTiers.Find(connection, item.MinnexItemId, ThumbnailTiers.Medium);

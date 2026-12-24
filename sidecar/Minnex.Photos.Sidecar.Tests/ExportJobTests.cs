@@ -340,6 +340,11 @@ internal static class ExportJobTests
       command.ExecuteNonQuery();
     }
 
+    using (var enableSensitivity = await engine.Http.PostAsJsonAsync("/api/app/intent/settings.set", new { payload = new { key = "sensitive.enabled", value = true }, surface = "settings" }))
+    {
+      Require(enableSensitivity.IsSuccessStatusCode, $"Sensitivity detection enabled: {await enableSensitivity.Content.ReadAsStringAsync()}");
+    }
+
     using (var hideFlagged = await engine.Http.PostAsJsonAsync("/api/app/intent/settings.set", new { payload = new { key = "sensitive.flagged", value = "hide" }, surface = "settings" }))
     {
       Require(hideFlagged.IsSuccessStatusCode, $"Flagged display set to hide: {await hideFlagged.Content.ReadAsStringAsync()}");

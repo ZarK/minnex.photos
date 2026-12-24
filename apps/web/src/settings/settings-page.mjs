@@ -49,9 +49,9 @@ const LEVELS = [
 	["strictest", "Strictest", "Flags anything that might be sensitive. Some fine photos are flagged too."],
 ];
 const MODES = [
+	["blur", "Blur them", "Shown blurred until you click to reveal."],
 	["hide", "Hide them", "Hidden from library; the Sensitive filter still finds them."],
-	["blur", "Blur them", "Shown blurred."],
-	["show", "Show them", "Shown as they are."],
+	["show", "Show them", "Shown normally, flagged only in filters and photo details."],
 ];
 const PLACE_NAMES = [
 	["metadata", "From the photo", "The place names in the photo's own information (from Apple Photos) first; the app's names fill in what it has none for."],
@@ -121,7 +121,7 @@ export const SETTINGS_TABS = Object.freeze([
 	Object.freeze({
 		key: "viewing",
 		label: "Viewing & Privacy",
-		sections: Object.freeze(["sensitive", "people", "places", "calendars", "filters", "details"]),
+		sections: Object.freeze(["sensitive", "apple-hidden", "people", "places", "calendars", "filters", "details"]),
 		aliases: Object.freeze(["viewing-privacy", "privacy"]),
 	}),
 	Object.freeze({
@@ -299,6 +299,7 @@ export function mount(host, context) {
 		+ '</div>'
 		+ panelOpen("viewing")
 		+ '<section class="st-sec" id="sensitive" aria-labelledby="st-h-sensitive"><h2 id="st-h-sensitive">Sensitive photos</h2><div data-part="sensitive"><p class="st-note">Loading…</p></div></section>'
+		+ '<section class="st-sec" id="apple-hidden" aria-labelledby="st-h-apple-hidden"><h2 id="st-h-apple-hidden">Hidden in Apple Photos</h2><div data-part="applehidden"><p class="st-note">Loading…</p></div></section>'
 		+ '<section class="st-sec" id="people" aria-labelledby="st-h-people"><div class="st-sec-head"><h2 id="st-h-people">People</h2><span data-part="contacts-status"></span></div><div data-part="people"><p class="st-note">Loading…</p></div></section>'
 		+ '<section class="st-sec" id="places" aria-labelledby="st-h-places"><h2 id="st-h-places">Place names</h2><div data-part="placenames"><p class="st-note">Loading…</p></div></section>'
 		+ '<section class="st-sec" id="calendars" aria-labelledby="st-h-calendars"><h2 id="st-h-calendars">Calendars</h2><p class="st-note">The days that count as special in Events and in your photos.</p><div data-part="calendars"><p class="st-note">Loading…</p></div></section>'
@@ -440,6 +441,11 @@ export function mount(host, context) {
 	}
 
 	async function countFlagged() {
+		if (value("sensitive.enabled", false) !== true) {
+			state.flagged = null;
+			drawSensitive();
+			return;
+		}
 		try {
 			const answer = await engine.library.counts({}, [{ dimension: "sensitive", nodes: [FLAGGED_NODE] }], "settings-flagged");
 			state.flagged = answer.counts?.sensitive?.nodes?.[FLAGGED_NODE] ?? 0;
@@ -449,6 +455,16 @@ export function mount(host, context) {
 		drawSensitive();
 	}
 
+	async function reloadDimensions() {
+		try {
+			const answer = await engine.library.dimensions(["date"], { nodes: false, empty: true });
+			state.dims = answer.dimensions ?? [];
+		} catch {
+			// Keep existing dimensions if reload fails.
+		}
+		drawFilters();
+	}
+
 	// ---------- Drawing ----------
 	function draw() {
 		drawStackLevel();
@@ -456,7 +472,7 @@ export function mount(host, context) {
 		drawDetails();
 		drawContactsStatus();
 		if (state.error) {
-			for (const name of ["albums", "sensitive", "placenames", "calendars", "people", "online", "developers"]) {
+			for (const name of ["albums", "sensitive", "applehidden", "placenames", "calendars", "people", "online", "developers"]) {
 				const el = part(name);
 				if (el) el.innerHTML = `<p class="st-note">${esc(state.error)}</p>`;
 			}
@@ -464,11 +480,13 @@ export function mount(host, context) {
 		}
 		drawAlbums();
 		drawSensitive();
+		drawAppleHidden();
 		drawPlaceNames();
 		drawCalendars();
 		drawPeople();
 		drawOnline();
 		drawDevelopers();
+		if (state.aiModels) drawAiModels();
 	}
 
 	function drawContactsStatus() {
@@ -759,22 +777,34 @@ export function mount(host, context) {
 		});
 	}
 
+	const sensitivityEnabled = () => value("sensitive.enabled", false) === true;
+
+	const visibleFilterItems = () => {
+		const dims = sensitivityEnabled() ? (state.dims ?? []) : (state.dims ?? []).filter((dim) => dim.key !== "sensitive");
+		return filterItems(dims, viewPrefs.get("ui.filterOrder"));
+	};
+
+	const visibleDetailItems = () => {
+		const items = sectionItems(viewPrefs.get("ui.detailsOrder"));
+		return sensitivityEnabled() ? items : items.filter((item) => item.key !== "sensitive");
+	};
+
 	function drawFilters() {
 		part("filters").innerHTML = state.dims
-			? orderListHtml(filterItems(state.dims, viewPrefs.get("ui.filterOrder")), viewPrefs.get("ui.filterHidden"))
+			? orderListHtml(visibleFilterItems(), viewPrefs.get("ui.filterHidden"))
 			: '<p class="st-note">Could not load filters.</p>';
 	}
 
 	function drawDetails() {
 		part("details").innerHTML = [
-			orderListHtml(sectionItems(viewPrefs.get("ui.detailsOrder")), viewPrefs.get("ui.detailsHidden")),
+			orderListHtml(visibleDetailItems(), viewPrefs.get("ui.detailsHidden")),
 			`<h3>Default section state</h3>${choice("start", viewPrefs.get("ui.detailsStart") === "open" ? "open" : "closed", STARTS)}`,
 			`<h3>Videos</h3>${toggle("autoplay", viewPrefs.get("ui.videoAutoplay") !== false, "Play when opened", "Autoplay videos when opened.")}`,
 		].join("");
 	}
 
 	/** The items of one of this computer's lists, in its order. */
-	const itemsOf = (list) => (list === "filters" ? filterItems(state.dims ?? [], viewPrefs.get("ui.filterOrder")) : sectionItems(viewPrefs.get("ui.detailsOrder")));
+	const itemsOf = (list) => (list === "filters" ? visibleFilterItems() : visibleDetailItems());
 
 	const drawList = (list) => (list === "filters" ? drawFilters() : drawDetails());
 
@@ -975,19 +1005,49 @@ export function mount(host, context) {
 
 	function drawSensitive() {
 		if (!state.library) return;
-		const level = value("sensitive.level", "strictest");
-		const mode = value("sensitive.flagged", "show");
+		const enabled = sensitivityEnabled();
+		const masterToggle = toggle(
+			"sensenabled",
+			enabled,
+			"Detect sensitive photos",
+			"Check photos locally for adult exposure, graphic scenes, and private documents so you can blur or hide them. Off by default.",
+		);
+		if (!enabled) {
+			part("sensitive").innerHTML = masterToggle;
+			return;
+		}
+		const level = value("sensitive.level", "standard");
+		const mode = value("sensitive.flagged", "blur");
 		const count = state.flagged;
 		const summaryBar = count == null
 			? '<div class="st-sens-bar" data-testid="settings-sensitive-summary"><p class="st-sens-copy">Checking flagged photos…</p></div>'
 			: `<div class="st-sens-bar" data-testid="settings-sensitive-summary"><div class="st-sens-copy"><b data-testid="settings-sensitive-count">${fmt(count)} ${count === 1 ? "photo" : "photos"} matched the current sensitivity level.</b><span>Review them to clear any false matches.</span></div><button type="button" class="btn" data-review-flagged data-testid="settings-review-flagged"${count === 0 ? " disabled" : ""}>Review flagged photos</button></div>`;
+		const detectorFeature = (state.aiModels?.features ?? []).find((feature) => feature.id === "sensitivity") ?? null;
+		let detectorBar = "";
+		if (detectorFeature && detectorFeature.state !== "installed") {
+			const busy = state.aiBusy !== null;
+			if (detectorFeature.state === "installing") {
+				const pct = Number(detectorFeature.percent ?? 0);
+				detectorBar = `<div class="st-sens-bar" data-testid="settings-sensitive-detector"><div class="st-sens-copy"><b>Installing optional sensitivity classifier… (${pct}%)</b><span>Visual search detection is already active while the extra classifier downloads.</span></div><button type="button" class="btn" data-ai-cancel="sensitivity"${busy ? " disabled" : ""}>Cancel</button></div>`;
+			} else {
+				const sizeLabel = detectorFeature.sizeBytes ? ` (${fmtBytes(detectorFeature.sizeBytes)})` : "";
+				detectorBar = `<div class="st-sens-bar" data-testid="settings-sensitive-detector"><div class="st-sens-copy"><b>Optional higher-accuracy sensitivity classifier${esc(sizeLabel)}</b><span>Using visual search detection now. Install the dedicated classifier for improved accuracy.</span></div><button type="button" class="btn" data-ai-install="sensitivity" data-testid="settings-install-sensitivity-detector"${busy ? " disabled" : ""}>${state.aiBusy === "sensitivity" ? "Starting…" : "Install classifier"}</button></div>`;
+			}
+		}
 		part("sensitive").innerHTML = [
-			`<h3>How strict the check is</h3>${choice("level", level, LEVELS)}`,
+			masterToggle,
 			`<h3>Flagged photos</h3>${choice("flagged", mode, MODES)}`,
+			`<h3>How strict the check is</h3>${choice("level", level, LEVELS)}`,
 			summaryBar,
-			`<h3>Hidden in Apple Photos</h3>${choice("applehidden", value("apple.hidden", "hide"), APPLE_HIDDEN)}`,
-			`<h3>Chosen photos</h3>${toggle("sensactions", viewPrefs.get("ui.sensitiveActions") === true, "Show sensitive choices", "When photos are chosen in the Library, the bar also offers Sensitive, Not sensitive and Reset.")}`,
-		].join("");
+			detectorBar,
+		].filter(Boolean).join("");
+	}
+
+	function drawAppleHidden() {
+		if (!state.library) return;
+		const el = part("applehidden");
+		if (!el) return;
+		el.innerHTML = choice("applehidden", value("apple.hidden", "hide"), APPLE_HIDDEN);
 	}
 
 	function drawPlaceNames() {
@@ -1025,7 +1085,9 @@ export function mount(host, context) {
 			hardware: state.aiHardware,
 			discoveredBackends: state.aiDiscoveredBackends,
 			discoveredScanned: state.aiDiscoveredScanned,
+			sensitivityEnabled: sensitivityEnabled(),
 		});
+		if (state.library && sensitivityEnabled()) drawSensitive();
 	}
 
 	function drawOnline() {
@@ -1037,7 +1099,9 @@ export function mount(host, context) {
 		part("online").innerHTML = [
 			toggle("weather", weather, "Look up the weather", "Rounds photo locations locally to a 0.05° × 0.05° grid cell (about 5.5 km) and widens dates to 14 to 31 days before querying Open-Meteo.com (CC BY 4.0). Exact GPS coordinates, timestamps, and photos never leave this computer."),
 			detail,
-			toggle("food", value("food.analyse", false) === true, "Analyse food", "Minnex Node analyzes food in meal photos. Newest photos are processed first; screenshots and sensitive photos are skipped. Processing runs on your configured inference backend."),
+			toggle("food", value("food.analyse", false) === true, "Analyse food", sensitivityEnabled()
+				? "Minnex Node analyzes food in meal photos. Newest photos are processed first; screenshots and sensitive photos are skipped. Processing runs on your configured inference backend."
+				: "Minnex Node analyzes food in meal photos. Newest photos are processed first; screenshots are skipped. Processing runs on your configured inference backend."),
 		].join("");
 	}
 
@@ -1782,6 +1846,25 @@ export function mount(host, context) {
 					}
 				},
 			});
+		} else if (d.sensenabled !== undefined) {
+			const on = !sensitivityEnabled();
+			setLibrary("sensitive.enabled", on);
+			state.flagged = null;
+			drawSensitive();
+			drawFilters();
+			drawDetails();
+			drawOnline();
+			drawAiModels();
+			part("sensitive")?.querySelector("[data-sensenabled]")?.focus({ preventScroll: true });
+			write(
+				"sensitive.enabled",
+				on,
+				on ? "Sensitive photo detection enabled." : "Sensitive photo detection turned off.",
+				async () => {
+					await reloadDimensions();
+					if (on) await countFlagged();
+				},
+			);
 		} else if (d.reviewFlagged !== undefined) {
 			context.showPhotos?.({
 				scope: {},
@@ -1804,7 +1887,7 @@ export function mount(host, context) {
 			write("places.names", d.placenames, `Place names first from ${PLACE_NAMES.find(([key]) => key === d.placenames)[1].toLowerCase()}.`);
 		} else if (d.applehidden) {
 			setLibrary("apple.hidden", d.applehidden);
-			drawSensitive();
+			drawAppleHidden();
 			write("apple.hidden", d.applehidden, d.applehidden === "hide" ? "Photos hidden in Apple Photos are kept out of sight." : "Photos hidden in Apple Photos are shown.");
 		} else if (d.autonaming !== undefined) {
 			const on = value("faces.autoNaming", "on") === "off";
@@ -1872,11 +1955,6 @@ export function mount(host, context) {
 			viewPrefs.flush();
 			drawDetails();
 			part("details").querySelector(`[data-start="${d.start}"]`)?.focus({ preventScroll: true });
-		} else if (d.sensactions !== undefined) {
-			viewPrefs.set("ui.sensitiveActions", viewPrefs.get("ui.sensitiveActions") !== true);
-			viewPrefs.flush();
-			drawSensitive();
-			part("sensitive").querySelector("[data-sensactions]")?.focus({ preventScroll: true });
 		} else if (d.autoplay !== undefined) {
 			viewPrefs.set("ui.videoAutoplay", viewPrefs.get("ui.videoAutoplay") === false);
 			viewPrefs.flush();

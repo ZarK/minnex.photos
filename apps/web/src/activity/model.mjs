@@ -403,6 +403,7 @@ const CHANGE_LINES = new Map([
 const SETTINGS = {
 	"weather.enabled": "weather lookups",
 	"faces.autoNaming": "automatic naming",
+	"sensitive.enabled": "sensitive photo detection",
 	"sensitive.level": "sensitivity level",
 	"sensitive.flagged": "what happens to sensitive photos",
 	"days.homeCountry": "your home country",

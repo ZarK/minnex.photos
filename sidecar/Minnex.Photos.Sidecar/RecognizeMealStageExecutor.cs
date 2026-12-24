@@ -237,13 +237,15 @@ public sealed class RecognizeMealStageExecutor : IBatchStageExecutor
       return new Decision("looked_at", null, due ? row.GetString(8) : null);
     }
 
+    var sensitivityOn = SensitivitySettingsStore.Read(connection).Checking;
     // Not decided on what is missing: the photo comes back when its facts are there.
-    if (row.IsDBNull(0) || row.IsDBNull(5) || row.IsDBNull(6) || row.IsDBNull(13) || row.GetInt64(13) != 1 || row.GetInt64(15) == 0)
+    if (row.IsDBNull(0) || row.IsDBNull(5) || row.IsDBNull(6) || row.GetInt64(15) == 0
+        || (sensitivityOn && (row.IsDBNull(13) || row.GetInt64(13) != 1)))
     {
       return new Decision("not_ready", null, null);
     }
 
-    if (row.GetInt64(16) != 0 || row.GetString(14) != "not_sensitive")
+    if (row.GetInt64(16) != 0 || (sensitivityOn && row.GetString(14) != "not_sensitive"))
     {
       return new Decision("not_ready", null, null);
     }
@@ -294,8 +296,11 @@ public sealed class RecognizeMealStageExecutor : IBatchStageExecutor
     var photos = Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture);
     command.CommandText = $"""
         SELECT food.minnex_item_id, food.taken_at
-        FROM item_food AS food JOIN item_sensitivity AS sight ON sight.minnex_item_id = food.minnex_item_id
-        WHERE food.meal_id = $id AND sight.state = 'not_sensitive' AND {ShownItems.Where("food.minnex_item_id")}
+        FROM item_food AS food
+        LEFT JOIN item_sensitivity AS sight ON sight.minnex_item_id = food.minnex_item_id
+        WHERE food.meal_id = $id
+          AND (NOT ({ShownItems.SensitivityEnabled}) OR (sight.assessed = 1 AND sight.state = 'not_sensitive'))
+          AND {ShownItems.Where("food.minnex_item_id")}
         ORDER BY food.taken_at, food.minnex_item_id;
         """;
     using (var row = command.ExecuteReader())
@@ -727,9 +732,10 @@ internal sealed class MealBackfill
   internal static string UnlookedPhotosQuery(bool incrementalOnly) => incrementalOnly
       ? $"""
           SELECT item.id FROM minnex_items AS item
-          JOIN item_sensitivity AS sight ON sight.minnex_item_id = item.id AND sight.assessed = 1 AND sight.state = 'not_sensitive' AND sight.out_of_sight = 0
+          LEFT JOIN item_sensitivity AS sight ON sight.minnex_item_id = item.id
           WHERE item.ordinal > $since
             AND item.state = 'active'
+            AND (NOT ({ShownItems.SensitivityEnabled}) OR (sight.assessed = 1 AND sight.state = 'not_sensitive' AND sight.out_of_sight = 0))
             AND NOT EXISTS (SELECT 1 FROM item_food AS food WHERE food.minnex_item_id = item.id)
             AND EXISTS (SELECT 1 FROM effective_values AS fused WHERE fused.minnex_item_id = item.id AND fused.captured_at_local IS NOT NULL)
             AND EXISTS (SELECT 1 FROM image_readings AS reading WHERE reading.minnex_item_id = item.id)
@@ -740,8 +746,9 @@ internal sealed class MealBackfill
           """
       : $"""
           SELECT item.id FROM minnex_items AS item INDEXED BY idx_mi_captured_at
-          JOIN item_sensitivity AS sight ON sight.minnex_item_id = item.id AND sight.assessed = 1 AND sight.state = 'not_sensitive' AND sight.out_of_sight = 0
+          LEFT JOIN item_sensitivity AS sight ON sight.minnex_item_id = item.id
           WHERE item.state = 'active'
+            AND (NOT ({ShownItems.SensitivityEnabled}) OR (sight.assessed = 1 AND sight.state = 'not_sensitive' AND sight.out_of_sight = 0))
             AND NOT EXISTS (SELECT 1 FROM item_food AS food WHERE food.minnex_item_id = item.id)
             AND EXISTS (SELECT 1 FROM effective_values AS fused WHERE fused.minnex_item_id = item.id AND fused.captured_at_local IS NOT NULL)
             AND EXISTS (SELECT 1 FROM image_readings AS reading WHERE reading.minnex_item_id = item.id)

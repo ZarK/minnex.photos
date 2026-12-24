@@ -28,7 +28,7 @@ internal sealed class SetupStatus
   private readonly Func<int?> library;
   private readonly TimeSpan fresh;
   private readonly object gate = new();
-  private (object Answer, long At)? kept;
+  private (object Answer, long At, bool SensitivityEnabled)? kept;
   private Task<object>? reading;
   private Task<object>? checking;
 
@@ -51,7 +51,9 @@ internal sealed class SetupStatus
   {
     lock (gate)
     {
-      if (kept is { } answer && Environment.TickCount64 - answer.At < fresh.TotalMilliseconds)
+      if (kept is { } answer
+          && Environment.TickCount64 - answer.At < fresh.TotalMilliseconds
+          && answer.SensitivityEnabled == ReadSensitivityEnabled())
       {
         return Task.FromResult(answer.Answer);
       }
@@ -82,10 +84,10 @@ internal sealed class SetupStatus
           Console.WriteLine($"Minnex Node could not be started: {ex.Message}");
         }
 
-        var answer = await MakeAsync().ConfigureAwait(false);
+        var (answer, sensitivityEnabled) = await MakeAsync().ConfigureAwait(false);
         lock (gate)
         {
-          kept = (answer, Environment.TickCount64);
+          kept = (answer, Environment.TickCount64, sensitivityEnabled);
           checking = null;
         }
 
@@ -103,27 +105,43 @@ internal sealed class SetupStatus
     }
   }
 
-  private Task<object> Keep(Task<object> made) => made.ContinueWith(done =>
+  private Task<object> Keep(Task<(object Answer, bool SensitivityEnabled)> made) => made.ContinueWith(done =>
   {
     lock (gate)
     {
       reading = null;
       if (done.IsCompletedSuccessfully)
       {
-        kept = (done.Result, Environment.TickCount64);
+        kept = (done.Result.Answer, Environment.TickCount64, done.Result.SensitivityEnabled);
       }
     }
 
-    return done;
-  }, TaskScheduler.Default).Unwrap();
+    return done.GetAwaiter().GetResult().Answer;
+  }, TaskScheduler.Default);
 
-  private async Task<object> MakeAsync()
+  private bool ReadSensitivityEnabled()
+  {
+    try
+    {
+      using var connection = PipelineSqlite.OpenRead(databasePath);
+      return SensitivitySettingsStore.Read(connection).Checking;
+    }
+    catch (SqliteException)
+    {
+      return false;
+    }
+  }
+
+  private async Task<(object Answer, bool SensitivityEnabled)> MakeAsync()
   {
     var listing = await list(CancellationToken.None).ConfigureAwait(false);
     // A pack installed or removed since the geodata was loaded: it is loaded from the packs as they are now.
     geodata.Refresh(listing.Packs is null ? null : GeodataFolders.OfPacks(listing.Packs.Where(pack => pack.Folder is not null).ToDictionary(pack => pack.Id, pack => pack.Folder!, StringComparer.Ordinal)));
-    var sensitivity = SetupNeeds.ForSensitivity(listing, id => SetupNeeds.ModelFiles(models, id));
-    return new
+    var sensitivityEnabled = ReadSensitivityEnabled();
+    var sensitivity = sensitivityEnabled
+        ? SetupNeeds.ForSensitivity(listing, id => SetupNeeds.ModelFiles(models, id))
+        : SetupNeeds.ReadyNeed(SetupNeeds.Sensitivity);
+    var answer = (object)new
     {
       node = new { reachable = listing.Packs is not null, state = listing.Node, problem = listing.Problem },
       map = SetupNeeds.ForMap(listing, GeodataService.PackProblem),
@@ -136,6 +154,7 @@ internal sealed class SetupStatus
       },
       docs = "docs/setup-resources.md",
     };
+    return (answer, sensitivityEnabled);
   }
 }
 

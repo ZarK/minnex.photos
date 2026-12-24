@@ -28,6 +28,9 @@ const { mount: mountFirstRun } = await import(
 const { mount: mountSettings } = await import(
 	"../../apps/web/src/settings/settings-page.mjs"
 );
+const { renderAiModelsSection } = await import(
+	"../../apps/web/src/settings/ai-models-section.mjs"
+);
 const { openAddPhotos } = await import(
 	"../../apps/web/src/activity/add-photos.mjs"
 );
@@ -1576,4 +1579,51 @@ test("Settings AI & models shows remaining bytes and Install missing when a feat
 	assert.equal(installBtn.textContent, "Install missing");
 	page.hide();
 	host.remove();
+});
+
+test("optional sensitivity classifier is hidden in first-run setup and AI & models while off, and appears when enabled or installed", async () => {
+	const onboarding = sampleOnboarding({ completed: false });
+	onboarding.features.push({
+		id: "sensitivity",
+		name: "Sensitive photo detection",
+		description: "Optional ViT classifier for higher-accuracy sensitive photo detection when enabled in Settings.",
+		recommended: false,
+		full: false,
+		state: "not-installed",
+		sizeBytes: 344_569_991,
+		bytesDone: 0,
+		bytesTotal: 344_569_991,
+		percent: 0,
+		packs: [{ id: "vit-base-sensitivity-detector", label: "Sensitivity classifier", sizeBytes: 344_569_991, licenseSpdx: "Apache-2.0", licenseSummary: "Apache-2.0" }],
+		regions: [],
+	});
+
+	// Recommended and Full presets never select sensitivity.
+	assert.equal(applyPreset("recommended", onboarding.features).features.has("sensitivity"), false);
+	assert.equal(applyPreset("full", onboarding.features).features.has("sensitivity"), false);
+
+	// First-run setup omits the sensitivity feature row completely.
+	const setupHost = new Element("div");
+	body.append(setupHost);
+	const setupPage = mountFirstRun(setupHost, {
+		engine: { setup: { onboarding: async () => onboarding } },
+		status: () => {},
+	});
+	setupPage.show();
+	await settle();
+	assert.equal(setupHost.querySelector('[data-testid="setup-feature-sensitivity"]'), null, "first-run setup hides sensitivity feature");
+	setupPage.hide?.();
+	setupHost.remove();
+
+	// Settings -> AI & models hides uninstalled sensitivity when disabled, shows it when enabled, and shows it when already installed.
+	const htmlOff = renderAiModelsSection(onboarding, { sensitivityEnabled: false });
+	assert.doesNotMatch(htmlOff, /settings-feature-install-sensitivity/, "AI & models hides uninstalled sensitivity when off");
+
+	const htmlOn = renderAiModelsSection(onboarding, { sensitivityEnabled: true });
+	assert.match(htmlOn, /settings-feature-install-sensitivity/, "AI & models shows sensitivity install when enabled");
+
+	const installedOnboarding = structuredClone(onboarding);
+	installedOnboarding.features.find((f) => f.id === "sensitivity").state = "installed";
+	const htmlInstalledOff = renderAiModelsSection(installedOnboarding, { sensitivityEnabled: false });
+	assert.match(htmlInstalledOff, /settings-feature-remove-sensitivity/, "AI & models keeps already-installed sensitivity visible so users can reclaim disk space");
 });

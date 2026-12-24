@@ -35,13 +35,33 @@ internal static class AiFacetAndDetailTests
     Require(source.Dimensions.Select(dimension => dimension.Key).SequenceEqual(new[] { "ai", "content", "quality", "sensitive" }), "The source owns the ai, content, quality and sensitive dimensions.");
     Require(source.Dimensions.Single(dimension => dimension.Key == "ai").Kind == FacetDimensionKind.Grouped && source.Dimensions.Single(dimension => dimension.Key == "sensitive").Has(FacetDimensionOptions.NaturalOrder), "AI keywords are grouped; Sensitive is grouped in its designed order.");
 
+    // When sensitivity detection is off (default), AiFacetSource emits no sensitive nodes/leaves/exclusions and AiDetailPart omits detail.ai.sensitive.
+    var (offIndex, offOrdinals) = Build(source, database, library.Ids);
+    Require(offIndex.Children("sensitive", null).Count == 0 && !offIndex.HasValues("sensitive") && offIndex.DefaultExclusions("sensitive").Count == 0,
+        "While sensitivity is off, AiFacetSource emits no Sensitive nodes, leaves, or default exclusions.");
+    var offDetailPart = new AiDetailPart(vocabularies, library.Stages.Statistics, ModelCatalog.SiglipBaseId, () => false, modelId => ModelCatalog.Models.FirstOrDefault(model => model.Id == modelId)?.DisplayName, () => new StageAvailabilityStatus(false, TextReaders.ModelsNotInstalledReason));
+    using (var offDoc = Write(offDetailPart, database, library.Ids[0]))
+    {
+      Require(!offDoc.RootElement.TryGetProperty("sensitive", out _), "While sensitivity is off, AiDetailPart omits sensitive completely.");
+    }
+
     // The user's choices: an own keyword named like a curated keyword, one named like nothing, and a taken-away label.
     var first = library.Ids[0];
     var reading = library.Reading(first);
     var takenAway = vocabularies.ConceptById(reading.Keywords![0].ConceptId)!;
     var (intent, _) = LibraryIdentityIntent.Create(database, "host_test", () => Now, new AiIntentEvidence(vocabularies));
-    // Flagged items blur by default; this test starts with them hidden, then blurs them.
+    // Enable sensitivity at Strictest + Hide to test every Sensitive facet row and veil rule.
+    intent.Execute(IntentTestLibrary.Request("settings.set", new { key = "sensitive.enabled", value = true }, surface: "settings"));
+    intent.Execute(IntentTestLibrary.Request("settings.set", new { key = "sensitive.level", value = "strictest" }, surface: "settings"));
     intent.Execute(IntentTestLibrary.Request("settings.set", new { key = "sensitive.flagged", value = "hide" }, surface: "settings"));
+    using (var conn = PipelineSqlite.OpenReadWrite(database))
+    using (var tx = conn.BeginTransaction())
+    using (var cmd = conn.CreateCommand())
+    {
+      cmd.Transaction = tx;
+      library.Stages.Sensitivity.ApplySettings(cmd);
+      tx.Commit();
+    }
     var ownCurated = vocabularies.Vocabulary.Concepts.First(concept => reading.Keywords.All(keyword => keyword.ConceptId != concept.Id));
     intent.Execute(IntentTestLibrary.Request("addKeyword", new { word = ownCurated.Label.ToUpperInvariant() }, new[] { first }));
     intent.Execute(IntentTestLibrary.Request("addKeyword", new { word = "Hytta" }, new[] { first }));

@@ -302,6 +302,7 @@ export function mount(host, context) {
 		}).join("");
 
 		const featureRowsHtml = features
+			.filter((feature) => feature.id !== "sensitivity")
 			.map((feature) => {
 				const checked = state.selectedFeatures.has(feature.id);
 				const statusNote =

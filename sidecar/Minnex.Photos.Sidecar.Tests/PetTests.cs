@@ -476,7 +476,8 @@ internal static partial class PetTests
     Unassess(library, notChecked);
     library.Run("pets.addPhotos", new { petId = rex }, new[] { plain, blurred, notChecked }, surface: "person_page");
     var queries = new PetQueries(library.Path);
-    Require(queries.Get(rex)!["cover"]!["minnexItemId"]!.GetValue<string>() == notChecked, "Under the default Show setting, an unchecked photo is eligible immediately as the newest cover.");
+    Require(queries.Get(rex)!["cover"]!["minnexItemId"]!.GetValue<string>() == notChecked, "With sensitivity off by default, an unchecked photo is eligible immediately as the newest cover.");
+    library.Run("settings.set", new { key = "sensitive.enabled", value = true }, surface: "settings");
     library.Run("settings.set", new { key = "sensitive.flagged", value = "blur" }, surface: "settings");
     Require(queries.Get(rex)!["cover"]!["minnexItemId"]!.GetValue<string>() == plain, "Under Blur, the newest clear assessed photo is the cover.");
     library.Run("people.update", new { coverMinnexItemId = blurred }, new[] { rex }, surface: "person_page");

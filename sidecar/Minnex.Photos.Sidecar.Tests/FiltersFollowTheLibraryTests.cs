@@ -51,7 +51,9 @@ internal static class FiltersFollowTheLibraryTests
     }
 
     Require(library.Scalar("SELECT COUNT(*) FROM item_sensitivity WHERE minnex_item_id <> $id;", ("$id", byCheck.Id)) is 0L, "Only the photo its check put out of sight is checked.");
-    Require(Shown().SetEquals(new[] { plain.Id }), $"Of the photos not checked yet, only the plain one shows; got {string.Join(",", Shown())}.");
+    Require(Shown().SetEquals(new[] { plain.Id, byCheck.Id }), $"With sensitivity off by default, hidden person and Apple-hidden stay out while sensitivity out_of_sight is ignored; got {string.Join(",", Shown())}.");
+    library.Execute("INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'true', 'c', '2026-01-01T00:00:00.000Z');");
+    Require(Shown().SetEquals(new[] { plain.Id }), $"With sensitivity enabled, only the plain one shows; got {string.Join(",", Shown())}.");
     library.Execute("INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES ('apple.hidden', '\"show\"', 'c', '2026-01-01T00:00:00.000Z');");
     Require(Shown().SetEquals(new[] { plain.Id, appleHidden.Id }), "With Apple-hidden photos shown, the Apple-hidden photo not checked yet shows too.");
     library.Execute("UPDATE persons SET hidden = 0 WHERE id = 'person_hidden';");
@@ -109,9 +111,11 @@ internal static class FiltersFollowTheLibraryTests
     var inScope = await TilesAsync(queries, Parse("{\"scope\":{\"ordinals\":[" + rows.Waiting.Ordinal + "," + rows.Clear.Ordinal + "," + rows.Kept.Ordinal + "]}}"));
     Require(inScope.SequenceEqual(new[] { rows.Waiting.Ordinal, rows.Clear.Ordinal }), "A scope of chosen photos draws the photo not checked yet, not the one its check put out of sight.");
 
-    // Under the default Show setting, both the photo not checked yet and the flagged photo draw as they are.
+    // Under default sensitivity-off, both the photo not checked yet and the flagged photo draw as they are, and the Sensitive dimension is omitted.
+    var dimsOff = JsonNode.Parse(queries.Dimensions(null, withEmpty: true).Json)!["dimensions"]!.AsArray().Select(d => d!["key"]!.GetValue<string>()).ToArray();
+    Require(!dimsOff.Contains("sensitive", StringComparer.Ordinal), "With sensitivity off by default, the Sensitive filter dimension is omitted.");
     var tiles = (JsonArray)queries.Tiles(new[] { rows.Waiting.Ordinal, rows.Blurred.Ordinal }, "http://127.0.0.1:1", CancellationToken.None)["tiles"]!;
-    Require(tiles.All(tile => !tile!["blurred"]!.GetValue<bool>() && !tile["veiled"]!.GetValue<bool>() && tile["assessed"] is null), "Under the default Show setting, neither the photo not checked yet nor the flagged photo is blurred.");
+    Require(tiles.All(tile => !tile!["blurred"]!.GetValue<bool>() && !tile["veiled"]!.GetValue<bool>() && tile["assessed"] is null), "Under default sensitivity-off, neither the photo not checked yet nor the flagged photo is blurred.");
     Require(tiles[0]!.AsObject().Select(property => property.Key).SequenceEqual(tiles[1]!.AsObject().Select(property => property.Key)), "The two tiles hold the same fields: nothing tells them apart.");
     Require((await CountsAsync(queries, LibraryQueryRequest.Library))["itemCount"]!.GetValue<int>() == 3, "The count of the Library holds the photo not checked yet.");
     var index = await queries.QueryAsync(LibraryQueryRequest.Library, CancellationToken.None, columns: new HashSet<string>());
@@ -122,7 +126,7 @@ internal static class FiltersFollowTheLibraryTests
   {
     await using var library = new LibraryViewTestLibrary();
     var rows = Seed(library);
-    library.Execute("INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.flagged', '\"hide\"', 'c', '2026-01-01T00:00:00.000Z');");
+    library.Execute("INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'true', 'c', '2026-01-01T00:00:00.000Z'), ('sensitive.flagged', '\"hide\"', 'c', '2026-01-01T00:00:00.000Z');");
     library.Execute(InsertSensitivity("not_sensitive", 0), ("$id", rows.Waiting.Id));
     var feed = await StartAsync(library);
     var queries = new LibraryQueries(library.DatabasePath, feed, new LibrarySearches(library.DatabasePath, feed, null, null, null));
@@ -151,7 +155,7 @@ internal static class FiltersFollowTheLibraryTests
   {
     await using var library = new LibraryViewTestLibrary();
     var rows = Seed(library);
-    library.Execute("INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.flagged', '\"show\"', 'c', '2026-01-01T00:00:00.000Z');");
+    library.Execute("INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'true', 'c', '2026-01-01T00:00:00.000Z'), ('sensitive.flagged', '\"show\"', 'c', '2026-01-01T00:00:00.000Z');");
     var feed = await StartAsync(library);
     var queries = new LibraryQueries(library.DatabasePath, feed, new LibrarySearches(library.DatabasePath, feed, null, null, null));
     var counts = await CountsOfEveryDimensionAsync(queries, LibraryQueryRequest.Library);
@@ -164,7 +168,7 @@ internal static class FiltersFollowTheLibraryTests
   {
     await using var library = new LibraryViewTestLibrary();
     var rows = Seed(library);
-    library.Execute("INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.flagged', '\"blur\"', 'c', '2026-01-01T00:00:00.000Z');");
+    library.Execute("INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'true', 'c', '2026-01-01T00:00:00.000Z'), ('sensitive.flagged', '\"blur\"', 'c', '2026-01-01T00:00:00.000Z');");
     var feed = await StartAsync(library);
     var queries = new LibraryQueries(library.DatabasePath, feed, new LibrarySearches(library.DatabasePath, feed, null, null, null));
     var tiles = (JsonArray)queries.Tiles(new[] { rows.Waiting.Ordinal, rows.Blurred.Ordinal }, "http://127.0.0.1:1", CancellationToken.None)["tiles"]!;
@@ -175,7 +179,7 @@ internal static class FiltersFollowTheLibraryTests
   {
     await using var library = new LibraryViewTestLibrary();
     var rows = Seed(library);
-    library.Execute("INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.flagged', '\"hide\"', 'c', '2026-01-01T00:00:00.000Z');");
+    library.Execute("INSERT INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'true', 'c', '2026-01-01T00:00:00.000Z'), ('sensitive.flagged', '\"hide\"', 'c', '2026-01-01T00:00:00.000Z');");
     var feed = await StartAsync(library);
     var queries = new LibraryQueries(library.DatabasePath, feed, new LibrarySearches(library.DatabasePath, feed, null, null, null));
     var whole = await TilesAsync(queries, LibraryQueryRequest.Library);
