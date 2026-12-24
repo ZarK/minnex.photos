@@ -252,7 +252,7 @@ export function buildRpmServerSpec({ version, rid }) {
 		`Version:        ${version.replace(/-/g, "~")}`,
 		"Release:        1%{?dist}",
 		"Summary:        Minnex Photos headless engine and CLI (server-only)",
-		"License:        LicenseRef-Stage0-Evaluation",
+		"License:        AGPL-3.0-or-later",
 		`BuildArch:      ${arch.rpm}`,
 		...deps.map((d) => `Requires:       ${d}`),
 		"AutoReqProv:    no",
@@ -303,7 +303,7 @@ export function buildArchServerPkgInfo({ version, rid, sizeBytes = 0 }) {
 		"packager = Tjalve Aarflot",
 		`size = ${Math.max(0, Math.floor(sizeBytes))}`,
 		`arch = ${arch.pacman}`,
-		"license = custom:Stage0-Evaluation",
+		"license = AGPL-3.0-or-later",
 		...deps.map((d) => `depend = ${d}`),
 		"",
 	].join("\n");

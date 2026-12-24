@@ -263,6 +263,22 @@
 				"url": "https://www.libraw.org/data/LibRaw-0.22.3.tar.gz",
 				"sha256": "789f3c33466210a1a0907f747a97c715d21bbf4af712f257fcbbd90111b227e4"
 			}
+		},
+		"onnxruntime": {
+			"version": "1.30.0",
+			"commit": "f2c39fe2f838cf35ce7da92824f5a5e3ee6e88a7",
+			"license": "MIT",
+			"releaseTag": "onnxruntime-osx-x64-1.30.0-minnex.1",
+			"targets": {
+				"osx-x64": {
+					"filename": "libonnxruntime.dylib",
+					"arch": "x86_64",
+					"providers": ["CPU", "CoreML"],
+					"bytes": 34624496,
+					"url": "https://github.com/Minnexapp/model-packs/releases/download/onnxruntime-osx-x64-1.30.0-minnex.1/libonnxruntime.dylib",
+					"sha256": "7d5767c4d8d980e34d3a6256a3c8096bcd2bd32056962b6ffa0b08b41adb353f"
+				}
+			}
 		}
 	}
 }

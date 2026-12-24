@@ -10,6 +10,8 @@ import { createExportPreview } from "./export-preview.mjs";
 
 const PICK = "Choose folder…";
 const FOLDER_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.4l2 2.2h8.6A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/></svg>';
+const DRAG_GRIP_ICON = '<span class="exp-tok-grip" aria-hidden="true"><svg viewBox="0 0 8 12" width="7" height="10" focusable="false"><circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="2" cy="6" r="1.1"/><circle cx="6" cy="6" r="1.1"/><circle cx="2" cy="10" r="1.1"/><circle cx="6" cy="10" r="1.1"/></svg></span>';
+const SEPARATOR_TOOLTIP = "Inserts a subfolder break (/) in Folders. Works on macOS, Windows, and Linux.";
 
 const LAYOUT_TABS = [
 	{ value: "source_folders", label: "Original folders" },
@@ -268,12 +270,14 @@ export function exportScope({ album, filtered, search, view }) {
 }
 
 function tokenPaletteHtml() {
-	return TOKEN_GROUPS.map((group) => {
+	const groups = TOKEN_GROUPS.map((group) => {
 		const buttons = group.tokens.map((token) =>
-			`<button type="button" class="exp-tok" draggable="true" data-token="${token.key}"${token.primary ? "" : ' data-extra-token hidden'} title="{${token.key}}">${esc(token.label)}<span class="exp-tok-dot" aria-hidden="true"></span></button>`
+			`<button type="button" class="exp-tok" draggable="true" data-token="${token.key}"${token.primary ? "" : ' data-extra-token hidden'} title="{${token.key}}">${DRAG_GRIP_ICON}${esc(token.label)}<span class="exp-tok-dot" aria-hidden="true"></span></button>`
 		).join("");
 		return `<div class="exp-tok-group" data-token-group="${group.id}"><span class="exp-tok-cat">${esc(group.label)}</span><span class="exp-tok-list">${buttons}</span></div>`;
 	}).join("");
+	const separatorGroup = `<div class="exp-tok-group exp-sep-group" data-token-group="separator"><span class="exp-tok-cat">Separator</span><span class="exp-tok-list"><button type="button" class="exp-tok exp-tok-sep" draggable="true" data-separator="/" title="${esc(SEPARATOR_TOOLTIP)}">${DRAG_GRIP_ICON}Subfolder <span class="exp-tok-glyph">/</span><span class="exp-tok-dot" aria-hidden="true"></span></button></span></div>`;
+	return `${groups}${separatorGroup}`;
 }
 
 function browserCrumbsHtml(browser, host) {
@@ -404,6 +408,7 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 	let targetList = [];
 	let serverPathError = "";
 	let draggingTokenKey = "";
+	let draggingSeparator = "";
 
 	const modal = openModal({
 		title: "Export",
@@ -465,8 +470,10 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 	const pathErrorEl = modal.body.querySelector("[data-path-error]");
 	const browseToggle = modal.body.querySelector("[data-browse-toggle]");
 	const browserEl = modal.body.querySelector("[data-browser]");
+	const templatePanel = modal.body.querySelector('[data-layout-panel="template"]');
 	const folderTemplate = modal.body.querySelector('input[name="folderTemplate"]');
 	const fileNameTemplate = modal.body.querySelector('input[name="fileNameTemplate"]');
+	const separatorBtn = modal.body.querySelector('[data-separator="/"]');
 	const exampleEl = modal.body.querySelector("[data-template-example]");
 	const examplePathEl = modal.body.querySelector("[data-example-path]");
 	const moreTokensBtn = modal.body.querySelector("[data-more-tokens]");
@@ -598,6 +605,7 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 		for (const button of form.querySelectorAll("[data-token]")) {
 			button.classList.toggle("is-used", used.has(button.getAttribute("data-token")));
 		}
+		separatorBtn?.classList.toggle("is-used", folderTemplate.value.includes("/"));
 		const curFolder = folderTemplate.value.trim();
 		const curFile = fileNameTemplate.value.trim();
 		for (const presetBtn of form.querySelectorAll("[data-template-preset]")) {
@@ -622,9 +630,8 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 		if (look.matches("[data-preview]")) look.disabled = go.disabled;
 	}
 
-	function insertToken(field, tokenKey) {
+	function insertTemplateText(field, text) {
 		const target = field ?? activeTemplateField ?? folderTemplate;
-		const tokenText = tokenKey.startsWith("{") && tokenKey.endsWith("}") ? tokenKey : `{${tokenKey}}`;
 		const value = target.value;
 		const saved = carets.get(target);
 		const start = typeof target.selectionStart === "number"
@@ -635,14 +642,19 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 			: (saved?.end ?? start);
 		const safeStart = Math.max(0, Math.min(start, value.length));
 		const safeEnd = Math.max(safeStart, Math.min(end, value.length));
-		target.value = `${value.slice(0, safeStart)}${tokenText}${value.slice(safeEnd)}`;
-		const nextPos = safeStart + tokenText.length;
+		target.value = `${value.slice(0, safeStart)}${text}${value.slice(safeEnd)}`;
+		const nextPos = safeStart + text.length;
 		carets.set(target, { start: nextPos, end: nextPos });
 		activeTemplateField = target;
 		target.focus();
 		target.setSelectionRange?.(nextPos, nextPos);
 		say("");
 		update();
+	}
+
+	function insertToken(field, tokenKey) {
+		const tokenText = tokenKey.startsWith("{") && tokenKey.endsWith("}") ? tokenKey : `{${tokenKey}}`;
+		insertTemplateText(field, tokenText);
 	}
 
 	// ---------- Inline Home-first folder browser ----------
@@ -920,6 +932,12 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 			}
 			return;
 		}
+		const sepBtn = e.target.closest?.("[data-separator]");
+		if (sepBtn) {
+			const sep = sepBtn.getAttribute("data-separator") ?? "";
+			if (sep === "/") insertTemplateText(folderTemplate, sep);
+			return;
+		}
 		const tokenBtn = e.target.closest?.("[data-token]");
 		if (tokenBtn) {
 			insertToken(activeTemplateField, tokenBtn.getAttribute("data-token"));
@@ -939,6 +957,19 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 		}
 	});
 
+	const isSeparatorDrag = (dataTransfer) => {
+		if (draggingSeparator === "/") return true;
+		const types = dataTransfer?.types ? [...dataTransfer.types] : [];
+		return types.includes("application/x-minnex-separator");
+	};
+
+	const droppedSeparator = (dataTransfer) => {
+		const explicit = dataTransfer?.getData?.("application/x-minnex-separator")?.trim() ?? "";
+		if (explicit === "/") return "/";
+		if (draggingSeparator === "/") return "/";
+		return "";
+	};
+
 	const isTokenDrag = (dataTransfer) => {
 		if (draggingTokenKey) return true;
 		const types = dataTransfer?.types ? [...dataTransfer.types] : [];
@@ -955,13 +986,43 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 		return "";
 	};
 
+	const clearDragState = () => {
+		draggingTokenKey = "";
+		draggingSeparator = "";
+		for (const el of form.querySelectorAll(".exp-tok.is-dragging")) {
+			el.classList.remove("is-dragging");
+		}
+		templatePanel.classList.remove("is-dragging-token", "is-dragging-separator");
+		folderTemplate.classList.remove("is-drop-target");
+		fileNameTemplate.classList.remove("is-drop-target");
+	};
+
 	form.addEventListener("dragstart", (e) => {
+		const sepBtn = e.target.closest?.("[data-separator]");
+		if (sepBtn) {
+			const sep = sepBtn.getAttribute("data-separator") ?? "";
+			if (sep !== "/") return;
+			draggingTokenKey = "";
+			draggingSeparator = sep;
+			sepBtn.classList.add("is-dragging");
+			templatePanel.classList.add("is-dragging-separator");
+			templatePanel.classList.remove("is-dragging-token");
+			if (e.dataTransfer) {
+				e.dataTransfer.effectAllowed = "copy";
+				e.dataTransfer.setData("application/x-minnex-separator", sep);
+				e.dataTransfer.setData("text/plain", sep);
+			}
+			return;
+		}
 		const tokenBtn = e.target.closest?.("[data-token]");
 		if (!tokenBtn) return;
 		const key = tokenBtn.getAttribute("data-token") ?? "";
 		if (!KNOWN_TOKEN_KEYS.has(key)) return;
+		draggingSeparator = "";
 		draggingTokenKey = key;
 		tokenBtn.classList.add("is-dragging");
+		templatePanel.classList.add("is-dragging-token");
+		templatePanel.classList.remove("is-dragging-separator");
 		if (e.dataTransfer) {
 			e.dataTransfer.effectAllowed = "copy";
 			e.dataTransfer.setData("application/x-minnex-token", key);
@@ -969,13 +1030,7 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 		}
 	});
 
-	form.addEventListener("dragend", (e) => {
-		const tokenBtn = e.target.closest?.("[data-token]");
-		draggingTokenKey = "";
-		tokenBtn?.classList.remove("is-dragging");
-		folderTemplate.classList.remove("is-drop-target");
-		fileNameTemplate.classList.remove("is-drop-target");
-	});
+	form.addEventListener("dragend", clearDragState);
 
 	for (const field of [folderTemplate, fileNameTemplate]) {
 		field.addEventListener("focus", () => rememberCaret(field));
@@ -983,6 +1038,13 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 		field.addEventListener("keyup", () => rememberCaret(field));
 		field.addEventListener("select", () => rememberCaret(field));
 		field.addEventListener("dragover", (e) => {
+			if (isSeparatorDrag(e.dataTransfer)) {
+				if (field !== folderTemplate) return;
+				e.preventDefault();
+				if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+				field.classList.add("is-drop-target");
+				return;
+			}
 			if (!isTokenDrag(e.dataTransfer)) return;
 			e.preventDefault();
 			if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
@@ -992,9 +1054,20 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 			field.classList.remove("is-drop-target");
 		});
 		field.addEventListener("drop", (e) => {
-			field.classList.remove("is-drop-target");
+			const sep = droppedSeparator(e.dataTransfer);
+			if (sep) {
+				clearDragState();
+				if (field !== folderTemplate) {
+					// Suppress native <input> text/plain insertion of "/" into File name; separator drops are Folders-only.
+					e.preventDefault();
+					return;
+				}
+				e.preventDefault();
+				insertTemplateText(folderTemplate, sep);
+				return;
+			}
 			const key = droppedTokenKey(e.dataTransfer);
-			draggingTokenKey = "";
+			clearDragState();
 			if (!key) return;
 			e.preventDefault();
 			insertToken(field, key);

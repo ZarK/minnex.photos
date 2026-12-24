@@ -206,6 +206,10 @@ test("headless Minnex.Photos.Server descriptors declare zero Electron/GTK/X11 de
 			]);
 			assert.match(staged.arch.text, /^depend = libssl\.so=3-64$/m);
 			assert.doesNotMatch(staged.arch.text, /openssl-3/);
+			assert.match(staged.rpm.text, /^License:\s+AGPL-3\.0-or-later$/m);
+			assert.match(staged.arch.text, /^license = AGPL-3\.0-or-later$/m);
+			assert.doesNotMatch(staged.rpm.text, /Stage0-Evaluation/i);
+			assert.doesNotMatch(staged.arch.text, /Stage0-Evaluation/i);
 			assert.doesNotMatch(staged.deb.text, /electron|libgtk|libx11|xorg/i);
 			assert.doesNotMatch(staged.rpm.text, /electron|libgtk|libx11|xorg/i);
 			assert.doesNotMatch(staged.arch.text, /electron|libgtk|libx11|xorg/i);
@@ -281,6 +285,10 @@ test("PKGBUILD generation and merged SHA256SUMS.txt verify checksums and fail on
 		);
 		assert.match(pkg.desktopText, /'libssl\.so=3-64'/);
 		assert.match(pkg.serverText, /'libssl\.so=3-64'/);
+		assert.match(pkg.desktopText, /^license=\('AGPL-3\.0-or-later'\)$/m);
+		assert.match(pkg.serverText, /^license=\('AGPL-3\.0-or-later'\)$/m);
+		assert.doesNotMatch(pkg.desktopText, /Stage0-Evaluation/i);
+		assert.doesNotMatch(pkg.serverText, /Stage0-Evaluation/i);
 		assert.doesNotMatch(pkg.desktopText, /openssl-3/);
 		assert.doesNotMatch(pkg.serverText, /openssl-3/);
 		assert.doesNotMatch(pkg.serverText, /gtk3|electron|libx11/i);
@@ -726,10 +734,17 @@ test(".github/workflows/release.yml pins every action by SHA and runs real six-t
 	assert.deepEqual(coreRefs, [
 		"d03a1d60d306486b8db48a7f81b37fa6b235f56a",
 		"d03a1d60d306486b8db48a7f81b37fa6b235f56a",
-		"432b126dcd56ffbcae1f1ddd13b79140424e97e9",
+		"b397835f6bd8a6133fe3a745b1537e881beb948b",
 		"31ae77cd56273929c9f7e132de0310d3070075c6",
 		"d03a1d60d306486b8db48a7f81b37fa6b235f56a",
 	]);
+	assert.equal(
+		[...yml.matchAll(/dotnet-version:\s*"10\.0\.405"/g)].length,
+		3,
+		"gates, build-desktop, and build-server must pin .NET SDK 10.0.405.",
+	);
+	assert.doesNotMatch(yml, /10\.0\.301/);
+	assert.doesNotMatch(yml, /printf .*global\.json/);
 	assert.doesNotMatch(yml, /d0f8c7277551ac1dce5443969a98cb6a56e1ed64/);
 	assert.doesNotMatch(yml, /78ef61cf16d53ed95cd83049e9e0f744d7872204/);
 	assert.doesNotMatch(yml, /ced4c1fa340a76fd20857c8d21e4a12ba70704c6/);
@@ -753,11 +768,13 @@ test(".github/workflows/release.yml pins every action by SHA and runs real six-t
 	assert.match(yml, /scripts\/sidecar\/fetch-tools\.mjs[\s\S]*--skip-stage/);
 	assert.match(yml, /--digests-out/);
 	assert.match(yml, /--tools-digests/);
-	assert.match(yml, /CMAKE_POLICY_VERSION_MINIMUM=3\.5/);
-	assert.match(yml, /--no_kleidiai/);
-	assert.match(yml, /--no_sve/);
+	assert.match(yml, /scripts\/sidecar\/tools-manifest\.json/);
+	assert.match(yml, /lipo -info "\$ort_out\/libonnxruntime\.dylib" \| grep -q "x86_64"/);
+	assert.doesNotMatch(yml, /microsoft\/onnxruntime\.git/);
 	assert.match(yml, /--osx-x64-onnx-source/);
 	assert.match(yml, /--osx-x64-onnx-sha256/);
+	assert.match(yml, /--osx-x64-ort/);
+	assert.match(yml, /--osx-x64-ort-sha256/);
 	assert.match(yml, /codesign --verify --deep --strict/);
 	assert.match(yml, /\/S "\/D=/);
 	assert.match(yml, /fedora:latest/);
@@ -968,10 +985,17 @@ function resolveMinnexDesktopBin(repoRoot = REPO_ROOT) {
 	return candidates.find((candidate) => fs.existsSync(candidate)) ?? null;
 }
 
-test("package manifests, sidecar csproj, desktop fallbacks, and services.json align to 0.9.0", async () => {
+test("package manifests, sidecar csproj, desktop fallbacks, and services.json align to the committed series version", async () => {
 	const rootPkg = JSON.parse(
 		fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf8"),
 	);
+	const expectedVersion = rootPkg.version;
+	assert.match(
+		expectedVersion,
+		/^\d+\.\d+\.0$/,
+		"root package.json must stay on a <Major>.<Minor>.0 series base",
+	);
+	const escapedVersion = expectedVersion.replace(/\./g, "\\.");
 	const desktopDir = path.join(REPO_ROOT, "apps", "desktop");
 	const desktopPkg = JSON.parse(
 		fs.readFileSync(path.join(desktopDir, "package.json"), "utf8"),
@@ -986,21 +1010,20 @@ test("package manifests, sidecar csproj, desktop fallbacks, and services.json al
 		"utf8",
 	);
 
-	assert.equal(rootPkg.version, "0.9.0");
-	assert.equal(desktopPkg.version, "0.9.0");
+	assert.equal(desktopPkg.version, expectedVersion);
 	assert.equal(desktopPkg.author, "Tjalve Aarflot");
-	assert.match(sidecarCsproj, /<Version>0\.9\.0<\/Version>/);
+	assert.match(sidecarCsproj, new RegExp(`<Version>${escapedVersion}<\\/Version>`));
 
-	assert.equal(readDesktopAppVersion(null, desktopDir), "0.9.0");
+	assert.equal(readDesktopAppVersion(null, desktopDir), expectedVersion);
 	const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "minnex-ver-fallback-"));
 	try {
-		// NEGATIVE CASE: invalid Electron version and missing or empty package.json fall back to 0.9.0, never 1.0.0.
+		// NEGATIVE CASE: invalid Electron version and missing or empty package.json fall back to desktop package version.
 		assert.equal(
 			readDesktopAppVersion(
 				{ getVersion: () => "invalid" },
 				path.join(tmpDir, "missing"),
 			),
-			"0.9.0",
+			expectedVersion,
 		);
 		fs.writeFileSync(
 			path.join(tmpDir, "package.json"),
@@ -1016,21 +1039,21 @@ test("package manifests, sidecar csproj, desktop fallbacks, and services.json al
 				},
 				tmpDir,
 			),
-			"0.9.0",
+			expectedVersion,
 		);
 
 		const pins = readServicesPins(path.join(desktopDir, "services.json"));
 		for (const serviceName of ["node", "user"]) {
-			assert.equal(pins.services[serviceName].version, "0.9.0");
+			assert.equal(pins.services[serviceName].version, expectedVersion);
 			for (const target of DESKTOP_TARGETS) {
 				assert.equal(
 					pins.services[serviceName].targets[target].archive,
-					`minnex-${serviceName}-0.9.0-${target}.tar.gz`,
+					`minnex-${serviceName}-${expectedVersion}-${target}.tar.gz`,
 				);
 			}
 		}
 
-		// installCarriedServices records default appVersion 0.9.0 in clients/photos.json.
+		// installCarriedServices records default appVersion matching package.json in clients/photos.json.
 		const resourcesDir = path.join(tmpDir, "resources");
 		const servicesDir = path.join(tmpDir, "Services");
 		const nodeBundleDir = path.join(resourcesDir, "services", "node");
@@ -1041,7 +1064,7 @@ test("package manifests, sidecar csproj, desktop fallbacks, and services.json al
 			JSON.stringify({
 				format: SERVICE_MANIFEST_FORMAT,
 				app: "node",
-				version: "0.9.0",
+				version: expectedVersion,
 				command: "minnex-node",
 				args: [],
 			}),
@@ -1054,8 +1077,8 @@ test("package manifests, sidecar csproj, desktop fallbacks, and services.json al
 				target: "win-x64",
 				services: {
 					node: {
-						version: "0.9.0",
-						archive: "minnex-node-0.9.0-win-x64.tar.gz",
+						version: expectedVersion,
+						archive: `minnex-node-${expectedVersion}-win-x64.tar.gz`,
 						sha256: "a".repeat(64),
 					},
 				},
@@ -1074,16 +1097,19 @@ test("package manifests, sidecar csproj, desktop fallbacks, and services.json al
 		const clientRecord = JSON.parse(
 			fs.readFileSync(path.join(servicesDir, "clients", "photos.json"), "utf8"),
 		);
-		assert.equal(clientRecord.version, "0.9.0");
+		assert.equal(clientRecord.version, expectedVersion);
 	} finally {
 		fs.rmSync(tmpDir, { recursive: true, force: true });
 	}
 });
 
 test(
-	"minnex-desktop version agrees across versionFiles at 0.9.0 and rejects mismatched manifests",
+	"minnex-desktop version agrees across versionFiles and rejects mismatched manifests",
 	{ skip: resolveMinnexDesktopBin() === null },
 	() => {
+		const expectedVersion = JSON.parse(
+			fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf8"),
+		).version;
 		const desktopBin = resolveMinnexDesktopBin();
 		const desktopDir = path.join(REPO_ROOT, "apps", "desktop");
 		const desktopCfg = createDesktopReleaseConfig({});
@@ -1093,7 +1119,10 @@ test(
 			{ cwd: desktopDir, encoding: "utf8" },
 		);
 		assert.equal(ok.status, 0, ok.stderr);
-		assert.match(ok.stdout.trim(), /\b0\.9\.0\b/);
+		assert.match(
+			ok.stdout.trim(),
+			new RegExp(`\\b${expectedVersion.replace(/\./g, "\\.")}\\b`),
+		);
 
 		// NEGATIVE CASE: mismatched manifest versions fail minnex-desktop version validation.
 		const mismatchDir = fs.mkdtempSync(
@@ -1127,11 +1156,15 @@ test(
 );
 
 test("release-version.mjs resolves automatic patch versions from v<Major>.<Minor>.* tags, stamps ephemerally, and rejects cross-series or unsafe inputs", (t) => {
+	const rootVersion = JSON.parse(
+		fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf8"),
+	).version;
+	const [expectedMajor, expectedMinor] = rootVersion.split(".").map(Number);
 	assert.deepEqual(readCommittedSeries(REPO_ROOT), {
-		major: 0,
-		minor: 9,
-		series: "0.9",
-		baseVersion: "0.9.0",
+		major: expectedMajor,
+		minor: expectedMinor,
+		series: `${expectedMajor}.${expectedMinor}`,
+		baseVersion: rootVersion,
 	});
 
 	const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "minnex-rel-ver-"));
