@@ -523,7 +523,11 @@ internal static class HostFolders
           .ToList();
     }
 
-    var roots = new List<Folder> { new("Home", Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)) };
+    var roots = new List<Folder>();
+    if (HomePath() is { } home)
+    {
+      roots.Add(new Folder("Home", home));
+    }
     foreach (var mounts in new[] { "/Volumes", "/media", "/mnt", "/srv" })
     {
       if (Directory.Exists(mounts))

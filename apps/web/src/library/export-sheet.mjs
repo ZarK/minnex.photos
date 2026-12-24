@@ -95,6 +95,7 @@ export const TOKEN_GROUPS = [
 ];
 
 const EXTRA_TOKEN_COUNT = TOKEN_GROUPS.reduce((sum, group) => sum + group.tokens.filter((token) => !token.primary).length, 0);
+const KNOWN_TOKEN_KEYS = new Set(TOKEN_GROUPS.flatMap((group) => group.tokens.map((token) => token.key)));
 
 const SAMPLE_VALUES = {
 	year: "2023",
@@ -277,7 +278,9 @@ function tokenPaletteHtml() {
 
 function browserCrumbsHtml(browser, host) {
 	if (!browser?.path) {
-		return '<span class="exp-crumb-here">All drives</span>';
+		return browser?.error
+			? '<button type="button" class="exp-crumb exp-crumb-here" data-open="">All drives</button>'
+			: '<span class="exp-crumb-here">All drives</span>';
 	}
 	const sep = browser.separator ?? host.separator ?? "/";
 	const trimEnd = (p) => (p === "/" || /^[A-Za-z]:\\$/.test(p) ? p : p.replace(/[\\/]+$/, ""));
@@ -286,18 +289,23 @@ function browserCrumbsHtml(browser, host) {
 	const home = host.home ? trimEnd(host.home) : null;
 	const crumbs = ['<button type="button" class="exp-crumb" data-open="">All drives</button>'];
 	const sepHtml = '<span class="exp-crumb-sep" aria-hidden="true">›</span>';
+	const leafHtml = (label, targetPath) => {
+		if (!browser.error) return `<span class="exp-crumb-here">${esc(label)}</span>`;
+		if (browser.prior) return `<button type="button" class="exp-crumb exp-crumb-here" data-browser-back>${esc(label)}</button>`;
+		return `<button type="button" class="exp-crumb exp-crumb-here" data-open="${esc(targetPath)}">${esc(label)}</button>`;
+	};
 
 	if (home && (norm(current) === norm(home) || norm(current).startsWith(`${norm(home)}${sep}`))) {
 		const rest = current.slice(home.length).split(sep).filter(Boolean);
 		if (rest.length === 0) {
-			crumbs.push('<span class="exp-crumb-here">Home</span>');
+			crumbs.push(leafHtml("Home", home));
 		} else {
 			crumbs.push(`<button type="button" class="exp-crumb" data-open="${esc(home)}">Home</button>`);
 			let at = home;
 			rest.forEach((part, index) => {
 				at = `${at}${at.endsWith(sep) ? "" : sep}${part}`;
 				crumbs.push(index === rest.length - 1
-					? `<span class="exp-crumb-here">${esc(part)}</span>`
+					? leafHtml(part, at)
 					: `<button type="button" class="exp-crumb" data-open="${esc(at)}">${esc(part)}</button>`);
 			});
 		}
@@ -306,7 +314,7 @@ function browserCrumbsHtml(browser, host) {
 
 	if (sep === "/") {
 		if (current === "/") {
-			crumbs.push('<span class="exp-crumb-here">/</span>');
+			crumbs.push(leafHtml("/", "/"));
 			return crumbs.join(sepHtml);
 		}
 		crumbs.push('<button type="button" class="exp-crumb" data-open="/">/</button>');
@@ -315,10 +323,33 @@ function browserCrumbsHtml(browser, host) {
 		parts.forEach((part, index) => {
 			at += `/${part}`;
 			crumbs.push(index === parts.length - 1
-				? `<span class="exp-crumb-here">${esc(part)}</span>`
+				? leafHtml(part, at)
 				: `<button type="button" class="exp-crumb" data-open="${esc(at)}">${esc(part)}</button>`);
 		});
 		return crumbs.join(sepHtml);
+	}
+
+	// Preserve \\server\share as a single root crumb on Windows UNC network paths so clicking any parent crumb
+	// stays an absolute UNC path rather than stripping the leading \\ into a broken relative path.
+	if (UNC_PREFIX.test(current)) {
+		const uncParts = current.slice(2).split(sep).filter(Boolean);
+		if (uncParts.length >= 2) {
+			const shareRoot = `\\\\${uncParts[0]}\\${uncParts[1]}`;
+			const rest = uncParts.slice(2);
+			if (rest.length === 0) {
+				crumbs.push(leafHtml(shareRoot, shareRoot));
+			} else {
+				crumbs.push(`<button type="button" class="exp-crumb" data-open="${esc(shareRoot)}">${esc(shareRoot)}</button>`);
+				let at = shareRoot;
+				rest.forEach((part, index) => {
+					at = `${at}${sep}${part}`;
+					crumbs.push(index === rest.length - 1
+						? leafHtml(part, at)
+						: `<button type="button" class="exp-crumb" data-open="${esc(at)}">${esc(part)}</button>`);
+				});
+			}
+			return crumbs.join(sepHtml);
+		}
 	}
 
 	const parts = current.split(sep).filter(Boolean);
@@ -326,7 +357,7 @@ function browserCrumbsHtml(browser, host) {
 	parts.forEach((part, index) => {
 		at = index === 0 ? (/^[A-Za-z]:$/.test(part) ? `${part}${sep}` : part) : `${at}${at.endsWith(sep) ? "" : sep}${part}`;
 		crumbs.push(index === parts.length - 1
-			? `<span class="exp-crumb-here">${esc(part)}</span>`
+			? leafHtml(part, at)
 			: `<button type="button" class="exp-crumb" data-open="${esc(at)}">${esc(part)}</button>`);
 	});
 	return crumbs.join(sepHtml);
@@ -372,6 +403,7 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 	let starting = false;
 	let targetList = [];
 	let serverPathError = "";
+	let draggingTokenKey = "";
 
 	const modal = openModal({
 		title: "Export",
@@ -386,7 +418,7 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 	});
 
 	const tabsHtml = LAYOUT_TABS.map((tab, index) =>
-		`<button type="button" role="tab" class="exp-tab${index === 0 ? " is-active" : ""}" data-layout-tab="${tab.value}" aria-selected="${index === 0 ? "true" : "false"}" tabindex="${index === 0 ? "0" : "-1"}">${tab.label}</button>`
+		`<button type="button" role="tab" id="exp-tab-${tab.value}" class="exp-tab${index === 0 ? " is-active" : ""}" data-layout-tab="${tab.value}" aria-controls="exp-panel-${tab.value}" aria-selected="${index === 0 ? "true" : "false"}" tabindex="${index === 0 ? "0" : "-1"}">${tab.label}</button>`
 	).join("");
 
 	const presetsHtml = TEMPLATE_PRESETS.map((preset) =>
@@ -397,16 +429,16 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 		+ `<section class="exp-sec exp-dest-sec">`
 		+ `<label class="exp-sec-label" for="exp-folder-input">Destination</label>`
 		+ `<div class="exp-where"><input id="exp-folder-input" name="folder" type="text" autocomplete="off" spellcheck="false" placeholder="Choose or enter a destination folder"><button type="button" class="btn exp-pick" data-pick${host.systemChooser ? "" : " hidden"}>${PICK}</button></div>`
-		+ `<p class="exp-path-error" data-path-error role="alert" hidden></p>`
+		+ `<p id="exp-folder-error" class="exp-path-error" data-path-error role="alert" hidden></p>`
 		+ `<div class="exp-dest-sub"><button type="button" class="exp-textlink" data-browse-toggle aria-expanded="false">Browse drives here</button></div>`
-		+ `<div class="exp-browser" data-browser hidden></div>`
+		+ `<div class="exp-browser" data-browser tabindex="-1" hidden></div>`
 		+ `</section>`
 		+ `<section class="exp-sec exp-layout-sec">`
 		+ `<div class="exp-layout-head"><span class="exp-sec-label">Layout</span><label class="exp-target"><span>For:</span><select name="target" data-testid="export-target"><option value="">Standard export</option></select></label></div>`
 		+ `<div class="exp-tabs" role="tablist" aria-label="Folder layout">${tabsHtml}</div>`
-		+ `<div class="exp-panel" data-layout-panel="source_folders"><p class="exp-caption">${LAYOUT_CAPTIONS.source_folders}</p></div>`
-		+ `<div class="exp-panel" data-layout-panel="albums" hidden><p class="exp-caption">${LAYOUT_CAPTIONS.albums}</p><fieldset class="exp-copies"><legend>Photos in multiple albums</legend><label class="exp-radio"><input type="radio" name="albumCopies" value="each_album"><span>A copy in each album folder</span></label><label class="exp-radio"><input type="radio" name="albumCopies" value="once"><span>One copy, with a list of its albums</span></label></fieldset></div>`
-		+ `<div class="exp-panel exp-template" data-layout-panel="template" hidden>`
+		+ `<div class="exp-panel" role="tabpanel" id="exp-panel-source_folders" aria-labelledby="exp-tab-source_folders" data-layout-panel="source_folders"><p class="exp-caption">${LAYOUT_CAPTIONS.source_folders}</p></div>`
+		+ `<div class="exp-panel" role="tabpanel" id="exp-panel-albums" aria-labelledby="exp-tab-albums" data-layout-panel="albums" hidden><p class="exp-caption">${LAYOUT_CAPTIONS.albums}</p><fieldset class="exp-copies"><legend>Photos in multiple albums</legend><label class="exp-radio"><input type="radio" name="albumCopies" value="each_album"><span>A copy in each album folder</span></label><label class="exp-radio"><input type="radio" name="albumCopies" value="once"><span>One copy, with a list of its albums</span></label></fieldset></div>`
+		+ `<div class="exp-panel exp-template" role="tabpanel" id="exp-panel-template" aria-labelledby="exp-tab-template" data-layout-panel="template" hidden>`
 		+ `<div class="exp-presets"><span class="exp-presets-label">Presets</span><span class="exp-presets-list">${presetsHtml}</span></div>`
 		+ `<div class="exp-tpl-grid"><label class="exp-tpl-field"><span>Folders</span><input name="folderTemplate" autocomplete="off" spellcheck="false" placeholder="{place_country}/{place_town}"></label><label class="exp-tpl-field"><span>File name</span><input name="fileNameTemplate" autocomplete="off" spellcheck="false" placeholder="{date}_{file_name}"></label></div>`
 		+ `<div class="exp-palette" data-token-palette>${tokenPaletteHtml()}<div class="exp-tok-more-row"><button type="button" class="exp-textlink exp-tok-more" data-more-tokens aria-expanded="false">+${EXTRA_TOKEN_COUNT} more</button></div></div>`
@@ -491,10 +523,13 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 	};
 
 	function showPathError(message) {
-		pathErrorEl.textContent = message;
-		pathErrorEl.hidden = !message;
-		input.classList.toggle("is-invalid", Boolean(message));
-		input.setAttribute("aria-invalid", message ? "true" : "false");
+		const text = message || "";
+		if (pathErrorEl.textContent !== text) pathErrorEl.textContent = text;
+		pathErrorEl.hidden = !text;
+		input.classList.toggle("is-invalid", Boolean(text));
+		input.setAttribute("aria-invalid", text ? "true" : "false");
+		if (text) input.setAttribute("aria-describedby", "exp-folder-error");
+		else input.removeAttribute("aria-describedby");
 	}
 
 	function validateDestination({ showWhenEmpty = false } = {}) {
@@ -612,7 +647,35 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 
 	// ---------- Inline Home-first folder browser ----------
 
-	function renderBrowser() {
+	function focusBrowserTarget() {
+		if (!browser || browserEl.hidden) return;
+		if (browser.loading) {
+			(browserEl.querySelector("[data-browse-close]") ?? browserEl).focus();
+			return;
+		}
+		if (browser.error) {
+			const recovery = browserEl.querySelector("[data-browser-back]")
+				?? browserEl.querySelector(".exp-inside-err [data-open]")
+				?? browserEl.querySelector("[data-browse-close]")
+				?? browserEl;
+			recovery.focus();
+			return;
+		}
+		const firstDir = browserEl.querySelector(".exp-dir[data-open]");
+		if (firstDir) {
+			firstDir.focus();
+			return;
+		}
+		const useBtn = browserEl.querySelector("[data-use-folder]");
+		if (useBtn && !useBtn.disabled) {
+			useBtn.focus();
+			return;
+		}
+		(browserEl.querySelector("[data-browse-close]") ?? browserEl.querySelector(".exp-crumb[data-open]") ?? browserEl).focus();
+	}
+
+	function renderBrowser({ preserveFocus = false, restoreFocus = false } = {}) {
+		const hadFocus = preserveFocus || restoreFocus || Boolean(document.activeElement && browserEl.contains(document.activeElement));
 		const open = Boolean(browser);
 		browserEl.hidden = !open;
 		browseToggle.setAttribute("aria-expanded", String(open));
@@ -622,10 +685,17 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 		}
 		const inside = browser.folders ?? [];
 		const activePath = folder();
+		let errorActions = "";
+		if (browser.error) {
+			const buttons = [];
+			if (browser.prior) buttons.push('<button type="button" class="exp-textlink exp-err-act" data-browser-back>Back</button>');
+			if (browser.failedPath != null) buttons.push(`<button type="button" class="exp-textlink exp-err-act" data-open="${esc(browser.failedPath)}">Try again</button>`);
+			errorActions = buttons.length > 0 ? `<span class="exp-err-actions">${buttons.join("")}</span>` : "";
+		}
 		const rows = browser.loading
 			? '<li class="exp-dir-skel" aria-hidden="true"><span></span></li><li class="exp-dir-skel" aria-hidden="true"><span></span></li><li class="exp-dir-skel" aria-hidden="true"><span></span></li>'
 			: browser.error
-				? `<li class="exp-inside-err">${esc(browser.error)}</li>`
+				? `<li class="exp-inside-err" role="alert"><span>${esc(browser.error)}</span>${errorActions}</li>`
 				: inside.length === 0
 					? `<li class="exp-inside-dim">${browser.path ? "No subfolders" : "No drives found"}</li>`
 					: inside.map((entry) => {
@@ -634,12 +704,16 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 					}).join("");
 		const countText = browser.loading
 			? "Opening…"
-			: browser.path
-				? (inside.length === 0 ? "No subfolders" : `${fmt(inside.length)} ${inside.length === 1 ? "subfolder" : "subfolders"}`)
-				: "Choose a drive";
+			: browser.error
+				? "Could not open folder"
+				: browser.path
+					? (inside.length === 0 ? "No subfolders" : `${fmt(inside.length)} ${inside.length === 1 ? "subfolder" : "subfolders"}`)
+					: "Choose a drive";
+		const canUse = Boolean(browser.path && !browser.loading && !browser.error);
 		browserEl.innerHTML = `<nav class="exp-crumbs" aria-label="Folder location">${browserCrumbsHtml(browser, host)}</nav>`
 			+ `<ul class="exp-inside">${rows}</ul>`
-			+ `<div class="exp-browser-foot"><span class="exp-browser-count">${countText}</span><span class="exp-foot-gap"></span><button type="button" class="exp-textlink" data-browse-close>Close</button><button type="button" class="exp-use-folder" data-use-folder${browser.path && !browser.loading ? "" : " disabled"}>Use this folder</button></div>`;
+			+ `<div class="exp-browser-foot"><span class="exp-browser-count">${countText}</span><span class="exp-foot-gap"></span><button type="button" class="exp-textlink" data-browse-close>Close</button><button type="button" class="exp-use-folder" data-use-folder${canUse ? "" : " disabled"}>Use this folder</button></div>`;
+		if (hadFocus) focusBrowserTarget();
 	}
 
 	function absorbHostInfo(answer) {
@@ -653,30 +727,54 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 		}
 	}
 
-	async function loadBrowser(targetPath, { fallbackHome = false } = {}) {
+	async function loadBrowser(targetPath, { fallbackHome = false, restoreFocus = false } = {}) {
 		const token = ++browserRequest;
-		browser = { ...(browser ?? {}), loading: true, error: null };
-		renderBrowser();
-		try {
-			const answer = await imports.folders(targetPath);
-			if (closed || token !== browserRequest) return;
-			absorbHostInfo(answer);
-			if (targetPath === "~" && answer?.path) homeListing = answer;
-			browser = { ...answer, loading: false, error: null };
-		} catch (problem) {
-			if (closed || token !== browserRequest) return;
-			if (fallbackHome && targetPath && targetPath !== "~") {
-				const parent = parentOfPath(targetPath);
-				if (parent && parent !== targetPath) {
-					await loadBrowser(parent, { fallbackHome: false });
-					if (!browser?.error) return;
-				}
-				await loadBrowser("~", { fallbackHome: false });
+		const prior = browser && !browser.error && !browser.loading
+			? { path: browser.path ?? null, parent: browser.parent ?? null, folders: browser.folders ?? [], separator: browser.separator ?? host.separator }
+			: (browser?.prior ?? null);
+		browser = { ...(browser ?? {}), loading: true, error: null, prior };
+		renderBrowser({ preserveFocus: restoreFocus });
+
+		const candidates = [targetPath];
+		if (fallbackHome && targetPath && targetPath !== "~") {
+			const parent = parentOfPath(targetPath);
+			if (parent && parent !== targetPath) candidates.push(parent);
+			candidates.push("~");
+		}
+
+		let lastProblem = null;
+		for (const candidate of candidates) {
+			if (candidate === "~" && homeListing) {
+				if (closed || token !== browserRequest) return;
+				browser = { ...homeListing, loading: false, error: null, failedPath: null, prior: null };
+				renderBrowser({ restoreFocus });
 				return;
 			}
-			browser = { ...(browser ?? {}), loading: false, error: problem?.message || "Could not open folder." };
+			try {
+				const answer = await imports.folders(candidate);
+				if (closed || token !== browserRequest) return;
+				absorbHostInfo(answer);
+				if (candidate === "~" && answer?.path) homeListing = answer;
+				browser = { ...answer, loading: false, error: null, failedPath: null, prior: null };
+				renderBrowser({ restoreFocus });
+				return;
+			} catch (problem) {
+				if (closed || token !== browserRequest) return;
+				lastProblem = problem;
+			}
 		}
-		renderBrowser();
+
+		browser = {
+			path: prior?.path ?? null,
+			parent: prior?.parent ?? null,
+			separator: prior?.separator ?? host.separator,
+			folders: [],
+			loading: false,
+			error: lastProblem?.message || "Could not open folder.",
+			failedPath: targetPath ?? "",
+			prior,
+		};
+		renderBrowser({ restoreFocus });
 	}
 
 	function toggleBrowser() {
@@ -692,7 +790,7 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 			return;
 		}
 		if (homeListing) {
-			browser = { ...homeListing, loading: false, error: null };
+			browser = { ...homeListing, loading: false, error: null, failedPath: null, prior: null };
 			renderBrowser();
 			return;
 		}
@@ -758,10 +856,14 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 	browserEl.addEventListener("click", (e) => {
 		const button = e.target.closest?.("button");
 		if (!button || button.disabled) return;
-		if (button.hasAttribute("data-open")) {
+		if (button.hasAttribute("data-browser-back") && browser?.prior) {
+			browserRequest++;
+			browser = { ...browser.prior, loading: false, error: null, failedPath: null, prior: null };
+			renderBrowser({ restoreFocus: true });
+		} else if (button.hasAttribute("data-open")) {
 			const nextPath = button.getAttribute("data-open");
-			loadBrowser(nextPath === "" ? undefined : nextPath);
-		} else if (button.hasAttribute("data-use-folder") && browser?.path) {
+			loadBrowser(nextPath === "" ? undefined : nextPath, { restoreFocus: true });
+		} else if (button.hasAttribute("data-use-folder") && browser?.path && !browser.error) {
 			input.value = browser.path;
 			serverPathError = "";
 			browserRequest++;
@@ -837,10 +939,28 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 		}
 	});
 
+	const isTokenDrag = (dataTransfer) => {
+		if (draggingTokenKey) return true;
+		const types = dataTransfer?.types ? [...dataTransfer.types] : [];
+		return types.includes("application/x-minnex-token");
+	};
+
+	const droppedTokenKey = (dataTransfer) => {
+		const explicit = dataTransfer?.getData?.("application/x-minnex-token")?.trim() ?? "";
+		if (explicit && KNOWN_TOKEN_KEYS.has(explicit)) return explicit;
+		if (draggingTokenKey && KNOWN_TOKEN_KEYS.has(draggingTokenKey)) return draggingTokenKey;
+		const plain = dataTransfer?.getData?.("text/plain")?.trim() ?? "";
+		const match = /^\{([a-z0-9_]+)\}$/.exec(plain);
+		if (match && KNOWN_TOKEN_KEYS.has(match[1])) return match[1];
+		return "";
+	};
+
 	form.addEventListener("dragstart", (e) => {
 		const tokenBtn = e.target.closest?.("[data-token]");
 		if (!tokenBtn) return;
-		const key = tokenBtn.getAttribute("data-token");
+		const key = tokenBtn.getAttribute("data-token") ?? "";
+		if (!KNOWN_TOKEN_KEYS.has(key)) return;
+		draggingTokenKey = key;
 		tokenBtn.classList.add("is-dragging");
 		if (e.dataTransfer) {
 			e.dataTransfer.effectAllowed = "copy";
@@ -851,6 +971,7 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 
 	form.addEventListener("dragend", (e) => {
 		const tokenBtn = e.target.closest?.("[data-token]");
+		draggingTokenKey = "";
 		tokenBtn?.classList.remove("is-dragging");
 		folderTemplate.classList.remove("is-drop-target");
 		fileNameTemplate.classList.remove("is-drop-target");
@@ -862,6 +983,7 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 		field.addEventListener("keyup", () => rememberCaret(field));
 		field.addEventListener("select", () => rememberCaret(field));
 		field.addEventListener("dragover", (e) => {
+			if (!isTokenDrag(e.dataTransfer)) return;
 			e.preventDefault();
 			if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
 			field.classList.add("is-drop-target");
@@ -870,11 +992,12 @@ export function openExportSheet({ scope, count, onStarted, onClose, engine: give
 			field.classList.remove("is-drop-target");
 		});
 		field.addEventListener("drop", (e) => {
-			e.preventDefault();
 			field.classList.remove("is-drop-target");
-			const key = e.dataTransfer?.getData("application/x-minnex-token") || e.dataTransfer?.getData("text/plain") || "";
-			if (!key.trim()) return;
-			insertToken(field, key.trim());
+			const key = droppedTokenKey(e.dataTransfer);
+			draggingTokenKey = "";
+			if (!key) return;
+			e.preventDefault();
+			insertToken(field, key);
 		});
 	}
 

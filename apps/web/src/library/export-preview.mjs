@@ -3,7 +3,7 @@
 // and a hairline folder and file tree with expandable inline source path details.
 // A preview of 500 files or fewer is drawn fully open from its first answer.
 import {
-	countLine, crumbsHtml, detailHtml, errorLine, fileKey, fileRow, folderRow, FOUND_HEAD, foundText, groupRow, headHtml, lastPart,
+	countLine, crumbsHtml, detailHtml, errorLine, fileKey, fileRow, filterCounts, folderRow, FOUND_HEAD, foundText, groupRow, headHtml, lastPart,
 	LEFT_HEAD, leftOutRow, phoneFile, phoneFolder, phoneGroup, phoneLeftOut, phoneStep, pinHtml, setHtml, summaryHtml,
 	THERE_HEAD, toolsHtml, TREE_HEAD, treeTail, WAIT,
 } from "./export-preview-words.mjs";
@@ -100,6 +100,7 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 			if (stopped) throw new DOMException("Stopped", "AbortError");
 			answer = again;
 			drawSummary();
+			drawTools();
 			return call(answer.previewId);
 		}
 	}
@@ -386,7 +387,6 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 		}
 		state.view = kind;
 		state.selected = null;
-		drawSummary();
 		drawTools();
 		const set = currentSet();
 		drawPlace();
@@ -396,7 +396,6 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 
 	function closeSet() {
 		state.view = state.find ? "find" : "tree";
-		drawSummary();
 		drawTools();
 		drawPlace();
 		drawList();
@@ -483,7 +482,7 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 	// ---------- Drawing ----------
 
 	function drawFrame() {
-		const summary = summaryHtml(answer, state.view === "tree" || state.view === "find" ? null : state.view, settings);
+		const summary = summaryHtml(answer, settings);
 		box.innerHTML = `<div class="xp-pin" hidden></div>${summary}<div class="xp-top"><div class="xp-stepbox"></div><div class="xp-tools"></div><div class="xp-place"></div></div><div class="xp-list"></div>`;
 		box.querySelector(".xp-tools").innerHTML = toolsHtml({ find: state.find, found: null, sort: state.sort, view: state.view, answer });
 		const input = box.querySelector('input[name="find"]');
@@ -502,7 +501,7 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 	function drawSummary() {
 		const summary = box.querySelector(".xp-sum");
 		if (!summary) return;
-		summary.outerHTML = summaryHtml(answer, state.view === "alreadyThere" || state.view === "leftOut" ? state.view : null, settings);
+		summary.outerHTML = summaryHtml(answer, settings);
 		const next = box.querySelector(".xp-sum");
 		next.hidden = phone() && state.phonePath !== "";
 		box.querySelector(".xp-pin").innerHTML = pinHtml(answer);
@@ -538,14 +537,24 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 		const found = state.view === "find" ? state.sets.get("found")?.meta : null;
 		tools.querySelector(".xp-found").textContent = foundText(found);
 		tools.querySelector(".xp-clear").hidden = state.find === "" && tools.querySelector('input[name="find"]').value === "";
+		const { allLabel, thereCount, thereLabel, skippedCount, skippedLabel } = filterCounts(answer);
 		const allBtn = tools.querySelector("[data-all]");
 		if (allBtn) {
 			const allOn = !inSet;
+			allBtn.textContent = allLabel;
 			allBtn.classList.toggle("is-active", allOn);
 			allBtn.setAttribute("aria-pressed", String(allOn));
 		}
 		for (const setBtn of tools.querySelectorAll("[data-set]")) {
-			const on = setBtn.dataset.set === state.view;
+			const kind = setBtn.dataset.set;
+			if (kind === "alreadyThere") {
+				setBtn.textContent = thereLabel;
+				setBtn.disabled = thereCount === 0;
+			} else if (kind === "leftOut") {
+				setBtn.textContent = skippedLabel;
+				setBtn.disabled = skippedCount === 0;
+			}
+			const on = kind === state.view;
 			setBtn.classList.toggle("is-active", on);
 			setBtn.setAttribute("aria-pressed", String(on));
 		}

@@ -702,6 +702,212 @@ test("target application preset selector is inline, optional, pre-fills editable
 	assert.equal(closingSheet.querySelectorAll('select[name="target"] option').length, 1);
 });
 
+test("inline folder browser preserves keyboard focus, handles 403 errors coherently, and preserves Windows UNC breadcrumbs", async () => {
+	// 1. Focus preservation + 403 error state + Back recovery on macOS
+	const macTree = {
+		"~": { path: "/Users/alex", parent: "/Users", folders: [{ name: "Pictures", path: "/Users/alex/Pictures" }, { name: "Protected", path: "/Users/alex/Protected" }] },
+		"/Users/alex/Pictures": { path: "/Users/alex/Pictures", parent: "/Users/alex", folders: [{ name: "Export", path: "/Users/alex/Pictures/Export" }] },
+		"/Users/alex/Protected": Object.assign(new Error("Access to Protected was denied."), { status: 403, code: "folder_access_denied" }),
+	};
+	const { engine } = fakeEngine({
+		platform: "macos",
+		separator: "/",
+		home: "/Users/alex",
+		systemChooser: true,
+		folderMap: macTree,
+	});
+	openExportSheet({ scope: { view: {} }, count: 3, engine });
+	await settle();
+	const sheet = sheetEl();
+	await click(sheet.querySelector("[data-browse-toggle]"));
+	await settle();
+
+	const browserEl = sheet.querySelector("[data-browser]");
+	const protectedBtn = browserEl.querySelector('[data-open="/Users/alex/Protected"]');
+	protectedBtn.focus();
+	assert.equal(document.activeElement, protectedBtn);
+
+	// Opening a 403 subfolder keeps focus inside .exp-browser, shows role="alert", clears stale count, disables Use this folder, and provides Back recovery.
+	await click(protectedBtn);
+	await settle();
+	assert.ok(browserEl.contains(document.activeElement), "focus stays trapped inside .exp-browser on error");
+	assert.notEqual(document.activeElement, document.body);
+	const errEl = browserEl.querySelector('.exp-inside-err[role="alert"]');
+	assert.ok(errEl, "browser error carries role=alert");
+	assert.match(errEl.textContent, /Access to Protected was denied\./);
+	assert.equal(browserEl.querySelector(".exp-browser-count").textContent, "Could not open folder");
+	assert.equal(browserEl.querySelector("[data-use-folder]").disabled, true);
+	const backBtn = browserEl.querySelector("[data-browser-back]");
+	assert.ok(backBtn, "direct Back recovery button is offered");
+	assert.ok(browserEl.querySelector(".exp-crumbs button.exp-crumb-here[data-browser-back]"), "current crumb is clickable to restore prior listing");
+
+	// Clicking Back restores the previous Home listing and focuses the first folder inside .exp-browser.
+	await click(backBtn);
+	await settle();
+	assert.equal(browserEl.querySelector(".exp-inside-err"), null);
+	assert.equal(browserEl.querySelector(".exp-browser-count").textContent, "2 subfolders");
+	assert.equal(browserEl.querySelector("[data-use-folder]").disabled, false);
+	assert.equal(document.activeElement, browserEl.querySelector('.exp-dir[data-open="/Users/alex/Pictures"]'));
+
+	// Clicking Pictures keeps focus inside .exp-browser (never drops to document.body).
+	await click(browserEl.querySelector('.exp-dir[data-open="/Users/alex/Pictures"]'));
+	await settle();
+	assert.ok(browserEl.contains(document.activeElement), "focus remains inside .exp-browser after navigation");
+	assert.equal(document.activeElement, browserEl.querySelector('.exp-dir[data-open="/Users/alex/Pictures/Export"]'));
+	click(sheet.querySelector("[data-modal-close]"));
+
+	// 2. Windows UNC path breadcrumbs keep \\server\share root prefix intact
+	const unc = fakeEngine({
+		platform: "windows",
+		separator: "\\",
+		home: "C:\\Users\\alex",
+		systemChooser: true,
+		folderMap: {
+			"~": { path: "C:\\Users\\alex", parent: "C:\\Users", folders: [] },
+			"\\\\NAS\\Photos\\2024\\Summer": { path: "\\\\NAS\\Photos\\2024\\Summer", parent: "\\\\NAS\\Photos\\2024", folders: [] },
+			"\\\\NAS\\Photos": { path: "\\\\NAS\\Photos", parent: null, folders: [{ name: "2024", path: "\\\\NAS\\Photos\\2024" }] },
+		},
+	});
+	openExportSheet({ scope: { view: {} }, count: 2, engine: unc.engine });
+	await settle();
+	const uncSheet = sheetEl();
+	type(uncSheet, "\\\\NAS\\Photos\\2024\\Summer");
+	await click(uncSheet.querySelector("[data-browse-toggle]"));
+	await settle();
+	const uncCrumbs = uncSheet.querySelectorAll(".exp-crumbs button[data-open]").map((button) => ({
+		label: button.textContent,
+		open: button.getAttribute("data-open"),
+	}));
+	assert.deepEqual(uncCrumbs, [
+		{ label: "All drives", open: "" },
+		{ label: "\\\\NAS\\Photos", open: "\\\\NAS\\Photos" },
+		{ label: "2024", open: "\\\\NAS\\Photos\\2024" },
+	]);
+	const shareCrumb = uncSheet.querySelectorAll(".exp-crumbs button[data-open]").find((button) => button.getAttribute("data-open") === "\\\\NAS\\Photos");
+	assert.ok(shareCrumb, "UNC share root breadcrumb exists");
+	await click(shareCrumb);
+	await settle();
+	const lastFolderReq = unc.sent.filter((call) => call.path.startsWith("/host/folders")).at(-1);
+	assert.equal(new URL(lastFolderReq.path, "http://engine").searchParams.get("path"), "\\\\NAS\\Photos");
+	click(uncSheet.querySelector("[data-modal-close]"));
+});
+
+test("destination error wires aria-describedby without alert spam, and template drops ignore plain text", async () => {
+	const { engine } = fakeEngine({ platform: "macos", separator: "/", home: "/Users/alex", systemChooser: true });
+	openExportSheet({ scope: { view: {} }, count: 2, engine });
+	await settle();
+	const sheet = sheetEl();
+	const folderInput = sheet.querySelector('input[name="folder"]');
+	const pathErrorEl = sheet.querySelector("[data-path-error]");
+
+	// WAI-ARIA tab-to-panel pairing
+	for (const tab of sheet.querySelectorAll('[role="tab"]')) {
+		const mode = tab.getAttribute("data-layout-tab");
+		assert.equal(tab.getAttribute("id"), `exp-tab-${mode}`);
+		assert.equal(tab.getAttribute("aria-controls"), `exp-panel-${mode}`);
+		const panel = sheet.querySelector(`[data-layout-panel="${mode}"]`);
+		assert.equal(panel.getAttribute("role"), "tabpanel");
+		assert.equal(panel.getAttribute("id"), `exp-panel-${mode}`);
+		assert.equal(panel.getAttribute("aria-labelledby"), `exp-tab-${mode}`);
+	}
+
+	// Typing an invalid Windows path on macOS sets aria-describedby once and does not rewrite textContent on subsequent keystrokes.
+	type(sheet, "c:\\t");
+	assert.equal(folderInput.getAttribute("aria-invalid"), "true");
+	assert.equal(folderInput.getAttribute("aria-describedby"), "exp-folder-error");
+	assert.equal(pathErrorEl.getAttribute("id"), "exp-folder-error");
+	const originalNode = pathErrorEl.childNodes[0];
+	type(sheet, "c:\\tmp");
+	assert.equal(pathErrorEl.childNodes[0], originalNode, "unchanged error text is not rewritten on every keystroke");
+
+	type(sheet, "/Volumes/Drive/Export");
+	assert.equal(folderInput.getAttribute("aria-invalid"), "false");
+	assert.equal(folderInput.getAttribute("aria-describedby"), null);
+
+	// Plain-text drops into template inputs are not intercepted or wrapped in {...}
+	await click(sheet.querySelector('[data-layout-tab="template"]'));
+	const folderTpl = sheet.querySelector('input[name="folderTemplate"]');
+	folderTpl.value = "{year}";
+	let dragoverPrevented = false;
+	let dropPrevented = false;
+	for (const listener of folderTpl.listeners.get("dragover") ?? []) {
+		listener({
+			type: "dragover",
+			target: folderTpl,
+			dataTransfer: { types: ["text/plain"], dropEffect: "" },
+			preventDefault() { dragoverPrevented = true; },
+		});
+	}
+	for (const listener of folderTpl.listeners.get("drop") ?? []) {
+		listener({
+			type: "drop",
+			target: folderTpl,
+			dataTransfer: { types: ["text/plain"], getData: (mime) => (mime === "text/plain" ? "Summer" : "") },
+			preventDefault() { dropPrevented = true; },
+		});
+	}
+	assert.equal(dragoverPrevented, false, "plain text dragover is not hijacked");
+	assert.equal(dropPrevented, false, "plain text drop is not hijacked");
+	assert.equal(folderTpl.value, "{year}", "plain text is not wrapped into {Summer}");
+
+	// Known token drops still insert cleanly
+	let tokenDropPrevented = false;
+	for (const listener of folderTpl.listeners.get("drop") ?? []) {
+		listener({
+			type: "drop",
+			target: folderTpl,
+			dataTransfer: { types: ["text/plain"], getData: (mime) => (mime === "text/plain" ? "{month}" : "") },
+			preventDefault() { tokenDropPrevented = true; },
+		});
+	}
+	assert.equal(tokenDropPrevented, true);
+	assert.equal(folderTpl.value, "{year}{month}");
+
+	click(sheet.querySelector("[data-modal-close]"));
+});
+
+test("desktop minnexDesktop.pickFolder fills destination and non-folder export refusals keep Custom template values", async () => {
+	const previousDesktop = globalThis.window?.minnexDesktop;
+	globalThis.window = {
+		...(globalThis.window ?? {}),
+		minnexDesktop: {
+			pickFolder: async () => "/Volumes/DesktopPick/Exports",
+		},
+	};
+	try {
+		const { engine } = fakeEngine({
+			platform: "macos",
+			separator: "/",
+			home: "/Users/alex",
+			refuse: "Export service is busy.",
+		});
+		openExportSheet({ scope: { view: {} }, count: 2, engine });
+		await settle();
+		const sheet = sheetEl();
+		await click(sheet.querySelector("[data-pick]"));
+		await settle();
+		assert.equal(sheet.querySelector('input[name="folder"]').value, "/Volumes/DesktopPick/Exports");
+
+		await click(sheet.querySelector('[data-layout-tab="template"]'));
+		const folderTpl = sheet.querySelector('input[name="folderTemplate"]');
+		const fileTpl = sheet.querySelector('input[name="fileNameTemplate"]');
+		folderTpl.value = "{year}/{month}";
+		fileTpl.value = "{date}_{file_name}";
+		for (const listener of fileTpl.listeners.get("input") ?? []) listener({ type: "input", target: fileTpl });
+
+		await click(sheet.querySelector("[data-export-start]"));
+		await settle();
+		assert.equal(sheet.querySelector(".exp-error").hidden, false);
+		assert.equal(sheet.querySelector(".exp-error").textContent, "Export service is busy.");
+		assert.equal(sheet.querySelector('input[name="folderTemplate"]').value, "{year}/{month}");
+		assert.equal(sheet.querySelector('input[name="fileNameTemplate"]').value, "{date}_{file_name}");
+		click(sheet.querySelector("[data-modal-close]"));
+	} finally {
+		if (previousDesktop === undefined) delete globalThis.window.minnexDesktop;
+		else globalThis.window.minnexDesktop = previousDesktop;
+	}
+});
+
 test("renderTemplateExample interpolates sample metadata with POSIX and Windows separators", () => {
 	assert.deepEqual(
 		renderTemplateExample({ folder: "/Volumes/Export/", folderTemplate: "{place_country}/{place_town}", fileNameTemplate: "{date}_{file_name}", separator: "/" }),

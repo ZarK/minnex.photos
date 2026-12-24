@@ -433,16 +433,42 @@ test("the pin shows the totals and the folder once the summary leaves view", asy
 	close(sheet);
 });
 
-test("a preview the engine forgot is computed again once; a second failure is shown", async () => {
+test("a preview the engine forgot is computed again once and refreshes filter counts; a second failure is shown", async () => {
 	let failures = 1;
+	let recomputes = 0;
 	const forgot = () => new EngineError("That export preview is not known.", { status: 404, code: "NOT_FOUND" });
-	const { sent, engine } = fakeEngine(retrieval, { fail: (call) => (call.path.includes("/folder?") && failures-- > 0 ? forgot() : null) });
-	let sheet = await settled(await openPreview(engine));
-	assert.equal(sent.filter((call) => call.path === "/exports/preview").length, 2, "one more preview");
-	const folderReads = sent.filter((call) => call.path.includes("/folder?")).map((call) => call.path);
+	const base = fakeEngine(retrieval, {
+		fail: (call) => (call.path.includes("/folder?") && failures-- > 0 ? forgot() : null),
+		groupsOf: { alreadyThere: { files: 4, photos: 4, folders: 1, groups: [{ path: "photos", files: 4, bytes: 4_000_000 }] } },
+	});
+	const origPost = base.engine.client.post;
+	base.engine.client.post = async (path, body, signal) => {
+		const res = await origPost(path, body, signal);
+		if (path === "/exports/preview") {
+			recomputes++;
+			if (recomputes === 2) {
+				return { ...res, alreadyThere: { files: 4, bytes: 4_000_000, folders: 1 }, leftOut: { photos: 2, bytes: 1_000_000, folders: 1 } };
+			}
+		}
+		return res;
+	};
+	let sheet = await settled(await openPreview(base.engine));
+	assert.equal(base.sent.filter((call) => call.path === "/exports/preview").length, 2, "one more preview");
+	const folderReads = base.sent.filter((call) => call.path.includes("/folder?")).map((call) => call.path);
 	assert.equal(folderReads.length, 2);
 	assert.match(folderReads[1], /preview_2\/folder\?/, "the same read with the new id");
 	assert.ok(sheet.querySelector('[data-folder="photos"]'));
+	// Recomputed counts and enabled states are reflected in .xp-tools so the user can open Already there.
+	const alreadyBtn = sheet.querySelector('[data-set="alreadyThere"]');
+	const skippedBtn = sheet.querySelector('[data-set="leftOut"]');
+	assert.equal(alreadyBtn.textContent, "Already there (4)");
+	assert.equal(alreadyBtn.disabled, false);
+	assert.equal(skippedBtn.textContent, "Skipped (2)");
+	assert.equal(skippedBtn.disabled, false);
+	await click(alreadyBtn);
+	await settled(sheet);
+	assert.equal(alreadyBtn.getAttribute("aria-pressed"), "true");
+	assert.ok(sheet.querySelector('[data-group="photos"]'));
 	close(sheet);
 
 	const twice = fakeEngine(retrieval, { fail: (call) => (call.path.includes("/folder?") ? forgot() : null) });

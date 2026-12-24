@@ -14,14 +14,18 @@ export const ROOT = "Export folder";
 /** A message of the engine in place of what was read. */
 export const errorLine = (message) => `<p class="xp-error" role="alert">${esc(message)}</p>`;
 
-/** "148 photos (162 files + 162 XMP sidecars) · 1.42 GB" or "32 photos · 32 files · 21 MB". */
-export function totalsText(answer) {
+/** "148 photos (162 files + 162 XMP sidecars)" or "32 photos · 32 files". */
+function countSummaryText(answer) {
 	const xmp = answer.kinds?.find((entry) => entry.kind === "XMP")?.files ?? 0;
 	const media = Math.max(0, answer.files - xmp);
-	const countPart = xmp > 0
+	return xmp > 0
 		? `${plural(answer.photos, "photo")} (${plural(media, "file")} + ${fmt(xmp)} XMP ${xmp === 1 ? "sidecar" : "sidecars"})`
 		: [plural(answer.photos, "photo"), plural(answer.files, "file")].join(DOT);
-	return `${countPart}${DOT}${sizeText(answer.bytes)}`;
+}
+
+/** "148 photos (162 files + 162 XMP sidecars) · 1.42 GB" or "32 photos · 32 files · 21 MB". */
+export function totalsText(answer) {
+	return `${countSummaryText(answer)}${DOT}${sizeText(answer.bytes)}`;
 }
 
 /** The last part of a relative folder, or of a path with either separator. */
@@ -51,14 +55,8 @@ function templateSummary(settings) {
 }
 
 /** Flat typographic summary line: destination, photos + files/sidecars, size vs free space, already there, skipped. */
-export function summaryHtml(answer, _open = null, settings = null) {
-	const xmp = answer.kinds?.find((entry) => entry.kind === "XMP")?.files ?? 0;
-	const media = Math.max(0, answer.files - xmp);
-	const parts = [
-		xmp > 0
-			? `${plural(answer.photos, "photo")} (${plural(media, "file")} + ${fmt(xmp)} XMP ${xmp === 1 ? "sidecar" : "sidecars"})`
-			: `${plural(answer.photos, "photo")}${DOT}${plural(answer.files, "file")}`,
-	];
+export function summaryHtml(answer, settings = null) {
+	const parts = [countSummaryText(answer)];
 
 	const { space } = answer;
 	if (space?.free != null) {
@@ -101,12 +99,24 @@ export const pinHtml = (answer) => `<b>${totalsText(answer)}</b> <span>to ${esc(
 /** What a find found: "412 files in 37 folders". */
 export const foundText = (found) => (found ? `${plural(found.files, "file")} in ${plural(found.folders, "folder")}` : "");
 
-/** Quiet inline filter links ("All", "Already there", "Skipped"), borderless search, and quiet sort. */
-export function toolsHtml({ find, found, sort, view = "tree", answer = null }) {
+/** Labels and counts for the inline preview filter links, reused when a 404 recomputes the preview. */
+export function filterCounts(answer) {
 	const folderCount = answer?.tree?.foldersWithFiles || answer?.tree?.folders || 0;
 	const allLabel = folderCount > 0 ? `All (${plural(folderCount, "folder")})` : "All";
 	const thereCount = answer?.alreadyThere?.files ?? 0;
 	const skippedCount = answer?.leftOut?.photos ?? 0;
+	return {
+		allLabel,
+		thereCount,
+		thereLabel: `Already there (${fmt(thereCount)})`,
+		skippedCount,
+		skippedLabel: `Skipped (${fmt(skippedCount)})`,
+	};
+}
+
+/** Quiet inline filter links ("All", "Already there", "Skipped"), borderless search, and quiet sort. */
+export function toolsHtml({ find, found, sort, view = "tree", answer = null }) {
+	const { allLabel, thereCount, thereLabel, skippedCount, skippedLabel } = filterCounts(answer);
 	const allOn = view === "tree" || view === "find";
 	const thereOn = view === "alreadyThere";
 	const leftOn = view === "leftOut";
@@ -119,8 +129,8 @@ export function toolsHtml({ find, found, sort, view = "tree", answer = null }) {
 		+ `<span class="xp-found" role="status">${foundText(found)}</span>`
 		+ `<div class="xp-filters" role="group" aria-label="Filter export items">`
 		+ `<button type="button" class="xp-filter${allOn ? " is-active" : ""}" data-all aria-pressed="${allOn}">${allLabel}</button>`
-		+ `<button type="button" class="xp-filter${thereOn ? " is-active" : ""}" data-set="alreadyThere" aria-pressed="${thereOn}"${thereCount === 0 ? " disabled" : ""}>Already there (${fmt(thereCount)})</button>`
-		+ `<button type="button" class="xp-filter${leftOn ? " is-active" : ""}" data-set="leftOut" aria-pressed="${leftOn}"${skippedCount === 0 ? " disabled" : ""}>Skipped (${fmt(skippedCount)})</button>`
+		+ `<button type="button" class="xp-filter${thereOn ? " is-active" : ""}" data-set="alreadyThere" aria-pressed="${thereOn}"${thereCount === 0 ? " disabled" : ""}>${thereLabel}</button>`
+		+ `<button type="button" class="xp-filter${leftOn ? " is-active" : ""}" data-set="leftOut" aria-pressed="${leftOn}"${skippedCount === 0 ? " disabled" : ""}>${skippedLabel}</button>`
 		+ `</div>`
 		+ `<span class="xp-sort"><span class="xp-sort-label">Sort:</span>${sortButton("name", "Name")}<span class="xp-sep" aria-hidden="true">/</span>${sortButton("size", "Size")}</span>`;
 }
