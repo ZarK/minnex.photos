@@ -266,6 +266,8 @@ export function createDesktopReleaseConfig(
 		builder: {
 			app: "photos",
 			productName: "Minnex Photos",
+			license: "AGPL-3.0-or-later",
+			linuxCategory: "Graphics",
 			output: "release",
 			copyright: "Copyright (c) 2026 Tjalve Aarflot",
 			homepage: "https://minnex.app/photos",

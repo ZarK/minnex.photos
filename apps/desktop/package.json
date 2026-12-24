@@ -2,6 +2,7 @@
 	"name": "@minnex-photos/desktop",
 	"version": "0.9.0",
 	"description": "Minnex Photos desktop shell",
+	"license": "AGPL-3.0-or-later",
 	"author": "Tjalve Aarflot",
 	"private": true,
 	"type": "module",

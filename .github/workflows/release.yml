@@ -134,7 +134,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: ${{ github.repository_owner }}/minnex.core
-          ref: d03a1d60d306486b8db48a7f81b37fa6b235f56a
+          ref: 653f5ad905b88da976def1627731c4a050c88d7d
           path: .minnex-core
           persist-credentials: false
       - name: Restore, build, run tests, and enforce @tjalve/minnex-licenses check
@@ -193,14 +193,14 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: ${{ github.repository_owner }}/minnex.core
-          ref: d03a1d60d306486b8db48a7f81b37fa6b235f56a
+          ref: 653f5ad905b88da976def1627731c4a050c88d7d
           path: .minnex-core
           persist-credentials: false
       - name: Checkout minnex.node for carried service (pinned SHA)
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: ${{ github.repository_owner }}/minnex.node
-          ref: b397835f6bd8a6133fe3a745b1537e881beb948b
+          ref: bd8ea4c765d048d7c951056d09984697c492a78d
           path: .minnex-node
           persist-credentials: false
       - name: Checkout minnex.user for carried service (pinned SHA)
@@ -515,7 +515,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: ${{ github.repository_owner }}/minnex.core
-          ref: d03a1d60d306486b8db48a7f81b37fa6b235f56a
+          ref: 653f5ad905b88da976def1627731c4a050c88d7d
           path: .minnex-core
           persist-credentials: false
       - name: Build @tjalve/minnex-desktop smoke runner

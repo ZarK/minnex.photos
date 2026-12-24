@@ -732,11 +732,11 @@ test(".github/workflows/release.yml pins every action by SHA and runs real six-t
 	assert.doesNotMatch(yml, /^\s*version="1\.0\.0"$/m);
 	const coreRefs = [...yml.matchAll(/ref:\s*([0-9a-f]{40})/g)].map((m) => m[1]);
 	assert.deepEqual(coreRefs, [
-		"d03a1d60d306486b8db48a7f81b37fa6b235f56a",
-		"d03a1d60d306486b8db48a7f81b37fa6b235f56a",
-		"b397835f6bd8a6133fe3a745b1537e881beb948b",
+		"653f5ad905b88da976def1627731c4a050c88d7d",
+		"653f5ad905b88da976def1627731c4a050c88d7d",
+		"bd8ea4c765d048d7c951056d09984697c492a78d",
 		"31ae77cd56273929c9f7e132de0310d3070075c6",
-		"d03a1d60d306486b8db48a7f81b37fa6b235f56a",
+		"653f5ad905b88da976def1627731c4a050c88d7d",
 	]);
 	assert.equal(
 		[...yml.matchAll(/dotnet-version:\s*"10\.0\.405"/g)].length,
@@ -754,8 +754,17 @@ test(".github/workflows/release.yml pins every action by SHA and runs real six-t
 	);
 	assert.match(
 		ciYml,
-		/reusable-ci\.yml@d03a1d60d306486b8db48a7f81b37fa6b235f56a/,
+		/reusable-ci\.yml@653f5ad905b88da976def1627731c4a050c88d7d/,
 	);
+	const desktopPkg = JSON.parse(
+		fs.readFileSync(path.join(REPO_ROOT, "apps", "desktop", "package.json"), "utf8"),
+	);
+	assert.equal(desktopPkg.license, "AGPL-3.0-or-later");
+	const webIndexHtml = fs.readFileSync(
+		path.join(REPO_ROOT, "apps", "web", "src", "index.html"),
+		"utf8",
+	);
+	assert.match(webIndexHtml, /<title>Minnex Photos<\/title>/);
 	assert.doesNotMatch(ciYml, /d0f8c7277551ac1dce5443969a98cb6a56e1ed64/);
 	assert.equal(
 		[...yml.matchAll(/\bpatchelf\b/g)].length >= 2,
