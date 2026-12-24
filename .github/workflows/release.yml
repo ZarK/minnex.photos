@@ -759,8 +759,8 @@ jobs:
               -e PKG_DESKTOP="/desktop/$(basename "$arch_desktop")" \
               -e PKG_SERVER="/server/$(basename "$arch_server")" \
               archlinux:latest bash -euo pipefail -c '
-                pkg_files=$(tar --zstd -tf "$PKG_DESKTOP")
-                printf "%s\n" "$pkg_files" | grep -q "^opt/minnex/"
+                tar --zstd -tf "$PKG_DESKTOP" > /tmp/pkg_desktop_files.txt
+                grep -q "^opt/minnex/" /tmp/pkg_desktop_files.txt
                 pacman -Sy --noconfirm
                 pacman -U --noconfirm "$PKG_SERVER"
                 id minnex
@@ -773,14 +773,14 @@ jobs:
                 minnex-photos pair --help
               '
           else
-            pkg_files=$(tar --zstd -tf "$arch_desktop")
-            printf "%s\n" "$pkg_files" | grep -q "^opt/minnex/"
-            srv_files=$(tar --zstd -tf "$arch_server")
-            printf "%s\n" "$srv_files" | grep -q "^usr/bin/minnex-photos$"
-            printf "%s\n" "$srv_files" | grep -q "^usr/lib/systemd/system/minnex-photos-server\.service$"
-            printf "%s\n" "$srv_files" | grep -q "^usr/lib/sysusers\.d/minnex-photos-server\.conf$"
-            pkginfo=$(tar --zstd -xOf "$arch_server" .PKGINFO)
-            ! printf "%s\n" "$pkginfo" | grep -iqE "^depend = .*(electron|gtk|libx11|xorg|wayland)"
+            tar --zstd -tf "$arch_desktop" > "$work/arch_desktop_files.txt"
+            grep -q "^opt/minnex/" "$work/arch_desktop_files.txt"
+            tar --zstd -tf "$arch_server" > "$work/arch_server_files.txt"
+            grep -q "^usr/bin/minnex-photos$" "$work/arch_server_files.txt"
+            grep -q "^usr/lib/systemd/system/minnex-photos-server\.service$" "$work/arch_server_files.txt"
+            grep -q "^usr/lib/sysusers\.d/minnex-photos-server\.conf$" "$work/arch_server_files.txt"
+            tar --zstd -xOf "$arch_server" .PKGINFO > "$work/arch_server_pkginfo.txt"
+            ! grep -iqE "^depend = .*(electron|gtk|libx11|xorg|wayland)" "$work/arch_server_pkginfo.txt"
           fi
 
   finalize-release:
