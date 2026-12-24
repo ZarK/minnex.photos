@@ -600,6 +600,7 @@ jobs:
             *" "*) echo "::error::Windows executable name contains a space: $(basename "$program")"; exit 1 ;;
           esac
           for v in MINNEX_HOME MINNEX_ARCHIVE_HOME MINNEX_APPS_DIR MINNEX_PHOTOS_HOME MINNEX_PACKS_DIR MINNEX_LOCAL_ROOT MINNEX_SERVICES_DIR; do
+            mkdir -p "$scratch/$v"
             export "$v=$(cygpath -w "$scratch/$v")"
           done
           export MINNEX_DISABLE_NETWORK=1
@@ -647,15 +648,20 @@ jobs:
             softwareupdate --install-rosetta --agree-to-license || true
           fi
           for v in MINNEX_HOME MINNEX_ARCHIVE_HOME MINNEX_APPS_DIR MINNEX_PHOTOS_HOME MINNEX_PACKS_DIR MINNEX_LOCAL_ROOT MINNEX_SERVICES_DIR; do
+            mkdir -p "$scratch/$v"
             export "$v=$scratch/$v"
           done
           export MINNEX_DISABLE_NETWORK=1
           export MINNEX_DISABLE_OS_AUTOSTART=1
+          smoke_timeout=90
+          if [ "$TARGET_ARCH" = "x64" ]; then
+            smoke_timeout=240
+          fi
           node .minnex-core/packages/desktop/dist/bin.js smoke \
             --program "$program" \
             --out "$work/result" \
             --arch "$TARGET_ARCH" \
-            --timeout 90 \
+            --timeout "$smoke_timeout" \
             --expect "Minnex Photos"
           cat "$work/result/result.json"
           sidecar="$(find "$app/Contents/Resources" -name 'minnex-photos' -type f | head -n 1)"
@@ -689,6 +695,7 @@ jobs:
             *) echo "::error::Desktop .deb Exec path is not zero-space /opt/minnex/: $program"; exit 1 ;;
           esac
           for v in MINNEX_HOME MINNEX_ARCHIVE_HOME MINNEX_APPS_DIR MINNEX_PHOTOS_HOME MINNEX_PACKS_DIR MINNEX_LOCAL_ROOT MINNEX_SERVICES_DIR; do
+            mkdir -p "$scratch/deb/$v"
             export "$v=$scratch/deb/$v"
           done
           export MINNEX_DISABLE_NETWORK=1
@@ -703,6 +710,7 @@ jobs:
           chmod +x "$work/MinnexPhotos.AppImage"
           export APPIMAGE_EXTRACT_AND_RUN=1
           for v in MINNEX_HOME MINNEX_ARCHIVE_HOME MINNEX_APPS_DIR MINNEX_PHOTOS_HOME MINNEX_PACKS_DIR MINNEX_LOCAL_ROOT MINNEX_SERVICES_DIR; do
+            mkdir -p "$scratch/appimage/$v"
             export "$v=$scratch/appimage/$v"
           done
           dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" \
@@ -737,6 +745,7 @@ jobs:
               test -f /usr/lib/systemd/system/minnex-photos-server.service
               test -f /usr/lib/sysusers.d/minnex-photos-server.conf
               test -f /usr/lib/firewalld/services/minnex-photos.xml
+              mkdir -p /tmp/minnex-smoke /tmp/minnex-smoke-local
               export MINNEX_HOME=/tmp/minnex-smoke MINNEX_LOCAL_ROOT=/tmp/minnex-smoke-local MINNEX_DISABLE_NETWORK=1 MINNEX_DISABLE_OS_AUTOSTART=1
               minnex-photos doctor --require-bundled-tools
               minnex-photos pair --help
@@ -755,6 +764,7 @@ jobs:
               test -x /usr/bin/minnex-photos
               test -f /usr/lib/systemd/system/minnex-photos-server.service
               test -f /usr/lib/sysusers.d/minnex-photos-server.conf
+              mkdir -p /tmp/minnex-smoke /tmp/minnex-smoke-local
               export MINNEX_HOME=/tmp/minnex-smoke MINNEX_LOCAL_ROOT=/tmp/minnex-smoke-local MINNEX_DISABLE_NETWORK=1 MINNEX_DISABLE_OS_AUTOSTART=1
               minnex-photos doctor --require-bundled-tools
               minnex-photos pair --help
