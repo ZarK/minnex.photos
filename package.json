@@ -39,7 +39,7 @@
 		"node": ">=22"
 	},
 	"devDependencies": {
-		"electron": "41.7.1",
+		"electron": "42.11.16",
 		"electron-builder": "26.17.0"
 	}
 }
