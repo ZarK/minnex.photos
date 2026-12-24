@@ -98,6 +98,7 @@ export const TOKEN_GROUPS = [
 
 const EXTRA_TOKEN_COUNT = TOKEN_GROUPS.reduce((sum, group) => sum + group.tokens.filter((token) => !token.primary).length, 0);
 const KNOWN_TOKEN_KEYS = new Set(TOKEN_GROUPS.flatMap((group) => group.tokens.map((token) => token.key)));
+const ALWAYS_PRESENT_TOKENS = new Set(["file_name", "file_ext", "format", "kind", "source_folder"]);
 
 const SAMPLE_VALUES = {
 	year: "2023",
@@ -258,6 +259,26 @@ function usedTokensOf(...templates) {
 		}
 	}
 	return used;
+}
+
+/**
+ * Returns a calm non-blocking advisory when a custom file-name template can produce duplicate or empty names across
+ * photos, or "" when `{file_name}` is included or no file-name template is entered yet.
+ * @param {{ folderTemplate?: string, fileNameTemplate?: string }} [options]
+ */
+export function templateNamingHint({ fileNameTemplate = "" } = {}) {
+	const trimmedFile = String(fileNameTemplate ?? "").trim();
+	if (!trimmedFile) return "";
+	const fileTokens = usedTokensOf(trimmedFile);
+	if (fileTokens.size === 0) {
+		return "Every photo will share this file name and automatically get numbered suffixes like (1), (2).";
+	}
+	if (fileTokens.has("file_name")) return "";
+	const hasOptionalToken = [...fileTokens].some((key) => KNOWN_TOKEN_KEYS.has(key) && !ALWAYS_PRESENT_TOKENS.has(key));
+	if (hasOptionalToken) {
+		return "Photos with the same name automatically get numbered suffixes like (1), (2). Photos missing these fields fall back to their original file name.";
+	}
+	return "Photos with the same name automatically get numbered suffixes like (1), (2).";
 }
 
 /** Parent directory of a path using its own separator, or undefined at a drive/root boundary. */
@@ -461,6 +482,7 @@ export function openExportSheet({ scope, count, onStarted, onClose, sensitivity:
 		+ `<div class="exp-tpl-grid"><label class="exp-tpl-field"><span>Folders</span><input name="folderTemplate" autocomplete="off" spellcheck="false" placeholder="{place_country}/{place_town}"></label><label class="exp-tpl-field"><span>File name</span><input name="fileNameTemplate" autocomplete="off" spellcheck="false" placeholder="{date}_{file_name}"></label></div>`
 		+ `<div class="exp-palette" data-token-palette>${tokenPaletteHtml()}<div class="exp-tok-more-row"><button type="button" class="exp-textlink exp-tok-more" data-more-tokens aria-expanded="false">+${EXTRA_TOKEN_COUNT} more</button></div></div>`
 		+ `<div class="exp-example" data-template-example><span class="exp-example-label">Example</span><span class="exp-example-path" data-example-path></span></div>`
+		+ `<p class="exp-tpl-hint" data-template-notice role="status" hidden></p>`
 		+ `</div>`
 		+ `</section>`
 		+ `<section class="exp-sec exp-opt-sec">`
@@ -489,6 +511,7 @@ export function openExportSheet({ scope, count, onStarted, onClose, sensitivity:
 	const separatorBtn = modal.body.querySelector('[data-separator="/"]');
 	const exampleEl = modal.body.querySelector("[data-template-example]");
 	const examplePathEl = modal.body.querySelector("[data-example-path]");
+	const templateNoticeEl = modal.body.querySelector("[data-template-notice]");
 	const moreTokensBtn = modal.body.querySelector("[data-more-tokens]");
 	const optionsToggle = modal.body.querySelector("[data-options-toggle]");
 	const optionsPanel = modal.body.querySelector("[data-options-panel]");
@@ -660,6 +683,12 @@ export function openExportSheet({ scope, count, onStarted, onClose, sensitivity:
 		});
 		examplePathEl.textContent = example.text;
 		exampleEl.classList.toggle("is-placeholder", example.isPlaceholder);
+		const notice = templateNamingHint({
+			folderTemplate: folderTemplate.value,
+			fileNameTemplate: fileNameTemplate.value,
+		});
+		if (templateNoticeEl.textContent !== notice) templateNoticeEl.textContent = notice;
+		templateNoticeEl.hidden = !notice;
 	}
 
 	function update() {

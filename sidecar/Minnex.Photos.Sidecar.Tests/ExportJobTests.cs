@@ -140,28 +140,53 @@ internal static class ExportJobTests
       Require(ExportTestSupport.Sha256(fullPath) == rawHashesByFileName[relPath], $"Exported RAW {expectedFile} matches manifest SHA-256.");
     }
 
-    // Empty rendered base name fails its work item cleanly with "The name '' is not a file name." while valid items still succeed.
+    // Missing template fields fall back cleanly: empty folder template drops to root (never "_") and empty file-name
+    // template falls back to the photo's original name, while Preview reports the exact naming notices.
     var rawWithMake = rawRows.First(row => row![1]!.GetValue<string>().Length > 0)![0]!.GetValue<string>();
-    var cocoNoMake = engine.Text("SELECT m.id FROM minnex_items AS m JOIN file_copies AS c ON c.id = m.canonical_file_copy_id WHERE c.relative_path LIKE 'coco/%' AND m.camera_make IS NULL LIMIT 1;")!;
-    var emptyNameTarget = Path.Combine(root, "exports", "EmptyBaseName");
-    var emptyStart = await SendAsync(engine, "/api/app/exports", new JsonObject
+    var cocoRow = JsonNode.Parse(engine.Text("""
+        SELECT json_array(m.id, m.file_name, c.relative_path)
+        FROM minnex_items AS m
+        JOIN file_copies AS c ON c.id = m.canonical_file_copy_id
+        WHERE c.relative_path LIKE 'coco/%' AND m.camera_make IS NULL AND m.camera_model IS NULL
+        LIMIT 1;
+        """)!)!.AsArray();
+    var cocoNoMake = cocoRow[0]!.GetValue<string>();
+    var cocoFileName = cocoRow[1]!.GetValue<string>() + ExportPlanner.ExtensionOf(cocoRow[2]!.GetValue<string>());
+    var fallbackTarget = Path.Combine(root, "exports", "FallbackNames");
+    var fallbackBody = new JsonObject
     {
       ["photos"] = new JsonArray(rawWithMake, cocoNoMake),
-      ["folder"] = emptyNameTarget,
+      ["folder"] = fallbackTarget,
       ["layout"] = "template",
-      ["folderTemplate"] = "",
+      ["folderTemplate"] = "{camera_make}_{camera_model}",
       ["fileNameTemplate"] = "{camera_make}",
-    });
-    Require(emptyStart.Status == 201, $"Empty-base-name export job starts: {emptyStart.Body.ToJsonString()}.");
-    var emptyDone = await WaitForEndAsync(engine, emptyStart.Body["jobId"]!.GetValue<string>());
-    Require(emptyDone["state"]!.GetValue<string>() == "completed_with_errors"
-        && emptyDone["counts"]!["written"]!.GetValue<int>() == 1
-        && emptyDone["counts"]!["failed"]!.GetValue<int>() == 1
-        && emptyDone["failed"]![0]!["minnexItemId"]!.GetValue<string>() == cocoNoMake
-        && emptyDone["failed"]![0]!["message"]!.GetValue<string>() == "The name '' is not a file name.",
-        $"Empty rendered base name fails work item cleanly: {emptyDone.ToJsonString()}.");
+    };
 
-    Console.WriteLine($"  Export templates: {rawRows.Count} RAW files exported with manifest SHA-256 and preview parity; empty base name fails work item.");
+    var fallbackPreview = await SendAsync(engine, "/api/app/exports/preview", fallbackBody);
+    Require(fallbackPreview.Status == 200
+        && fallbackPreview.Body["naming"]!["fallbackNames"]!.GetValue<int>() == 1
+        && fallbackPreview.Body["naming"]!["fallbackFolders"]!.GetValue<int>() == 1
+        && fallbackPreview.Body["naming"]!["duplicateNames"]!.GetValue<int>() == 0,
+        $"Fallback template preview reports naming counts cleanly: {fallbackPreview.Body.ToJsonString()}.");
+    var cocoPreviewRow = ExportTestSupport.MediaRows(fallbackPreview.Body["rows"]!)
+        .Single(row => row!["minnexItemId"]!.GetValue<string>() == cocoNoMake)!;
+    Require(cocoPreviewRow["folder"]!.GetValue<string>() == string.Empty
+        && cocoPreviewRow["name"]!.GetValue<string>() == cocoFileName
+        && cocoPreviewRow["fallbackName"]!.GetValue<bool>(),
+        $"Missing camera fields place photo in export root under original file name: {cocoPreviewRow.ToJsonString()}.");
+
+    var fallbackStart = await SendAsync(engine, "/api/app/exports", fallbackBody);
+    Require(fallbackStart.Status == 201, $"Fallback export job starts: {fallbackStart.Body.ToJsonString()}.");
+    var fallbackDone = await WaitForEndAsync(engine, fallbackStart.Body["jobId"]!.GetValue<string>());
+    Require(fallbackDone["state"]!.GetValue<string>() == "completed"
+        && fallbackDone["counts"]!["written"]!.GetValue<int>() == 2
+        && fallbackDone["counts"]!["failed"]!.GetValue<int>() == 0
+        && !Directory.Exists(Path.Combine(fallbackTarget, "_"))
+        && File.Exists(Path.Combine(fallbackTarget, cocoFileName))
+        && File.Exists(Path.Combine(fallbackTarget, cocoFileName + ".xmp")),
+        $"Fallback export completes without '_' folder or empty file name: {fallbackDone.ToJsonString()}.");
+
+    Console.WriteLine($"  Export templates: {rawRows.Count} RAW files exported with manifest SHA-256 and preview parity; missing template fields fall back cleanly.");
     return true;
   }
 

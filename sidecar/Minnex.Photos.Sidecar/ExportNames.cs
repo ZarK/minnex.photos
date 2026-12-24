@@ -49,6 +49,8 @@ internal sealed class ExportNames
     }
 
     ExportFileRow[]? named = null;
+    var duplicateName = false;
+    var ownKeys = new HashSet<string>(StringComparer.Ordinal);
     var done = new bool[item.Files.Count];
     // Pass 1: visual and pair rows in one folder take one suffix together, so the two halves of a pair keep one base
     // name and the visual file keeps its name ahead of any edited version of the photo.
@@ -81,11 +83,18 @@ internal sealed class ExportNames
         n++;
       }
 
+      if (n > 0)
+      {
+        duplicateName = true;
+      }
+
       foreach (var at in group)
       {
         var file = item.Files[at];
         var name = NameOf(file, baseName, n);
-        taken.Add(KeyOf(file.RelativeFolder, name));
+        var key = KeyOf(file.RelativeFolder, name);
+        taken.Add(key);
+        ownKeys.Add(key);
         if (n > 0)
         {
           named ??= item.Files.ToArray();
@@ -104,14 +113,22 @@ internal sealed class ExportNames
         continue;
       }
 
+      var baseKey = KeyOf(file.RelativeFolder, file.FileName);
       var n = 0;
       while (taken.Contains(KeyOf(file.RelativeFolder, NameOf(file, baseName, n))))
       {
         n++;
       }
 
+      if (n > 0 && !ownKeys.Contains(baseKey))
+      {
+        duplicateName = true;
+      }
+
       var name = NameOf(file, baseName, n);
-      taken.Add(KeyOf(file.RelativeFolder, name));
+      var key = KeyOf(file.RelativeFolder, name);
+      taken.Add(key);
+      ownKeys.Add(key);
       if (n > 0)
       {
         named ??= item.Files.ToArray();
@@ -119,7 +136,7 @@ internal sealed class ExportNames
       }
     }
 
-    return named is null ? item : item with { Files = named };
+    return named is null ? item : item with { Files = named, DuplicateName = item.DuplicateName || duplicateName };
   }
 
   /// <summary>Whether the file system of the target folder, or of its nearest existing parent folder, ignores letter case.</summary>

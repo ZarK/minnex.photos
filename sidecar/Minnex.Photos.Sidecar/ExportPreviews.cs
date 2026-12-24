@@ -169,6 +169,13 @@ internal sealed class ExportPreviews
       },
       ["space"] = new JsonObject { ["drive"] = drive, ["needed"] = index.Bytes - index.AlreadyThere.Bytes, ["free"] = free },
       ["tree"] = new JsonObject { ["folders"] = index.Tree.Folders, ["foldersWithFiles"] = index.Tree.FoldersWithFiles },
+      ["naming"] = new JsonObject
+      {
+        ["duplicateNames"] = index.Naming.DuplicateNames,
+        ["fallbackNames"] = index.Naming.FallbackNames,
+        ["fallbackFolders"] = index.Naming.FallbackFolders,
+        ["shortened"] = index.Naming.Shortened,
+      },
       ["settings"] = settings.PublicSettings(),
     };
     if (settings.AlbumCopies == ExportSettings.Once)
@@ -421,6 +428,8 @@ internal sealed class ExportPreviews
     {
       ["name"] = file.FileName,
       ["suffixed"] = file.Suffixed,
+      ["fallbackName"] = preview.Index.IsFallbackNameOrdinal(item.Ordinal),
+      ["shortened"] = preview.Index.IsShortenedOrdinal(item.Ordinal),
       ["folder"] = file.RelativeFolder,
       ["kind"] = ExportPreviewIndex.KindName(file.FileName),
       ["bytes"] = file.Bytes,
@@ -535,6 +544,8 @@ internal sealed class ExportPreviews
     ["name"] = name,
     ["bytes"] = indexed.Sidecar ? null : bytes,
     ["suffixed"] = suffixed,
+    ["fallbackName"] = indexed.FallbackName,
+    ["shortened"] = indexed.Shortened,
     ["seq"] = seq,
     ["kind"] = indexed.Kind,
     ["pair"] = indexed.PairKind is null ? null : new JsonObject { ["kind"] = indexed.PairKind, ["name"] = indexed.PartnerName },

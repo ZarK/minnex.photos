@@ -559,3 +559,58 @@ test("a sidecar row follows its file with its name, no size and no details to op
 	assert.match(phone, /^<div class="xp-prow xp-pfile">/);
 	assert.doesNotMatch(phone, /data-file=|<button/);
 });
+
+test("Preview surfaces calm naming notices for fallback names, fallback folders, duplicates, and shortened names", async () => {
+	const rows = [
+		{ minnexItemId: "minnex_item_1", role: "visual", folder: "", name: "scan_001.jpg", bytes: 400_000, suffixed: false, fallbackName: true, shortened: false, seq: 0, kind: "JPEG", pair: null },
+		{ minnexItemId: "minnex_item_1", role: "sidecar", folder: "", name: "scan_001.jpg.xmp", bytes: null, suffixed: false, fallbackName: false, shortened: false, seq: 0, kind: "XMP", pair: null },
+		{ minnexItemId: "minnex_item_2", role: "visual", folder: "", name: "Ada, Ola.jpg", bytes: 200_000, suffixed: false, fallbackName: false, shortened: true, seq: 0, kind: "JPEG", pair: null },
+		{ minnexItemId: "minnex_item_3", role: "visual", folder: "", name: "Ada (1).jpg", bytes: 250_000, suffixed: true, fallbackName: false, shortened: false, seq: 0, kind: "JPEG", pair: null },
+	];
+	const { engine } = fakeEngine(rows, {
+		over: {
+			naming: { duplicateNames: 1, fallbackNames: 1, fallbackFolders: 3, shortened: 1 },
+		},
+		details: {
+			"minnex_item_1:0": {
+				name: "scan_001.jpg",
+				folder: "",
+				kind: "JPEG",
+				bytes: 400_000,
+				suffixed: false,
+				fallbackName: true,
+				shortened: false,
+				libraryPath: "/Photos/Scans/scan_001.jpg",
+				libraryProblem: null,
+				exportPath: "/Users/alex/Desktop/scan_001.jpg",
+				pair: null,
+			},
+		},
+	});
+	const sheet = await settled(await openPreview(engine, "/Users/alex/Desktop"));
+	const notices = sheet.querySelector("[data-preview-notices]");
+	assert.ok(notices, "naming notices render inside the preview summary");
+	const lines = notices.querySelectorAll("p").map((p) => p.textContent);
+	assert.deepEqual(lines, [
+		"1 photo had no value for this file name template and will use its original file name.",
+		"3 photos had no value for this folder template and will go directly in the export folder.",
+		"1 photo shared a file name and will get a numbered suffix like (1).",
+		"1 photo had a long name that was shortened to fit file-system limits.",
+	]);
+
+	const fallbackRow = sheet.querySelector('[data-file="minnex_item_1:0"]');
+	assert.equal(fallbackRow.querySelector(".xp-note").textContent, "original name");
+	const shortenedRow = sheet.querySelector('[data-file="minnex_item_2:0"]');
+	assert.equal(shortenedRow.querySelector(".xp-note").textContent, "shortened");
+
+	await click(fallbackRow);
+	await settled(sheet);
+	assert.match(sheet.querySelector(".xp-detail").textContent, /Used the original file name because this photo had no value for the file name template\./);
+	close(sheet);
+
+	// Clean exports with zero naming adjustments render no notice box at all.
+	const clean = fakeEngine(standard, { over: { naming: { duplicateNames: 0, fallbackNames: 0, fallbackFolders: 0, shortened: 0 } } });
+	const cleanSheet = await settled(await openPreview(clean.engine, "/Users/alex/Desktop"));
+	assert.equal(cleanSheet.querySelector("[data-preview-notices]"), null);
+	close(cleanSheet);
+});

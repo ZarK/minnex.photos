@@ -54,6 +54,41 @@ function templateSummary(settings) {
 	return file || folder;
 }
 
+/** Calm advisory lines when duplicate names, missing template values, or long names are auto-adjusted. */
+export function namingNoticeHtml(answer) {
+	const naming = answer?.naming;
+	if (!naming) return "";
+	const lines = [];
+	if (naming.fallbackNames > 0) {
+		lines.push(
+			naming.fallbackNames === 1
+				? "1 photo had no value for this file name template and will use its original file name."
+				: `${fmt(naming.fallbackNames)} photos had no value for this file name template and will use their original file names.`,
+		);
+	}
+	if (naming.fallbackFolders > 0) {
+		lines.push(
+			`${plural(naming.fallbackFolders, "photo")} had no value for this folder template and will go directly in the export folder.`,
+		);
+	}
+	if (naming.duplicateNames > 0) {
+		lines.push(
+			naming.duplicateNames === 1
+				? "1 photo shared a file name and will get a numbered suffix like (1)."
+				: `${fmt(naming.duplicateNames)} photos shared a file name and will get numbered suffixes like (1), (2).`,
+		);
+	}
+	if (naming.shortened > 0) {
+		lines.push(
+			naming.shortened === 1
+				? "1 photo had a long name that was shortened to fit file-system limits."
+				: `${fmt(naming.shortened)} photos had long names that were shortened to fit file-system limits.`,
+		);
+	}
+	if (lines.length === 0) return "";
+	return `<div class="xp-notices" data-preview-notices role="status">${lines.map((line) => `<p>${esc(line)}</p>`).join("")}</div>`;
+}
+
 /** Flat typographic summary line: destination, photos + files/sidecars, size vs free space, already there, skipped. */
 export function summaryHtml(answer, settings = null) {
 	const parts = [countSummaryText(answer)];
@@ -85,11 +120,13 @@ export function summaryHtml(answer, settings = null) {
 	if (answer.pairs?.rawJpeg > 0) pairBits.push(`${fmt(answer.pairs.rawJpeg)} RAW+JPEG ${answer.pairs.rawJpeg === 1 ? "pair" : "pairs"}`);
 	const detailBits = [...mediaKinds, ...pairBits];
 	const metaLine = detailBits.length > 0 ? `<p class="xp-meta-line">${detailBits.join(DOT)}</p>` : "";
+	const notices = namingNoticeHtml(answer);
 
 	return `<section class="xp-sum" aria-label="What the export writes">`
 		+ `<p class="xp-to">To <b>${esc(answer.folder)}</b>${tplBit}</p>`
 		+ `<p class="xp-totals" data-preview-totals>${parts.join(DOT)}</p>`
 		+ metaLine
+		+ notices
 		+ `</section>`;
 }
 
@@ -171,9 +208,13 @@ export function folderRow(folder, level, open) {
 /** The muted note after a file's name. */
 export function fileNote(row) {
 	if (isSidecar(row)) return "XMP sidecar";
-	if (row.role === "edited") return "edited copy";
-	if (row.pair) return `${PAIR_NAMES[row.pair.kind] ?? ""} pair`;
-	return row.folder === "" ? "directly in the export folder" : "";
+	const notes = [];
+	if (row.role === "edited") notes.push("edited copy");
+	else if (row.pair) notes.push(`${PAIR_NAMES[row.pair.kind] ?? ""} pair`);
+	if (row.fallbackName) notes.push("original name");
+	if (row.shortened) notes.push("shortened");
+	if (notes.length === 0 && row.folder === "") notes.push("directly in the export folder");
+	return notes.join(DOT);
 }
 
 /** A name with every match of the text found in <mark>. */
@@ -235,6 +276,15 @@ export function detailHtml(file, level = 0) {
 		const base = dot > 0 ? file.name.slice(0, dot) : file.name;
 		lines.push(`<p class="xp-detail-sub">Pair: ${esc(file.pair.name)}${DOT}${sizeText(file.pair.bytes)}${DOT}${PAIR_NAMES[file.pair.kind] ?? ""}. Both are written to this folder with the base name ${esc(base)}.</p>`);
 	}
+	if (file.fallbackName) {
+		lines.push('<p class="xp-detail-sub">Used the original file name because this photo had no value for the file name template.</p>');
+	}
+	if (file.suffixed) {
+		lines.push('<p class="xp-detail-sub">Added a numbered suffix because another exported file in this folder had the same name.</p>');
+	}
+	if (file.shortened) {
+		lines.push('<p class="xp-detail-sub">Shortened to stay within file-system name length limits.</p>');
+	}
 	return `<div class="xp-detail" role="region" aria-label="${esc(file.name)}" style="--lv: ${level}">${lines.join("")}</div>`;
 }
 
@@ -275,11 +325,12 @@ export function phoneFile(row, { find = "", open = false } = {}) {
 	if (isSidecar(row)) {
 		return `<div class="xp-prow xp-pfile"><span class="xp-pline"><span>${markedName(row.name, find)}</span><span></span></span><span class="xp-psub">XMP sidecar</span></div>`;
 	}
-	const sub = row.pair
-		? `<span class="xp-psub">${PAIR_NAMES[row.pair.kind] ?? ""} pair with ${esc(row.pair.name)}</span>`
-		: row.role === "edited"
-			? '<span class="xp-psub">edited copy</span>'
-			: "";
+	const parts = [];
+	if (row.pair) parts.push(`${PAIR_NAMES[row.pair.kind] ?? ""} pair with ${esc(row.pair.name)}`);
+	else if (row.role === "edited") parts.push("edited copy");
+	if (row.fallbackName) parts.push("original name");
+	if (row.shortened) parts.push("shortened");
+	const sub = parts.length > 0 ? `<span class="xp-psub">${parts.join(DOT)}</span>` : "";
 	return `<button type="button" class="xp-prow xp-pfile${open ? " open" : ""}" aria-expanded="${open}" data-file="${esc(fileKey(row))}">`
 		+ `<span class="xp-pline"><span>${markedName(row.name, find)}</span><span>${sizeText(row.bytes)}</span></span>${sub}</button>`;
 }

@@ -106,10 +106,53 @@ internal static class ExportScopeTests
     var details = await GetJsonAsync(http, $"/api/app/exports/preview/{sameId}/file?minnexItemId={b.Id}&seq=0");
     Require(details["name"]!.GetValue<string>() == "same (1).jpg" && details["exportPath"]!.GetValue<string>().EndsWith("same (1).jpg", StringComparison.Ordinal),
         $"The details of the file give the name with its suffix: {details.ToJsonString()}.");
+    Require(sameNames["naming"]!["duplicateNames"]!.GetValue<int>() == 1
+        && sameNames["naming"]!["fallbackNames"]!.GetValue<int>() == 0
+        && sameNames["naming"]!["fallbackFolders"]!.GetValue<int>() == 0
+        && sameNames["naming"]!["shortened"]!.GetValue<int>() == 0,
+        $"Same-name preview reports naming.duplicateNames == 1: {sameNames["naming"]!.ToJsonString()}.");
     foreach (var (id, name) in names)
     {
       library.Execute("UPDATE minnex_items SET file_name = $name WHERE id = $id;", ("$name", name), ("$id", id));
     }
+
+    // Template sanitization and fallbacks through HTTP preview: {camera_make}_{camera_model} with missing camera drops
+    // to root instead of "_", {person} with missing person falls back to original file name, and duplicate {person}
+    // names get automatic numbered suffixes with full naming counts and row flags.
+    library.Execute("""
+        UPDATE minnex_items SET camera_make = 'Fujifilm', camera_model = 'X-T5' WHERE id = 'minnex_item_a';
+        UPDATE minnex_items SET camera_make = NULL, camera_model = NULL WHERE id IN ('minnex_item_b', 'minnex_item_c', 'minnex_item_d');
+        DELETE FROM item_people WHERE minnex_item_id = 'minnex_item_c';
+        INSERT INTO item_people (minnex_item_id, person_id, faced) VALUES ('minnex_item_c', 'person_anna', 1);
+        """);
+    var tplPreview = await PreviewAsync(http, new JsonObject
+    {
+      ["photos"] = new JsonArray(a.Id, b.Id, c.Id, d.Id),
+      ["folder"] = target,
+      ["layout"] = "template",
+      ["folderTemplate"] = "{camera_make}_{camera_model}",
+      ["fileNameTemplate"] = "{person}",
+    });
+    var tplMedia = tplPreview["rows"]!.AsArray().Where(row => row!["role"]!.GetValue<string>() != "sidecar").ToArray();
+    Require(tplPreview["naming"]!["duplicateNames"]!.GetValue<int>() == 1
+        && tplPreview["naming"]!["fallbackNames"]!.GetValue<int>() == 1
+        && tplPreview["naming"]!["fallbackFolders"]!.GetValue<int>() == 3
+        && tplPreview["naming"]!["shortened"]!.GetValue<int>() == 0,
+        $"Template preview naming counts match: {tplPreview["naming"]!.ToJsonString()}.");
+    Require(tplMedia.All(row => row!["folder"]!.GetValue<string>() != "_" && row["name"]!.GetValue<string>().Length > 0),
+        $"No '_' folder and no empty file name emitted: {tplPreview["rows"]!.ToJsonString()}.");
+    Require(tplMedia[0]!["folder"]!.GetValue<string>() == "Fujifilm_X-T5" && tplMedia[0]!["name"]!.GetValue<string>() == "Anna, Ola.jpg"
+        && tplMedia[1]!["folder"]!.GetValue<string>() == "" && tplMedia[1]!["name"]!.GetValue<string>() == "Anna.jpg" && !tplMedia[1]!["suffixed"]!.GetValue<bool>()
+        && tplMedia[2]!["folder"]!.GetValue<string>() == "" && tplMedia[2]!["name"]!.GetValue<string>() == "Anna (1).jpg" && tplMedia[2]!["suffixed"]!.GetValue<bool>()
+        && tplMedia[3]!["folder"]!.GetValue<string>() == "" && tplMedia[3]!["name"]!.GetValue<string>() == "d.jpg" && tplMedia[3]!["fallbackName"]!.GetValue<bool>(),
+        $"Template preview resolves folders, duplicates, and fallback name accurately: {tplPreview["rows"]!.ToJsonString()}.");
+    var fallbackFileDetail = await GetJsonAsync(http, $"/api/app/exports/preview/{tplPreview["previewId"]!.GetValue<string>()}/file?minnexItemId={d.Id}&seq=0");
+    Require(fallbackFileDetail["fallbackName"]!.GetValue<bool>() && !fallbackFileDetail["suffixed"]!.GetValue<bool>(),
+        $"Preview file details expose fallbackName flag: {fallbackFileDetail.ToJsonString()}.");
+    library.Execute("""
+        DELETE FROM item_people WHERE minnex_item_id = 'minnex_item_c';
+        INSERT INTO item_people (minnex_item_id, person_id, faced) VALUES ('minnex_item_c', 'person_ola', 1);
+        """);
 
     await TargetRoutesAndSettingsAsync(http, target);
     // A photo an import is still adding has no file name yet; a selection reads the library itself, so it is seen at once.

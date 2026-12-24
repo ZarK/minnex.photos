@@ -28,7 +28,20 @@ internal sealed record ExportPreviewLeftOut(string MinnexItemId, string FileCopy
 /// Whether it is the sidecar of the file of this <paramref name="Seq"/>, which the export writes directly after it: its
 /// size is known only once it is made, so it counts no bytes.
 /// </param>
-internal readonly record struct ExportPreviewFile(string Folder, string Name, long Bytes, int Ordinal, int Seq, string Kind, string? PairKind, string? PartnerName, bool Suffixed, bool Sidecar, string Role = ExportPlanner.VisualRole);
+internal readonly record struct ExportPreviewFile(
+    string Folder,
+    string Name,
+    long Bytes,
+    int Ordinal,
+    int Seq,
+    string Kind,
+    string? PairKind,
+    string? PartnerName,
+    bool Suffixed,
+    bool Sidecar,
+    string Role = ExportPlanner.VisualRole,
+    bool FallbackName = false,
+    bool Shortened = false);
 
 /// <summary>
 /// The folders and files of an export preview, built in the one walk of the plan: what the preview's folder reads,
@@ -73,6 +86,12 @@ internal sealed class ExportPreviewIndex
   // The files whose name has a suffix, by the ordinal of their photo and their number in it: only those take memory.
   private readonly Dictionary<(int Ordinal, int Seq), int> suffixed = new();
 
+  // Photos whose export names were auto-adjusted (shared name, empty template fallback, or shortened for length limits).
+  private readonly HashSet<int> duplicateNameOrdinals = new();
+  private readonly HashSet<int> fallbackNameOrdinals = new();
+  private readonly HashSet<int> fallbackFolderOrdinals = new();
+  private readonly HashSet<int> shortenedOrdinals = new();
+
   private readonly Dictionary<string, int> folderNumbers = new(StringComparer.Ordinal);
   private readonly List<Folder> folders = new();
   private readonly List<int> photoOrdinals = new();
@@ -115,6 +134,16 @@ internal sealed class ExportPreviewIndex
   /// <summary>The subfolders of the export folder, and the folders that hold files directly.</summary>
   public (int Folders, int FoldersWithFiles) Tree => (folders[0].Subfolders.Count, folders.Count(folder => folder.Files.Count > 0));
 
+  /// <summary>Counts of photos whose export names or folders were automatically adjusted (duplicates, empty fallbacks, or shortened names).</summary>
+  public (int DuplicateNames, int FallbackNames, int FallbackFolders, int Shortened) Naming =>
+      (duplicateNameOrdinals.Count, fallbackNameOrdinals.Count, fallbackFolderOrdinals.Count, shortenedOrdinals.Count);
+
+  /// <summary>Whether this photo fell back to its original file name because the file-name template rendered empty.</summary>
+  public bool IsFallbackNameOrdinal(int ordinal) => fallbackNameOrdinals.Count > 0 && fallbackNameOrdinals.Contains(ordinal);
+
+  /// <summary>Whether this photo's template name or folder was shortened to fit file-system length limits.</summary>
+  public bool IsShortenedOrdinal(int ordinal) => shortenedOrdinals.Count > 0 && shortenedOrdinals.Contains(ordinal);
+
   /// <summary>Adds the files of one ready photo of the plan, or the photo as one left out.</summary>
   public void Add(ExportPlannedItem item)
   {
@@ -127,6 +156,26 @@ internal sealed class ExportPreviewIndex
     if (item.Files.Count == 0)
     {
       return;
+    }
+
+    if (item.DuplicateName)
+    {
+      duplicateNameOrdinals.Add(item.Ordinal);
+    }
+
+    if (item.FallbackName)
+    {
+      fallbackNameOrdinals.Add(item.Ordinal);
+    }
+
+    if (item.FallbackFolder)
+    {
+      fallbackFolderOrdinals.Add(item.Ordinal);
+    }
+
+    if (item.Shortened)
+    {
+      shortenedOrdinals.Add(item.Ordinal);
     }
 
     var pair = item.Pair switch
@@ -252,18 +301,22 @@ internal sealed class ExportPreviewIndex
   {
     var pair = filePair[file];
     var partner = filePartner[file];
+    var sidecar = IsSidecar(file);
+    var ordinal = fileOrdinal[file];
     return new ExportPreviewFile(
         folders[fileFolder[file]].Path,
         Name(file),
         fileBytes[file],
-        fileOrdinal[file],
+        ordinal,
         fileSeq[file],
         KindNames[fileKind[file]],
         pair == Live ? ExportPlanner.LivePair : pair == RawJpeg ? ExportPlanner.RawJpegPair : null,
         partner < 0 ? null : Name(partner),
         IsSuffixed(file),
-        IsSidecar(file),
-        RoleName(fileRole[file]));
+        sidecar,
+        RoleName(fileRole[file]),
+        FallbackName: !sidecar && IsFallbackNameOrdinal(ordinal),
+        Shortened: !sidecar && IsShortenedOrdinal(ordinal));
   }
 
   /// <summary>Whether the name of this file has a short suffix (<see cref="ExportNames"/>); a sidecar has the suffix of its file.</summary>

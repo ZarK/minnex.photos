@@ -17,7 +17,8 @@ internal static class ExportTemplateTests
     FileNameTemplateHasNoFolder();
     DotSegmentsRefused();
     TemplateWithOtherLayoutRefused();
-    Console.WriteLine("  Export templates: 30 fields, segment parsing, unknown field, brace, separator, dot-segment, and layout refusals.");
+    SanitizeAndFallbackRendering();
+    Console.WriteLine("  Export templates: 30 fields, segment parsing, sanitization, length cap, unknown field, brace, separator, dot-segment, and layout refusals.");
   }
 
   private static void AllThirtyFieldsInOrder()
@@ -162,6 +163,68 @@ internal static class ExportTemplateTests
     Require(ok.Layout == ExportSettings.TemplateLayout && ok.FolderTemplate is not null && ok.FileNameTemplate is not null
         && ok.FolderTemplate.Raw == "{year}/{place_country}/" && ok.FileNameTemplate.Raw == "{date}_{file_name}",
         "Valid template settings parse cleanly.");
+  }
+
+  private static void SanitizeAndFallbackRendering()
+  {
+    var empty = new Dictionary<string, string>(StringComparer.Ordinal);
+
+    // Dangling separators around missing fields drop cleanly instead of making "_" folders or trailing underscores.
+    var makeModelFolder = ExportTemplate.Parse("{camera_make}_{camera_model}", "folderTemplate", fileName: false);
+    var bothMissing = makeModelFolder.RenderFolder(empty);
+    Require(bothMissing is { Path: "", FallbackToRoot: true, Shortened: false }, $"Both missing camera fields drop to root instead of '_': {bothMissing}.");
+
+    var onlyModel = makeModelFolder.RenderFolder(new Dictionary<string, string> { ["camera_model"] = "X-T5" });
+    Require(onlyModel is { Path: "X-T5", FallbackToRoot: false, Shortened: false }, $"Leading separator trimmed when make is missing: {onlyModel}.");
+
+    var onlyMake = makeModelFolder.RenderFolder(new Dictionary<string, string> { ["camera_make"] = "Fujifilm" });
+    Require(onlyMake is { Path: "Fujifilm", FallbackToRoot: false, Shortened: false }, $"Trailing separator trimmed when model is missing: {onlyMake}.");
+
+    var middleMissing = ExportTemplate.Parse("{year}_{place_town}_{file_name}", "fileNameTemplate", fileName: true)
+        .RenderFileName(new Dictionary<string, string> { ["year"] = "2024", ["file_name"] = "IMG_0001" });
+    Require(middleMissing is { BaseName: "2024_IMG_0001", Shortened: false }, $"Middle missing field collapses double separator: {middleMissing}.");
+
+    var wrappedMissing = ExportTemplate.Parse("{person} ({year}) {place_town}", "fileNameTemplate", fileName: true)
+        .RenderFileName(new Dictionary<string, string> { ["person"] = "Ada", ["place_town"] = "Oslo" });
+    Require(wrappedMissing is { BaseName: "Ada Oslo", Shortened: false }, $"Empty wrapped field drops stray brackets: {wrappedMissing}.");
+
+    var onlyWrapped = ExportTemplate.Parse("({person})", "fileNameTemplate", fileName: true).RenderFileName(empty);
+    Require(onlyWrapped is { BaseName: "", Shortened: false }, $"All-empty wrapped template renders empty for fallback: {onlyWrapped}.");
+
+    var literalPrefix = ExportTemplate.Parse("Scan_{person}", "fileNameTemplate", fileName: true).RenderFileName(empty);
+    Require(literalPrefix is { BaseName: "Scan", Shortened: false }, $"Meaningful literal prefix survives when optional token is missing: {literalPrefix}.");
+
+    // Illegal filesystem characters, leading/trailing dots, traversal, and Windows reserved device names are sanitized.
+    var lensAndTitle = ExportTemplate.Parse("{lens}_{title}", "fileNameTemplate", fileName: true)
+        .RenderFileName(new Dictionary<string, string> { ["lens"] = "FE 24-70mm f/2.8 GM", ["title"] = "What? \"10:30\" <Oslo>." });
+    Require(lensAndTitle.BaseName == "FE 24-70mm f-2.8 GM_What 10-30 Oslo", $"Illegal chars sanitized cleanly: '{lensAndTitle.BaseName}'.");
+
+    var traversalFolder = ExportTemplate.Parse("{title}/{folder}", "folderTemplate", fileName: false)
+        .RenderFolder(new Dictionary<string, string> { ["title"] = "../escape", ["folder"] = "../2024/./Trips" });
+    Require(traversalFolder.Path == "escape/2024/Trips", $"Traversal neutralized in both normal and path-capable fields: '{traversalFolder.Path}'.");
+
+    var dotName = ExportTemplate.Parse("{title}", "fileNameTemplate", fileName: true)
+        .RenderFileName(new Dictionary<string, string> { ["title"] = "..." });
+    Require(dotName.BaseName == string.Empty, $"Dot-only field value yields empty for safe fallback: '{dotName.BaseName}'.");
+
+    foreach (var (device, expected) in new[] { ("CON", "_CON"), ("nul.backup", "_nul.backup"), ("COM1", "_COM1") })
+    {
+      var rendered = ExportTemplate.Parse("{title}", "fileNameTemplate", fileName: true)
+          .RenderFileName(new Dictionary<string, string> { ["title"] = device });
+      Require(rendered.BaseName == expected, $"Windows device name '{device}' escaped: '{rendered.BaseName}'.");
+    }
+
+    // Long multi-person UTF-8 names (including Norwegian characters) are capped cleanly on word/comma boundaries.
+    var manyPeople = string.Join(", ", Enumerable.Range(1, 14).Select(i => $"Einar Ådne Østgård Aarflot {i}"));
+    var longName = ExportTemplate.Parse("{person}", "fileNameTemplate", fileName: true)
+        .RenderFileName(new Dictionary<string, string> { ["person"] = manyPeople });
+    var utf8Bytes = System.Text.Encoding.UTF8.GetByteCount(longName.BaseName);
+    Require(longName.Shortened
+        && utf8Bytes > 0
+        && utf8Bytes <= ExportTemplate.MaxFileBaseNameBytes
+        && !longName.BaseName.EndsWith(',')
+        && !longName.BaseName.EndsWith(' '),
+        $"Long multi-person UTF-8 name capped cleanly at {utf8Bytes} bytes: '{longName.BaseName}'.");
   }
 
   private static ExportRefusedException Refused(Action action)

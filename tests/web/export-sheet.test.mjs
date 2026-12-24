@@ -11,7 +11,7 @@ const body = installDocument();
 body.classList = { add() {}, remove() {}, contains: () => false, toggle() {} };
 
 const { createExports } = await import("../../apps/web/src/engine/exports.mjs");
-const { exportScope, openExportSheet, renderTemplateExample, TOKEN_GROUPS, validateDestinationPath } = await import("../../apps/web/src/library/export-sheet.mjs");
+const { exportScope, openExportSheet, renderTemplateExample, templateNamingHint, TOKEN_GROUPS, validateDestinationPath } = await import("../../apps/web/src/library/export-sheet.mjs");
 const { mountSelectionBar } = await import("../../apps/web/src/library/selection-bar.mjs");
 
 /** Lets the sheet's reads answer. */
@@ -1095,6 +1095,37 @@ test("the Library exports an open album as the album, and any view with a filter
 	assert.deepEqual(exportScope({ album: { id: "album_first" }, filtered: true, search: null, view }), { view });
 	assert.deepEqual(exportScope({ album: { id: "album_first" }, filtered: false, search: { kind: "meaning", value: "beach" }, view }), { view });
 	assert.deepEqual(exportScope({ album: null, filtered: false, search: null, view: { selections: {} } }), { view: { selections: {} } });
+});
+
+test("Custom template shows a calm non-blocking naming notice when file name omits {file_name}", async () => {
+	assert.equal(templateNamingHint({ fileNameTemplate: "" }), "");
+	assert.equal(templateNamingHint({ fileNameTemplate: "{file_name}" }), "");
+	assert.equal(templateNamingHint({ fileNameTemplate: "{date}_{file_name}" }), "");
+	assert.match(templateNamingHint({ fileNameTemplate: "{person}" }), /numbered suffixes.*fall back to their original file name/i);
+	assert.match(templateNamingHint({ fileNameTemplate: "scan" }), /Every photo will share this file name.*numbered suffixes/i);
+	assert.match(templateNamingHint({ fileNameTemplate: "{kind}" }), /numbered suffixes/i);
+
+	const { engine } = fakeEngine({ platform: "macos", separator: "/", home: "/home/alex" });
+	openExportSheet({ scope: { view: {} }, count: 14, engine });
+	await settle();
+	const sheet = sheetEl();
+	type(sheet, "/Users/alex/Desktop");
+	await switchTab(sheet, "template");
+
+	const notice = sheet.querySelector("[data-template-notice]");
+	assert.equal(notice.hidden, true, "notice starts hidden when file name is empty");
+
+	typeField(sheet, "folderTemplate", "{camera_make}_{camera_model}");
+	typeField(sheet, "fileNameTemplate", "{person}");
+	assert.equal(notice.hidden, false, "notice appears when using {person} without {file_name}");
+	assert.match(notice.textContent, /numbered suffixes like \(1\), \(2\)/);
+	assert.match(notice.textContent, /original file name/);
+	assert.equal(sheet.querySelector("[data-export-start]").disabled, false, "still allows exporting with {person}");
+	assert.equal(sheet.querySelector("[data-preview]").disabled, false, "still allows previewing with {person}");
+
+	typeField(sheet, "fileNameTemplate", "{person}_{file_name}");
+	assert.equal(notice.hidden, true, "notice hides once {file_name} is included");
+	click(sheet.querySelector("[data-modal-close]"));
 });
 
 test("the selection bar draws Export… and a boolean Exclude group with Exclude and Include only", () => {

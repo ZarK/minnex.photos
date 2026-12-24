@@ -136,33 +136,46 @@ internal static class ExportPlannerTests
     Require(aboutDate.Files is [{ RelativeFolder: "", FileName: "IMG_3.JPG" }], $"About precision yields empty folder (root): {Describe(aboutDate.Files)}.");
 
     var dateOnly = Plan(library, Make("{year}/{month}/{day}/", "{date}_{time}"), "raw").Single();
-    Require(dateOnly.Files is [{ RelativeFolder: "2019/07/04", FileName: "2019-07-04_.ARW" }], $"Date precision omits time: {Describe(dateOnly.Files)}.");
+    Require(dateOnly.Files is [{ RelativeFolder: "2019/07/04", FileName: "2019-07-04.ARW" }], $"Date precision omits time without trailing separator: {Describe(dateOnly.Files)}.");
 
     var yearAndSeason = Plan(library, Make("{year}/{month}/", "{file_name}"), "vid", "live");
     Require(yearAndSeason[0].Files is [{ RelativeFolder: "2019" }] && yearAndSeason[1].Files.All(f => f.RelativeFolder == "2021"),
         $"Year and season precisions populate only year: {Describe(yearAndSeason)}.");
 
-    // Missing values: empty folder -> root, empty rendered base name -> '' (no extension) -> WriteExportStageExecutor fails cleanly.
-    var missingFolder = Plan(library, Make("{camera_make}/{camera_model}/", "{file_name}"), "p2").Single();
-    Require(missingFolder.Files is [{ RelativeFolder: "", FileName: "IMG_2.JPG" }], $"Null camera fields go to root: {Describe(missingFolder.Files)}.");
+    // Missing values: empty folder -> root (with FallbackFolder flag, never "_"), empty rendered base name -> fallback to original file name.
+    var missingFolder = Plan(library, Make("{camera_make}_{camera_model}/", "{file_name}"), "p2").Single();
+    Require(missingFolder.FallbackFolder && missingFolder.Files is [{ RelativeFolder: "", FileName: "IMG_2.JPG" }],
+        $"Null camera fields go to root instead of '_': {Describe(missingFolder.Files)}.");
 
     var rootFolder = Plan(library, Make("{folder}/", "{file_name}"), "p3").Single();
-    Require(rootFolder.Files is [{ RelativeFolder: "", FileName: "IMG_3.JPG" }], $"Root photo with {{folder}}/ goes to root: {Describe(rootFolder.Files)}.");
+    Require(rootFolder.FallbackFolder && rootFolder.Files is [{ RelativeFolder: "", FileName: "IMG_3.JPG" }],
+        $"Root photo with {{folder}}/ goes to root: {Describe(rootFolder.Files)}.");
 
     var emptyBase = Plan(library, Make("", "{camera_make}"), "p2").Single();
-    Require(emptyBase.BaseName == string.Empty && emptyBase.Files is [{ FileName: "" }], $"Empty rendered base name emits empty file name without extension: {Describe(emptyBase.Files)}.");
-    var exportRoot = Path.Combine(Path.GetTempPath(), "minnex-export-template-place-check");
-    var emptyProblem = WriteExportStageExecutor.PlaceOf(exportRoot, emptyBase.Files[0].RelativeFolder, emptyBase.Files[0].FileName, out _, out _);
-    Require(emptyProblem == "The name '' is not a file name.", $"Empty base name fails PlaceOf cleanly: '{emptyProblem}'.");
+    Require(emptyBase.FallbackName && emptyBase.BaseName == "IMG_2" && emptyBase.Files is [{ FileName: "IMG_2.JPG" }],
+        $"Empty rendered base name falls back to original file name: {Describe(emptyBase.Files)}.");
 
-    // Negative traversal & separator check at write boundary.
+    // Traversal and slash values in template fields are sanitized safely, while PlaceOf still defends the write boundary directly.
+    var exportRoot = Path.Combine(Path.GetTempPath(), "minnex-export-template-place-check");
     library.Execute("UPDATE minnex_items SET title = '../escape' WHERE id = 'minnex_item_p3';");
     var escapeFolder = Plan(library, Make("{title}/", "{file_name}"), "p3").Single();
-    var escapeProblem = WriteExportStageExecutor.PlaceOf(exportRoot, escapeFolder.Files[0].RelativeFolder, escapeFolder.Files[0].FileName, out _, out _);
-    Require(escapeProblem == "The folder '../escape' is not inside the export folder.", $"Rendered parent traversal fails PlaceOf: '{escapeProblem}'.");
+    Require(escapeFolder.Files is [{ RelativeFolder: "escape", FileName: "IMG_3.JPG" }],
+        $"Rendered parent traversal in template is sanitized safely: {Describe(escapeFolder.Files)}.");
+    Require(WriteExportStageExecutor.PlaceOf(exportRoot, escapeFolder.Files[0].RelativeFolder, escapeFolder.Files[0].FileName, out _, out _) is null,
+        "Sanitized folder passes PlaceOf.");
     var slashName = Plan(library, Make("", "{folder}"), "p1").Single();
-    var slashProblem = WriteExportStageExecutor.PlaceOf(exportRoot, slashName.Files[0].RelativeFolder, slashName.Files[0].FileName, out _, out _);
-    Require(slashProblem == "The name 'Trips/2019.JPG' is not a file name.", $"Rendered slash in file name fails PlaceOf: '{slashProblem}'.");
+    Require(slashName.Files is [{ RelativeFolder: "", FileName: "Trips-2019.JPG" }],
+        $"Rendered slash in file-name template is sanitized safely: {Describe(slashName.Files)}.");
+    Require(WriteExportStageExecutor.PlaceOf(exportRoot, slashName.Files[0].RelativeFolder, slashName.Files[0].FileName, out _, out _) is null,
+        "Sanitized file name passes PlaceOf.");
+
+    // Direct write-boundary PlaceOf checks remain active defense-in-depth.
+    Require(WriteExportStageExecutor.PlaceOf(exportRoot, "", "", out _, out _) == "The name '' is not a file name.",
+        "PlaceOf still refuses empty file names directly.");
+    Require(WriteExportStageExecutor.PlaceOf(exportRoot, "../escape", "IMG_3.JPG", out _, out _) == "The folder '../escape' is not inside the export folder.",
+        "PlaceOf still refuses parent traversal directly.");
+    Require(WriteExportStageExecutor.PlaceOf(exportRoot, "", "Trips/2019.JPG", out _, out _) == "The name 'Trips/2019.JPG' is not a file name.",
+        "PlaceOf still refuses slashes in file names directly.");
 
     // Multi-value {person} (with pet_photos, hidden/unnamed/merged filtered, leftmost x then name) and {keyword}.
     var multi = Plan(library, Make("", "{person} - {keyword}"), "p1").Single();
@@ -182,14 +195,23 @@ internal static class ExportPlannerTests
         && pairAndRaw[1].Files is [{ RelativeFolder: "raw/arw", FileName: "DSC0001_raw_ARW.ARW" }],
         $"Pair keeps one base name from visual copy and RAW reports raw/arw: {Describe(pairAndRaw)}.");
 
-    // Two photos whose templates render one name in one folder: second gets Suffixed true.
+    // Two photos whose templates render one name in one folder: second gets Suffixed and DuplicateName true.
     var collision = Plan(library, Make("Same/", "{year}"), "p1", "p2");
     var names = new ExportNames(ignoresCase: true);
     var first = names.Apply(collision[0]);
     var second = names.Apply(collision[1]);
-    Require(first.Files is [{ RelativeFolder: "Same", FileName: "2019.JPG", Suffixed: false }]
-        && second.Files is [{ RelativeFolder: "Same", FileName: "2019 (1).JPG", Suffixed: true }],
+    Require(!first.DuplicateName && first.Files is [{ RelativeFolder: "Same", FileName: "2019.JPG", Suffixed: false }]
+        && second.DuplicateName && second.Files is [{ RelativeFolder: "Same", FileName: "2019 (1).JPG", Suffixed: true }],
         $"Colliding template names are both written with suffix on second: {Describe(first.Files)}; {Describe(second.Files)}.");
+
+    var previewIndex = new ExportPreviewIndex();
+    previewIndex.Add(first);
+    previewIndex.Add(second);
+    previewIndex.Add(emptyBase);
+    previewIndex.Add(missingFolder);
+    previewIndex.Finish();
+    Require(previewIndex.Naming == (1, 1, 1, 0),
+        $"Preview index reports naming counts (duplicates=1, fallbackNames=1, fallbackFolders=1, shortened=0): {previewIndex.Naming}.");
 
     // Concurrency safety: shared ExportTemplateFolders instance planned concurrently on disjoint ordinals never races.
     var shared = Make("{file_name}/", "{file_name}");

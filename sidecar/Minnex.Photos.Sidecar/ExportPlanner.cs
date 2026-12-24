@@ -14,7 +14,19 @@ namespace Minnex.Photos.Sidecar;
 /// <param name="BaseName">
 /// The photo's file name, which each of its files has before its own extension; null while the photo is not ready.
 /// </param>
-internal sealed record ExportPlannedItem(int ItemIndex, string MinnexItemId, bool Ready, IReadOnlyList<ExportFileRow> Files, int Ordinal, string? Pair = null, ExportLeftOut? LeftOut = null, string? BaseName = null)
+internal sealed record ExportPlannedItem(
+    int ItemIndex,
+    string MinnexItemId,
+    bool Ready,
+    IReadOnlyList<ExportFileRow> Files,
+    int Ordinal,
+    string? Pair = null,
+    ExportLeftOut? LeftOut = null,
+    string? BaseName = null,
+    bool FallbackName = false,
+    bool FallbackFolder = false,
+    bool Shortened = false,
+    bool DuplicateName = false)
 {
   /// <summary>
   /// The positions in <see cref="ExportAlbums.Albums"/> of the albums that hold the photo, with the album layout; empty
@@ -22,6 +34,12 @@ internal sealed record ExportPlannedItem(int ItemIndex, string MinnexItemId, boo
   /// </summary>
   public IReadOnlyList<int> AlbumPositions { get; init; } = Array.Empty<int>();
 }
+
+/// <summary>The resolved destination folders of one photo, together with any template fallback or shortening notice.</summary>
+internal readonly record struct ExportResolvedFolders(IReadOnlyList<string> Folders, bool FallbackFolder = false, bool Shortened = false);
+
+/// <summary>The resolved base file name of one photo, together with any template fallback or shortening notice.</summary>
+internal readonly record struct ExportResolvedBaseName(string BaseName, bool FallbackName = false, bool Shortened = false);
 
 /// <summary>The folders and file base names of the export a photo's files go to, by the layout of the export.</summary>
 internal interface IExportFolders
@@ -41,6 +59,12 @@ internal interface IExportFolders
 
   /// <summary>The base file name (without extension) for the photo's files in this layout.</summary>
   string BaseNameOf(int ordinal, string minnexItemFileName) => minnexItemFileName;
+
+  /// <summary>Resolves the destination folders and whether a folder template fell back to root or was shortened.</summary>
+  ExportResolvedFolders ResolveFolders(int ordinal, string minnexItemFolder) => new(FoldersOf(ordinal, minnexItemFolder));
+
+  /// <summary>Resolves the base file name and whether a file-name template fell back to the original name or was shortened.</summary>
+  ExportResolvedBaseName ResolveBaseName(int ordinal, string minnexItemFileName) => new(BaseNameOf(ordinal, minnexItemFileName));
 
   /// <summary>The positions of the albums that hold the photo; empty when the layout has no albums.</summary>
   IReadOnlyList<int> AlbumPositionsOf(int ordinal);
@@ -141,19 +165,36 @@ internal sealed class ExportTemplateFolders : IExportFolders
 
   public void ClearPrepared() => batchValues.Value = null;
 
-  public IReadOnlyList<string> FoldersOf(int ordinal, string minnexItemFolder)
-  {
-    var rendered = folders.Render(ValuesOf(ordinal));
-    if (rendered.Length == 0)
-    {
-      return Root;
-    }
+  public IReadOnlyList<string> FoldersOf(int ordinal, string minnexItemFolder) =>
+      ResolveFolders(ordinal, minnexItemFolder).Folders;
 
-    var segments = rendered.Split('/', StringSplitOptions.RemoveEmptyEntries);
-    return segments.Length == 0 ? Root : new[] { string.Join('/', segments) };
+  public ExportResolvedFolders ResolveFolders(int ordinal, string minnexItemFolder)
+  {
+    var rendered = folders.RenderFolder(ValuesOf(ordinal));
+    return rendered.Path.Length == 0
+        ? new ExportResolvedFolders(Root, rendered.FallbackToRoot, rendered.Shortened)
+        : new ExportResolvedFolders(new[] { rendered.Path }, false, rendered.Shortened);
   }
 
-  public string BaseNameOf(int ordinal, string minnexItemFileName) => fileName.Render(ValuesOf(ordinal));
+  public string BaseNameOf(int ordinal, string minnexItemFileName) =>
+      ResolveBaseName(ordinal, minnexItemFileName).BaseName;
+
+  public ExportResolvedBaseName ResolveBaseName(int ordinal, string minnexItemFileName)
+  {
+    var rendered = fileName.RenderFileName(ValuesOf(ordinal));
+    if (rendered.BaseName.Length > 0)
+    {
+      return new ExportResolvedBaseName(rendered.BaseName, FallbackName: false, Shortened: rendered.Shortened);
+    }
+
+    var fallback = ExportTemplate.SanitizeFileBaseName(minnexItemFileName, out var fallbackShortened);
+    if (fallback.Length == 0)
+    {
+      fallback = ExportTemplate.FallbackFileBaseName;
+    }
+
+    return new ExportResolvedBaseName(fallback, FallbackName: true, Shortened: fallbackShortened);
+  }
 
   public IReadOnlyList<int> AlbumPositionsOf(int ordinal) => Array.Empty<int>();
 
@@ -346,8 +387,10 @@ internal static class ExportPlanner
     // For each folder in order: the file of the visual copy (slot 0), the other file of its pair (slot 1), then each
     // planned edited version (slots 2 and up). Keeping slot 0 and 1 reserved preserves seq 0 for visual and seq 1 for
     // pair in a single folder, and multiplying by the stride keeps seq unique across multiple folders.
-    var places = folders.FoldersOf(visual.Ordinal, visual.Folder);
-    var baseName = folders.BaseNameOf(visual.Ordinal, visual.FileName);
+    var resolvedFolders = folders.ResolveFolders(visual.Ordinal, visual.Folder);
+    var resolvedName = folders.ResolveBaseName(visual.Ordinal, visual.FileName);
+    var places = resolvedFolders.Folders;
+    var baseName = resolvedName.BaseName;
     var albums = folders.SidecarAlbumsOf(visual.Ordinal);
     var stride = 2 + edits.Count;
     var files = new List<ExportFileRow>(places.Count * stride);
@@ -378,7 +421,18 @@ internal static class ExportPlanner
     var leftOut = files.Count == 0
         ? new ExportLeftOut(visual.Copy.Id, visual.Copy.RelativePath[(visual.Copy.RelativePath.LastIndexOf('/') + 1)..], visual.Copy.Bytes, visual.Folder)
         : null;
-    return new ExportPlannedItem(itemIndex, visual.MinnexItemId, true, files, visual.Ordinal, pair, leftOut, baseName)
+    return new ExportPlannedItem(
+        itemIndex,
+        visual.MinnexItemId,
+        true,
+        files,
+        visual.Ordinal,
+        pair,
+        leftOut,
+        baseName,
+        FallbackName: resolvedName.FallbackName,
+        FallbackFolder: resolvedFolders.FallbackFolder,
+        Shortened: resolvedName.Shortened || resolvedFolders.Shortened)
     {
       AlbumPositions = folders.AlbumPositionsOf(visual.Ordinal),
     };
