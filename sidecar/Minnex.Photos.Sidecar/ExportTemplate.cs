@@ -39,6 +39,7 @@ internal static class ExportTemplateFields
     "width",
     "height",
     "duration",
+    "counter",
   };
 
   public static string Listed { get; } = string.Join(", ", All);

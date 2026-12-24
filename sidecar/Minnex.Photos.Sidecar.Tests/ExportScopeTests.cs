@@ -149,6 +149,26 @@ internal static class ExportScopeTests
     var fallbackFileDetail = await GetJsonAsync(http, $"/api/app/exports/preview/{tplPreview["previewId"]!.GetValue<string>()}/file?minnexItemId={d.Id}&seq=0");
     Require(fallbackFileDetail["fallbackName"]!.GetValue<bool>() && !fallbackFileDetail["suffixed"]!.GetValue<bool>(),
         $"Preview file details expose fallbackName flag: {fallbackFileDetail.ToJsonString()}.");
+
+    // {person}_{counter} gives clean 001..004 sequence numbers with zero duplicates or fallbacks, and preserves the
+    // photo's global counter when preview pages or file details re-plan a single photo.
+    var counterPreview = await PreviewAsync(http, new JsonObject
+    {
+      ["photos"] = new JsonArray(a.Id, b.Id, c.Id, d.Id),
+      ["folder"] = target,
+      ["layout"] = "template",
+      ["folderTemplate"] = "",
+      ["fileNameTemplate"] = "{person}_{counter}",
+    });
+    var counterMedia = counterPreview["rows"]!.AsArray().Where(row => row!["role"]!.GetValue<string>() != "sidecar").ToArray();
+    Require(counterPreview["naming"]!["duplicateNames"]!.GetValue<int>() == 0
+        && counterPreview["naming"]!["fallbackNames"]!.GetValue<int>() == 0
+        && counterMedia.Select(row => row!["name"]!.GetValue<string>()).SequenceEqual(new[] { "Anna, Ola_001.jpg", "Anna_002.jpg", "Anna_003.jpg", "004.jpg" }),
+        $"Counter template names all 4 photos uniquely without duplicates or fallback: {counterPreview["rows"]!.ToJsonString()}.");
+    var counterDetail = await GetJsonAsync(http, $"/api/app/exports/preview/{counterPreview["previewId"]!.GetValue<string>()}/file?minnexItemId={c.Id}&seq=0");
+    Require(counterDetail["name"]!.GetValue<string>() == "Anna_003.jpg",
+        $"Single-photo preview detail keeps global counter 003: {counterDetail.ToJsonString()}.");
+
     library.Execute("""
         DELETE FROM item_people WHERE minnex_item_id = 'minnex_item_c';
         INSERT INTO item_people (minnex_item_id, person_id, faced) VALUES ('minnex_item_c', 'person_ola', 1);

@@ -242,10 +242,10 @@ test("Custom template supports click + drag token insertion, presets, +N more co
 		"person", "keyword",
 		"camera_make", "camera_model", "lens",
 		"file_name", "file_ext", "folder", "source_folder",
-		"title", "format", "kind", "width", "height", "duration",
+		"title", "format", "kind", "width", "height", "duration", "counter",
 	];
 	const allKeys = TOKEN_GROUPS.flatMap((group) => group.tokens.map((token) => token.key));
-	assert.deepEqual([...allKeys].sort(), [...expectedFields].sort(), "TOKEN_GROUPS covers all 30 fields from ExportTemplate.cs");
+	assert.deepEqual([...allKeys].sort(), [...expectedFields].sort(), "TOKEN_GROUPS covers all 31 fields from ExportTemplate.cs");
 	assert.deepEqual(TOKEN_GROUPS.map((g) => g.label), ["Date", "Place", "People & Albums", "Camera", "File"]);
 
 	const { sent, engine } = fakeEngine({ platform: "macos", separator: "/", home: "/home/alex" });
@@ -272,8 +272,8 @@ test("Custom template supports click + drag token insertion, presets, +N more co
 	await click(moreBtn);
 	assert.equal(moreBtn.textContent, "Show fewer");
 	assert.equal(moreBtn.getAttribute("aria-expanded"), "true");
-	assert.ok(extraTokens.every((btn) => !btn.hidden), "all 30 tokens revealed");
-	assert.equal(panel.querySelectorAll("[data-token]").length, 30);
+	assert.ok(extraTokens.every((btn) => !btn.hidden), "all 31 tokens revealed");
+	assert.equal(panel.querySelectorAll("[data-token]").length, 31);
 
 	// Click token inserts into last-focused Folders field at caret position.
 	const folderTpl = sheet.querySelector('input[name="folderTemplate"]');
@@ -902,9 +902,9 @@ test("Custom template Subfolder / separator targets Folders only, lights up is-u
 	assert.match(sepBtn.getAttribute("title") ?? "", /subfolder break \(\/\).*Folders.*macOS.*Windows.*Linux/i);
 	assert.doesNotMatch(sheet.outerHTML, /\u2014/, "no em-dash in export sheet markup or tooltips");
 
-	// Every token button (all 30 field tokens + Subfolder /) includes a 6-dot inline drag grip SVG.
+	// Every token button (all 31 field tokens + Subfolder /) includes a 6-dot inline drag grip SVG.
 	const allTokenButtons = panel.querySelectorAll(".exp-tok");
-	assert.equal(allTokenButtons.length, 31);
+	assert.equal(allTokenButtons.length, 32);
 	for (const button of allTokenButtons) {
 		const grip = button.querySelector(".exp-tok-grip");
 		assert.ok(grip, `token '${button.textContent.trim()}' has a drag grip container`);
@@ -1097,13 +1097,15 @@ test("the Library exports an open album as the album, and any view with a filter
 	assert.deepEqual(exportScope({ album: null, filtered: false, search: null, view: { selections: {} } }), { view: { selections: {} } });
 });
 
-test("Custom template shows a calm non-blocking naming notice when file name omits {file_name}", async () => {
+test("Custom template shows a calm non-blocking naming notice when file name omits {file_name} and {counter}", async () => {
 	assert.equal(templateNamingHint({ fileNameTemplate: "" }), "");
 	assert.equal(templateNamingHint({ fileNameTemplate: "{file_name}" }), "");
 	assert.equal(templateNamingHint({ fileNameTemplate: "{date}_{file_name}" }), "");
-	assert.match(templateNamingHint({ fileNameTemplate: "{person}" }), /numbered suffixes.*fall back to their original file name/i);
-	assert.match(templateNamingHint({ fileNameTemplate: "scan" }), /Every photo will share this file name.*numbered suffixes/i);
-	assert.match(templateNamingHint({ fileNameTemplate: "{kind}" }), /numbered suffixes/i);
+	assert.equal(templateNamingHint({ fileNameTemplate: "{counter}" }), "");
+	assert.equal(templateNamingHint({ fileNameTemplate: "{person}_{counter}" }), "");
+	assert.match(templateNamingHint({ fileNameTemplate: "{person}" }), /numbered suffixes.*Counter.*fall back to their original file name/i);
+	assert.match(templateNamingHint({ fileNameTemplate: "scan" }), /Every photo will share this file name.*Add Counter/i);
+	assert.match(templateNamingHint({ fileNameTemplate: "{kind}" }), /numbered suffixes.*Counter/i);
 
 	const { engine } = fakeEngine({ platform: "macos", separator: "/", home: "/home/alex" });
 	openExportSheet({ scope: { view: {} }, count: 14, engine });
@@ -1117,11 +1119,16 @@ test("Custom template shows a calm non-blocking naming notice when file name omi
 
 	typeField(sheet, "folderTemplate", "{camera_make}_{camera_model}");
 	typeField(sheet, "fileNameTemplate", "{person}");
-	assert.equal(notice.hidden, false, "notice appears when using {person} without {file_name}");
+	assert.equal(notice.hidden, false, "notice appears when using {person} without {file_name} or {counter}");
 	assert.match(notice.textContent, /numbered suffixes like \(1\), \(2\)/);
+	assert.match(notice.textContent, /Counter for 001, 002/);
 	assert.match(notice.textContent, /original file name/);
 	assert.equal(sheet.querySelector("[data-export-start]").disabled, false, "still allows exporting with {person}");
 	assert.equal(sheet.querySelector("[data-preview]").disabled, false, "still allows previewing with {person}");
+
+	typeField(sheet, "fileNameTemplate", "{person}_{counter}");
+	assert.equal(notice.hidden, true, "notice hides once {counter} is included");
+	assert.equal(sheet.querySelector("[data-example-path]").textContent, "/Users/alex/Desktop/Fujifilm_X-T5/Maja_001.jpg");
 
 	typeField(sheet, "fileNameTemplate", "{person}_{file_name}");
 	assert.equal(notice.hidden, true, "notice hides once {file_name} is included");

@@ -83,6 +83,7 @@ export const TOKEN_GROUPS = [
 		label: "File",
 		tokens: [
 			{ key: "file_name", label: "Original name", primary: true },
+			{ key: "counter", label: "Counter", primary: true },
 			{ key: "source_folder", label: "Source folder", primary: true },
 			{ key: "title", label: "Title", primary: true },
 			{ key: "file_ext", label: "Extension", primary: false },
@@ -98,7 +99,7 @@ export const TOKEN_GROUPS = [
 
 const EXTRA_TOKEN_COUNT = TOKEN_GROUPS.reduce((sum, group) => sum + group.tokens.filter((token) => !token.primary).length, 0);
 const KNOWN_TOKEN_KEYS = new Set(TOKEN_GROUPS.flatMap((group) => group.tokens.map((token) => token.key)));
-const ALWAYS_PRESENT_TOKENS = new Set(["file_name", "file_ext", "format", "kind", "source_folder"]);
+const ALWAYS_PRESENT_TOKENS = new Set(["file_name", "file_ext", "format", "kind", "source_folder", "counter"]);
 
 const SAMPLE_VALUES = {
 	year: "2023",
@@ -131,6 +132,7 @@ const SAMPLE_VALUES = {
 	width: "6240",
 	height: "4160",
 	duration: "0",
+	counter: "001",
 };
 
 // Which photos the gallery keeps out or blurs are in an export of albums or a view (FR-32-022), with their defaults. A
@@ -263,7 +265,7 @@ function usedTokensOf(...templates) {
 
 /**
  * Returns a calm non-blocking advisory when a custom file-name template can produce duplicate or empty names across
- * photos, or "" when `{file_name}` is included or no file-name template is entered yet.
+ * photos, or "" when `{file_name}` or `{counter}` is included or no file-name template is entered yet.
  * @param {{ folderTemplate?: string, fileNameTemplate?: string }} [options]
  */
 export function templateNamingHint({ fileNameTemplate = "" } = {}) {
@@ -271,14 +273,14 @@ export function templateNamingHint({ fileNameTemplate = "" } = {}) {
 	if (!trimmedFile) return "";
 	const fileTokens = usedTokensOf(trimmedFile);
 	if (fileTokens.size === 0) {
-		return "Every photo will share this file name and automatically get numbered suffixes like (1), (2).";
+		return "Every photo will share this file name and get numbered suffixes like (1), (2). Add Counter for 001, 002.";
 	}
-	if (fileTokens.has("file_name")) return "";
+	if (fileTokens.has("file_name") || fileTokens.has("counter")) return "";
 	const hasOptionalToken = [...fileTokens].some((key) => KNOWN_TOKEN_KEYS.has(key) && !ALWAYS_PRESENT_TOKENS.has(key));
 	if (hasOptionalToken) {
-		return "Photos with the same name automatically get numbered suffixes like (1), (2). Photos missing these fields fall back to their original file name.";
+		return "Photos with the same name automatically get numbered suffixes like (1), (2), or add Counter for 001, 002. Photos missing these fields fall back to their original file name.";
 	}
-	return "Photos with the same name automatically get numbered suffixes like (1), (2).";
+	return "Photos with the same name automatically get numbered suffixes like (1), (2), or add Counter for 001, 002.";
 }
 
 /** Parent directory of a path using its own separator, or undefined at a drive/root boundary. */

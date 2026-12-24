@@ -18,7 +18,7 @@ internal static class ExportTemplateTests
     DotSegmentsRefused();
     TemplateWithOtherLayoutRefused();
     SanitizeAndFallbackRendering();
-    Console.WriteLine("  Export templates: 30 fields, segment parsing, sanitization, length cap, unknown field, brace, separator, dot-segment, and layout refusals.");
+    Console.WriteLine("  Export templates: 31 fields, segment parsing, sanitization, length cap, unknown field, brace, separator, dot-segment, and layout refusals.");
   }
 
   private static void AllThirtyFieldsInOrder()
@@ -32,12 +32,12 @@ internal static class ExportTemplateTests
       "person", "keyword",
       "camera_make", "camera_model", "lens",
       "file_name", "file_ext", "folder", "source_folder",
-      "title", "format", "kind", "width", "height", "duration",
+      "title", "format", "kind", "width", "height", "duration", "counter",
     };
-    Require(ExportTemplateFields.All.SequenceEqual(expected), $"Expected 30 fields in order, got {ExportTemplateFields.All.Count}: {ExportTemplateFields.Listed}.");
+    Require(ExportTemplateFields.All.SequenceEqual(expected), $"Expected 31 fields in order, got {ExportTemplateFields.All.Count}: {ExportTemplateFields.Listed}.");
     var allTemplate = string.Join("_", expected.Select(name => $"{{{name}}}"));
     var parsed = ExportTemplate.Parse(allTemplate, "fileNameTemplate", fileName: true);
-    Require(parsed.Used.Count == 30 && expected.All(parsed.Used.Contains), "Every field of ExportTemplateFields.All parses.");
+    Require(parsed.Used.Count == 31 && expected.All(parsed.Used.Contains), "Every field of ExportTemplateFields.All parses.");
     var values = expected.ToDictionary(name => name, name => $"v_{name}", StringComparer.Ordinal);
     Require(parsed.Render(values) == string.Join("_", expected.Select(name => $"v_{name}")), "Every field renders its value.");
   }

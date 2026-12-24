@@ -204,6 +204,20 @@ internal static class ExportPlannerTests
         && second.DuplicateName && second.Files is [{ RelativeFolder: "Same", FileName: "2019 (1).JPG", Suffixed: true }],
         $"Colliding template names are both written with suffix on second: {Describe(first.Files)}; {Describe(second.Files)}.");
 
+    // {counter} produces zero-padded 1-based sequence numbers (at least 3 digits, widening at 1,000+), stays stable
+    // across single-ordinal re-plans (preview pagination & details), and gives both halves of a Live Photo pair one number.
+    var counted = Plan(library, Make("", "{person}_{counter}"), "p1", "p2", "live");
+    Require(counted[0].Files is [{ FileName: "Ada, Zoe, Buster_001.JPG" }]
+        && !counted[0].FallbackName
+        && counted[1].Files is [{ FileName: "002.JPG" }]
+        && !counted[1].FallbackName
+        && counted[2].Files is [{ FileName: "003.HEIC" }, { FileName: "003.MOV" }],
+        $"Counter pads to 3 digits, trims missing person prefix cleanly, and shares number across pair: {Describe(counted)}.");
+
+    var wideCounters = new ExportTemplateCounters(Enumerable.Range(1, 1_005).ToArray());
+    Require(wideCounters.Width == 4 && wideCounters.TryGet(42, out var at42) && at42 == 42,
+        $"Counter widens automatically to 4 digits for 1,000+ photos: width={wideCounters.Width}.");
+
     var previewIndex = new ExportPreviewIndex();
     previewIndex.Add(first);
     previewIndex.Add(second);

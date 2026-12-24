@@ -8,6 +8,36 @@ namespace Minnex.Photos.Sidecar;
 internal sealed record ExportTemplateAlbum(string Name, string Folder);
 
 /// <summary>
+/// Built once per template export before planning when a template uses <c>{counter}</c>: maps each exported ordinal to
+/// its 1-based position in the export with a consistent zero-padded width (at least 3 digits, widening automatically for
+/// 1,000+ photos) so preview pages, file details, and the export job always render identical numbers.
+/// </summary>
+internal sealed class ExportTemplateCounters
+{
+  private readonly IReadOnlyDictionary<int, int> positions;
+
+  public ExportTemplateCounters(IReadOnlyList<int> ordinals)
+  {
+    Width = WidthFor(ordinals.Count);
+    var map = new Dictionary<int, int>(ordinals.Count);
+    for (var i = 0; i < ordinals.Count; i++)
+    {
+      map.TryAdd(ordinals[i], i + 1);
+    }
+
+    positions = map;
+  }
+
+  public int Width { get; }
+
+  public static int WidthFor(int count) => Math.Max(3, Math.Max(1, count).ToString(CultureInfo.InvariantCulture).Length);
+
+  public static bool NeedsCounters(IReadOnlySet<string> used) => used.Contains("counter");
+
+  public bool TryGet(int ordinal, out int number) => positions.TryGetValue(ordinal, out number);
+}
+
+/// <summary>
 /// Built once per template export before planning when a template uses <c>{album}</c> or <c>{album_folder}</c>:
 /// records each exported ordinal's first matching album (in the given scope order for an <c>albums</c> scope, or in
 /// album-list order for a <c>view</c> or <c>photos</c> scope).
@@ -111,7 +141,8 @@ internal static class ExportTemplateValues
       SqliteConnection connection,
       IReadOnlyList<int> ordinals,
       IReadOnlySet<string> used,
-      ExportTemplateAlbums? albums)
+      ExportTemplateAlbums? albums,
+      ExportTemplateCounters? counters = null)
   {
     var result = new Dictionary<int, Dictionary<string, string>>(ordinals.Count);
     if (ordinals.Count == 0 || used.Count == 0)
@@ -156,6 +187,17 @@ internal static class ExportTemplateValues
         {
           Set(result, ordinal, "album_folder", album.Folder);
         }
+      }
+    }
+
+    if (ExportTemplateCounters.NeedsCounters(used))
+    {
+      var width = counters?.Width ?? ExportTemplateCounters.WidthFor(ordinals.Count);
+      for (var i = 0; i < ordinals.Count; i++)
+      {
+        var ordinal = ordinals[i];
+        var number = counters is not null && counters.TryGet(ordinal, out var found) ? found : i + 1;
+        Set(result, ordinal, "counter", number.ToString(CultureInfo.InvariantCulture).PadLeft(width, '0'));
       }
     }
 

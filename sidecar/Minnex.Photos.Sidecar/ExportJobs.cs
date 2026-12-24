@@ -310,7 +310,10 @@ internal sealed class ExportJobs
       var albums = ExportTemplateAlbums.NeedsAlbums(used)
           ? await ExportTemplateAlbums.ReadAsync(settings, queries, databasePath, ordinals, cancellationToken).ConfigureAwait(false)
           : null;
-      return new ExportTemplateFolders(settings.FolderTemplate!, settings.FileNameTemplate!, albums);
+      var counters = ExportTemplateCounters.NeedsCounters(used)
+          ? new ExportTemplateCounters(ordinals)
+          : null;
+      return new ExportTemplateFolders(settings.FolderTemplate!, settings.FileNameTemplate!, albums, counters);
     }
 
     return ExportSourceFolders.Instance;

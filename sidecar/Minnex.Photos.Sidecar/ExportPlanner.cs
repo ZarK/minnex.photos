@@ -149,19 +149,21 @@ internal sealed class ExportTemplateFolders : IExportFolders
   private readonly ExportTemplate folders;
   private readonly ExportTemplate fileName;
   private readonly ExportTemplateAlbums? albums;
+  private readonly ExportTemplateCounters? counters;
   private readonly IReadOnlySet<string> used;
   private readonly AsyncLocal<IReadOnlyDictionary<int, IReadOnlyDictionary<string, string>>?> batchValues = new();
 
-  public ExportTemplateFolders(ExportTemplate folders, ExportTemplate fileName, ExportTemplateAlbums? albums = null)
+  public ExportTemplateFolders(ExportTemplate folders, ExportTemplate fileName, ExportTemplateAlbums? albums = null, ExportTemplateCounters? counters = null)
   {
     this.folders = folders;
     this.fileName = fileName;
     this.albums = albums;
+    this.counters = counters;
     used = ExportTemplateValues.Used(folders, fileName);
   }
 
   public void Prepare(SqliteConnection connection, IReadOnlyList<int> ordinals) =>
-      batchValues.Value = ExportTemplateValues.Read(connection, ordinals, used, albums);
+      batchValues.Value = ExportTemplateValues.Read(connection, ordinals, used, albums, counters);
 
   public void ClearPrepared() => batchValues.Value = null;
 
