@@ -142,7 +142,9 @@ jobs:
           MINNEX_CORE_DIR: ${{ github.workspace }}/.minnex-core
         run: |
           set -euo pipefail
-          (cd .minnex-core && pnpm install --frozen-lockfile --ignore-scripts && pnpm --filter "@tjalve/minnex-licenses..." build)
+          (cd .minnex-core && pnpm install --frozen-lockfile --ignore-scripts && pnpm --filter "@tjalve/minnex-licenses..." --filter "@tjalve/minnex-desktop..." build)
+          npm ci --ignore-scripts
+          node "$MINNEX_CORE_DIR/packages/desktop/dist/bin.js" fetch-electron
           npm run deps:install
           npm run build
           npm run test:web
@@ -318,6 +320,10 @@ jobs:
             --tools-source "build/fetched-tools/$TARGET_RID" \
             --tools-digests "build/tools-digests-$TARGET_RID.json" \
             ${onnx_args[@]+"${onnx_args[@]}"}
+          (
+            cd apps/desktop
+            node "$MINNEX_CORE_DIR/packages/desktop/dist/bin.js" fetch-electron --arch "$TARGET_ARCH"
+          )
           node scripts/licenses/run-licenses.mjs notices --clean --out apps/desktop/build/notices
           export MINNEX_REQUIRE_CARRIED_SERVICES=1
           export MINNEX_SERVICES_PINS=build/services.json
@@ -338,7 +344,6 @@ jobs:
           '
           (
             cd apps/desktop
-            node "$MINNEX_CORE_DIR/packages/desktop/dist/bin.js" fetch-electron --arch "$TARGET_ARCH"
             if [ "$IS_TAG_RELEASE" = "true" ] || [ "$PUBLISH_DRAFT" = "true" ]; then
               MINNEX_RELEASE_TAG="v${RELEASE_VERSION}" node "$MINNEX_CORE_DIR/packages/desktop/dist/bin.js" pack --arch "$TARGET_ARCH" --require-tag
             else
