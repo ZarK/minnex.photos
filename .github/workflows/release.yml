@@ -143,7 +143,7 @@ jobs:
         run: |
           set -euo pipefail
           (cd .minnex-core && pnpm install --frozen-lockfile --ignore-scripts && pnpm --filter "@tjalve/minnex-licenses..." --filter "@tjalve/minnex-desktop..." build)
-          npm ci --ignore-scripts
+          pnpm install --frozen-lockfile --ignore-scripts
           node "$MINNEX_CORE_DIR/packages/desktop/dist/bin.js" fetch-electron
           npm run deps:install
           npm run build
