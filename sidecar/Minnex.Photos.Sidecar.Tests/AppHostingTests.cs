@@ -68,6 +68,16 @@ internal static class AppHostingTests
 
       var roots = JsonNode.Parse(await http.GetStringAsync("/api/app/host/folders"))!;
       Require(roots["folders"]!.AsArray().Count > 0, "The folder browser starts at the computer's roots.");
+      Require(roots["platform"]!.GetValue<string>() is "windows" or "macos" or "linux", "The folder browser reports the host platform.");
+      var home = JsonNode.Parse(await http.GetStringAsync("/api/app/host/folders?path=~"))!;
+      var reportedHome = roots["home"]?.GetValue<string>();
+      if (!string.IsNullOrWhiteSpace(reportedHome) && Directory.Exists(reportedHome))
+      {
+        Require(home["path"]!.GetValue<string>() == Path.GetFullPath(reportedHome), "path=~ resolves to the engine host's home directory.");
+        Require(home["home"]!.GetValue<string>() == reportedHome, "The response carries the home directory path.");
+      }
+      Require(home["platform"]!.GetValue<string>() == roots["platform"]!.GetValue<string>(), "path=~ carries the host platform.");
+      Require(home["systemChooser"] is not null, "path=~ reports systemChooser availability.");
       var inside = JsonNode.Parse(await http.GetStringAsync($"/api/app/host/folders?path={Uri.EscapeDataString(browsed)}"))!;
       var names = inside["folders"]!.AsArray().Select(folder => folder!["name"]!.GetValue<string>()).ToArray();
       Require(names.SequenceEqual(new[] { "Summer" }), $"The folder browser lists the visible folders; got {string.Join(", ", names)}.");

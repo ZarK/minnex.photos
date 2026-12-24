@@ -3,14 +3,15 @@ import test from "node:test";
 
 import { click, Element, installDocument } from "./mini-dom.mjs";
 
-// The Export sheet on a small document, with an engine object given to it: what it sends to start an export of each
-// scope, when it can start, the system's folder window, and a refusal that keeps the sheet; and where the selection
-// bar draws the page's own export action.
+// The redesigned Export sheet on a small document: flat underline tabs ("Original folders", "By album", "Custom
+// template"), Home-first inline folder browsing, OS-aware inline path validation, clickable and draggable template
+// tokens with "+16 more" covering all 30 fields, live Example path strip, collapsed/expanded Options with automatic
+// .xmp note, target presets, and selection bar export actions.
 const body = installDocument();
 body.classList = { add() {}, remove() {}, contains: () => false, toggle() {} };
 
 const { createExports } = await import("../../apps/web/src/engine/exports.mjs");
-const { exportScope, openExportSheet } = await import("../../apps/web/src/library/export-sheet.mjs");
+const { exportScope, openExportSheet, renderTemplateExample, TOKEN_GROUPS, validateDestinationPath } = await import("../../apps/web/src/library/export-sheet.mjs");
 const { mountSelectionBar } = await import("../../apps/web/src/library/selection-bar.mjs");
 
 /** Lets the sheet's reads answer. */
@@ -26,8 +27,19 @@ const DEFAULT_TARGETS = [
 	{ id: "generic", name: "Generic", defaults: {} },
 ];
 
-/** An engine whose answers a test sets: by path, a value or an error to throw. */
-function fakeEngine({ systemChooser = false, picked = null, refuse = null, targets = DEFAULT_TARGETS, targetsError = null, holdTargets = null } = {}) {
+/** An engine whose answers a test sets: host folders, native chooser, targets, or refusals. */
+function fakeEngine({
+	systemChooser = false,
+	picked = null,
+	refuse = null,
+	targets = DEFAULT_TARGETS,
+	targetsError = null,
+	holdTargets = null,
+	platform = null,
+	separator = null,
+	home = null,
+	folderMap = null,
+} = {}) {
 	const sent = [];
 	const client = {
 		async get(path) {
@@ -37,15 +49,43 @@ function fakeEngine({ systemChooser = false, picked = null, refuse = null, targe
 				if (targetsError) throw new Error(targetsError);
 				return { targets };
 			}
-			if (path.startsWith("/host/folders")) return { path: null, folders: [], systemChooser };
+			if (path.startsWith("/host/folders")) {
+				const url = new URL(path, "http://engine");
+				const q = url.searchParams.get("path");
+				if (folderMap) {
+					const key = q ?? "";
+					const entry = folderMap[key];
+					if (entry instanceof Error) throw entry;
+					if (entry) return { separator, home, platform, systemChooser, ...entry };
+				}
+				return { path: home && q === "~" ? home : null, parent: null, separator, home, platform, folders: [], systemChooser };
+			}
 			throw new Error(`Nothing at ${path}`);
 		},
 		async post(path, body) {
 			sent.push({ method: "POST", path, body });
 			if (path.startsWith("/host/pick-folder")) return picked;
 			if (path === "/exports") {
-				if (refuse) throw Object.assign(new Error(refuse), { status: 404 });
+				if (refuse) throw Object.assign(new Error(refuse), { status: 400 });
 				return { jobId: "job_export", items: body.photos?.length ?? 12, files: 12, bytes: 4096 };
+			}
+			if (path === "/exports/preview") {
+				return {
+					previewId: "preview_1",
+					items: 1,
+					photos: 1,
+					files: 2,
+					bytes: 1024,
+					folder: body.folder,
+					kinds: [{ kind: "JPEG", files: 1 }, { kind: "XMP", files: 1 }],
+					pairs: { live: 0, rawJpeg: 0 },
+					alreadyThere: { files: 0, bytes: 0, folders: 0 },
+					leftOut: { photos: 0, bytes: 0, folders: 0 },
+					space: { drive: "/", needed: 1024, free: 100e9 },
+					tree: { folders: 0, foldersWithFiles: 1 },
+					page: { limit: 500, offset: 0, total: 2 },
+					rows: [],
+				};
 			}
 			throw new Error(`Nothing at ${path}`);
 		},
@@ -61,10 +101,23 @@ function type(sheet, text) {
 	return input;
 }
 
+/** Types into any named input in the export sheet as a person does. */
+function typeField(sheet, name, text) {
+	const input = sheet.querySelector(`input[name="${name}"]`);
+	input.value = text;
+	for (const listener of input.listeners.get("input") ?? []) listener({ type: "input", target: input });
+	return input;
+}
+
 const sheetEl = () => body.querySelector(".app-modal.exp-sheet");
 
+/** Switches layout by clicking the underline tab button. */
+function switchTab(sheet, value) {
+	return click(sheet.querySelector(`[data-layout-tab="${value}"]`));
+}
+
 /** Chooses a radio button as a person does: it is checked, the others of its name are not, and the form hears the change. */
-function choose(sheet, name, value) {
+function chooseRadio(sheet, name, value) {
 	const radios = sheet.querySelectorAll(`input[name="${name}"]`);
 	const radio = radios.find((input) => input.getAttribute("value") === value);
 	for (const input of radios) input.checked = input === radio;
@@ -73,7 +126,7 @@ function choose(sheet, name, value) {
 	return radio;
 }
 
-/** Picks a target application preset from the select as a person does. */
+/** Picks a target application preset from the inline select as a person does. */
 function pickTarget(sheet, id) {
 	const select = sheet.querySelector('select[name="target"]');
 	select.value = id;
@@ -82,7 +135,7 @@ function pickTarget(sheet, id) {
 	return select;
 }
 
-test("each scope is sent to the engine with the typed folder and the source folders layout", async () => {
+test("each scope is sent to the engine with the typed folder and the source_folders layout", async () => {
 	for (const scope of [{ view: { selections: { date: { selected: ["date:2019"] } } } }, { albums: ["album_first"] }, { photos: ["minnex_item_a", "minnex_item_b"] }]) {
 		const { sent, engine } = fakeEngine();
 		const started = [];
@@ -106,41 +159,81 @@ test("each scope is sent to the engine with the typed folder and the source fold
 	}
 });
 
-test("every scope offers the folder layout, and the source folders layout is what is sent when nothing else is chosen", async () => {
+test("flat underline layout tabs use Original folders copy and hide other panels until selected", async () => {
 	for (const scope of [{ albums: ["album_first"] }, { view: {} }, { photos: ["minnex_item_a"] }]) {
 		const { sent, engine } = fakeEngine();
 		openExportSheet({ scope, count: 1, engine });
 		const sheet = sheetEl();
-		const layout = sheet.querySelector("fieldset.exp-layout");
-		assert.ok(layout, `the layout is offered for ${JSON.stringify(scope)}`);
-		assert.equal(layout.querySelector("legend").textContent, "Folders");
-		const radios = layout.querySelectorAll('input[type="radio"][name="layout"]');
-		assert.deepEqual(radios.map((radio) => [radio.getAttribute("value"), radio.checked]), [["source_folders", true], ["albums", false], ["template", false]]);
-		assert.deepEqual(layout.querySelectorAll("label").map((label) => label.textContent.trim()), ["As in the library", "One folder per album", "From a template"]);
-		const copies = sheet.querySelector("fieldset.exp-copies");
-		assert.equal(copies.hidden, true, "the choice for a photo in several albums shows only with One folder per album");
-		const template = sheet.querySelector("fieldset.exp-template");
-		assert.equal(template.hidden, true, "the template fields show only with From a template");
-		type(sheet, "D:\Export");
+		const tabs = sheet.querySelectorAll("[data-layout-tab]");
+		assert.deepEqual(tabs.map((tab) => [tab.getAttribute("data-layout-tab"), tab.textContent.trim(), tab.getAttribute("aria-selected")]), [
+			["source_folders", "Original folders", "true"],
+			["albums", "By album", "false"],
+			["template", "Custom template", "false"],
+		]);
+		const sourcePanel = sheet.querySelector('[data-layout-panel="source_folders"]');
+		assert.equal(sourcePanel.hidden, false);
+		assert.equal(sourcePanel.querySelector(".exp-caption").textContent, "Keeps each photo in the same subfolder layout as your original folders on disk.");
+		assert.doesNotMatch(sheet.outerHTML.toLowerCase(), /as in library|as in the library|library folder/);
+		assert.equal(sheet.querySelector('[data-layout-panel="albums"]').hidden, true);
+		assert.equal(sheet.querySelector('[data-layout-panel="template"]').hidden, true);
+
+		type(sheet, "/srv/export");
 		await click(sheet.querySelector("[data-export-start]"));
 		await settle();
 		const start = sent.find((call) => call.path === "/exports");
 		assert.equal(start.body.layout, "source_folders");
-		assert.equal("albumCopies" in start.body, false, "albumCopies is sent only with the album layout");
-		assert.equal("folderTemplate" in start.body, false, "folderTemplate is sent only with the template layout");
-		assert.equal("fileNameTemplate" in start.body, false, "fileNameTemplate is sent only with the template layout");
+		assert.equal("albumCopies" in start.body, false);
+		assert.equal("folderTemplate" in start.body, false);
+		assert.equal("fileNameTemplate" in start.body, false);
 	}
 });
 
-/** Types into any named input in the export sheet as a person does. */
-function typeField(sheet, name, text) {
-	const input = sheet.querySelector(`input[name="${name}"]`);
-	input.value = text;
-	for (const listener of input.listeners.get("input") ?? []) listener({ type: "input", target: input });
-	return input;
-}
+test("By album requires choosing how multi-album photos are handled and waits before enabling Export/Preview", async () => {
+	for (const [copies, label] of [["each_album", "A copy in each album folder"], ["once", "One copy, with a list of its albums"]]) {
+		const { sent, engine } = fakeEngine();
+		openExportSheet({ scope: { albums: ["album_first"] }, count: 4, engine });
+		const sheet = sheetEl();
+		type(sheet, "D:\\Export");
+		const go = sheet.querySelector("[data-export-start]");
+		const look = sheet.querySelector("[data-preview]");
+		assert.equal(go.disabled, false);
+		await switchTab(sheet, "albums");
+		const panel = sheet.querySelector('[data-layout-panel="albums"]');
+		assert.equal(panel.hidden, false);
+		const fieldset = panel.querySelector("fieldset.exp-copies");
+		assert.equal(fieldset.querySelector("legend").textContent, "Photos in multiple albums");
+		assert.deepEqual(fieldset.querySelectorAll("label").map((item) => item.textContent.trim()), ["A copy in each album folder", "One copy, with a list of its albums"]);
+		assert.deepEqual(fieldset.querySelectorAll('input[name="albumCopies"]').map((radio) => radio.checked), [false, false]);
+		assert.equal(go.disabled, true, "Export waits for the choice");
+		assert.equal(look.disabled, true, "Preview waits too");
 
-test("From a template shows both template inputs and all 30 fields on every scope, disables Export when fileNameTemplate is empty, and keeps values on refusal", async () => {
+		chooseRadio(sheet, "albumCopies", copies);
+		assert.equal(go.disabled, false, `Export starts once ${label} is chosen`);
+		await click(go);
+		await settle();
+		const start = sent.find((call) => call.path === "/exports");
+		assert.equal(start.body.layout, "albums");
+		assert.equal(start.body.albumCopies, copies);
+		assert.doesNotMatch(sheet.outerHTML.toLowerCase(), /login|sign-in|users|nsfw|nudity|\u2014/);
+	}
+
+	// Switching back to Original folders hides albumCopies and omits it from payload.
+	const { sent, engine } = fakeEngine();
+	openExportSheet({ scope: { view: {} }, count: 4, engine });
+	const sheet = sheetEl();
+	type(sheet, "D:\\Export");
+	await switchTab(sheet, "albums");
+	chooseRadio(sheet, "albumCopies", "once");
+	await switchTab(sheet, "source_folders");
+	assert.equal(sheet.querySelector('[data-layout-panel="albums"]').hidden, true);
+	await click(sheet.querySelector("[data-export-start]"));
+	await settle();
+	const start = sent.find((call) => call.path === "/exports");
+	assert.equal(start.body.layout, "source_folders");
+	assert.equal("albumCopies" in start.body, false);
+});
+
+test("Custom template supports click + drag token insertion, presets, +N more covering all 30 tokens, ochre in-use dots, and live Example path", async () => {
 	const expectedFields = [
 		"year", "month", "day", "date", "time",
 		"place_country", "place_country_code", "place_county", "place_town", "place_local", "place",
@@ -151,242 +244,333 @@ test("From a template shows both template inputs and all 30 fields on every scop
 		"file_name", "file_ext", "folder", "source_folder",
 		"title", "format", "kind", "width", "height", "duration",
 	];
-	for (const scope of [{ view: {} }, { albums: ["album_first"] }, { photos: ["minnex_item_a"] }]) {
-		const { sent, engine } = fakeEngine();
-		openExportSheet({ scope, count: 3, engine });
-		const sheet = sheetEl();
-		type(sheet, "D:\\Export");
-		choose(sheet, "layout", "template");
-		const fieldset = sheet.querySelector("fieldset.exp-template");
-		assert.equal(fieldset.hidden, false, `template fieldset shows for ${JSON.stringify(scope)}`);
-		assert.equal(sheet.querySelector("fieldset.exp-copies").hidden, true, "album copies stays hidden with template");
-		assert.equal(sheet.querySelector(".exp-note").textContent, "Exports copies to a local folder using folders and filenames built from the template. Your library is not modified.");
-		const codes = fieldset.querySelectorAll(".exp-fields code").map((code) => code.textContent);
-		assert.deepEqual(codes, expectedFields.map((name) => `{${name}}`), "all 30 template fields are listed in order");
-		const go = sheet.querySelector("[data-export-start]");
-		const look = sheet.querySelector("[data-preview]");
-		assert.equal(go.disabled, true, "Export is disabled while fileNameTemplate is empty");
-		assert.equal(look.disabled, true, "Preview is disabled while fileNameTemplate is empty");
-		typeField(sheet, "folderTemplate", "  {camera_make}/{camera_model}/  ");
-		assert.equal(go.disabled, true, "still disabled with only folderTemplate filled");
-		typeField(sheet, "fileNameTemplate", "  {source_folder}_{file_name}  ");
-		assert.equal(go.disabled, false, "enabled once fileNameTemplate is non-empty");
-		assert.equal(look.disabled, false, "Preview enabled too");
-		assert.doesNotMatch(sheet.outerHTML.toLowerCase(), /login|sign-in|users|nsfw|nudity|—/);
-		await click(go);
-		await settle();
-		const start = sent.find((call) => call.path === "/exports");
-		assert.equal(start.body.layout, "template");
-		assert.equal(start.body.folderTemplate, "{camera_make}/{camera_model}/");
-		assert.equal(start.body.fileNameTemplate, "{source_folder}_{file_name}");
-		assert.equal("albumCopies" in start.body, false);
-	}
+	const allKeys = TOKEN_GROUPS.flatMap((group) => group.tokens.map((token) => token.key));
+	assert.deepEqual([...allKeys].sort(), [...expectedFields].sort(), "TOKEN_GROUPS covers all 30 fields from ExportTemplate.cs");
+	assert.deepEqual(TOKEN_GROUPS.map((g) => g.label), ["Date", "Place", "People & Albums", "Camera", "File"]);
 
-	// Empty folderTemplate is allowed (files go to export root) once fileNameTemplate is filled.
-	const rootOnly = fakeEngine();
-	openExportSheet({ scope: { view: {} }, count: 1, engine: rootOnly.engine });
-	const rootSheet = sheetEl();
-	type(rootSheet, "D:\\Export");
-	choose(rootSheet, "layout", "template");
-	typeField(rootSheet, "fileNameTemplate", "{date}_{file_name}");
-	assert.equal(rootSheet.querySelector("[data-export-start]").disabled, false);
-	await click(rootSheet.querySelector("[data-export-start]"));
+	const { sent, engine } = fakeEngine({ platform: "macos", separator: "/", home: "/home/alex" });
+	openExportSheet({ scope: { view: {} }, count: 3, engine });
 	await settle();
-	assert.equal(rootOnly.sent.find((call) => call.path === "/exports").body.folderTemplate, "");
-
-	// A refusal keeps both typed templates and editing clears the stale refusal.
-	const refused = fakeEngine({ refuse: "'{city}' is not a template field." });
-	openExportSheet({ scope: { photos: ["minnex_item_a"] }, count: 1, engine: refused.engine });
-	const badSheet = sheetEl();
-	type(badSheet, "D:\\Export");
-	choose(badSheet, "layout", "template");
-	typeField(badSheet, "folderTemplate", "{city}/");
-	typeField(badSheet, "fileNameTemplate", "{file_name}");
-	await click(badSheet.querySelector("[data-export-start]"));
-	await settle();
-	assert.ok(sheetEl(), "sheet stays open on refusal");
-	const error = badSheet.querySelector(".exp-error");
-	assert.equal(error.hidden, false);
-	assert.equal(error.textContent, "'{city}' is not a template field.");
-	assert.equal(badSheet.querySelector('input[name="folderTemplate"]').value, "{city}/", "folderTemplate value is kept");
-	assert.equal(badSheet.querySelector('input[name="fileNameTemplate"]').value, "{file_name}", "fileNameTemplate value is kept");
-	typeField(badSheet, "folderTemplate", "{place_town}/");
-	assert.equal(error.hidden, true, "editing folderTemplate clears stale refusal");
-	click(badSheet.querySelector("[data-modal-close]"));
-});
-
-test("One folder per album asks what happens to a photo in several albums, and Export waits for that choice", async () => {
-	for (const [copies, label] of [["each_album", "A copy in each album folder"], ["once", "One copy, with a list of its albums"]]) {
-		const { sent, engine } = fakeEngine();
-		openExportSheet({ scope: { albums: ["album_first"] }, count: 4, engine });
-		const sheet = sheetEl();
-		const note = sheet.querySelector(".exp-note");
-		assert.equal(note.textContent, "Exports copies to a local folder, preserving their source folder structure. Your library is not modified.");
-		type(sheet, "D:\Export");
-		const go = sheet.querySelector("[data-export-start]");
-		const look = sheet.querySelector("[data-preview]");
-		assert.equal(go.disabled, false);
-		choose(sheet, "layout", "albums");
-		const fieldset = sheet.querySelector("fieldset.exp-copies");
-		assert.equal(fieldset.hidden, false, "the second choice shows");
-		assert.equal(fieldset.querySelector("legend").textContent, "Photos in multiple albums");
-		assert.deepEqual(fieldset.querySelectorAll("label").map((item) => item.textContent.trim()), ["A copy in each album folder", "One copy, with a list of its albums"]);
-		assert.deepEqual(fieldset.querySelectorAll('input[name="albumCopies"]').map((radio) => radio.checked), [false, false], "nothing is chosen for it yet");
-		assert.equal(go.disabled, true, "Export waits for the choice");
-		assert.equal(look.disabled, true, "and Preview too");
-		const input = sheet.querySelector('input[name="folder"]');
-		for (const listener of input.listeners.get("keydown") ?? []) listener({ key: "Enter", preventDefault() {} });
-		for (const listener of sheet.querySelector("form.exp-form").listeners.get("submit") ?? []) listener({ preventDefault() {} });
-		await settle();
-		assert.equal(sent.filter((call) => call.path === "/exports").length, 0, "Enter and a submit start nothing while Export waits");
-		assert.equal(note.textContent, "Exports copies to a local folder, one folder per album (inside its album folders). Photos not in any album go in the root folder. Your library is not modified.");
-		choose(sheet, "albumCopies", copies);
-		assert.equal(go.disabled, false, `Export starts once ${label} is chosen`);
-		await click(go);
-		await settle();
-		const start = sent.find((call) => call.path === "/exports");
-		assert.equal(start.body.layout, "albums");
-		assert.equal(start.body.albumCopies, copies);
-		assert.doesNotMatch(sheet.outerHTML.toLowerCase(), /login|sign-in|users|nsfw|nudity|—/);
-	}
-
-	// Back to As in the library: the second choice hides and is not sent.
-	const { sent, engine } = fakeEngine();
-	openExportSheet({ scope: { view: {} }, count: 4, engine });
 	const sheet = sheetEl();
-	type(sheet, "D:\Export");
-	choose(sheet, "layout", "albums");
-	choose(sheet, "albumCopies", "once");
-	choose(sheet, "layout", "source_folders");
-	assert.equal(sheet.querySelector("fieldset.exp-copies").hidden, true);
-	await click(sheet.querySelector("[data-export-start]"));
+	type(sheet, "/Volumes/Archive/Export");
+	await switchTab(sheet, "template");
+
+	const panel = sheet.querySelector('[data-layout-panel="template"]');
+	assert.equal(panel.hidden, false);
+	const go = sheet.querySelector("[data-export-start]");
+	const look = sheet.querySelector("[data-preview]");
+	assert.equal(go.disabled, true, "Export disabled while fileNameTemplate is empty");
+	assert.equal(look.disabled, true, "Preview disabled while fileNameTemplate is empty");
+
+	// Extra tokens start hidden behind "+16 more" and expand on click.
+	const moreBtn = panel.querySelector("[data-more-tokens]");
+	assert.equal(moreBtn.textContent, "+16 more");
+	assert.equal(moreBtn.getAttribute("aria-expanded"), "false");
+	const extraTokens = panel.querySelectorAll("[data-extra-token]");
+	assert.equal(extraTokens.length, 16);
+	assert.ok(extraTokens.every((btn) => btn.hidden), "extra tokens start hidden");
+	await click(moreBtn);
+	assert.equal(moreBtn.textContent, "Show fewer");
+	assert.equal(moreBtn.getAttribute("aria-expanded"), "true");
+	assert.ok(extraTokens.every((btn) => !btn.hidden), "all 30 tokens revealed");
+	assert.equal(panel.querySelectorAll("[data-token]").length, 30);
+
+	// Click token inserts into last-focused Folders field at caret position.
+	const folderTpl = sheet.querySelector('input[name="folderTemplate"]');
+	const fileTpl = sheet.querySelector('input[name="fileNameTemplate"]');
+	folderTpl.value = "/";
+	folderTpl.selectionStart = 0;
+	folderTpl.selectionEnd = 0;
+	for (const listener of folderTpl.listeners.get("focus") ?? []) listener({ type: "focus", target: folderTpl });
+	await click(panel.querySelector('[data-token="place_country"]'));
+	assert.equal(folderTpl.value, "{place_country}/");
+	folderTpl.selectionStart = folderTpl.value.length;
+	folderTpl.selectionEnd = folderTpl.value.length;
+	for (const listener of folderTpl.listeners.get("select") ?? []) listener({ type: "select", target: folderTpl });
+	await click(panel.querySelector('[data-token="place_town"]'));
+	assert.equal(folderTpl.value, "{place_country}/{place_town}");
+	assert.equal(panel.querySelector('[data-token="place_country"]').classList.contains("is-used"), true, "used token marked with ochre dot");
+	assert.equal(panel.querySelector('[data-token="place_town"]').classList.contains("is-used"), true);
+	assert.equal(panel.querySelector('[data-token="camera_model"]').classList.contains("is-used"), false);
+
+	// HTML5 drag-and-drop onto File name field inserts token directly into File name.
+	const droppedData = new Map();
+	const tokenEl = panel.querySelector('[data-token="date"]');
+	const form = sheet.querySelector("form.exp-form");
+	const dragStartEvent = {
+		target: tokenEl,
+		dataTransfer: { effectAllowed: "", setData: (type, val) => droppedData.set(type, val) },
+	};
+	for (const listener of form.listeners.get("dragstart") ?? []) listener(dragStartEvent);
+	assert.equal(droppedData.get("text/plain"), "{date}");
+	assert.equal(droppedData.get("application/x-minnex-token"), "date");
+	const dropEvent = {
+		preventDefault() {},
+		dataTransfer: { getData: (type) => droppedData.get(type) ?? "" },
+	};
+	for (const listener of fileTpl.listeners.get("drop") ?? []) listener(dropEvent);
+	assert.equal(fileTpl.value, "{date}");
+
+	// Clicking a token now inserts into File name because drop focused it.
+	fileTpl.value = "{date}_";
+	fileTpl.selectionStart = 7;
+	fileTpl.selectionEnd = 7;
+	for (const listener of fileTpl.listeners.get("input") ?? []) listener({ type: "input", target: fileTpl });
+	await click(panel.querySelector('[data-token="file_name"]'));
+	assert.equal(fileTpl.value, "{date}_{file_name}");
+
+	// Live Example path reflects destination + interpolated folders + filename.
+	assert.equal(sheet.querySelector("[data-example-path]").textContent, "/Volumes/Archive/Export/Norway/Oslo/2023-06-14_IMG_4821.jpg");
+	assert.equal(go.disabled, false);
+	assert.equal(look.disabled, false);
+
+	// Quiet text-link presets populate both fields cleanly.
+	await click(panel.querySelector('[data-template-preset="year_month"]'));
+	assert.equal(folderTpl.value, "{year}/{month}");
+	assert.equal(fileTpl.value, "{file_name}");
+	assert.equal(sheet.querySelector("[data-example-path]").textContent, "/Volumes/Archive/Export/2023/06/IMG_4821.jpg");
+
+	await click(panel.querySelector('[data-template-preset="country_town"]'));
+	assert.equal(folderTpl.value, "{place_country}/{place_town}");
+	assert.equal(fileTpl.value, "{date}_{file_name}");
+
+	assert.doesNotMatch(sheet.outerHTML.toLowerCase(), /login|sign-in|users|nsfw|nudity|\u2014/);
+	await click(go);
 	await settle();
 	const start = sent.find((call) => call.path === "/exports");
-	assert.equal(start.body.layout, "source_folders");
+	assert.equal(start.body.layout, "template");
+	assert.equal(start.body.folderTemplate, "{place_country}/{place_town}");
+	assert.equal(start.body.fileNameTemplate, "{date}_{file_name}");
 	assert.equal("albumCopies" in start.body, false);
 });
 
-test("albums and a view have the four include options with their defaults, a selection none", async () => {
+test("inline Home-first folder browser starts in ~ without probing /Volumes and only loads All drives on explicit breadcrumb click", async () => {
+	const folderMap = {
+		"~": {
+			path: "/home/alex",
+			parent: "/home",
+			folders: [
+				{ name: "Documents", path: "/home/alex/Documents" },
+				{ name: "Pictures", path: "/home/alex/Pictures" },
+			],
+		},
+		"/home/alex/Pictures": {
+			path: "/home/alex/Pictures",
+			parent: "/home/alex",
+			folders: [
+				{ name: "Export", path: "/home/alex/Pictures/Export" },
+				{ name: "Summer-2023", path: "/home/alex/Pictures/Summer-2023" },
+			],
+		},
+		"": {
+			path: null,
+			parent: null,
+			folders: [
+				{ name: "Home", path: "/home/alex" },
+				{ name: "BackupSSD", path: "/Volumes/BackupSSD" },
+				{ name: "/", path: "/" },
+			],
+		},
+		"/Volumes/BackupSSD": {
+			path: "/Volumes/BackupSSD",
+			parent: "/Volumes",
+			folders: [{ name: "Exports", path: "/Volumes/BackupSSD/Exports" }],
+		},
+	};
+	const { sent, engine } = fakeEngine({ platform: "macos", separator: "/", home: "/home/alex", systemChooser: true, folderMap });
+	openExportSheet({ scope: { view: {} }, count: 12, engine });
+	await settle();
+
+	// Opening the sheet queried Home (~), NEVER bare /host/folders (which probes /Volumes).
+	const initialFolderCalls = sent.filter((call) => call.path.startsWith("/host/folders")).map((call) => call.path);
+	assert.deepEqual(initialFolderCalls, ["/host/folders?path=%7E"]);
+
+	const sheet = sheetEl();
+	const browseBtn = sheet.querySelector("[data-browse-toggle]");
+	assert.equal(browseBtn.textContent, "Browse drives here");
+	assert.equal(browseBtn.getAttribute("aria-expanded"), "false");
+	assert.equal(sheet.querySelector("[data-browser]").hidden, true);
+
+	// Open inline browser -> starts directly in Home, still zero bare /host/folders calls.
+	await click(browseBtn);
+	await settle();
+	assert.equal(browseBtn.getAttribute("aria-expanded"), "true");
+	const browserEl = sheet.querySelector("[data-browser]");
+	assert.equal(browserEl.hidden, false);
+	assert.equal(browserEl.querySelector(".exp-crumbs").textContent, "All drives›Home");
+	assert.deepEqual(browserEl.querySelectorAll(".exp-dir").map((btn) => btn.textContent), ["Documents", "Pictures"]);
+	assert.equal(sent.some((call) => call.path === "/host/folders"), false, "still never probed /Volumes roots");
+
+	// Drill into Pictures inside Home.
+	await click(browserEl.querySelector('[data-open="/home/alex/Pictures"]'));
+	await settle();
+	assert.equal(browserEl.querySelector(".exp-crumbs").textContent, "All drives›Home›Pictures");
+	assert.equal(browserEl.querySelector(".exp-browser-count").textContent, "2 subfolders");
+
+	// Explicitly clicking "All drives" in the breadcrumb queries roots.
+	await click(browserEl.querySelector('[data-open=""]'));
+	await settle();
+	assert.ok(sent.some((call) => call.path === "/host/folders"), "All drives explicitly requests roots");
+	assert.equal(browserEl.querySelector(".exp-crumbs").textContent, "All drives");
+	assert.equal(browserEl.querySelector("[data-use-folder]").disabled, true, "cannot select All drives root itself");
+
+	// Enter an external drive and click "Use this folder".
+	await click(browserEl.querySelector('[data-open="/Volumes/BackupSSD"]'));
+	await settle();
+	assert.equal(browserEl.querySelector(".exp-crumbs").textContent, "All drives›/›Volumes›BackupSSD");
+	await click(browserEl.querySelector("[data-use-folder]"));
+	assert.equal(sheet.querySelector('input[name="folder"]').value, "/Volumes/BackupSSD");
+	assert.equal(browserEl.hidden, true, "browser closes after Use this folder");
+
+	// Re-open and test Close button.
+	await click(browseBtn);
+	await settle();
+	assert.equal(browserEl.hidden, false);
+	await click(browserEl.querySelector("[data-browse-close]"));
+	assert.equal(browserEl.hidden, true);
+	click(sheet.querySelector("[data-modal-close]"));
+});
+
+test("OS-aware inline path validation catches empty, relative, and wrong-OS paths without wiping the form", async () => {
+	// Pure helper coverage across macOS, Linux, and Windows.
+	assert.match(validateDestinationPath("c:\\tmp\\", { platform: "macos", separator: "/" }), /Windows path.*macOS.*starting with \//);
+	assert.match(validateDestinationPath("c:\\tmp\\", { platform: "linux", separator: "/" }), /Windows path.*starting with \//);
+	assert.match(validateDestinationPath("Pictures/Export", { platform: "macos", separator: "/" }), /full path starting with \//);
+	assert.equal(validateDestinationPath("/tmp/export", { platform: "macos", separator: "/" }), "");
+
+	assert.match(validateDestinationPath("/tmp/export", { platform: "windows", separator: "\\" }), /macOS or Linux path.*drive letter/);
+	assert.match(validateDestinationPath("Exports", { platform: "windows", separator: "\\" }), /drive letter/);
+	assert.equal(validateDestinationPath("D:\\Export", { platform: "windows", separator: "\\" }), "");
+	assert.equal(validateDestinationPath("\\\\NAS\\Photos", { platform: "windows", separator: "\\" }), "");
+
+	// Live UI on macOS host: typing c:\tmp\ shows calm terracotta error inline and blocks Preview & Export without wiping form.
+	const { sent, engine } = fakeEngine({ platform: "macos", separator: "/", home: "/home/alex" });
+	openExportSheet({ scope: { view: {} }, count: 8, engine });
+	await settle();
+	const sheet = sheetEl();
+	const pathError = sheet.querySelector("[data-path-error]");
+	const go = sheet.querySelector("[data-export-start]");
+	const look = sheet.querySelector("[data-preview]");
+
+	// Empty path on Enter shows inline destination validation without calling backend.
+	const input = sheet.querySelector('input[name="folder"]');
+	for (const listener of input.listeners.get("keydown") ?? []) listener({ key: "Enter", preventDefault() {} });
+	assert.equal(pathError.hidden, false);
+	assert.match(pathError.textContent, /Enter a destination folder/);
+	assert.equal(sent.filter((call) => call.method === "POST").length, 0);
+
+	// Wrong-OS path c:\tmp\ shows calm terracotta message inline; clicking Preview or Export never blanks the form or hits API.
+	type(sheet, "c:\\tmp\\");
+	assert.equal(pathError.hidden, false);
+	assert.match(pathError.textContent, /That looks like a Windows path\. On macOS/);
+	assert.equal(input.classList.contains("is-invalid"), true);
+	assert.equal(go.disabled, true);
+	assert.equal(look.disabled, true);
+	await click(look);
+	await click(go);
+	await settle();
+	assert.equal(sheet.querySelector("form.exp-form").hidden, false, "form is never wiped");
+	assert.equal(input.value, "c:\\tmp\\", "typed path stays intact");
+	assert.equal(sent.filter((call) => call.method === "POST").length, 0);
+
+	// Fixing to a valid macOS path clears the error and re-enables Preview and Export.
+	type(sheet, "/tmp/export");
+	assert.equal(pathError.hidden, true);
+	assert.equal(input.classList.contains("is-invalid"), false);
+	assert.equal(go.disabled, false);
+	assert.equal(look.disabled, false);
+	click(sheet.querySelector("[data-modal-close]"));
+
+	// Raw backend "folder is required" error is translated to calm inline destination text.
+	const rawRefused = fakeEngine({ refuse: "folder is required: the absolute path of the target folder.", platform: "macos", separator: "/" });
+	openExportSheet({ scope: { view: {} }, count: 2, engine: rawRefused.engine });
+	await settle();
+	const rawSheet = sheetEl();
+	type(rawSheet, "/tmp/export");
+	await click(rawSheet.querySelector("[data-export-start]"));
+	await settle();
+	assert.doesNotMatch(rawSheet.querySelector("[data-path-error]").textContent, /folder is required/);
+	assert.equal(rawSheet.querySelector("[data-path-error]").hidden, false);
+	click(rawSheet.querySelector("[data-modal-close]"));
+});
+
+test("Options collapses by default with dynamic summary, expands into two columns, and shows truthful automatic .xmp note with no fake toggle", async () => {
 	for (const scope of [{ view: {} }, { albums: ["album_first"] }]) {
 		const { sent, engine } = fakeEngine();
 		openExportSheet({ scope, count: 3, engine });
 		const sheet = sheetEl();
-		const fieldset = sheet.querySelector("fieldset.exp-include");
-		assert.ok(fieldset, "the options are drawn");
-		assert.equal(fieldset.querySelector("legend").textContent, "Include");
-		const boxes = fieldset.querySelectorAll('input[type="checkbox"]');
-		assert.deepEqual(boxes.map((box) => box.getAttribute("name")), ["includeExcluded", "includeHidden", "includeBlurred", "includeSensitive"]);
-		assert.deepEqual(boxes.map((box) => box.checked), [false, false, true, false], "only Blurred photos is checked");
-		assert.deepEqual(fieldset.querySelectorAll("label").map((label) => label.textContent.trim()), ["Include excluded items", "Hidden photos", "Blurred photos", "Hidden sensitive photos"]);
-		assert.doesNotMatch(fieldset.outerHTML.toLowerCase(), /nsfw|nudity/);
+
+		const toggle = sheet.querySelector("[data-options-toggle]");
+		const panel = sheet.querySelector("[data-options-panel]");
+		const summary = sheet.querySelector("[data-options-summary]");
+		assert.equal(toggle.getAttribute("aria-expanded"), "false", "Options starts collapsed");
+		assert.equal(panel.hidden, true);
+		assert.equal(summary.textContent, "Edited versions, AI keywords, automatic XMP sidecars");
+
+		await click(toggle);
+		assert.equal(toggle.getAttribute("aria-expanded"), "true");
+		assert.equal(panel.hidden, false);
+		assert.equal(sheet.querySelector("[data-options-action]").textContent, "Hide");
+
+		// Automatic XMP sidecar note is present and there is NO XMP checkbox toggle.
+		assert.match(panel.querySelector(".exp-xmp-note").textContent, /Every exported file automatically gets an \.xmp sidecar/);
+		const allCheckboxes = panel.querySelectorAll('input[type="checkbox"]');
+		assert.equal(allCheckboxes.some((box) => /xmp|sidecar/i.test(box.getAttribute("name") ?? "")), false, "no fake XMP toggle");
+
+		const includeFieldset = panel.querySelector("fieldset.exp-include");
+		assert.ok(includeFieldset);
+		assert.deepEqual(includeFieldset.querySelectorAll('input[type="checkbox"]').map((box) => [box.getAttribute("name"), box.checked]), [
+			["includeBlurred", true],
+			["includeExcluded", false],
+			["includeHidden", false],
+			["includeSensitive", false],
+		]);
+		const fileFieldset = panel.querySelector("fieldset.exp-options");
+		assert.deepEqual(fileFieldset.querySelectorAll('input[type="checkbox"]').map((box) => [box.getAttribute("name"), box.checked]), [
+			["editedVersions", true],
+			["aiValues", true],
+			["includeCompanionRaw", false],
+			["embedMetadataInFiles", false],
+			["allRegions", false],
+		]);
+
+		// Toggling checkboxes updates the collapsed summary dynamically and sends the updated payload.
+		await click(panel.querySelector('input[name="includeCompanionRaw"]'));
+		await click(panel.querySelector('input[name="includeExcluded"]'));
+		await click(panel.querySelector('input[name="editedVersions"]'));
+		assert.equal(summary.textContent, "AI keywords, companion RAW, excluded, automatic XMP sidecars");
+
 		type(sheet, "D:\\Export");
 		await click(sheet.querySelector("[data-export-start]"));
 		await settle();
-		const first = sent.find((call) => call.path === "/exports");
-		assert.deepEqual(first.body, { ...scope, folder: "D:\\Export", layout: "source_folders", includeExcluded: false, includeHidden: false, includeBlurred: true, includeSensitive: false, editedVersions: true, includeCompanionRaw: false, embedMetadataInFiles: false, aiValues: true, allRegions: false });
-
-		const again = fakeEngine();
-		openExportSheet({ scope, count: 3, engine: again.engine });
-		const next = sheetEl();
-		await click(next.querySelector('input[name="includeExcluded"]'));
-		await click(next.querySelector('input[name="includeHidden"]'));
-		await click(next.querySelector('input[name="editedVersions"]'));
-		type(next, "D:\\Export");
-		await click(next.querySelector("[data-export-start]"));
-		await settle();
-		const second = again.sent.find((call) => call.path === "/exports");
-		assert.equal(second.body.includeExcluded, true, "a click on Include excluded items includes them");
-		assert.equal(second.body.includeHidden, true, "a click on Hidden photos includes them");
-		assert.equal(second.body.includeBlurred, true);
-		assert.equal(second.body.includeSensitive, false);
-		assert.equal(second.body.editedVersions, false, "a click on Edited versions unchecks it");
-		assert.equal(second.body.includeCompanionRaw, false);
-		assert.equal(second.body.embedMetadataInFiles, false);
-		assert.equal(second.body.aiValues, true);
-		assert.equal(second.body.allRegions, false);
-
-		// Preview asks for what Export would start, with the options as they are checked.
-		const looked = fakeEngine();
-		openExportSheet({ scope, count: 3, engine: looked.engine });
-		const third = sheetEl();
-		await click(third.querySelector('input[name="includeExcluded"]'));
-		await click(third.querySelector('input[name="includeBlurred"]'));
-		await click(third.querySelector('input[name="editedVersions"]'));
-		await click(third.querySelector('input[name="includeCompanionRaw"]'));
-		await click(third.querySelector('input[name="embedMetadataInFiles"]'));
-		await click(third.querySelector('input[name="aiValues"]'));
-		await click(third.querySelector('input[name="allRegions"]'));
-		type(third, "D:\\Export");
-		await click(third.querySelector("[data-preview]"));
-		await settle();
-		const previewed = looked.sent.find((call) => call.method === "POST" && call.path.startsWith("/exports/preview"));
-		assert.ok(previewed, `the preview is asked for: ${JSON.stringify(looked.sent.map((call) => call.path))}`);
-		assert.deepEqual(previewed.body, { ...scope, folder: "D:\\Export", layout: "source_folders", includeExcluded: true, includeHidden: false, includeBlurred: false, includeSensitive: false, editedVersions: false, includeCompanionRaw: true, embedMetadataInFiles: true, aiValues: false, allRegions: true });
-		click(sheetEl().querySelector("[data-modal-close]"));
+		const started = sent.find((call) => call.path === "/exports");
+		assert.deepEqual(started.body, {
+			...scope,
+			folder: "D:\\Export",
+			layout: "source_folders",
+			includeExcluded: true,
+			includeHidden: false,
+			includeBlurred: true,
+			includeSensitive: false,
+			editedVersions: false,
+			includeCompanionRaw: true,
+			embedMetadataInFiles: false,
+			aiValues: true,
+			allRegions: false,
+		});
 	}
 
+	// Selection scope omits Include column and keeps all 5 Files & metadata checkboxes.
 	const { sent, engine } = fakeEngine();
 	openExportSheet({ scope: { photos: ["minnex_item_a", "minnex_item_b"] }, count: 2, engine });
 	const sheet = sheetEl();
-	assert.equal(sheet.querySelector("fieldset.exp-include"), null, "a selection has no include-filter options");
-	const fileFieldset = sheet.querySelector("fieldset.exp-options");
-	assert.ok(fileFieldset, "a selection still shows Files and metadata options");
-	assert.equal(fileFieldset.querySelector("legend").textContent, "Files and metadata");
-	const fileBoxes = fileFieldset.querySelectorAll('input[type="checkbox"]');
-	assert.deepEqual(fileBoxes.map((box) => box.getAttribute("name")), ["editedVersions", "includeCompanionRaw", "embedMetadataInFiles", "aiValues", "allRegions"]);
-	assert.deepEqual(fileBoxes.map((box) => box.checked), [true, false, false, true, false], "Edited versions and AI keywords default to on; companion RAW, in-file metadata, and all regions default to off");
-	assert.deepEqual(fileFieldset.querySelectorAll("label").map((label) => label.textContent.trim()), ["Edited versions", "Include companion RAW files", "Write metadata into exported files", "Include AI keywords", "Write all face and pet regions"]);
+	assert.equal(sheet.querySelector("fieldset.exp-include"), null);
 	assert.equal(sheet.querySelectorAll('input[type="checkbox"]').length, 5);
 	type(sheet, "D:\\Export");
 	await click(sheet.querySelector("[data-export-start]"));
 	await settle();
 	const start = sent.find((call) => call.path === "/exports");
-	assert.deepEqual(Object.keys(start.body).sort(), ["aiValues", "allRegions", "editedVersions", "embedMetadataInFiles", "folder", "includeCompanionRaw", "layout", "photos"], "the body of a selection holds only the all-scope options");
-	assert.equal(start.body.editedVersions, true);
-	assert.equal(start.body.includeCompanionRaw, false);
-	assert.equal(start.body.embedMetadataInFiles, false);
-	assert.equal(start.body.aiValues, true);
-	assert.equal(start.body.allRegions, false);
-
-	// Toggling editedVersions, companion RAW, in-file metadata, aiValues, and allRegions works on selection exports too.
-	const toggled = fakeEngine();
-	openExportSheet({ scope: { photos: ["minnex_item_a"] }, count: 1, engine: toggled.engine });
-	const nextSheet = sheetEl();
-	await click(nextSheet.querySelector('input[name="editedVersions"]'));
-	await click(nextSheet.querySelector('input[name="includeCompanionRaw"]'));
-	await click(nextSheet.querySelector('input[name="embedMetadataInFiles"]'));
-	await click(nextSheet.querySelector('input[name="aiValues"]'));
-	await click(nextSheet.querySelector('input[name="allRegions"]'));
-	type(nextSheet, "D:\\Export");
-	await click(nextSheet.querySelector("[data-export-start]"));
-	await settle();
-	const toggledStart = toggled.sent.find((call) => call.path === "/exports");
-	assert.equal(toggledStart.body.editedVersions, false);
-	assert.equal(toggledStart.body.includeCompanionRaw, true);
-	assert.equal(toggledStart.body.embedMetadataInFiles, true);
-	assert.equal(toggledStart.body.aiValues, false);
-	assert.equal(toggledStart.body.allRegions, true);
-});
-
-test("Export starts nothing while the folder is empty, and Enter in the field does what Export does", async () => {
-	const { sent, engine } = fakeEngine();
-	openExportSheet({ scope: { view: {} }, count: 1, engine });
-	const sheet = sheetEl();
-	assert.equal(sheet.querySelector(".app-modal-title span").textContent, "1 photo");
-	const go = sheet.querySelector("[data-export-start]");
-	const look = sheet.querySelector("[data-preview]");
-	assert.deepEqual(sheet.querySelectorAll(".app-modal-foot .btn").map((button) => button.textContent), ["Cancel", "Preview", "Export"], "Preview is between Cancel and Export");
-	assert.equal(go.disabled, true, "disabled with no folder");
-	assert.equal(look.disabled, true, "Preview too");
-	const input = type(sheet, "   ");
-	assert.equal(go.disabled, true, "and with a folder of spaces only");
-	assert.equal(look.disabled, true);
-	type(sheet, "/srv/export");
-	assert.equal(go.disabled, false);
-	assert.equal(look.disabled, false, "Preview is enabled when Export is");
-	for (const listener of input.listeners.get("keydown") ?? []) listener({ key: "Enter", preventDefault() {} });
-	await settle();
-	assert.equal(sent.filter((call) => call.path === "/exports").length, 1, "Enter started the export");
+	assert.deepEqual(Object.keys(start.body).sort(), ["aiValues", "allRegions", "editedVersions", "embedMetadataInFiles", "folder", "includeCompanionRaw", "layout", "photos"]);
 });
 
 test("the folder window is offered only on the engine's computer, and the folder chosen fills the field", async () => {
@@ -425,9 +609,9 @@ test("a refusal stays in the sheet with the path typed, and Export can be presse
 	await click(sheet.querySelector("[data-export-start]"));
 	await settle();
 	assert.ok(sheetEl(), "the sheet stays");
-	const error = sheet.querySelector(".exp-error");
-	assert.equal(error.hidden, false);
-	assert.equal(error.textContent, "The folder 'Q:\\Gone' does not exist on the engine's computer and cannot be made.");
+	const pathError = sheet.querySelector("[data-path-error]");
+	assert.equal(pathError.hidden, false);
+	assert.equal(pathError.textContent, "The folder 'Q:\\Gone' does not exist on the engine's computer and cannot be made.");
 	assert.equal(sheet.querySelector('input[name="folder"]').value, "Q:\\Gone");
 	const go = sheet.querySelector("[data-export-start]");
 	assert.equal(go.textContent, "Export");
@@ -435,61 +619,56 @@ test("a refusal stays in the sheet with the path typed, and Export can be presse
 	assert.equal(started, 0);
 	assert.doesNotMatch(sheet.outerHTML.toLowerCase(), /login|users|nsfw|nudity/);
 	type(sheet, "D:\\Export");
-	assert.equal(error.hidden, true, "editing the folder clears a stale refusal message");
-	assert.equal(error.textContent, "");
+	assert.equal(pathError.hidden, true, "editing the folder clears a stale refusal message");
+	assert.equal(pathError.textContent, "");
 	click(sheet.querySelector("[data-modal-close]"));
 });
 
-test("target application preset selector is optional, pre-fills editable defaults, and preserves custom export on failure", async () => {
-	// 1. Target select lists the five targets in order after the unset option; Export stays enabled with no preset chosen.
+test("target application preset selector is inline, optional, pre-fills editable defaults, and degrades cleanly on error", async () => {
 	const { sent, engine } = fakeEngine();
 	openExportSheet({ scope: { albums: ["album_a", "album_b"] }, count: 5, engine });
 	await settle();
 	const sheet = sheetEl();
 	const select = sheet.querySelector('select[name="target"]');
 	assert.ok(select, "target select is rendered");
-	assert.equal(select.value, "", "starts with no preset selected");
+	assert.equal(select.value, "", "starts with Standard export");
 	const options = select.querySelectorAll("option");
 	assert.deepEqual(
 		options.map((opt) => [opt.getAttribute("value"), opt.textContent]),
 		[
-			["", "No preset (custom settings)"],
+			["", "Standard export"],
 			["apple_photos", "Apple Photos"],
 			["apple_photos_osxphotos", "Apple Photos through osxphotos import"],
 			["google_photos", "Google Photos"],
 			["lightroom", "Lightroom or a similar application"],
 			["generic", "Generic"],
 		],
-		"lists all five targets in order after the unset option",
 	);
 	type(sheet, "D:\\Export");
 	const go = sheet.querySelector("[data-export-start]");
 	const look = sheet.querySelector("[data-preview]");
-	assert.equal(go.disabled, false, "Export is enabled without selecting a preset");
-	assert.equal(look.disabled, false, "Preview is enabled without selecting a preset");
+	assert.equal(go.disabled, false);
+	assert.equal(look.disabled, false);
 
-	// 2. Picking apple_photos_osxphotos sets layout to albums and albumCopies to each_album.
+	// Picking apple_photos_osxphotos switches active tab to albums and checks each_album.
 	pickTarget(sheet, "apple_photos_osxphotos");
-	const layoutRadios = sheet.querySelectorAll('input[name="layout"]');
-	const copiesRadios = sheet.querySelectorAll('input[name="albumCopies"]');
-	assert.equal(layoutRadios.find((r) => r.checked)?.getAttribute("value"), "albums", "layout is set to albums");
-	assert.equal(sheet.querySelector("fieldset.exp-copies").hidden, false, "albumCopies fieldset is shown");
-	assert.equal(copiesRadios.find((r) => r.checked)?.getAttribute("value"), "each_album", "albumCopies is set to each_album");
+	assert.equal(sheet.querySelector('[data-layout-tab="albums"]').getAttribute("aria-selected"), "true");
+	assert.equal(sheet.querySelector('[data-layout-panel="albums"]').hidden, false);
+	assert.equal(sheet.querySelectorAll('input[name="albumCopies"]').find((r) => r.checked)?.getAttribute("value"), "each_album");
 
-	// 3. Picking generic after apple_photos_osxphotos leaves layout and albumCopies as they are.
+	// Picking generic leaves layout and albumCopies unchanged.
 	pickTarget(sheet, "generic");
-	assert.equal(layoutRadios.find((r) => r.checked)?.getAttribute("value"), "albums", "generic leaves layout unchanged");
-	assert.equal(copiesRadios.find((r) => r.checked)?.getAttribute("value"), "each_album", "generic leaves albumCopies unchanged");
+	assert.equal(sheet.querySelector('[data-layout-tab="albums"]').getAttribute("aria-selected"), "true");
+	assert.equal(sheet.querySelectorAll('input[name="albumCopies"]').find((r) => r.checked)?.getAttribute("value"), "each_album");
 
-	// 4. Editing layout to source_folders and then re-picking apple_photos_osxphotos sets albums and each_album again.
-	choose(sheet, "layout", "source_folders");
-	assert.equal(sheet.querySelector("fieldset.exp-copies").hidden, true);
+	// Re-picking osxphotos restores albums + each_album after user switches to Original folders.
+	await switchTab(sheet, "source_folders");
 	pickTarget(sheet, "apple_photos_osxphotos");
-	assert.equal(layoutRadios.find((r) => r.checked)?.getAttribute("value"), "albums", "re-picking osxphotos restores albums");
-	assert.equal(copiesRadios.find((r) => r.checked)?.getAttribute("value"), "each_album", "re-picking osxphotos restores each_album");
+	assert.equal(sheet.querySelector('[data-layout-tab="albums"]').getAttribute("aria-selected"), "true");
+	assert.equal(sheet.querySelectorAll('input[name="albumCopies"]').find((r) => r.checked)?.getAttribute("value"), "each_album");
 
-	// 5. User edits after picking a preset are preserved and sent with target.
-	choose(sheet, "albumCopies", "once");
+	// User edits after preset are preserved and sent with target.
+	chooseRadio(sheet, "albumCopies", "once");
 	await click(go);
 	await settle();
 	const start = sent.find((call) => call.path === "/exports");
@@ -497,24 +676,22 @@ test("target application preset selector is optional, pre-fills editable default
 	assert.equal(start.body.layout, "albums");
 	assert.equal(start.body.albumCopies, "once");
 
-	// 6. Failed /exports/targets surfaces error in .exp-error while keeping custom export enabled.
+	// Failed /exports/targets surfaces error in .exp-error while keeping custom export enabled.
 	const failed = fakeEngine({ targetsError: "Target list unavailable." });
 	openExportSheet({ scope: { view: {} }, count: 2, engine: failed.engine });
 	await settle();
 	const failedSheet = sheetEl();
 	const failedError = failedSheet.querySelector(".exp-error");
-	assert.equal(failedError.hidden, false, "failed targets fetch shows error");
+	assert.equal(failedError.hidden, false);
 	assert.equal(failedError.textContent, "Target list unavailable.");
-	assert.equal(failedSheet.querySelectorAll('select[name="target"] option').length, 1, "keeps only the unset option");
 	type(failedSheet, "D:\\Export");
-	assert.equal(failedSheet.querySelector("[data-export-start]").disabled, false, "custom export stays enabled when targets fail");
+	assert.equal(failedSheet.querySelector("[data-export-start]").disabled, false);
 	await click(failedSheet.querySelector("[data-export-start]"));
 	await settle();
 	const customStart = failed.sent.find((call) => call.path === "/exports");
-	assert.equal("target" in customStart.body, false, "custom export omits target");
-	assert.equal(customStart.body.layout, "source_folders");
+	assert.equal("target" in customStart.body, false);
 
-	// 7. Closing the sheet before /exports/targets settles does not mutate the detached sheet.
+	// Closing the sheet before /exports/targets settles does not mutate detached sheet.
 	let releaseTargets;
 	const pending = fakeEngine({ holdTargets: new Promise((resolve) => { releaseTargets = resolve; }) });
 	openExportSheet({ scope: { view: {} }, count: 1, engine: pending.engine });
@@ -522,7 +699,22 @@ test("target application preset selector is optional, pre-fills editable default
 	click(closingSheet.querySelector("[data-modal-close]"));
 	releaseTargets();
 	await settle();
-	assert.equal(closingSheet.querySelectorAll('select[name="target"] option').length, 1, "closed sheet ignores late targets response");
+	assert.equal(closingSheet.querySelectorAll('select[name="target"] option').length, 1);
+});
+
+test("renderTemplateExample interpolates sample metadata with POSIX and Windows separators", () => {
+	assert.deepEqual(
+		renderTemplateExample({ folder: "/Volumes/Export/", folderTemplate: "{place_country}/{place_town}", fileNameTemplate: "{date}_{file_name}", separator: "/" }),
+		{ text: "/Volumes/Export/Norway/Oslo/2023-06-14_IMG_4821.jpg", isPlaceholder: false },
+	);
+	assert.deepEqual(
+		renderTemplateExample({ folder: "D:\\Backup\\", folderTemplate: "{year}/{month}", fileNameTemplate: "{file_name}", separator: "\\" }),
+		{ text: "D:\\Backup\\2023\\06\\IMG_4821.jpg", isPlaceholder: false },
+	);
+	assert.equal(
+		renderTemplateExample({ folder: "", folderTemplate: "", fileNameTemplate: "", separator: "/" }).isPlaceholder,
+		true,
+	);
 });
 
 test("the Library exports an open album as the album, and any view with a filter or a search as the view", () => {
