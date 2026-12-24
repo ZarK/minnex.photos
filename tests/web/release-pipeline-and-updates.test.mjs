@@ -1081,7 +1081,7 @@ test("package manifests, sidecar csproj, desktop fallbacks, and services.json al
 });
 
 test(
-	"minnex-desktop version agrees across versionFiles at 0.8.0 and rejects mismatched manifests",
+	"minnex-desktop version agrees across versionFiles at 0.9.0 and rejects mismatched manifests",
 	{ skip: resolveMinnexDesktopBin() === null },
 	() => {
 		const desktopBin = resolveMinnexDesktopBin();
@@ -1093,7 +1093,7 @@ test(
 			{ cwd: desktopDir, encoding: "utf8" },
 		);
 		assert.equal(ok.status, 0, ok.stderr);
-		assert.match(ok.stdout.trim(), /\b0\.8\.0\b/);
+		assert.match(ok.stdout.trim(), /\b0\.9\.0\b/);
 
 		// NEGATIVE CASE: mismatched manifest versions fail minnex-desktop version validation.
 		const mismatchDir = fs.mkdtempSync(
