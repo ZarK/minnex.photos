@@ -1,10 +1,9 @@
 // The export preview (FR-32-023): what an export would write, computed by the engine with the rules of the export job
-// and written nowhere. A summary of the photos, files and size, the kinds, the pairs, the files already in the folder,
-// the photos left out and the space, then the folders of the export as a tree that opens one level at a time and reads
-// the files of a folder as the list scrolls, with find, sort, the details of a file, and the lists the summary opens.
+// and written nowhere. A flat typographic summary, quiet inline filters (All, Already there, Skipped), find, sort,
+// and a hairline folder and file tree with expandable inline source path details.
 // A preview of 500 files or fewer is drawn fully open from its first answer.
 import {
-	countLine, crumbsHtml, detailHtml, errorLine, fileKey, fileRow, folderRow, FOUND_HEAD, foundText, groupRow, headHtml, lastPart,
+	countLine, crumbsHtml, detailHtml, errorLine, fileKey, fileRow, filterCounts, folderRow, FOUND_HEAD, foundText, groupRow, headHtml, lastPart,
 	LEFT_HEAD, leftOutRow, phoneFile, phoneFolder, phoneGroup, phoneLeftOut, phoneStep, pinHtml, setHtml, summaryHtml,
 	THERE_HEAD, toolsHtml, TREE_HEAD, treeTail, WAIT,
 } from "./export-preview-words.mjs";
@@ -18,7 +17,7 @@ const SMALL = 500;
 const FIND_WAIT = 250;
 
 const parentOf = (path) => (path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "");
-const isBelow = (path, folder) => folder === "" ? path !== "" : path.startsWith(`${folder}/`);
+const isBelow = (path, folder) => (folder === "" ? path !== "" : path.startsWith(`${folder}/`));
 const byName = (a, b) => {
 	const left = a.name.toLowerCase();
 	const right = b.name.toLowerCase();
@@ -101,6 +100,7 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 			if (stopped) throw new DOMException("Stopped", "AbortError");
 			answer = again;
 			drawSummary();
+			drawTools();
 			return call(answer.previewId);
 		}
 	}
@@ -127,7 +127,7 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 				const level = ensure(path);
 				level.ids.add(row.minnexItemId);
 				level.count.files++;
-				level.count.bytes += row.bytes;
+				level.count.bytes += row.bytes ?? 0;
 				if (path === "") break;
 			}
 		}
@@ -164,12 +164,12 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 		const at = epoch;
 		level.busy = true;
 		try {
-			const page = await read((id) => engine.exports.previewFolder(id, { path: level.path, sort: state.sort, offset: level.folders.length, limit: PAGE }, signal));
+			const pageData = await read((id) => engine.exports.previewFolder(id, { path: level.path, sort: state.sort, offset: level.folders.length, limit: PAGE }, signal));
 			if (stopped || at !== epoch) return;
-			level.count = { photos: page.photos, files: page.files, bytes: page.bytes };
-			level.filesHere = page.filesHere;
-			level.foldersTotal = page.page.total;
-			level.folders.push(...page.folders);
+			level.count = { photos: pageData.photos, files: pageData.files, bytes: pageData.bytes };
+			level.filesHere = pageData.filesHere;
+			level.foldersTotal = pageData.page.total;
+			level.folders.push(...pageData.folders);
 			level.read = true;
 			level.error = "";
 		} catch (error) {
@@ -186,14 +186,14 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 		const at = epoch;
 		level.busy = true;
 		try {
-			const page = await read((id) => engine.exports.previewFiles(id, { folder: level.path, sort: state.sort, offset: level.files.length, limit: PAGE }, signal));
+			const pageData = await read((id) => engine.exports.previewFiles(id, { folder: level.path, sort: state.sort, offset: level.files.length, limit: PAGE }, signal));
 			if (stopped || at !== epoch) return;
 			const drawn = level.files.length > 0;
-			level.files.push(...page.rows);
+			level.files.push(...pageData.rows);
 			level.error = "";
 			level.busy = false;
 			// A next page is added under the rows drawn, so a long folder is not drawn again for every page.
-			if (drawn && appendFiles(level, page.rows)) return;
+			if (drawn && appendFiles(level, pageData.rows)) return;
 		} catch (error) {
 			if (stopped || at !== epoch || error?.name === "AbortError") return;
 			level.error = error.message;
@@ -213,7 +213,7 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 		const depth = Number(marker.getAttribute("aria-level") ?? 1) - 1;
 		const html = added.map((row, at) => {
 			const drawn = onPhone ? phoneFile(row, { open: state.selected === fileKey(row) }) : fileRow(row, depth, { open: state.selected === fileKey(row) });
-			return (rest && at === added.length - 1 ? more(drawn, key) : drawn) + detailFor(fileKey(row));
+			return (rest && at === added.length - 1 ? more(drawn, key) : drawn) + detailFor(fileKey(row), depth);
 		}).join("");
 		placeAfter(marker, html);
 		const count = box.querySelector(`[data-count="${CSS.escape(level.path)}"]`);
@@ -235,7 +235,7 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 			let drawn;
 			if (set.kind === "leftOut") drawn = onPhone ? phoneLeftOut(row) : leftOutRow(row);
 			else drawn = onPhone ? phoneFile(row, { find, open: state.selected === fileKey(row) }) : fileRow(row, 1, { find, open: state.selected === fileKey(row), columns: 3 });
-			return (rest && at === added.length - 1 ? more(drawn, key) : drawn) + (set.kind === "leftOut" ? "" : detailFor(fileKey(row)));
+			return (rest && at === added.length - 1 ? more(drawn, key) : drawn) + (set.kind === "leftOut" ? "" : detailFor(fileKey(row), 1));
 		}).join("");
 		placeAfter(marker, html);
 		watchMore();
@@ -291,7 +291,7 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 		else box.querySelector(`[data-folder="${CSS.escape(path)}"]`)?.scrollIntoView?.({ block: "start" });
 	}
 
-	// ---------- Find and the lists of the summary ----------
+	// ---------- Find and the filtered lists ----------
 
 	function newSet(kind) {
 		return { kind, groups: [], total: 0, meta: null, busy: false, error: "", open: new Map() };
@@ -303,11 +303,11 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 		set.busy = true;
 		const query = set.kind === "found" ? { find: state.find } : { set: set.kind };
 		try {
-			const page = await read((id) => engine.exports.previewGroups(id, { ...query, sort: state.sort, offset: set.groups.length, limit: PAGE }, signal));
+			const pageData = await read((id) => engine.exports.previewGroups(id, { ...query, sort: state.sort, offset: set.groups.length, limit: PAGE }, signal));
 			if (stopped || at !== epoch) return;
-			set.meta = { files: page.files, photos: page.photos, folders: page.folders };
-			set.total = page.page.total;
-			set.groups.push(...page.groups);
+			set.meta = { files: pageData.files, photos: pageData.photos, folders: pageData.folders };
+			set.total = pageData.page.total;
+			set.groups.push(...pageData.groups);
 			set.error = "";
 		} catch (error) {
 			if (stopped || at !== epoch || error?.name === "AbortError") return;
@@ -324,11 +324,11 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 		if (!group || group.busy || (group.read && group.rows.length >= group.total)) return;
 		const at = epoch;
 		group.busy = true;
-		const page = { offset: group.rows.length, limit: PAGE };
+		const pageQuery = { offset: group.rows.length, limit: PAGE };
 		try {
 			const answered = await read((id) => (set.kind === "leftOut"
-				? engine.exports.previewLeftOut(id, { folder: path, ...page }, signal)
-				: engine.exports.previewFiles(id, { folder: path, sort: state.sort, ...page, ...(set.kind === "found" ? { find: state.find } : { set: "alreadyThere" }) }, signal)));
+				? engine.exports.previewLeftOut(id, { folder: path, ...pageQuery }, signal)
+				: engine.exports.previewFiles(id, { folder: path, sort: state.sort, ...pageQuery, ...(set.kind === "found" ? { find: state.find } : { set: "alreadyThere" }) }, signal)));
 			if (stopped || at !== epoch) return;
 			const drawn = group.rows.length > 0;
 			group.rows.push(...answered.rows);
@@ -367,7 +367,7 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 	}
 
 	function setFind(text) {
-		if (text === state.find) return;
+		if (text === state.find && (state.view === "find" || (state.view === "tree" && !text))) return;
 		state.find = text;
 		state.sets.delete("found");
 		state.view = text ? "find" : "tree";
@@ -379,13 +379,14 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 	}
 
 	function openSet(kind) {
+		if (kind === "alreadyThere" && (answer?.alreadyThere?.files ?? 0) === 0) return;
+		if (kind === "leftOut" && (answer?.leftOut?.photos ?? 0) === 0) return;
 		if (state.view === kind) {
 			closeSet();
 			return;
 		}
 		state.view = kind;
 		state.selected = null;
-		drawSummary();
 		drawTools();
 		const set = currentSet();
 		drawPlace();
@@ -395,7 +396,6 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 
 	function closeSet() {
 		state.view = state.find ? "find" : "tree";
-		drawSummary();
 		drawTools();
 		drawPlace();
 		drawList();
@@ -454,11 +454,11 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 		if (state.selected === key) drawDetail();
 	}
 
-	function detailFor(key) {
+	function detailFor(key, level = 0) {
 		if (state.selected !== key) return "";
 		const entry = state.details.get(key);
-		if (!entry) return '<div class="xp-detail" role="region" aria-busy="true"></div>';
-		return entry.error ? `<div class="xp-detail" role="region">${errorLine(entry.error)}</div>` : detailHtml(entry.file);
+		if (!entry) return `<div class="xp-detail" role="region" aria-busy="true" style="--lv: ${level}"></div>`;
+		return entry.error ? `<div class="xp-detail" role="region" style="--lv: ${level}">${errorLine(entry.error)}</div>` : detailHtml(entry.file, level);
 	}
 
 	/** Shows the details of the file selected under its row, and no other, without drawing the list again. */
@@ -475,15 +475,16 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 		if (!row) return;
 		row.classList.add("open");
 		row.setAttribute("aria-expanded", "true");
-		row.insertAdjacentHTML("afterend", detailFor(key));
+		const level = Math.max(0, Number(row.getAttribute("aria-level") ?? 1) - 1);
+		row.insertAdjacentHTML("afterend", detailFor(key, level));
 	}
 
 	// ---------- Drawing ----------
 
 	function drawFrame() {
-		const summary = summaryHtml(answer, state.view === "tree" || state.view === "find" ? null : state.view);
+		const summary = summaryHtml(answer, settings);
 		box.innerHTML = `<div class="xp-pin" hidden></div>${summary}<div class="xp-top"><div class="xp-stepbox"></div><div class="xp-tools"></div><div class="xp-place"></div></div><div class="xp-list"></div>`;
-		box.querySelector(".xp-tools").innerHTML = toolsHtml({ find: state.find, found: null, sort: state.sort });
+		box.querySelector(".xp-tools").innerHTML = toolsHtml({ find: state.find, found: null, sort: state.sort, view: state.view, answer });
 		const input = box.querySelector('input[name="find"]');
 		input.addEventListener("input", () => {
 			clearTimeout(findTimer);
@@ -500,7 +501,7 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 	function drawSummary() {
 		const summary = box.querySelector(".xp-sum");
 		if (!summary) return;
-		summary.outerHTML = summaryHtml(answer, state.view === "alreadyThere" || state.view === "leftOut" ? state.view : null);
+		summary.outerHTML = summaryHtml(answer, settings);
 		const next = box.querySelector(".xp-sum");
 		next.hidden = phone() && state.phonePath !== "";
 		box.querySelector(".xp-pin").innerHTML = pinHtml(answer);
@@ -530,10 +531,33 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 	function drawTools() {
 		const tools = box.querySelector(".xp-tools");
 		if (!tools) return;
-		tools.hidden = state.view === "alreadyThere" || state.view === "leftOut";
+		const inSet = state.view === "alreadyThere" || state.view === "leftOut";
+		const findField = tools.querySelector(".xp-find");
+		if (findField) findField.hidden = inSet;
 		const found = state.view === "find" ? state.sets.get("found")?.meta : null;
 		tools.querySelector(".xp-found").textContent = foundText(found);
 		tools.querySelector(".xp-clear").hidden = state.find === "" && tools.querySelector('input[name="find"]').value === "";
+		const { allLabel, thereCount, thereLabel, skippedCount, skippedLabel } = filterCounts(answer);
+		const allBtn = tools.querySelector("[data-all]");
+		if (allBtn) {
+			const allOn = !inSet;
+			allBtn.textContent = allLabel;
+			allBtn.classList.toggle("is-active", allOn);
+			allBtn.setAttribute("aria-pressed", String(allOn));
+		}
+		for (const setBtn of tools.querySelectorAll("[data-set]")) {
+			const kind = setBtn.dataset.set;
+			if (kind === "alreadyThere") {
+				setBtn.textContent = thereLabel;
+				setBtn.disabled = thereCount === 0;
+			} else if (kind === "leftOut") {
+				setBtn.textContent = skippedLabel;
+				setBtn.disabled = skippedCount === 0;
+			}
+			const on = kind === state.view;
+			setBtn.classList.toggle("is-active", on);
+			setBtn.setAttribute("aria-pressed", String(on));
+		}
 		for (const button of tools.querySelectorAll("[data-sort]")) {
 			const on = button.dataset.sort === state.sort;
 			button.classList.toggle("on", on);
@@ -585,7 +609,7 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 	function treeList() {
 		if (state.view === "tree") {
 			const rows = [];
-			drawLevel("", 0, answer.bytes, rows);
+			drawLevel("", 0, rows);
 			return `<div class="xp-tree" role="treegrid" aria-label="Folders of the export">${headHtml(TREE_HEAD)}${rows.join("")}</div>`;
 		}
 		const set = currentSet();
@@ -609,31 +633,30 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 		rows.push(paged(group.rows, (row, at) => {
 			let html = set.kind === "leftOut" ? leftOutRow(row) : fileRow(row, 1, { find: set.kind === "found" ? state.find : "", open: state.selected === fileKey(row), columns });
 			if (at === group.rows.length - 1 && group.rows.length < group.total) html = more(html, `group:${path}`);
-			return set.kind === "leftOut" ? html : html + detailFor(fileKey(row));
+			return set.kind === "leftOut" ? html : html + detailFor(fileKey(row), 1);
 		}));
 		if (group.error) rows.push(errorLine(group.error));
 		return rows;
 	}
 
 	/** The rows of a level: its subfolders (each open one with its own rows under it), the count line, then its files. */
-	function drawLevel(path, depth, parentBytes, rows) {
+	function drawLevel(path, depth, rows) {
 		const level = state.levels.get(path);
 		if (!level) return;
-		const bytes = path === "" ? answer.bytes : level.count?.bytes ?? parentBytes;
 		level.folders.forEach((folder, at) => {
 			const open = state.open.has(folder.path);
-			let row = folderRow(folder, depth, open, bytes);
+			let row = folderRow(folder, depth, open);
 			if (at === level.folders.length - 1 && level.folders.length < level.foldersTotal) row = more(row, `folders:${path}`);
 			// The rows of each folder are in a part of their own, drawn again alone when the folder opens, closes or reads.
 			rows.push(row, `<div class="xp-level" role="none" data-level="${esc(folder.path)}">`);
-			if (open) drawLevel(folder.path, depth + 1, folder.bytes, rows);
+			if (open) drawLevel(folder.path, depth + 1, rows);
 			rows.push("</div>");
 		});
 		const fileDepth = path === "" ? 0 : depth;
 		if (level.files.length < level.filesHere) rows.push(countLine(level.files.length, level.filesHere, path));
 		rows.push(paged(level.files, (row, at) => {
 			const html = fileRow(row, fileDepth, { open: state.selected === fileKey(row) });
-			return (at === level.files.length - 1 && level.files.length < level.filesHere ? more(html, `files:${path}`) : html) + detailFor(fileKey(row));
+			return (at === level.files.length - 1 && level.files.length < level.filesHere ? more(html, `files:${path}`) : html) + detailFor(fileKey(row), fileDepth);
 		}));
 		if (level.error) rows.push(errorLine(level.error));
 	}
@@ -647,8 +670,7 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 		}
 		const rows = [];
 		if (state.open.has(path)) {
-			const folder = state.levels.get(parentOf(path))?.folders.find((entry) => entry.path === path);
-			drawLevel(path, path.split("/").length, folder?.bytes ?? 0, rows);
+			drawLevel(path, path.split("/").length, rows);
 		}
 		part.innerHTML = rows.join("");
 		box.querySelector(`[data-folder="${CSS.escape(path)}"]`)?.setAttribute("aria-expanded", String(state.open.has(path)));
@@ -662,15 +684,14 @@ export function createExportPreview({ engine, box, scroller, settings }) {
 			const path = state.phonePath;
 			const level = state.levels.get(path);
 			if (!level) return "";
-			const bytes = path === "" ? answer.bytes : levelCount(path).bytes;
 			const rows = level.folders.map((folder, at) => {
-				const row = phoneFolder(folder, bytes);
+				const row = phoneFolder(folder);
 				return at === level.folders.length - 1 && level.folders.length < level.foldersTotal ? more(row, `folders:${path}`) : row;
 			});
 			if (level.files.length < level.filesHere) rows.push(countLine(level.files.length, level.filesHere, path));
 			rows.push(paged(level.files, (row, at) => {
 				const html = phoneFile(row, { open: state.selected === fileKey(row) });
-				return (at === level.files.length - 1 && level.files.length < level.filesHere ? more(html, `files:${path}`) : html) + detailFor(fileKey(row));
+				return (at === level.files.length - 1 && level.files.length < level.filesHere ? more(html, `files:${path}`) : html) + detailFor(fileKey(row), 0);
 			}));
 			if (level.error) rows.push(errorLine(level.error));
 			return `<div class="xp-plist">${rows.join("")}</div>`;

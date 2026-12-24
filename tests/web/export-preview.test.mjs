@@ -4,10 +4,9 @@ import test from "node:test";
 
 import { click, installDocument } from "./mini-dom.mjs";
 
-// The export preview on a small document, with an engine object whose answers the test makes from the corpus manifests:
-// where it opens in the Export sheet, the summary, the tree drawn open or one level at a time, the files read as the
-// list scrolls, sort, find, the details of a file, the lists the summary opens, the phone layout, a preview the engine
-// forgot, a refused preview, and that every read stops with the preview.
+// The Calm Export Preview on a small document: flat typographic summary line (no 4-box stat cards), quiet inline
+// filter links (All, Already there, Skipped), hairline folder and file tree with expandable "From ..." source path
+// details, lazy scroll loading, sort, find, phone layout, sticky pin, 404 recompute, refusal + Back, and abort.
 const body = installDocument();
 
 const { EngineError } = await import("../../apps/web/src/engine/client.mjs");
@@ -49,9 +48,9 @@ function kindOf(name) {
 
 /** The rows of a list of files: folder and name from the path, the size given. */
 function rowsOf(files) {
-	return files.map(({ path, bytes, pair = null, minnexItemId, seq = 0 }, at) => {
+	return files.map(({ path, bytes, pair = null, minnexItemId, seq = 0, role }, at) => {
 		const slash = path.lastIndexOf("/");
-		return { minnexItemId: minnexItemId ?? `minnex_item_${at}`, role: seq === 0 ? "visual" : "pair", folder: slash < 0 ? "" : path.slice(0, slash), name: path.slice(slash + 1), bytes, seq, kind: kindOf(path), pair };
+		return { minnexItemId: minnexItemId ?? `minnex_item_${at}`, role: role ?? (seq === 0 ? "visual" : "pair"), folder: slash < 0 ? "" : path.slice(0, slash), name: path.slice(slash + 1), bytes, seq, kind: kindOf(path), pair };
 	});
 }
 
@@ -198,19 +197,55 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const standard = manifest("standard");
 const retrieval = manifest("retrieval");
 
-test("Preview shows the wait line, then the totals and the folder written to", async () => {
+test("Preview shows the wait line, flat typographic summary, quiet filter links, and Start export footer", async () => {
 	const { held, engine } = fakeEngine(standard, { hold: (call) => call.path === "/exports/preview" });
 	const sheet = await openPreview(engine);
 	assert.ok(sheet.querySelector("[data-preview-wait]"), "the wait line shows while it is computed");
 	assert.equal(sheet.querySelector("form").hidden, true, "the form is hidden");
 	assert.ok(sheet.classList.contains("wide") && !sheet.classList.contains("narrow"), "the sheet is wide");
 	assert.equal(sheet.querySelector(".app-modal-title span").textContent, "Preview");
-	assert.deepEqual(sheet.querySelectorAll(".app-modal-foot .btn").map((button) => button.textContent), ["Cancel", "Back", "Export"]);
+	assert.deepEqual(sheet.querySelectorAll(".app-modal-foot .btn").map((button) => button.textContent), ["Cancel", "Back", "Start export"]);
 	for (const go of held) go();
 	await settled(sheet);
-	assert.equal(sheet.querySelector("[data-preview-totals]").textContent, "32 photos · 32 files · 21 MB");
-	assert.match(sheet.querySelector(".xp-to").innerHTML, /Will export to <b>D:\\Export\\Autumn and winter<\/b>\. Existing files will not be overwritten\./);
+	assert.equal(sheet.querySelector("[data-preview-totals]").textContent, "32 photos · 32 files · 21 MB of 412 GB free");
+	assert.match(sheet.querySelector(".xp-to").innerHTML, /To <b>D:\\Export\\Autumn and winter<\/b>/);
+	assert.equal(sheet.querySelector(".xp-facts"), null, "no stat grid or boxed fact rows");
+	const filters = sheet.querySelectorAll(".xp-filter");
+	assert.deepEqual(filters.map((btn) => btn.textContent), ["All (17 folders)", "Already there (0)", "Skipped (0)"]);
+	assert.equal(filters[0].classList.contains("is-active"), true);
+	assert.equal(filters[1].disabled, true);
+	assert.equal(filters[2].disabled, true);
 	close(sheet);
+});
+
+test("flat typographic summary shows photos, files + XMP sidecars, free space, already in folder, and skipped", async () => {
+	const withSidecars = fakeEngine(standard, {
+		over: {
+			photos: 148,
+			files: 324,
+			bytes: 1.42e9,
+			kinds: [{ kind: "JPEG", files: 140 }, { kind: "HEIC", files: 22 }, { kind: "XMP", files: 162 }],
+			alreadyThere: { files: 4, bytes: 32e6, folders: 1 },
+			leftOut: { photos: 1, bytes: 0, folders: 1 },
+			space: { drive: "/", needed: 1.388e9, free: 184e9 },
+		},
+	});
+	const sheet = await settled(await openPreview(withSidecars.engine, "/Volumes/Archive/Export"));
+	assert.equal(
+		sheet.querySelector("[data-preview-totals]").textContent,
+		"148 photos (162 files + 162 XMP sidecars) · 1.4 GB (1.4 GB new, 184 GB free) · 4 already in folder · 1 skipped (damaged)",
+	);
+	assert.equal(sheet.querySelector(".xp-meta-line").textContent, "140 JPEG · 22 HEIC");
+	assert.equal(sheet.querySelector('[data-set="alreadyThere"]').disabled, false);
+	assert.equal(sheet.querySelector('[data-set="alreadyThere"]').textContent, "Already there (4)");
+	assert.equal(sheet.querySelector('[data-set="leftOut"]').disabled, false);
+	assert.equal(sheet.querySelector('[data-set="leftOut"]').textContent, "Skipped (1)");
+	close(sheet);
+
+	const noFreeSpace = fakeEngine(standard, { over: { space: { drive: null, needed: 17e6, free: null } } });
+	const plainSheet = await settled(await openPreview(noFreeSpace.engine));
+	assert.equal(plainSheet.querySelector("[data-preview-totals]").textContent, "32 photos · 32 files · 21 MB");
+	close(plainSheet);
 });
 
 test("a preview of few files is drawn as a full tree from its first answer", async () => {
@@ -218,6 +253,7 @@ test("a preview of few files is drawn as a full tree from its first answer", asy
 	const sheet = await settled(await openPreview(engine));
 	assert.equal(reads(sent, "folder").length + reads(sent, "files").length, 0, "no further read");
 	assert.match(sheet.querySelector(".xp-crumbs").textContent, /18 folders, all open$/);
+	assert.deepEqual(sheet.querySelectorAll('.xp-head [role="columnheader"]').map((el) => el.textContent), ["Destination", "Photos", "Files", "Size"]);
 	const animated = sheet.querySelector('[data-folder="photos/wikimedia_commons/animated"]');
 	assert.deepEqual(animated.querySelectorAll(".num").map((cell) => cell.textContent).slice(0, 2), ["5", "5"]);
 	const gif = sheet.querySelectorAll(".xp-file").find((row) => row.textContent.includes("loading_16px.gif"));
@@ -271,15 +307,6 @@ test("Size sorts every open level again", async () => {
 	close(sheet);
 });
 
-test("the share bar is the part of the folder it is in, at least 1.5%", async () => {
-	const { engine } = fakeEngine(rowsOf([{ path: "a/x.jpg", bytes: 100 }, { path: "b/y.jpg", bytes: 99 }, { path: "c/z.jpg", bytes: 1 }]));
-	const sheet = await settled(await openPreview(engine));
-	const width = (path) => sheet.querySelector(`[data-folder="${path}"] .xp-bar i`).getAttribute("style");
-	assert.equal(width("a"), "width: 50%");
-	assert.equal(width("c"), "width: 1.5%");
-	close(sheet);
-});
-
 test("find reads the groups once, shows where the files go with the match marked, and × brings the tree back", async () => {
 	const { sent, engine } = fakeEngine(retrieval);
 	const sheet = await settled(await openPreview(engine));
@@ -311,34 +338,7 @@ test("find reads the groups once, shows where the files go with the match marked
 	close(sheet);
 });
 
-test("the facts: kinds, files already there, and the space", async () => {
-	const plain = fakeEngine(standard);
-	let sheet = await settled(await openPreview(plain.engine));
-	const facts = sheet.querySelectorAll(".xp-fact");
-	assert.equal(facts[0].querySelector(".xp-fvalue").textContent, "JPEG 24Video 3Other 5");
-	assert.equal(facts[2].tagName, "DIV", "no files already there: no button");
-	assert.equal(facts[2].querySelector(".xp-fvalue").textContent, "0 files");
-	assert.equal(facts[4].textContent, "Space on D:21 MB needed · 412 GB free");
-	close(sheet);
-
-	const large = fakeEngine(standard, { over: { alreadyThere: { files: 2918, bytes: 21e9, folders: 3 }, space: { drive: "D:", needed: 9.8e12, free: 14e12 } } });
-	sheet = await settled(await openPreview(large.engine));
-	const there = sheet.querySelectorAll(".xp-fact")[2];
-	assert.equal(there.tagName, "BUTTON");
-	assert.equal(there.getAttribute("aria-expanded"), "false");
-	assert.equal(there.querySelector(".xp-fvalue").textContent, "2,918 files · 21 GB");
-	assert.ok(there.textContent.endsWith("›"));
-	assert.equal(sheet.querySelectorAll(".xp-fact")[4].querySelector(".xp-fvalue").textContent, "9.8 TB needed · 14 TB free");
-	close(sheet);
-
-	const nowhere = fakeEngine(standard, { over: { space: { drive: null, needed: 17e6, free: null } } });
-	sheet = await settled(await openPreview(nowhere.engine));
-	assert.equal(sheet.querySelectorAll(".xp-fact")[4].querySelector(".xp-flabel").textContent, "Space");
-	assert.equal(sheet.querySelectorAll(".xp-fact")[4].querySelector(".xp-fvalue").textContent, "17 MB needed");
-	close(sheet);
-});
-
-test("the photos left out open as a list by folder, with the reason, and All folders returns", async () => {
+test("quiet inline Skipped filter opens left-out photos by folder with reason, and All filter returns to the tree", async () => {
 	const { sent, engine } = fakeEngine(standard, {
 		over: { leftOut: { photos: 1, bytes: 0, folders: 1 } },
 		groupsOf: { leftOut: { files: 0, photos: 1, folders: 1, groups: [{ path: "photos/coco_2017/val2017", files: 0, photos: 1, bytes: 0 }] } },
@@ -347,17 +347,18 @@ test("the photos left out open as a list by folder, with the reason, and All fol
 	const sheet = await settled(await openPreview(engine));
 	await click(sheet.querySelector('[data-set="leftOut"]'));
 	await settled(sheet);
-	assert.equal(sheet.querySelector('[data-set="leftOut"]').getAttribute("aria-expanded"), "true");
-	assert.equal(sheet.querySelector(".xp-tools").hidden, true, "the tools are hidden");
+	assert.equal(sheet.querySelector('[data-set="leftOut"]').classList.contains("is-active"), true);
+	assert.equal(sheet.querySelector(".xp-find").hidden, true, "find input hides while viewing filtered set");
 	assert.match(sheet.querySelector(".xp-set").textContent, /Skipped: 1 photo in 1 folder\./);
 	assert.equal(sheet.querySelector(".xp-head").textContent, "Folder in the libraryPhotosSize");
 	await click(sheet.querySelector("[data-group]"));
 	await settled(sheet);
 	assert.equal(reads(sent, "left-out")[0].get("folder"), "photos/coco_2017/val2017");
 	assert.match(sheet.querySelector(".xp-reason").textContent, /^The file is empty$/);
-	await click(sheet.querySelector(".xp-back"));
+	await click(sheet.querySelector("[data-all]"));
 	await settled(sheet);
-	assert.equal(sheet.querySelector(".xp-tools").hidden, false);
+	assert.equal(sheet.querySelector("[data-all]").classList.contains("is-active"), true);
+	assert.equal(sheet.querySelector(".xp-find").hidden, false);
 	assert.equal(sheet.querySelector('.xp-tree[role="treegrid"]').getAttribute("aria-label"), "Folders of the export");
 	close(sheet);
 });
@@ -369,7 +370,7 @@ const coast = rowsOf([
 	{ path: "Phone/2021/Summer house/IMG_6102.MOV", bytes: 3.8e6, minnexItemId: "minnex_item_6102", seq: 1, pair: { kind: "live", name: "IMG_6102.HEIC" } },
 ]);
 
-test("a click on a file shows where it is in the library, where it goes, its size and kind, and its pair", async () => {
+test("clicking a file expands inline From source path mapping, kind, size, + .xmp, destination, and pair", async () => {
 	const { engine } = fakeEngine(coast, {
 		details: {
 			"minnex_item_2041:0": { name: "IMG_2041.CR3", folder: "Camera/2019/06 Coast path", kind: "RAW", bytes: 27e6, libraryPath: "N:\\Photos\\Camera\\2019\\06 Coast path\\IMG_2041.CR3", libraryProblem: null, exportPath: "D:\\Export\\Library copy\\Camera\\2019\\06 Coast path\\IMG_2041.CR3", pair: { name: "IMG_2041.jpg", bytes: 7.1e6, kind: "raw_jpeg" } },
@@ -383,10 +384,9 @@ test("a click on a file shows where it is in the library, where it goes, its siz
 	const detail = sheet.querySelector(".xp-detail");
 	assert.equal(detail.getAttribute("aria-label"), "IMG_2041.CR3");
 	const text = detail.textContent;
-	assert.match(text, /In the libraryN:\\Photos\\Camera\\2019\\06 Coast path\\IMG_2041\.CR3/);
-	assert.match(text, /In the exportD:\\Export\\Library copy\\Camera/);
-	assert.match(text, /Size27 MB · RAW/);
-	assert.match(text, /PairIMG_2041\.jpg · 7\.1 MB · RAW\+JPEG\. Both are written to this folder with the base name IMG_2041\./);
+	assert.match(text, /From N:\\Photos\\Camera\\2019\\06 Coast path\\IMG_2041\.CR3 · RAW · 27 MB · \+ \.xmp/);
+	assert.match(text, /To D:\\Export\\Library copy\\Camera/);
+	assert.match(text, /Pair: IMG_2041\.jpg · 7\.1 MB · RAW\+JPEG\. Both are written to this folder with the base name IMG_2041\./);
 	close(sheet);
 });
 
@@ -433,16 +433,42 @@ test("the pin shows the totals and the folder once the summary leaves view", asy
 	close(sheet);
 });
 
-test("a preview the engine forgot is computed again once; a second failure is shown", async () => {
+test("a preview the engine forgot is computed again once and refreshes filter counts; a second failure is shown", async () => {
 	let failures = 1;
+	let recomputes = 0;
 	const forgot = () => new EngineError("That export preview is not known.", { status: 404, code: "NOT_FOUND" });
-	const { sent, engine } = fakeEngine(retrieval, { fail: (call) => (call.path.includes("/folder?") && failures-- > 0 ? forgot() : null) });
-	let sheet = await settled(await openPreview(engine));
-	assert.equal(sent.filter((call) => call.path === "/exports/preview").length, 2, "one more preview");
-	const folderReads = sent.filter((call) => call.path.includes("/folder?")).map((call) => call.path);
+	const base = fakeEngine(retrieval, {
+		fail: (call) => (call.path.includes("/folder?") && failures-- > 0 ? forgot() : null),
+		groupsOf: { alreadyThere: { files: 4, photos: 4, folders: 1, groups: [{ path: "photos", files: 4, bytes: 4_000_000 }] } },
+	});
+	const origPost = base.engine.client.post;
+	base.engine.client.post = async (path, body, signal) => {
+		const res = await origPost(path, body, signal);
+		if (path === "/exports/preview") {
+			recomputes++;
+			if (recomputes === 2) {
+				return { ...res, alreadyThere: { files: 4, bytes: 4_000_000, folders: 1 }, leftOut: { photos: 2, bytes: 1_000_000, folders: 1 } };
+			}
+		}
+		return res;
+	};
+	let sheet = await settled(await openPreview(base.engine));
+	assert.equal(base.sent.filter((call) => call.path === "/exports/preview").length, 2, "one more preview");
+	const folderReads = base.sent.filter((call) => call.path.includes("/folder?")).map((call) => call.path);
 	assert.equal(folderReads.length, 2);
 	assert.match(folderReads[1], /preview_2\/folder\?/, "the same read with the new id");
 	assert.ok(sheet.querySelector('[data-folder="photos"]'));
+	// Recomputed counts and enabled states are reflected in .xp-tools so the user can open Already there.
+	const alreadyBtn = sheet.querySelector('[data-set="alreadyThere"]');
+	const skippedBtn = sheet.querySelector('[data-set="leftOut"]');
+	assert.equal(alreadyBtn.textContent, "Already there (4)");
+	assert.equal(alreadyBtn.disabled, false);
+	assert.equal(skippedBtn.textContent, "Skipped (2)");
+	assert.equal(skippedBtn.disabled, false);
+	await click(alreadyBtn);
+	await settled(sheet);
+	assert.equal(alreadyBtn.getAttribute("aria-pressed"), "true");
+	assert.ok(sheet.querySelector('[data-group="photos"]'));
 	close(sheet);
 
 	const twice = fakeEngine(retrieval, { fail: (call) => (call.path.includes("/folder?") ? forgot() : null) });
@@ -452,16 +478,17 @@ test("a preview the engine forgot is computed again once; a second failure is sh
 	close(sheet);
 });
 
-test("a refused preview shows the engine's message, and Back shows the form as it was", async () => {
+test("a refused preview shows the engine's message, and Back restores the form and Export label", async () => {
 	const { engine } = fakeEngine(standard, { refuse: new EngineError("12 photos are still being added. Start the export when they are done.", { status: 409, code: "export_not_ready" }) });
 	const sheet = await settled(await openPreview(engine, "D:\\Export\\Later"));
 	assert.equal(sheet.querySelector('[data-preview-part] [role="alert"]').textContent, "12 photos are still being added. Start the export when they are done.");
-	assert.deepEqual(sheet.querySelectorAll(".app-modal-foot .btn").map((button) => button.textContent), ["Cancel", "Back", "Export"]);
+	assert.deepEqual(sheet.querySelectorAll(".app-modal-foot .btn").map((button) => button.textContent), ["Cancel", "Back", "Start export"]);
 	await click(sheet.querySelector("[data-preview-back]"));
 	assert.equal(sheet.querySelector("form").hidden, false);
 	assert.equal(sheet.querySelector("[data-preview-part]"), null);
 	assert.equal(sheet.querySelector('input[name="folder"]').value, "D:\\Export\\Later");
 	assert.equal(sheet.querySelector(".app-modal-title span").textContent, "2 photos");
+	assert.deepEqual(sheet.querySelectorAll(".app-modal-foot .btn").map((button) => button.textContent), ["Cancel", "Preview", "Export"]);
 	assert.ok(sheet.classList.contains("narrow"));
 	assert.equal(document.activeElement, sheet.querySelector("[data-preview]"), "the focus is on Preview");
 	close(sheet);
@@ -489,7 +516,7 @@ test("Export starts the same export with and without the preview", async () => {
 	assert.equal(sheetEl(), null, "the sheet closed after the start");
 });
 
-test("Back, Export and closing the sheet stop a read that is held, and nothing is drawn after", async () => {
+test("Back, Start export and closing the sheet stop a read that is held, and nothing is drawn after", async () => {
 	for (const how of ["back", "export", "close"]) {
 		const { sent, held, engine } = fakeEngine(retrieval, { hold: (call) => call.path.includes("/folder?") });
 		const sheet = await openPreview(engine);
@@ -516,9 +543,10 @@ test("no text of the sheet or the preview has an em dash", () => {
 	}
 });
 
-test("a sidecar row follows its file with its name, no size and no details to open", async () => {
+test("a sidecar row follows its file with its name, no size and no details to open, and edited copies are tagged", async () => {
 	const { fileRow, phoneFile } = await import("../../apps/web/src/library/export-preview-words.mjs");
 	const file = { minnexItemId: "minnex_item_a", role: "visual", folder: "2019", name: "IMG_0003.HEIC", bytes: 2_400_000, suffixed: false, seq: 0, kind: "HEIC", pair: null };
+	const edited = { ...file, role: "edited", name: "IMG_0003_edited.jpg", seq: 1 };
 	const sidecar = { ...file, role: "sidecar", name: "IMG_0003.HEIC.xmp", bytes: null, kind: "XMP" };
 	const row = fileRow(sidecar, 1);
 	assert.match(row, /IMG_0003\.HEIC\.xmp/);
@@ -526,6 +554,7 @@ test("a sidecar row follows its file with its name, no size and no details to op
 	assert.doesNotMatch(row, /data-file=|tabindex=|aria-expanded=/, "a sidecar opens no details");
 	assert.doesNotMatch(row, /0 B/, "a sidecar shows no size before it is made");
 	assert.match(fileRow(file, 1), /data-file="minnex_item_a:0"/, "its file still opens its details");
+	assert.match(fileRow(edited, 1), /edited copy/, "edited copy is tagged cleanly");
 	const phone = phoneFile(sidecar);
 	assert.match(phone, /^<div class="xp-prow xp-pfile">/);
 	assert.doesNotMatch(phone, /data-file=|<button/);

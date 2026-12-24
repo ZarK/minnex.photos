@@ -449,16 +449,27 @@ internal static class AppHosting
       && !path.Equals("/health", StringComparison.OrdinalIgnoreCase)
       && !path.Equals("/auth", StringComparison.OrdinalIgnoreCase);
 
-  /// <summary>Maps the folder browser of the engine's host: its roots, and the folders inside one folder.</summary>
+  /// <summary>Maps the folder browser of the engine's host: its roots, Home (~), and the folders inside one folder.</summary>
   public static IEndpointRouteBuilder MapHostFolders(this IEndpointRouteBuilder app)
   {
     app.MapMethods("/api/app/host/folders", new[] { HttpMethods.Get, HttpMethods.Head }, (HttpContext context) =>
     {
       var path = context.Request.Query["path"].ToString();
+      var separator = Path.DirectorySeparatorChar.ToString();
+      var platform = HostFolders.PlatformName();
+      var home = HostFolders.HomePath();
+      var systemChooser = NativeFolderPicker.Available && IsLoopback(context);
+
+      // "~" opens the user's home folder directly without probing /Volumes or drive roots.
+      if (string.Equals(path, "~", StringComparison.Ordinal))
+      {
+        path = home is not null && Directory.Exists(home) ? home : string.Empty;
+      }
+
       if (string.IsNullOrWhiteSpace(path))
       {
         // The system's own folder chooser opens on the engine's computer: offered to a browser on that computer only.
-        return Results.Json(new { path = (string?)null, parent = (string?)null, separator = Path.DirectorySeparatorChar.ToString(), folders = HostFolders.Roots(), systemChooser = NativeFolderPicker.Available && IsLoopback(context) });
+        return Results.Json(new { path = (string?)null, parent = (string?)null, separator, home, platform, folders = HostFolders.Roots(), systemChooser });
       }
 
       var full = Path.GetFullPath(path);
@@ -469,7 +480,7 @@ internal static class AppHosting
 
       try
       {
-        return Results.Json(new { path = full, parent = Directory.GetParent(full)?.FullName, separator = Path.DirectorySeparatorChar.ToString(), folders = HostFolders.Inside(full) });
+        return Results.Json(new { path = full, parent = Directory.GetParent(full)?.FullName, separator, home, platform, folders = HostFolders.Inside(full), systemChooser });
       }
       catch (UnauthorizedAccessException)
       {
@@ -488,6 +499,19 @@ internal static class HostFolders
 
   public sealed record Folder(string Name, string Path);
 
+  /// <summary>The user's home directory on this host, or null when unavailable.</summary>
+  public static string? HomePath()
+  {
+    var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    return string.IsNullOrWhiteSpace(home) ? null : home;
+  }
+
+  /// <summary>The host operating system identifier used for path validation in the web client.</summary>
+  public static string PlatformName() =>
+      OperatingSystem.IsWindows() ? "windows"
+      : OperatingSystem.IsMacOS() ? "macos"
+      : "linux";
+
   /// <summary>Where browsing starts: the drives on Windows; the root, home and mount folders elsewhere.</summary>
   public static IReadOnlyList<Folder> Roots()
   {
@@ -499,7 +523,11 @@ internal static class HostFolders
           .ToList();
     }
 
-    var roots = new List<Folder> { new("Home", Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)) };
+    var roots = new List<Folder>();
+    if (HomePath() is { } home)
+    {
+      roots.Add(new Folder("Home", home));
+    }
     foreach (var mounts in new[] { "/Volumes", "/media", "/mnt", "/srv" })
     {
       if (Directory.Exists(mounts))
