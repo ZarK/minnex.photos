@@ -489,8 +489,10 @@
     .exp-tok-group { flex-direction: column; gap: 0.15rem; }
     .exp-tok-more-row { padding-left: 0; }
     .exp-where { flex-wrap: wrap; }
-    .exp-tabs { gap: 1rem; overflow-x: auto; }
-    .exp-tab { white-space: nowrap; }
+    .exp-tabs { gap: 1rem; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+    .exp-tab { white-space: nowrap; margin-bottom: 0; }
+    .exp-foot-note { flex: 1 0 100%; }
+    .exp-foot-gap { display: none; }
   }
   @media (pointer: coarse) {
     .exp-where input, .exp-tpl-field input { min-height: 2.75rem; font-size: 1rem; }
