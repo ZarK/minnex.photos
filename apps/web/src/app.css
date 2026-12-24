@@ -425,27 +425,64 @@
   }
   .exp-tpl-field input::placeholder { color: var(--ink-3); }
   .exp-tpl-field input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .exp-tpl-field input.is-drop-target { border-color: var(--accent); background: var(--accent-soft); }
+  .exp-template.is-dragging-token .exp-tpl-field input,
+  .exp-template.is-dragging-separator input[name="folderTemplate"] {
+    border-style: dashed; border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent-soft) 55%, var(--card));
+  }
+  .exp-tpl-field input.is-drop-target,
+  .exp-template.is-dragging-token .exp-tpl-field input.is-drop-target,
+  .exp-template.is-dragging-separator input[name="folderTemplate"].is-drop-target {
+    border-style: solid; border-color: var(--accent); background: var(--accent-soft);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
 
-  .exp-palette { display: flex; flex-direction: column; gap: 0.35rem; padding-top: 0.1rem; }
+  .exp-palette { display: flex; flex-direction: column; gap: 0.3rem; padding-top: 0.1rem; }
   .exp-tok-group { display: flex; align-items: baseline; gap: 0.6rem; font-size: 0.78125rem; line-height: 1.5; }
   .exp-tok-cat { flex: none; min-width: 6.25rem; font-size: 0.71875rem; color: var(--ink-2); }
-  .exp-tok-list { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.65rem; min-width: 0; }
+  .exp-tok-list { display: flex; flex-wrap: wrap; align-items: center; gap: 0.12rem 0.1rem; min-width: 0; margin-left: -0.58rem; }
   .exp-tok {
-    display: inline-flex; align-items: baseline; font: inherit; color: var(--ink-2);
-    padding: 0.08rem 0.18rem; border-radius: 0.25rem; cursor: grab;
-    transition: color 140ms ease, background-color 140ms ease;
+    display: inline-flex; align-items: center; gap: 0.18rem; font: inherit; color: var(--ink-2);
+    padding: 0.08rem 0.32rem 0.08rem 0.16rem;
+    border: 1px solid transparent; border-radius: 0.3rem; background: transparent; cursor: grab;
+    transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
   }
   .exp-tok[hidden] { display: none; }
-  .exp-tok:hover { color: var(--ink); background: var(--bar); }
-  .exp-tok:active { cursor: grabbing; }
-  .exp-tok.is-dragging { opacity: 0.45; }
+  .exp-tok-grip {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 0.42rem; color: var(--ink-3); opacity: 0;
+    transition: opacity 140ms ease, color 140ms ease;
+  }
+  .exp-tok-grip svg { width: 0.42rem; height: 0.65rem; fill: currentColor; display: block; }
+  .exp-tok:hover, .exp-tok:focus-visible {
+    color: var(--ink); background: var(--bg-2); border-color: var(--line-2);
+    box-shadow: 0 1px 2px light-dark(rgba(42, 33, 24, 0.08), rgba(0, 0, 0, 0.32));
+    transform: translateY(-1px);
+  }
+  .exp-tok:focus-visible { outline: none; box-shadow: var(--focus); }
+  .exp-tok:hover .exp-tok-grip, .exp-tok:focus-visible .exp-tok-grip, .exp-tok.is-dragging .exp-tok-grip {
+    opacity: 0.9; color: var(--ink-2);
+  }
+  .exp-tok:active, .exp-tok.is-dragging { cursor: grabbing; transform: none; }
+  .exp-tok.is-dragging { opacity: 0.45; background: var(--bg-2); border-color: var(--line-2); }
   .exp-tok.is-used { color: var(--accent-ink); font-weight: 500; }
-  .exp-tok-dot { display: none; width: 0.28rem; height: 0.28rem; border-radius: 50%; background: var(--accent); margin-left: 0.22rem; align-self: center; }
+  .exp-tok.is-used:hover, .exp-tok.is-used:focus-visible { color: var(--accent-ink); }
+  .exp-tok.is-used:hover .exp-tok-grip, .exp-tok.is-used:focus-visible .exp-tok-grip { color: var(--accent-ink); opacity: 0.78; }
+  .exp-tok-glyph {
+    font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+    font-size: 0.85em; color: var(--ink-3); margin-left: 0.08rem;
+  }
+  .exp-tok:hover .exp-tok-glyph, .exp-tok:focus-visible .exp-tok-glyph { color: var(--ink); }
+  .exp-tok.is-used .exp-tok-glyph { color: var(--accent-ink); }
+  .exp-tok-dot { display: none; width: 0.28rem; height: 0.28rem; border-radius: 50%; background: var(--accent); margin-left: 0.16rem; flex: none; }
   .exp-tok.is-used .exp-tok-dot { display: inline-block; }
   .exp-tok-more-row { padding-left: 6.85rem; }
   .exp-tok-more { font-size: 0.75rem; color: var(--ink-2); text-decoration: none; }
   .exp-tok-more:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 0.2em; }
+  @media (prefers-reduced-motion: reduce) {
+    .exp-tok, .exp-tok-grip { transition: none; }
+    .exp-tok:hover, .exp-tok:focus-visible { transform: none; }
+  }
 
   .exp-example {
     display: flex; align-items: baseline; gap: 0.75rem; padding: 0.58rem 0.75rem;
@@ -487,6 +524,7 @@
   @media (max-width: 34rem) {
     .exp-tpl-grid, .exp-opt-cols { grid-template-columns: minmax(0, 1fr); }
     .exp-tok-group { flex-direction: column; gap: 0.15rem; }
+    .exp-tok-list { margin-left: 0; }
     .exp-tok-more-row { padding-left: 0; }
     .exp-where { flex-wrap: wrap; }
     .exp-tabs { gap: 1rem; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }

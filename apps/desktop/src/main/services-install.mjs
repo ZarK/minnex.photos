@@ -14,7 +14,15 @@ import {
 } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
-import { basename, isAbsolute, join, relative, resolve } from "node:path";
+import {
+	basename,
+	dirname,
+	isAbsolute,
+	join,
+	relative,
+	resolve,
+} from "node:path";
+import { fileURLToPath } from "node:url";
 import {
 	DEFAULT_POLL_INTERVAL_MS,
 	DEFAULT_STOP_TIMEOUT_MS,
@@ -751,6 +759,24 @@ function displayServiceName(serviceName) {
 		: "Minnex service";
 }
 
+const DEFAULT_APP_VERSION = (() => {
+	try {
+		const pkgPath = resolve(
+			dirname(fileURLToPath(import.meta.url)),
+			"..",
+			"..",
+			"package.json",
+		);
+		const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
+		if (typeof pkg?.version === "string" && pkg.version.trim().length > 0) {
+			return pkg.version.trim();
+		}
+	} catch {
+		// Fall through to safe fallback when package.json is unavailable.
+	}
+	return "0.0.0";
+})();
+
 /**
  * Installs or upgrades carried Minnex.Node and Minnex.User copies from
  * `<resourcesDir>/services/<service>/` into `<servicesDir>/<service>/` under a lock:
@@ -766,7 +792,7 @@ export async function installCarriedServices({
 	platform = process.platform,
 	app = "photos",
 	productName = "Minnex Photos",
-	appVersion = "0.9.0",
+	appVersion = DEFAULT_APP_VERSION,
 	programPath = process.execPath,
 	stopTimeoutMs = DEFAULT_STOP_TIMEOUT_MS,
 	lockTimeoutMs = DEFAULT_LOCK_TIMEOUT_MS,

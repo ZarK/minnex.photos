@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using Minnex.Photos.Sidecar;
 using Tjalve.Minnex.Storage;
 using Tjalve.Minnex.Storage.Surfaces;
@@ -30,8 +31,12 @@ internal static class EngineGuardTests
       Require(record.Mcp is { Args: ["mcp"] } && Path.IsPathRooted(record.Executable), "The record names the program and its mcp command.");
       Require(token.Length == 43, "The token is 32 bytes in base64url.");
 
+      var expectedVersion = EngineLaunch.Version;
+      Require(Regex.IsMatch(expectedVersion, @"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$") && expectedVersion != "1.0.0",
+          $"EngineLaunch.Version must be a valid non-default SemVer string, got '{expectedVersion}'.");
+
       var health = await SendAsync(plain, HttpMethod.Get, "/health");
-      Require(health.Status == HttpStatusCode.OK && health.Body!["app"]!.GetValue<string>() == "photos" && health.Body["version"]!.GetValue<string>() == "0.9.0", "GET /health answers without a token and reports version 0.9.0.");
+      Require(health.Status == HttpStatusCode.OK && health.Body!["app"]!.GetValue<string>() == "photos" && health.Body["version"]!.GetValue<string>() == expectedVersion, $"GET /health answers without a token and reports version {expectedVersion}.");
       Require((await SendAsync(plain, HttpMethod.Get, "/health", request => request.Headers.Host = "rebind.example")).Status == HttpStatusCode.MisdirectedRequest, "Another Host gets 421, also on /health.");
 
       Require((await SendAsync(plain, HttpMethod.Get, "/api/v1")).Code == "unauthorized", "/api/v1 needs the token.");
@@ -115,7 +120,7 @@ internal static class EngineGuardTests
 
       // Subpath /photos/ preserves RequestGuard host/origin checks and scopes auth cookies to /photos/.
       var subpathHealth = await SendAsync(plain, HttpMethod.Get, "/photos/health");
-      Require(subpathHealth.Status == HttpStatusCode.OK && subpathHealth.Body!["app"]!.GetValue<string>() == "photos" && subpathHealth.Body["version"]!.GetValue<string>() == "0.9.0", "GET /photos/health answers without a token and reports version 0.9.0.");
+      Require(subpathHealth.Status == HttpStatusCode.OK && subpathHealth.Body!["app"]!.GetValue<string>() == "photos" && subpathHealth.Body["version"]!.GetValue<string>() == expectedVersion, $"GET /photos/health answers without a token and reports version {expectedVersion}.");
       Require((await SendAsync(plain, HttpMethod.Get, "/health", request =>
       {
         request.Headers.Add(AppHosting.ForwardedPrefixHeader, "/photos");
@@ -156,7 +161,7 @@ internal static class EngineGuardTests
           $"capabilities table output shows permission and tag; got {capabilitiesTable.Output}");
       var about = await commands.RunAsync(new[] { "about", "--json" }, null);
       var aboutJson = JsonNode.Parse(about.Output)!;
-      Require(aboutJson["app"]!.GetValue<string>() == "photos" && aboutJson["version"]!.GetValue<string>() == "0.9.0", "about --json names the app and version 0.9.0.");
+      Require(aboutJson["app"]!.GetValue<string>() == "photos" && aboutJson["version"]!.GetValue<string>() == expectedVersion, $"about --json names the app and version {expectedVersion}.");
       var help = await commands.RunAsync(new[] { "add", "--help" }, null);
       Require(help.Code == 0 && help.Output.Contains("add <folder>", StringComparison.Ordinal), "Each command has its help text.");
       var dryRun = await commands.RunAsync(new[] { "call", "photos.imports.start", new JsonObject { ["folder"] = library.SourceRoot, ["dryRun"] = true }.ToJsonString() }, null);

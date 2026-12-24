@@ -866,6 +866,158 @@ test("destination error wires aria-describedby without alert spam, and template 
 	click(sheet.querySelector("[data-modal-close]"));
 });
 
+test("Custom template Subfolder / separator targets Folders only, lights up is-used, and every token shows a 6-dot drag grip with drag-target outlines", async () => {
+	const { engine } = fakeEngine({ platform: "macos", separator: "/", home: "/Users/alex" });
+	openExportSheet({ scope: { view: {} }, count: 2, engine });
+	await settle();
+	const sheet = sheetEl();
+	await switchTab(sheet, "template");
+
+	const form = sheet.querySelector("form.exp-form");
+	const panel = sheet.querySelector('[data-layout-panel="template"]');
+	const folderTpl = sheet.querySelector('input[name="folderTemplate"]');
+	const fileTpl = sheet.querySelector('input[name="fileNameTemplate"]');
+	const sepGroup = panel.querySelector('[data-token-group="separator"]');
+	const sepBtn = panel.querySelector('[data-separator="/"]');
+
+	assert.ok(sepGroup, "Separator group is rendered in the Custom template palette");
+	assert.equal(sepGroup.querySelector(".exp-tok-cat").textContent, "Separator");
+	assert.ok(sepBtn, "Subfolder / separator button exists");
+	assert.equal(sepBtn.getAttribute("draggable"), "true");
+	assert.equal(sepBtn.textContent.trim(), "Subfolder /");
+	assert.match(sepBtn.getAttribute("title") ?? "", /subfolder break \(\/\).*Folders.*macOS.*Windows.*Linux/i);
+	assert.doesNotMatch(sheet.outerHTML, /\u2014/, "no em-dash in export sheet markup or tooltips");
+
+	// Every token button (all 30 field tokens + Subfolder /) includes a 6-dot inline drag grip SVG.
+	const allTokenButtons = panel.querySelectorAll(".exp-tok");
+	assert.equal(allTokenButtons.length, 31);
+	for (const button of allTokenButtons) {
+		const grip = button.querySelector(".exp-tok-grip");
+		assert.ok(grip, `token '${button.textContent.trim()}' has a drag grip container`);
+		assert.equal(grip.getAttribute("aria-hidden"), "true");
+		assert.equal(grip.querySelectorAll("svg circle").length, 6, `token '${button.textContent.trim()}' renders a 6-dot grip SVG`);
+	}
+
+	// Initially folderTemplate has no "/", so Subfolder / is not marked used.
+	assert.equal(sepBtn.classList.contains("is-used"), false);
+
+	// Even when File name is focused, clicking Subfolder / inserts "/" at Folders caret and moves focus to Folders.
+	folderTpl.value = "{year}{month}";
+	folderTpl.selectionStart = 6;
+	folderTpl.selectionEnd = 6;
+	for (const listener of folderTpl.listeners.get("select") ?? []) listener({ type: "select", target: folderTpl });
+
+	fileTpl.value = "{file_name}";
+	fileTpl.focus();
+	for (const listener of fileTpl.listeners.get("focus") ?? []) listener({ type: "focus", target: fileTpl });
+	assert.equal(document.activeElement, fileTpl);
+
+	await click(sepBtn);
+	assert.equal(folderTpl.value, "{year}/{month}", "clicking Subfolder / inserts '/' at Folders caret");
+	assert.equal(fileTpl.value, "{file_name}", "File name stays untouched when Subfolder / is clicked");
+	assert.equal(document.activeElement, folderTpl, "focus moves to Folders so subsequent clicks stay valid");
+	assert.equal(sepBtn.classList.contains("is-used"), true, "Subfolder / lights up is-used when folderTemplate contains '/'");
+
+	// Removing "/" from folderTemplate turns off is-used even if fileNameTemplate contains "/".
+	typeField(sheet, "folderTemplate", "{year}");
+	typeField(sheet, "fileNameTemplate", "bad/name");
+	assert.equal(sepBtn.classList.contains("is-used"), false, "is-used tracks folderTemplate only");
+	typeField(sheet, "fileNameTemplate", "{file_name}");
+
+	// Dragging a field token adds .is-dragging-token on the template panel (highlighting both inputs) and clears on dragend.
+	const tokData = new Map();
+	const yearBtn = panel.querySelector('[data-token="year"]');
+	for (const listener of form.listeners.get("dragstart") ?? []) {
+		listener({
+			target: yearBtn,
+			dataTransfer: { effectAllowed: "", setData: (mime, val) => tokData.set(mime, val) },
+		});
+	}
+	assert.equal(panel.classList.contains("is-dragging-token"), true);
+	assert.equal(panel.classList.contains("is-dragging-separator"), false);
+	assert.equal(yearBtn.classList.contains("is-dragging"), true);
+	for (const listener of form.listeners.get("dragend") ?? []) listener({ target: yearBtn });
+	assert.equal(panel.classList.contains("is-dragging-token"), false);
+	assert.equal(yearBtn.classList.contains("is-dragging"), false);
+
+	// Dragging Subfolder / uses application/x-minnex-separator + text/plain "/" and sets .is-dragging-separator only.
+	const sepData = new Map();
+	for (const listener of form.listeners.get("dragstart") ?? []) {
+		listener({
+			target: sepBtn,
+			dataTransfer: { effectAllowed: "", setData: (mime, val) => sepData.set(mime, val) },
+		});
+	}
+	assert.equal(sepData.get("application/x-minnex-separator"), "/");
+	assert.equal(sepData.get("text/plain"), "/");
+	assert.equal(panel.classList.contains("is-dragging-separator"), true);
+	assert.equal(panel.classList.contains("is-dragging-token"), false);
+	assert.equal(sepBtn.classList.contains("is-dragging"), true);
+
+	// Dragging Subfolder / over File name MUST NOT preventDefault or highlight File name.
+	let fileDragoverPrevented = false;
+	const fileDragover = {
+		type: "dragover",
+		target: fileTpl,
+		dataTransfer: { types: [...sepData.keys()], dropEffect: "" },
+		preventDefault() { fileDragoverPrevented = true; },
+	};
+	for (const listener of fileTpl.listeners.get("dragover") ?? []) listener(fileDragover);
+	assert.equal(fileDragoverPrevented, false, "File name does not accept separator dragover");
+	assert.equal(fileTpl.classList.contains("is-drop-target"), false, "File name is never highlighted during separator drag");
+
+	// Dropping Subfolder / on File name leaves File name unchanged and clears drag state.
+	for (const listener of fileTpl.listeners.get("drop") ?? []) {
+		listener({
+			type: "drop",
+			target: fileTpl,
+			dataTransfer: { types: [...sepData.keys()], getData: (mime) => sepData.get(mime) ?? "" },
+			preventDefault() {},
+		});
+	}
+	assert.equal(fileTpl.value, "{file_name}", "separator drop never inserts '/' into File name");
+	assert.equal(panel.classList.contains("is-dragging-separator"), false);
+
+	// Dragging and dropping Subfolder / onto Folders highlights Folders, inserts "/", and lights up is-used.
+	folderTpl.value = "{year}";
+	folderTpl.selectionStart = folderTpl.value.length;
+	folderTpl.selectionEnd = folderTpl.value.length;
+	for (const listener of form.listeners.get("dragstart") ?? []) {
+		listener({
+			target: sepBtn,
+			dataTransfer: { effectAllowed: "", setData: (mime, val) => sepData.set(mime, val) },
+		});
+	}
+	let folderDragoverPrevented = false;
+	const folderDragover = {
+		type: "dragover",
+		target: folderTpl,
+		dataTransfer: { types: [...sepData.keys()], dropEffect: "" },
+		preventDefault() { folderDragoverPrevented = true; },
+	};
+	for (const listener of folderTpl.listeners.get("dragover") ?? []) listener(folderDragover);
+	assert.equal(folderDragoverPrevented, true, "Folders accepts separator dragover");
+	assert.equal(folderDragover.dataTransfer.dropEffect, "copy");
+	assert.equal(folderTpl.classList.contains("is-drop-target"), true, "Folders highlights on separator dragover");
+
+	let folderDropPrevented = false;
+	for (const listener of folderTpl.listeners.get("drop") ?? []) {
+		listener({
+			type: "drop",
+			target: folderTpl,
+			dataTransfer: { types: [...sepData.keys()], getData: (mime) => sepData.get(mime) ?? "" },
+			preventDefault() { folderDropPrevented = true; },
+		});
+	}
+	assert.equal(folderDropPrevented, true);
+	assert.equal(folderTpl.value, "{year}/");
+	assert.equal(folderTpl.classList.contains("is-drop-target"), false);
+	assert.equal(panel.classList.contains("is-dragging-separator"), false);
+	assert.equal(sepBtn.classList.contains("is-used"), true);
+
+	click(sheet.querySelector("[data-modal-close]"));
+});
+
 test("desktop minnexDesktop.pickFolder fills destination and non-folder export refusals keep Custom template values", async () => {
 	const previousDesktop = globalThis.window?.minnexDesktop;
 	globalThis.window = {

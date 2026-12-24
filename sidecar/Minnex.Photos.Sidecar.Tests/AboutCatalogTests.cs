@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Minnex.Photos.Sidecar;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -75,9 +76,11 @@ internal static class AboutCatalogTests
 
         using var doc = JsonDocument.Parse(hostBody);
         var root = doc.RootElement;
-        Assert(EngineLaunch.Version == "0.9.0", $"EngineLaunch.Version must report 0.9.0, got '{EngineLaunch.Version}'.");
-        Assert(root.GetProperty("version").GetString() == "0.9.0", $"/api/app/about version must report 0.9.0, got '{root.GetProperty("version").GetString()}'.");
-        Assert(root.GetProperty("engineVersion").GetString() == "0.9.0", $"/api/app/about engineVersion must report 0.9.0, got '{root.GetProperty("engineVersion").GetString()}'.");
+        var expectedVersion = EngineLaunch.Version;
+        Assert(Regex.IsMatch(expectedVersion, @"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$") && expectedVersion != "1.0.0",
+            $"EngineLaunch.Version must be a valid non-default SemVer string, got '{expectedVersion}'.");
+        Assert(root.GetProperty("version").GetString() == expectedVersion, $"/api/app/about version must report '{expectedVersion}', got '{root.GetProperty("version").GetString()}'.");
+        Assert(root.GetProperty("engineVersion").GetString() == expectedVersion, $"/api/app/about engineVersion must report '{expectedVersion}', got '{root.GetProperty("engineVersion").GetString()}'.");
         var components = root.GetProperty("components");
         var categories = new HashSet<string>(StringComparer.Ordinal);
         var names = new HashSet<string>(StringComparer.Ordinal);
@@ -363,8 +366,11 @@ internal static class AboutCatalogTests
     Assert(jsonExit == 0, $"minnex-photos about --json should exit 0, got {jsonExit}: {jsonErr}");
     using var doc = JsonDocument.Parse(jsonOut.ToString());
     var root = doc.RootElement;
-    Assert(root.GetProperty("version").GetString() == "0.9.0", $"CLI about --json version must report 0.9.0, got '{root.GetProperty("version").GetString()}'.");
-    Assert(root.GetProperty("engineVersion").GetString() == "0.9.0", $"CLI about --json engineVersion must report 0.9.0, got '{root.GetProperty("engineVersion").GetString()}'.");
+    var expectedVersion = EngineLaunch.Version;
+    Assert(Regex.IsMatch(expectedVersion, @"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$") && expectedVersion != "1.0.0",
+        $"EngineLaunch.Version must be a valid non-default SemVer string, got '{expectedVersion}'.");
+    Assert(root.GetProperty("version").GetString() == expectedVersion, $"CLI about --json version must report '{expectedVersion}', got '{root.GetProperty("version").GetString()}'.");
+    Assert(root.GetProperty("engineVersion").GetString() == expectedVersion, $"CLI about --json engineVersion must report '{expectedVersion}', got '{root.GetProperty("engineVersion").GetString()}'.");
     Assert(root.GetProperty("components").GetArrayLength() >= 20, "CLI about --json must include full components catalog.");
     Assert(root.GetProperty("notices").GetArrayLength() >= 20, "CLI about --json must populate notices array.");
     var hasScalarJson = false;
@@ -389,7 +395,7 @@ internal static class AboutCatalogTests
     var textExit = await PhotosCli.RunAsync(new[] { "about" }, new DummyCredentials(), TextReader.Null, textOut, textErr);
     Assert(textExit == 0, $"minnex-photos about should exit 0, got {textExit}: {textErr}");
     var text = textOut.ToString();
-    Assert(text.Contains("0.9.0", StringComparison.Ordinal), "CLI about text output must report version 0.9.0.");
+    Assert(text.Contains(expectedVersion, StringComparison.Ordinal), $"CLI about text output must report version '{expectedVersion}'.");
     Assert(text.Contains("@scalar/api-reference (1.86.2) - MIT", StringComparison.Ordinal), "CLI about text output must list @scalar/api-reference (1.86.2) - MIT.");
     Assert(text.Contains("ExifTool", StringComparison.Ordinal) && text.Contains("LGPL-2.1-or-later", StringComparison.Ordinal) && text.Contains("OpenHolidays API Data", StringComparison.Ordinal),
         "CLI about text output must list tools, LGPL licenses, and datasets.");

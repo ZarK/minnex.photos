@@ -501,6 +501,14 @@ test("publish-sidecar and fetch-tools CLIs accept --out and --output, stage dire
 	);
 
 	const manifest = loadToolsManifest();
+	const onnxOsxX64 = manifest.upstreamSources?.onnxruntime?.targets?.["osx-x64"];
+	assert.ok(onnxOsxX64, "tools-manifest.json must pin upstreamSources.onnxruntime.targets['osx-x64']");
+	assert.equal(onnxOsxX64.filename, "libonnxruntime.dylib");
+	assert.equal(onnxOsxX64.arch, "x86_64");
+	assert.match(onnxOsxX64.url, /^https:\/\/github\.com\/Minnexapp\/model-packs\/releases\/download\//);
+	assert.match(onnxOsxX64.sha256, /^[0-9a-f]{64}$/);
+	assert.ok(Number.isInteger(onnxOsxX64.bytes) && onnxOsxX64.bytes > 0);
+
 	for (const rid of SUPPORTED_RIDS) {
 		const sources = resolveUpstreamSourcesForRid(rid, manifest);
 		assert.match(sources.exiftool.sha256, /^[0-9a-f]{64}$/);

@@ -69,6 +69,20 @@ const engineReadyTimeoutMs = 30_000;
 /** How many of the engine's last error lines the window shows when the engine stops before it is ready. */
 const engineErrorLines = 20;
 
+const DESKTOP_PACKAGE_VERSION = (() => {
+	try {
+		const pkg = JSON.parse(
+			readFileSync(join(desktopPackageRoot, "package.json"), "utf8"),
+		);
+		if (typeof pkg?.version === "string" && pkg.version.trim().length > 0) {
+			return pkg.version.trim();
+		}
+	} catch {
+		// Fall through to safe fallback when package.json is unavailable.
+	}
+	return "0.0.0";
+})();
+
 export function readDesktopAppVersion(
 	electronApp = null,
 	appRoot = desktopPackageRoot,
@@ -92,7 +106,7 @@ export function readDesktopAppVersion(
 	} catch {
 		// Fall through to default version.
 	}
-	return "0.9.0";
+	return DESKTOP_PACKAGE_VERSION;
 }
 
 /**
