@@ -245,6 +245,10 @@ jobs:
           APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
         run: |
           set -euo pipefail
+          printf '{"sdk":{"version":"10.0.301","rollForward":"disable"}}\n' > global.json
+          printf '{"sdk":{"version":"10.0.301","rollForward":"disable"}}\n' > .minnex-node/global.json
+          test "$(dotnet --version)" = "10.0.301"
+          test "$(cd .minnex-node && dotnet --version)" = "10.0.301"
           pnpm install --frozen-lockfile --ignore-scripts
           node scripts/release/release-version.mjs stamp --version "$RELEASE_VERSION"
           onnx_args=()
@@ -419,6 +423,8 @@ jobs:
           RELEASE_VERSION: ${{ needs.plan.outputs.version }}
         run: |
           set -euo pipefail
+          printf '{"sdk":{"version":"10.0.301","rollForward":"disable"}}\n' > global.json
+          test "$(dotnet --version)" = "10.0.301"
           node scripts/release/release-version.mjs stamp --version "$RELEASE_VERSION"
           payload="build/server-payload/${TARGET_RID}"
           desc="build/server-desc/${TARGET_RID}"
