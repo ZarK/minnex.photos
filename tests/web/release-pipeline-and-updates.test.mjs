@@ -1113,10 +1113,15 @@ test(
 		const desktopBin = resolveMinnexDesktopBin();
 		const desktopDir = path.join(REPO_ROOT, "apps", "desktop");
 		const desktopCfg = createDesktopReleaseConfig({});
+		const cleanDesktopEnv = { ...process.env };
+		delete cleanDesktopEnv.GITHUB_REF;
+		delete cleanDesktopEnv.GITHUB_REF_TYPE;
+		delete cleanDesktopEnv.GITHUB_REF_NAME;
+		delete cleanDesktopEnv.MINNEX_RELEASE_TAG;
 		const ok = spawnSync(
 			process.execPath,
 			[desktopBin, "version", "--files", desktopCfg.versionFiles.join(",")],
-			{ cwd: desktopDir, encoding: "utf8" },
+			{ cwd: desktopDir, env: cleanDesktopEnv, encoding: "utf8" },
 		);
 		assert.equal(ok.status, 0, ok.stderr);
 		assert.match(
@@ -1142,7 +1147,7 @@ test(
 			const bad = spawnSync(
 				process.execPath,
 				[desktopBin, "version", "--files", "a.json,b.json"],
-				{ cwd: mismatchDir, encoding: "utf8" },
+				{ cwd: mismatchDir, env: cleanDesktopEnv, encoding: "utf8" },
 			);
 			assert.notEqual(
 				bad.status,
