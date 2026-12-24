@@ -68,8 +68,8 @@
   .area-setup .su-chip { display: inline-flex; align-items: baseline; gap: 0.4rem; padding: 0.35rem 0.75rem; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 0.7813rem; cursor: pointer; }
   .area-setup .su-chip small { font-size: 0.72rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
   .area-setup .su-chip:hover:not(:disabled) { border-color: var(--ink); }
-  .area-setup .su-chip.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-  .area-setup .su-chip.on small { color: rgba(250, 248, 243, 0.8); }
+  .area-setup .su-chip.on { background: var(--seg-on-bg); border-color: var(--seg-on-line); color: var(--seg-on-ink); }
+  .area-setup .su-chip.on small { color: inherit; opacity: 0.78; }
   .area-setup .su-chip:disabled { opacity: 0.5; cursor: default; }
 
   .area-setup .su-remote-card { padding: 1.25rem 1.375rem; }
@@ -90,14 +90,14 @@
   .area-setup .su-field input { padding: 0.5rem 0.625rem; border-radius: 0.5rem; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 0.875rem/1.35 var(--sans); }
   .area-setup .su-field input:focus-visible { outline: none; box-shadow: var(--focus); }
   .area-setup .su-remote-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem; }
-  .area-setup .su-ok { margin: 0; font-size: 0.8125rem; color: #246340; font-weight: 500; }
+  .area-setup .su-ok { margin: 0; font-size: 0.8125rem; color: var(--ok); font-weight: 500; }
   .area-setup .su-steps { margin: 0 0 1.125rem; padding-left: 1.25rem; font-size: 0.84375rem; line-height: 1.55; color: var(--ink-2); display: flex; flex-direction: column; gap: 0.375rem; }
   .area-setup .su-steps b { color: var(--ink); }
 
   .area-setup .su-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.875rem 1rem; margin-top: 1.75rem; padding-top: 1.125rem; border-top: 1px solid var(--line); }
   .area-setup .su-foot-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1rem; font-size: 0.875rem; color: var(--ink-2); }
   .area-setup .su-foot-summary b { color: var(--ink); font-variant-numeric: tabular-nums; }
-  .area-setup .su-err, .su-loc-modal .su-err { margin: 0.5rem 0 0; font-size: 0.8125rem; color: #a93b2a; }
+  .area-setup .su-err, .su-loc-modal .su-err { margin: 0.5rem 0 0; font-size: 0.8125rem; color: var(--warn); }
 
   .su-loc-modal .su-loc-form { display: flex; flex-direction: column; gap: 0.5rem; }
   .su-loc-modal label { font-size: 0.8125rem; font-weight: 500; color: var(--ink-2); }

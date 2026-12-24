@@ -45,7 +45,7 @@ test("a stack tile carries its cover color on frame 1 before thumbnail data arri
 
 	// CSS paints var(--c) on .tile.stack > img above ::before/::after backing cards and keeps .sens neutral.
 	const css = readFileSync(new URL("../../apps/web/src/ui/prototype.css", import.meta.url), "utf8");
-	assert.match(css, /\.tile\.stack > img \{[^}]*z-index:\s*1;[^}]*background:\s*var\(--c,\s*#e9e3d6\);/);
-	assert.match(css, /\.tile\.stack\.sens > img \{[^}]*background:\s*#e9e3d6;/);
+	assert.match(css, /\.tile\.stack > img \{[^}]*z-index:\s*1;[^}]*background:\s*var\(--c,\s*var\(--placeholder\)\);/);
+	assert.match(css, /\.tile\.stack\.sens > img \{[^}]*background:\s*var\(--placeholder\);/);
 	assert.match(css, /\.tile\.stack > \.stk,\s*\.tile\.stack > \.faces,\s*\.tile\.stack > \.tile-wait \{[^}]*z-index:\s*2;/);
 });

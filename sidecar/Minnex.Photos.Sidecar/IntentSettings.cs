@@ -149,6 +149,7 @@ internal static class IntentSettings
     new(McpPermissions, false, new JsonArray(PhotoPermissionGroup.DefaultMcp.Select(group => (JsonNode?)group).ToArray()), "MCP assistant permissions", null, PermissionGroupList),
     new(ApiPermissions, false, new JsonArray(PhotoPermissionGroup.DefaultApi.Select(group => (JsonNode?)group).ToArray()), "Local HTTP API permissions", null, PermissionGroupList),
     new("ui.textScale", false, 1, "Text size", null, TextScale),
+    new("ui.theme", false, "system", "Appearance", null, Choice("system", "light", "dark")),
     new("ui.filterStyle", false, "list", "Filter style", null, Choice("list", "circles", "visual")),
     new("ui.scrubberMode", false, "slim", "Scrubber width", null, Choice("slim", "wide")),
     new("ui.photoSize", false, 176, "Photo size", null, Integer(72, 380)),

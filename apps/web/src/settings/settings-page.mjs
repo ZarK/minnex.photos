@@ -9,6 +9,7 @@ import {
 	openLicensesModal,
 } from "../setup/setup-catalog.mjs";
 import { prefs } from "../shell/prefs.mjs";
+import { THEME_OPTIONS, applyTheme, normalizeTheme } from "../ui/theme.mjs";
 import { esc, fmt, fmtBytes } from "../ui/format.mjs";
 import { openModal } from "../ui/modal.mjs";
 import { moveKey } from "../ui/order.mjs";
@@ -121,8 +122,8 @@ export const SETTINGS_TABS = Object.freeze([
 	Object.freeze({
 		key: "viewing",
 		label: "Viewing & Privacy",
-		sections: Object.freeze(["sensitive", "apple-hidden", "people", "places", "calendars", "filters", "details"]),
-		aliases: Object.freeze(["viewing-privacy", "privacy"]),
+		sections: Object.freeze(["appearance", "sensitive", "apple-hidden", "people", "places", "calendars", "filters", "details"]),
+		aliases: Object.freeze(["viewing-privacy", "privacy", "theme"]),
 	}),
 	Object.freeze({
 		key: "compute",
@@ -290,7 +291,7 @@ export function mount(host, context) {
 	const panelOpen = (key) => `<div class="st-tabpanel" role="tabpanel" id="st-panel-${key}" data-settings-panel="${key}" data-testid="settings-panel-${key}" aria-labelledby="st-tab-${key}"${key === state.activeTab ? "" : " hidden"}>`;
 
 	const hasShellHeader = typeof context.setHeader === "function";
-	host.innerHTML = `<div class="st-page"><header class="st-head">${hasShellHeader ? "" : "<h1>Settings</h1>"}<p class="st-sub">For the whole library, on every computer that opens it. Default stack level, Filters, and Photo details are for this computer only.</p></header>`
+	host.innerHTML = `<div class="st-page"><header class="st-head">${hasShellHeader ? "" : "<h1>Settings</h1>"}<p class="st-sub">For the whole library, on every computer that opens it. Appearance, Default stack level, Filters, and Photo details are for this computer only.</p></header>`
 		+ tabBarHtml
 		+ panelOpen("library")
 		+ '<section class="st-sec" id="library" aria-labelledby="st-h-library"><h2 id="st-h-library">Library &amp; storage</h2><div data-part="library"><p class="st-note">Loading…</p></div></section>'
@@ -298,6 +299,7 @@ export function mount(host, context) {
 		+ '<section class="st-sec" id="stacking" aria-labelledby="st-h-stacking" data-testid="settings-default-stack-level"><h2 id="st-h-stacking">Default stack level</h2><p class="st-note">The starting stack level for grid views and the coarsest level zoom collapses to. On this computer.</p><div data-part="stacklevel"></div></section>'
 		+ '</div>'
 		+ panelOpen("viewing")
+		+ '<section class="st-sec" id="appearance" aria-labelledby="st-h-appearance" data-testid="settings-appearance"><h2 id="st-h-appearance">Appearance</h2><p class="st-note">Choose light, dark, or match your computer’s appearance. On this computer.</p><div data-part="appearance"></div></section>'
 		+ '<section class="st-sec" id="sensitive" aria-labelledby="st-h-sensitive"><h2 id="st-h-sensitive">Sensitive photos</h2><div data-part="sensitive"><p class="st-note">Loading…</p></div></section>'
 		+ '<section class="st-sec" id="apple-hidden" aria-labelledby="st-h-apple-hidden"><h2 id="st-h-apple-hidden">Hidden in Apple Photos</h2><div data-part="applehidden"><p class="st-note">Loading…</p></div></section>'
 		+ '<section class="st-sec" id="people" aria-labelledby="st-h-people"><div class="st-sec-head"><h2 id="st-h-people">People</h2><span data-part="contacts-status"></span></div><div data-part="people"><p class="st-note">Loading…</p></div></section>'
@@ -467,6 +469,7 @@ export function mount(host, context) {
 
 	// ---------- Drawing ----------
 	function draw() {
+		drawAppearance();
 		drawStackLevel();
 		drawFilters();
 		drawDetails();
@@ -758,6 +761,12 @@ export function mount(host, context) {
 		}
 	}
 
+	function drawAppearance() {
+		const el = part("appearance");
+		if (!el) return;
+		el.innerHTML = choice("theme", normalizeTheme(viewPrefs.get("ui.theme")), THEME_OPTIONS);
+	}
+
 	function drawStackLevel() {
 		part("stacklevel").innerHTML = choice("stacklevel", levelOf(viewPrefs.get("ui.stackLevel")).key, STACK_CHOICES);
 	}
@@ -825,8 +834,12 @@ export function mount(host, context) {
 		});
 	}
 	// This computer's own choices are ready before anything is read.
+	drawAppearance();
 	drawStackLevel();
 	drawDetails();
+	globalThis.addEventListener?.("minnex:themechange", () => {
+		if (host.isConnected) drawAppearance();
+	});
 
 	function drawLibrary() {
 		const folders = state.folders;
@@ -1936,6 +1949,13 @@ export function mount(host, context) {
 			setLibrary("weather.enabled", on);
 			drawOnline();
 			write("weather.enabled", on, on ? "Online weather lookup enabled." : "The weather is no longer looked up.");
+		} else if (d.theme) {
+			const next = normalizeTheme(d.theme);
+			viewPrefs.set("ui.theme", next);
+			viewPrefs.flush();
+			applyTheme(next);
+			drawAppearance();
+			part("appearance")?.querySelector(`[data-theme="${next}"]`)?.focus({ preventScroll: true });
 		} else if (d.stacklevel) {
 			const next = levelOf(d.stacklevel).key;
 			viewPrefs.set("ui.stackLevel", next);

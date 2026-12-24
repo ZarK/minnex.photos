@@ -146,7 +146,7 @@
   body.mobile .setup-qc-row { flex-direction: column; align-items: flex-start; gap: 0.625rem; }
   body.mobile .setup-qc-controls { width: 100%; justify-content: flex-start; }
   .setup-empty-card { padding: 0.875rem 1rem; border: 1px solid var(--line); border-radius: 0.625rem; background: var(--card); font-size: 0.8125rem; line-height: 1.45; color: var(--ink-2); }
-  .setup-empty-card.is-failed { border-color: rgba(154, 59, 30, 0.35); border-left: 3px solid var(--warn, #9a3b1e); }
+  .setup-empty-card.is-failed { border-color: var(--warn-line); border-left: 3px solid var(--warn); }
   .setup-empty-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.4rem; }
   .setup-empty-head b { font-weight: 600; color: var(--ink); }
   .setup-empty-bar { display: block; width: 100%; height: 0.375rem; margin: 0.35rem 0 0.5rem; accent-color: var(--accent); }
@@ -190,16 +190,32 @@
   /* The bar takes its own row under the grid, so it never covers the photos being chosen. */
   .main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; }
   .main > .sel-dock { grid-row: 4; }
-  .sel-dock { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.6rem 1.5rem; border-top: 1px solid var(--line); background: var(--card); max-height: 40vh; overflow: auto; }
+  .sel-dock {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.15rem;
+    padding: 0.6875rem 1.5rem; border-top: 1px solid var(--line-2);
+    background: var(--bg-2); box-shadow: 0 -0.25rem 1rem var(--shadow);
+    max-height: 40vh; overflow: auto;
+  }
   .sel-dock[hidden] { display: none; }
   .sel-dock.busy { opacity: 0.6; pointer-events: none; }
-  .sel-dock .sb-n b { font: 500 1rem var(--serif); }
-  .sel-dock .sb-g { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
-  .sel-dock .sb-g > span { color: var(--ink-3); margin-right: 0.25rem; }
-  .sel-dock button { padding: 0.1875rem 0.5625rem; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink-2); }
-  .sel-dock button:hover { border-color: var(--accent); color: var(--ink); }
-  .sel-dock .sb-n button { border: 0; background: none; padding: 0; color: var(--accent-ink); }
-  .sel-dock .sb-n button:hover { text-decoration: underline; }
+  .sel-dock .sb-n { display: inline-flex; align-items: baseline; gap: 0.5rem; color: var(--ink); font-size: 0.8125rem; }
+  .sel-dock .sb-n b { font: 600 1rem var(--serif); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .sel-dock .sb-g {
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.3125rem;
+  }
+  .sel-dock .sb-g > span { color: var(--ink-2); font-size: 0.75rem; font-weight: 500; margin-right: 0.15rem; }
+  .sel-dock button {
+    padding: 0.25rem 0.6875rem; border-radius: 999px;
+    border: 1px solid var(--line-2); background: var(--card); color: var(--ink);
+    font-size: 0.78125rem; font-weight: 500; transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+  }
+  .sel-dock button:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+  .sel-dock button[data-selact="export"] {
+    border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); font-weight: 600;
+  }
+  .sel-dock button[data-selact="export"]:hover { background: var(--accent); color: light-dark(#fffdf8, #1a1612); }
+  .sel-dock .sb-n button { border: 0; background: none; padding: 0; color: var(--accent-ink); font-weight: 500; }
+  .sel-dock .sb-n button:hover { background: none; text-decoration: underline; text-underline-offset: 2px; }
   body.mobile .sel-dock { padding: 0.5rem 0.75rem; }
   @media (pointer: coarse) { .sel-dock button { min-height: 2.25rem; padding: 0.3rem 0.8rem; } }
 
@@ -268,7 +284,7 @@
   .rail-downloads[hidden] { display: none; }
   .map-offer[hidden] { display: none; }
   .rd-card { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.65rem 0.75rem; border: 1px solid var(--line); border-radius: 0.55rem; background: var(--card); font-size: 0.75rem; line-height: 1.4; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-  .rd-card.is-failed { border-color: rgba(154, 59, 30, 0.35); border-left: 3px solid var(--warn, #9a3b1e); }
+  .rd-card.is-failed { border-color: var(--warn-line); border-left: 3px solid var(--warn); }
   .rd-head b { font-weight: 600; color: var(--ink); font-size: 0.7813rem; }
   .rd-bar { display: block; width: 100%; height: 0.35rem; accent-color: var(--accent); }
   .rd-sub { margin: 0; color: var(--ink-2); }
@@ -829,7 +845,7 @@
   .app-a2hs-dismiss { flex: none; min-height: 2.25rem; padding: 0.3rem 0.65rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--bg); color: var(--ink); font-size: 0.7813rem; cursor: pointer; }
   .act-remote-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; margin: 0 0 0.75rem; padding: 0.6rem 0.875rem; border: 1px solid var(--line); border-radius: 0.625rem; background: var(--card); font-size: 0.8125rem; color: var(--ink-2); }
   /* ---------- Shared running-import shimmer (ui/import-shim) ---------- */
-  .imp-shim { --imp-blank: #e9e3d6; margin: 0.25rem 0 1rem; }
+  .imp-shim { --imp-blank: var(--placeholder); margin: 0.25rem 0 1rem; }
   .imp-shim-note { margin: 0 0 0.75rem; color: var(--ink-2); font-size: 0.8125rem; max-width: 40rem; line-height: 1.45; }
   .imp-shim-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 1rem; align-items: start; }
   .imp-shim-grid.is-people { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
@@ -841,7 +857,7 @@
   .imp-shim-card i { width: 45%; height: 0.75rem; margin-top: 0.5rem; }
   .imp-shim-media::after, .imp-shim-card b::after, .imp-shim-card i::after {
     content: ""; position: absolute; inset: 0; transform: translateX(-100%);
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    background: linear-gradient(90deg, transparent, var(--shimmer), transparent);
     animation: imp-shimmer 1.4s ease-in-out infinite;
   }
   @keyframes imp-shimmer { to { transform: translateX(100%); } }

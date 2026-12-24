@@ -80,7 +80,7 @@ test("the page's subtitle names the blocks that hold on this computer only", () 
 		);
 	assert.deepEqual(
 		local.map((section) => section.querySelector("h2").textContent),
-		["Default stack level", "Filters", "Photo details"],
+		["Default stack level", "Appearance", "Filters", "Photo details"],
 	);
 	for (const section of local)
 		assert.ok(

@@ -1123,8 +1123,9 @@ export function mountLibrary(els, hooks) {
 		const chips = document.body.classList.contains("facets-off") ? filters.chipsHtml(extraChipsHtml()) : "";
 		const save = els.ctx.querySelector("[data-album-update]") ? '<button type="button" class="linkbtn" data-album-update>Update album</button>'
 			: els.ctx.querySelector("[data-album-save]") ? '<button type="button" class="linkbtn" data-album-save>Save as album</button>' : "";
+		const exportLink = els.ctx.querySelector("[data-export]") ? '<button type="button" class="linkbtn" data-export>Export…</button>' : "";
 		const tripLink = chosenTrip() ? '<button type="button" class="linkbtn" data-open-trip>Trip map and days</button>' : "";
-		const nextMini = `<span class="mt">${esc(title)}</span><span class="mc">${esc(countText(header.itemCount ?? 0))}</span>${chips || '<span class="spacer"></span>'}${tripLink}${save}<button type="button" class="totop" data-totop>↑ Top</button>`;
+		const nextMini = `<span class="mt">${esc(title)}</span><span class="mc">${esc(countText(header.itemCount ?? 0))}</span>${chips || '<span class="spacer"></span>'}${tripLink}${save}${exportLink}<button type="button" class="totop" data-totop>↑ Top</button>`;
 		if (nextMini !== drawnMiniHtml) {
 			drawnMiniHtml = nextMini;
 			patchHtml(mini, nextMini);

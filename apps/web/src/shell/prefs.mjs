@@ -12,7 +12,7 @@ const RETRY_DELAY_MS = 1500;
 /** Maximum automatic retries for a failed preference write before waiting for the next change or reload. */
 const MAX_RETRIES = 3;
 const DEFAULTS = {
-	"ui.textScale": 1, "ui.scrubberMode": "slim", "ui.photoSize": 176, "ui.photoLayout": "days", "ui.gridSort": "new", "ui.stackLevel": "moments",
+	"ui.textScale": 1, "ui.theme": "system", "ui.scrubberMode": "slim", "ui.photoSize": 176, "ui.photoLayout": "days", "ui.gridSort": "new", "ui.stackLevel": "moments",
 	"ui.filterStyle": "list", "ui.filterOrder": [], "ui.filterHidden": [],
 	"ui.photoDetails": false, "ui.sensitiveActions": false, "ui.detailsOrder": [], "ui.detailsHidden": [], "ui.detailsStart": "closed", "ui.videoAutoplay": true,
 	"ui.peopleWithMode": "untangle", "ui.peopleWithCameraOnly": false,

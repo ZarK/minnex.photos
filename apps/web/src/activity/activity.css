@@ -23,7 +23,7 @@
   .act-now-head [hidden] { display: none; }
   .act-hero-list { display: grid; gap: 0.75rem; margin-bottom: 1rem; }
   .act-hero-list[hidden] { display: none; }
-  .act-hero-card { background: #fffdf8; border: 1px solid #e8e1d5; border-radius: 0.75rem; padding: 1.125rem 1.25rem; }
+  .act-hero-card { background: var(--card); border: 1px solid var(--line-2); border-radius: 0.75rem; padding: 1.125rem 1.25rem; }
   .act-hero-card .act-bar { height: 4px; border-radius: 2px; max-width: 26rem; }
   .act-hero-card .act-bar i { background: var(--accent); border-radius: 2px; }
   .act-hero-card .act-bar i::after { right: -0.25rem; top: -0.15rem; width: 0.45rem; height: 0.45rem; }
@@ -34,7 +34,7 @@
   .act-bg-count { display: inline-flex; align-items: center; justify-content: center; min-width: 1.15rem; height: 1.15rem; padding: 0 0.3rem; border-radius: 999px; background: var(--bg-2, #ece6da); color: var(--ink-2); font-size: 0.6875rem; font-variant-numeric: tabular-nums; }
   .act-queued-wrap { margin-top: 0.875rem; }
   .act-queued-wrap[hidden] { display: none; }
-  .act-queued-strip { background: #f5f1e8; border: 1px solid var(--line); border-radius: 0.625rem; overflow: hidden; }
+  .act-queued-strip { background: var(--bg-2); border: 1px solid var(--line); border-radius: 0.625rem; overflow: hidden; }
   .act-queued-toggle { display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.625rem 0.875rem; text-align: left; font-size: 0.8125rem; color: var(--ink-2); }
   .act-queued-toggle:hover { color: var(--ink); }
   .act-queued-chevron { flex: none; font-size: 0.75rem; color: var(--ink-3); }
@@ -53,7 +53,7 @@
   @keyframes act-spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .act-btn-pending::before { animation: none; } }
   .act-run { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.25rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
-  .act-run.act-hero-card { border-bottom: 1px solid #e8e1d5; }
+  .act-run.act-hero-card { border-bottom: 1px solid var(--line-2); }
   .act-run:not(.photos) { grid-template-columns: 1fr auto; }
   .act-thumbs { display: flex; gap: 0.25rem; min-height: 4rem; }
   .act-thumbs img { width: 4rem; height: 4rem; object-fit: cover; border-radius: 0.3rem; background: var(--bg-2); }
@@ -125,7 +125,7 @@
   .ap-models-notice { margin-bottom: 0.875rem; }
   .ap-models-notice[hidden] { display: none; }
   .ap-notice-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.625rem 1rem; padding: 0.75rem 0.9375rem; border-radius: 0.625rem; border: 1px solid rgba(169, 118, 27, 0.35); border-left: 3px solid var(--accent); background: rgba(169, 118, 27, 0.06); }
-  .ap-notice-card.is-failed { border-color: rgba(154, 59, 30, 0.35); border-left-color: var(--warn, #9a3b1e); background: rgba(154, 59, 30, 0.05); }
+  .ap-notice-card.is-failed { border-color: var(--warn-line); border-left-color: var(--warn); background: var(--warn-soft); }
   .ap-notice-copy { flex: 1 1 18rem; min-width: 0; }
   .ap-notice-copy b { display: block; font-size: 0.875rem; font-weight: 600; color: var(--ink); }
   .ap-notice-copy p { margin: 0.2rem 0 0; font-size: 0.8125rem; line-height: 1.45; color: var(--ink-2); }
@@ -178,7 +178,7 @@
   .ap-speed h3 { margin: 0 0 0.6rem; font: 500 1rem var(--serif); }
   .ap-seg { display: inline-flex; border: 1px solid var(--ink-2); border-radius: 62rem; padding: 0.15rem; }
   .ap-seg button { padding: 0.45rem 1.4rem; border-radius: 62rem; font-size: 0.875rem; color: var(--ink-2); }
-  .ap-seg button[aria-checked="true"] { background: var(--ink); color: var(--bg); }
+  .ap-seg button[aria-checked="true"] { background: var(--seg-on-bg); color: var(--seg-on-ink); box-shadow: inset 0 0 0 1px var(--seg-on-line); }
   .ap-seg button:focus-visible { outline: none; box-shadow: var(--focus); }
   .ap-sheet .app-modal-foot { align-items: center; }
   .ap-total { color: var(--ink-2); font-size: 0.875rem; }
@@ -190,7 +190,7 @@
   /* The sheet of one import */
   .ad-tabs { display: inline-flex; border: 1px solid var(--line-2); border-radius: 62rem; padding: 0.15rem; margin-bottom: 1rem; }
   .ad-tabs button { padding: 0.35rem 0.9rem; border-radius: 62rem; font-size: 0.8125rem; color: var(--ink-2); }
-  .ad-tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+  .ad-tabs button[aria-selected="true"] { background: var(--seg-on-bg); color: var(--seg-on-ink); box-shadow: inset 0 0 0 1px var(--seg-on-line); }
   .ad-tabs b { font-weight: 600; margin-left: 0.25rem; }
   .app-modal.ad-sheet .app-modal-box { width: min(60rem, 100%); height: min(52rem, 100%); }
   /* The map of the steps takes the width the screen has. */
@@ -199,7 +199,7 @@
   .ad-status > div { flex: 1; display: flex; flex-direction: column; gap: 0.15rem; }
   .ad-status b { font: 500 1.0625rem var(--serif); }
   .ad-status span:not(.ad-dot) { font-size: 0.8125rem; color: var(--ink-2); }
-  .ad-dot { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: #5f7a4a; flex: none; }
+  .ad-dot { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--ok); flex: none; }
   .ad-status.stopped .ad-dot, .ad-status.paused .ad-dot { background: var(--accent); }
   .ad-steps li.paused .ad-track i { background: var(--accent); }
   .ad-steps li.paused .ad-state { color: var(--accent-ink); font-weight: 600; }
@@ -234,7 +234,7 @@
   /* While the import is read: the sheet's own shape, softly shimmering. */
   .ad-wait { display: grid; gap: 0.875rem; }
   .ad-sk { position: relative; overflow: hidden; border-radius: 0.625rem; background: var(--bar, #ece6da); }
-  .ad-sk::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent); animation: ad-shimmer 1.4s ease-in-out infinite; }
+  .ad-sk::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, var(--shimmer), transparent); animation: ad-shimmer 1.4s ease-in-out infinite; }
   .ad-sk-status { display: flex; align-items: center; gap: 0.875rem; height: 4.25rem; padding: 0 1rem; margin-bottom: 0.75rem; background: var(--card); border: 1px solid var(--line); }
   .ad-sk-status span:first-child { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--accent); animation: ad-pulse 1.2s ease-in-out infinite; }
   .ad-sk-status span:last-child { font: 500 1.0625rem var(--serif); color: var(--ink-2); }
@@ -281,8 +281,8 @@
   .ad-retry-acts { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: flex-end; }
   .ad-reason h3 { display: flex; gap: 0.5rem; align-items: baseline; }
   .ad-failed li .linkbtn { align-self: center; font-size: 0.8125rem; white-space: nowrap; }
-  .ad-undo-btn { color: var(--warn, #9a3b1e); border-color: rgba(154, 59, 30, 0.35); }
-  .ad-undo-btn:hover { border-color: var(--warn, #9a3b1e); }
+  .ad-undo-btn { color: var(--warn); border-color: var(--warn-line); }
+  .ad-undo-btn:hover { border-color: var(--warn); }
   .ad-undo .app-modal-body p { margin: 0 0 0.75rem; font-size: 0.9375rem; line-height: 1.5; }
   .ad-undo-parts { border: 0; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.5rem; }
   .ad-undo-parts legend { font-size: 0.8125rem; color: var(--ink-3); margin-bottom: 0.5rem; padding: 0; }
@@ -303,7 +303,7 @@
   .ad-sec h3 { margin: 0 0 0.75rem; font: 500 1.125rem var(--serif); }
   .ad-skipped .ad-other-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
   .ad-other-row { font-size: 0.875rem; line-height: 1.45; color: var(--ink); }
-  .ad-other-good { color: #4c643b; }
+  .ad-other-good { color: var(--ok); }
   .ad-other-dim { color: var(--ink-2); }
   .ad-other-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
   .ad-other-head .linkbtn { font-size: 0.8125rem; white-space: nowrap; }
@@ -323,7 +323,7 @@
   .ad-steps li.stopped .ad-track i { background: var(--accent); }
   .ad-steps li.working .ad-track i { background: linear-gradient(90deg, var(--ink-2), var(--ink)); }
   .ad-state { grid-area: state; font-size: 0.8125rem; color: var(--ink-2); text-align: right; white-space: nowrap; }
-  .ad-steps li.done .ad-state { color: #5f7a4a; font-weight: 600; }
+  .ad-steps li.done .ad-state { color: var(--ok); font-weight: 600; }
   .ad-steps li.stopped .ad-state { color: var(--accent-ink); font-weight: 600; }
   .ad-num { grid-area: num; font-size: 0.8125rem; color: var(--ink); }
   .ad-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 0.875rem; align-items: start; }

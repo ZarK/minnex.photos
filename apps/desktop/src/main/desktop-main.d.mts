@@ -75,6 +75,7 @@ export declare function createElectronWindowOptions(
 		platform?: string;
 		appRoot?: string;
 		existsSyncImpl?: (path: string) => boolean;
+		dark?: boolean;
 	}>,
 ): WindowOptions;
 
@@ -207,12 +208,14 @@ export type DesktopHelpActions = Readonly<{
 	openDataFolder?: () => unknown;
 	openLogsFolder?: () => unknown;
 	openThirdPartyNotices?: () => unknown;
+	setTheme?: (theme: "system" | "light" | "dark") => unknown;
 }>;
 
 export type ApplicationMenuItem = Readonly<{
 	label?: string;
 	role?: string;
 	type?: string;
+	checked?: boolean;
 	click?: () => unknown;
 	submenu?: readonly ApplicationMenuItem[];
 }>;
@@ -285,7 +288,11 @@ export declare function createDesktopHelpActions(
 }>;
 
 export declare function createApplicationMenuTemplate(
-	options?: Readonly<{ platform?: string; actions?: DesktopHelpActions }>,
+	options?: Readonly<{
+		platform?: string;
+		actions?: DesktopHelpActions;
+		theme?: "system" | "light" | "dark";
+	}>,
 ): ApplicationMenuItem[];
 
 export declare function installApplicationMenu(
@@ -293,6 +300,7 @@ export declare function installApplicationMenu(
 		electron?: ElectronLike;
 		platform?: string;
 		actions?: DesktopHelpActions;
+		theme?: "system" | "light" | "dark";
 	}>,
 ): void;
 
@@ -346,6 +354,10 @@ export interface ElectronLike {
 		): void;
 		quit(): void;
 	}>;
+	readonly nativeTheme?: {
+		themeSource?: "system" | "light" | "dark";
+		readonly shouldUseDarkColors?: boolean;
+	};
 	readonly BrowserWindow: new (options: WindowOptions) => WindowLike;
 	readonly Menu?: Readonly<{
 		buildFromTemplate(template: readonly unknown[]): unknown;

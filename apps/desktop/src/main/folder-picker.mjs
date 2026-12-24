@@ -7,6 +7,12 @@ export const FOLDER_PICKER_CHANNEL = "minnex-desktop:pick-folder";
 /** Narrow IPC channel used to open the Local API Reference in a separate window or system browser. */
 export const API_REFERENCE_CHANNEL = "minnex-desktop:open-api-reference";
 
+/** Narrow IPC channel used to sync Appearance ("system" | "light" | "dark") with the desktop shell. */
+export const THEME_CHANNEL = "minnex-desktop:set-theme";
+
+/** IPC event channel sent from the desktop shell when the user changes Appearance from the View menu. */
+export const THEME_CHANGE_EVENT = "minnex-desktop:theme-changed";
+
 const moduleDir = dirname(fileURLToPath(import.meta.url));
 
 /** Absolute path to the sandboxed shell preload script. */
@@ -94,4 +100,26 @@ export async function handleOpenApiReferenceRequest(context, request) {
 	return target === "browser"
 		? context.openInBrowser()
 		: context.openInWindow();
+}
+
+/**
+ * Handles an IPC request to sync the renderer's Appearance preference ("system" | "light" | "dark")
+ * with Electron's nativeTheme, window backgroundColor, and View -> Appearance menu checkmarks.
+ */
+export async function handleSetThemeRequest(context, request) {
+	if (context.localPort === null || context.window === null || context.windowDestroyed) {
+		throw new Error("Theme bridge is only available in local mode.");
+	}
+	if (request.sender !== context.windowWebContents) {
+		throw new Error("Theme request did not originate from the app window.");
+	}
+	if (request.isMainFrame === false) {
+		throw new Error("Theme bridge is not available from embedded frames.");
+	}
+	if (!isAllowedLocalAppUrl(request.senderFrameUrl, context.localPort)) {
+		throw new Error("Theme bridge is only available from the local app origin.");
+	}
+	const raw = request.options?.theme;
+	const theme = raw === "light" || raw === "dark" ? raw : "system";
+	return context.setTheme(theme);
 }

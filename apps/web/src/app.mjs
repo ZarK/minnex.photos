@@ -183,6 +183,7 @@ mountConnectionBanner({
 
 // The engine's copy of the view preferences wins over the browser's before the first view queries.
 await prefs.load();
+shell.syncTheme?.();
 library.syncDefaultStackLevel();
 const initialPath = history.initialPage();
 if (!photoFirst && (initialPath === "/" || initialPath === "")) {

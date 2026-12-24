@@ -2,8 +2,8 @@
    of work, with lines for what each needs; the chosen step's chain lit up; its panel below. On a phone, a list. */
 @layer app {
   .pm {
-    --k-photo: #5f6f7a; --k-model: #3f7f78; --k-lookup: #8a5a86; --k-sweep: #a9761b;
-    --pm-ok: #4f7a45; --pm-warn: #b4472f; --pm-warn-soft: rgba(180, 71, 47, 0.12);
+    --k-photo: light-dark(#5f6f7a, #889ead); --k-model: light-dark(#3f7f78, #6bb5ad); --k-lookup: light-dark(#8a5a86, #b988b5); --k-sweep: var(--accent);
+    --pm-ok: var(--ok); --pm-warn: var(--warn); --pm-warn-soft: var(--warn-soft);
     display: grid; gap: 0.875rem; min-width: 0; container-type: inline-size;
   }
   /* The map with the chosen step's panel beside it; below it where there is no room. */

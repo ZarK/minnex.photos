@@ -12,6 +12,7 @@
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <script src="./ui/theme-boot.js"></script>
   <link rel="stylesheet" href="./ui/tokens.css">
   <link rel="stylesheet" href="./ui/prototype.css">
   <link rel="stylesheet" href="./app.css">
@@ -27,8 +28,14 @@
     <aside class="rail" aria-label="Library navigation">
       <div class="brandrow">
         <div class="brand"><span class="b1">m<span class="b1-tail">innex</span></span><span class="dot"></span><span class="b2">photos</span></div>
-        <div class="tscale" role="group" aria-label="Text size">
-          <button type="button" data-ts="-1" aria-label="Smaller text">a</button><button type="button" data-ts="1" aria-label="Larger text">A</button>
+        <div class="brandtools">
+          <div class="tscale" role="group" aria-label="Text size">
+            <button type="button" data-ts="-1" aria-label="Smaller text">a</button><button type="button" data-ts="1" aria-label="Larger text">A</button>
+          </div>
+          <div class="theme-ctl">
+            <button type="button" class="theme-btn" data-theme-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Appearance: System" data-tip="Appearance: System"></button>
+            <div class="theme-menu" role="menu" aria-label="Appearance" hidden></div>
+          </div>
         </div>
         <button type="button" class="rail-done" data-panel="filters">Done</button>
       </div>

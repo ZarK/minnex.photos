@@ -16,6 +16,7 @@ import {
 	isFinishingDownloads,
 } from "./pack-downloads.mjs";
 import { createStatusLine } from "./status-line.mjs";
+import { THEME_ICONS, THEME_LABELS, THEME_OPTIONS, applyTheme, normalizeTheme, watchSystemTheme } from "../ui/theme.mjs";
 
 const TEXT_STEPS = [0.75, 0.8125, 0.875, 1, 1.125, 1.25, 1.375, 1.5, 1.75, 2];
 const GROUPS = [["date", "Date"], ["place", "Place"], ["person", "People"], ["event", "Event"], ["folder", "Folder"], ["source", "Source"]];
@@ -368,6 +369,135 @@ export function mountShell(els, library, hooks) {
 	});
 	applyTextScale();
 
+	// ---------- Appearance (System / Light / Dark) ----------
+	const themeToggle = document.querySelector("[data-theme-toggle]");
+	const themeMenu = document.querySelector(".theme-menu");
+	let themeMenuOpen = false;
+	const currentTheme = () => normalizeTheme(prefs.get("ui.theme"));
+
+	function renderThemeControl(mode = currentTheme()) {
+		if (themeToggle) {
+			themeToggle.innerHTML = THEME_ICONS[mode];
+			const label = `Appearance: ${THEME_LABELS[mode]}`;
+			themeToggle.setAttribute("aria-label", label);
+			themeToggle.dataset.tip = label;
+			themeToggle.dataset.themeCurrent = mode;
+			themeToggle.setAttribute("aria-expanded", String(themeMenuOpen));
+		}
+		if (themeMenu) {
+			themeMenu.hidden = !themeMenuOpen;
+			themeMenu.innerHTML = THEME_OPTIONS.map(([key, label, desc]) => {
+				const active = key === mode;
+				return `<button type="button" role="menuitemradio" class="theme-opt${active ? " on" : ""}" data-theme-pick="${key}" aria-checked="${active}">`
+					+ `<span class="theme-opt-ic" aria-hidden="true">${THEME_ICONS[key]}</span>`
+					+ `<span class="theme-opt-copy"><b>${esc(label)}</b><small>${esc(desc)}</small></span>`
+					+ `<span class="theme-opt-check" aria-hidden="true">${active ? "✓" : ""}</span>`
+					+ "</button>";
+			}).join("");
+		}
+	}
+
+	function positionThemeMenu() {
+		if (!themeToggle || !themeMenu) return;
+		const rect = themeToggle.getBoundingClientRect?.();
+		if (!rect || (!rect.width && !rect.height)) return;
+		const menuWidth = themeMenu.offsetWidth || 224;
+		const menuHeight = themeMenu.offsetHeight || 168;
+		const margin = 8;
+		const vw = globalThis.innerWidth || 1280;
+		const vh = globalThis.innerHeight || 800;
+		const preferLeft = rect.left + menuWidth <= vw - margin ? rect.left : Math.max(margin, rect.right - menuWidth);
+		const top = rect.bottom + 6 + menuHeight <= vh - margin ? rect.bottom + 6 : Math.max(margin, rect.top - menuHeight - 6);
+		themeMenu.style.left = `${Math.round(preferLeft)}px`;
+		themeMenu.style.top = `${Math.round(top)}px`;
+	}
+
+	function closeThemeMenu({ restoreFocus = false } = {}) {
+		if (!themeMenuOpen) return;
+		themeMenuOpen = false;
+		renderThemeControl();
+		if (restoreFocus) themeToggle?.focus?.({ preventScroll: true });
+	}
+
+	function openThemeMenu() {
+		if (!themeMenu) return;
+		themeMenuOpen = true;
+		renderThemeControl();
+		positionThemeMenu();
+		const activeItem = themeMenu.querySelector('[aria-checked="true"]') ?? themeMenu.querySelector("[data-theme-pick]");
+		activeItem?.focus?.({ preventScroll: true });
+	}
+
+	function setTheme(next, { persist = true, syncDesktop = true } = {}) {
+		const mode = normalizeTheme(next);
+		if (persist) {
+			prefs.set("ui.theme", mode);
+			prefs.flush();
+		}
+		applyTheme(mode, { syncDesktop });
+		renderThemeControl(mode);
+	}
+
+	themeToggle?.addEventListener("click", (e) => {
+		e.stopPropagation?.();
+		if (themeMenuOpen) closeThemeMenu();
+		else openThemeMenu();
+	});
+
+	themeMenu?.addEventListener("click", (e) => {
+		const pick = e.target.closest?.("[data-theme-pick]");
+		if (!pick) return;
+		setTheme(pick.dataset.themePick, { persist: true, syncDesktop: true });
+		closeThemeMenu({ restoreFocus: true });
+	});
+
+	themeMenu?.addEventListener("keydown", (e) => {
+		const items = [...themeMenu.querySelectorAll("[data-theme-pick]")];
+		if (e.key === "Escape") {
+			e.preventDefault();
+			closeThemeMenu({ restoreFocus: true });
+			return;
+		}
+		if (!items.length) return;
+		const idx = items.indexOf(document.activeElement);
+		if (e.key === "ArrowDown") {
+			e.preventDefault();
+			items[(idx + 1 + items.length) % items.length]?.focus?.();
+		} else if (e.key === "ArrowUp") {
+			e.preventDefault();
+			items[(idx - 1 + items.length) % items.length]?.focus?.();
+		} else if (e.key === "Home") {
+			e.preventDefault();
+			items[0]?.focus?.();
+		} else if (e.key === "End") {
+			e.preventDefault();
+			items[items.length - 1]?.focus?.();
+		} else if (e.key === "Tab") {
+			closeThemeMenu();
+		}
+	});
+
+	document.addEventListener?.("pointerdown", (e) => {
+		if (!themeMenuOpen) return;
+		if (e.target.closest?.(".theme-ctl")) return;
+		closeThemeMenu();
+	});
+
+	globalThis.addEventListener?.("minnex:themechange", (e) => {
+		const mode = normalizeTheme(e?.detail?.theme ?? currentTheme());
+		renderThemeControl(mode);
+	});
+
+	if (typeof globalThis.minnexDesktop?.onThemeChange === "function") {
+		globalThis.minnexDesktop.onThemeChange((next) => {
+			setTheme(next, { persist: true, syncDesktop: false });
+		});
+	}
+
+	watchSystemTheme(currentTheme);
+	applyTheme(currentTheme(), { syncDesktop: true, notify: false });
+	renderThemeControl(currentTheme());
+
 	// ---------- Screen sizes: phone under 720 px, tablet under 1,100 px ----------
 	const A2HS_DISMISSED_KEY = "minnex.photos.a2hs.dismissed";
 	let a2hsBanner = null;
@@ -428,6 +558,11 @@ export function mountShell(els, library, hooks) {
 			renderNav();
 			renderTopbar();
 			renderPackDownloads();
+		},
+		syncTheme() {
+			const mode = currentTheme();
+			applyTheme(mode, { syncDesktop: true, notify: true });
+			renderThemeControl(mode);
 		},
 		renderDownloads: syncRailDownloadsVisibility,
 		/** Where the search box mounts. */

@@ -51,7 +51,8 @@
 	/* What is chosen: the chips of the header, on one line, each with its × to take it off. */
 	.facetbar .fb-chosen { max-width: 22rem; }
 	.facetbar .fb-chosen .chips { margin-top: 0; }
-	.facetbar .fb-chosen .chip { background: var(--accent-bg, #f3ead6); border-color: var(--accent, #9b6b1d); }
+	.facetbar .fb-chosen .chip { background: var(--accent-bg); border-color: var(--accent); color: var(--ink); }
+	.facetbar .fb-chosen .chip .dimtag { color: var(--ink-2); }
 
 	/* The bar could not be read. The blocks stay as they were and this line offers another try. */
 	.facetbar .fberr { flex: none; align-self: center; font-size: 0.75rem; color: var(--ink-2); }

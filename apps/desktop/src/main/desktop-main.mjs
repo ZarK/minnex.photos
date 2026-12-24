@@ -13,8 +13,11 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import {
 	API_REFERENCE_CHANNEL,
 	FOLDER_PICKER_CHANNEL,
+	THEME_CHANGE_EVENT,
+	THEME_CHANNEL,
 	handleOpenApiReferenceRequest,
 	handlePickFolderRequest,
+	handleSetThemeRequest,
 	shellPreloadPath,
 } from "./folder-picker.mjs";
 import {
@@ -239,6 +242,7 @@ export function createElectronWindowOptions({
 	platform = process.platform,
 	appRoot = desktopPackageRoot,
 	existsSyncImpl = existsSync,
+	dark = false,
 } = {}) {
 	const icon = resolveDesktopWindowIcon({
 		platform,
@@ -252,7 +256,7 @@ export function createElectronWindowOptions({
 		minHeight: 560,
 		show: true,
 		title: "Minnex Photos",
-		backgroundColor: "#faf8f3",
+		backgroundColor: dark ? "#1e1b18" : "#faf8f3",
 		...(platform === "win32" || platform === "linux"
 			? { autoHideMenuBar: true }
 			: {}),
@@ -967,10 +971,50 @@ export async function launchElectronDesktop({
 		dialog: smoke ? null : loadedElectron.dialog,
 		debug,
 	});
+	let activeTheme = "system";
+	const applyDesktopTheme = (next, { notifyRenderer = false } = {}) => {
+		const mode = next === "light" || next === "dark" ? next : "system";
+		activeTheme = mode;
+		if (loadedElectron.nativeTheme && "themeSource" in loadedElectron.nativeTheme) {
+			try {
+				loadedElectron.nativeTheme.themeSource = mode;
+			} catch {
+				// Ignore read-only stub nativeTheme objects in tests.
+			}
+		}
+		const isDark =
+			mode === "dark" ||
+			(mode === "system" && Boolean(loadedElectron.nativeTheme?.shouldUseDarkColors));
+		try {
+			currentWindow?.setBackgroundColor?.(isDark ? "#1e1b18" : "#faf8f3");
+		} catch {
+			// Window may be closed or mocked without setBackgroundColor.
+		}
+		installApplicationMenu({
+			electron: loadedElectron,
+			platform,
+			actions: menuActions,
+			theme: activeTheme,
+		});
+		if (notifyRenderer && !closed && currentWindow && !isRemoteMode) {
+			try {
+				currentWindow.webContents?.send?.(THEME_CHANGE_EVENT, mode);
+			} catch {
+				// Renderer may not be ready yet.
+			}
+		}
+		return mode;
+	};
+
+	const menuActions = {
+		...helpActions,
+		setTheme: (mode) => applyDesktopTheme(mode, { notifyRenderer: true }),
+	};
 	installApplicationMenu({
 		electron: loadedElectron,
 		platform,
-		actions: helpActions,
+		actions: menuActions,
+		theme: activeTheme,
 	});
 
 	const finishSmokeAndQuit = async (outcome) => {
@@ -1002,6 +1046,26 @@ export async function launchElectronDesktop({
 					windowWebContents: currentWindow?.webContents ?? null,
 					openInWindow: () => helpActions.openLocalApiReference(),
 					openInBrowser: () => helpActions.openLocalApiReferenceInBrowser(),
+				},
+				{
+					sender: event?.sender,
+					senderFrameUrl: event?.senderFrame?.url ?? event?.sender?.getURL?.(),
+					isMainFrame: event?.senderFrame
+						? event.senderFrame === currentWindow?.webContents?.mainFrame
+						: true,
+					options,
+				},
+			),
+		);
+		loadedElectron.ipcMain.removeHandler?.(THEME_CHANNEL);
+		loadedElectron.ipcMain.handle(THEME_CHANNEL, (event, options) =>
+			handleSetThemeRequest(
+				{
+					localPort: isRemoteMode ? null : activeLocalPort,
+					window: currentWindow,
+					windowDestroyed: closed || currentWindow === null,
+					windowWebContents: currentWindow?.webContents ?? null,
+					setTheme: (theme) => applyDesktopTheme(theme, { notifyRenderer: false }),
 				},
 				{
 					sender: event?.sender,
@@ -1401,8 +1465,11 @@ export async function launchElectronDesktop({
 	};
 
 	const createMainWindow = () => {
+		const isDark =
+			activeTheme === "dark" ||
+			(activeTheme === "system" && Boolean(loadedElectron.nativeTheme?.shouldUseDarkColors));
 		const win = new loadedElectron.BrowserWindow(
-			createElectronWindowOptions({ platform, appRoot }),
+			createElectronWindowOptions({ platform, appRoot, dark: isDark }),
 		);
 		currentWindow = win;
 		closed = false;
@@ -2103,6 +2170,7 @@ export function installApplicationMenu({
 	electron,
 	platform = process.platform,
 	actions = {},
+	theme = "system",
 }) {
 	const menu = electron?.Menu;
 	if (
@@ -2111,7 +2179,7 @@ export function installApplicationMenu({
 	) {
 		menu.setApplicationMenu(
 			menu.buildFromTemplate(
-				createApplicationMenuTemplate({ platform, actions }),
+				createApplicationMenuTemplate({ platform, actions, theme }),
 			),
 		);
 	}
@@ -2120,7 +2188,16 @@ export function installApplicationMenu({
 export function createApplicationMenuTemplate({
 	platform = process.platform,
 	actions = {},
+	theme = "system",
 } = {}) {
+	const currentTheme = theme === "light" || theme === "dark" ? theme : "system";
+	const runMenuAction = (fn) => {
+		try {
+			Promise.resolve(fn?.()).catch(() => undefined);
+		} catch {
+			// Prevent unhandled synchronous or asynchronous menu errors.
+		}
+	};
 	const editMenu = {
 		label: "Edit",
 		submenu: [
@@ -2139,6 +2216,30 @@ export function createApplicationMenuTemplate({
 			{ role: "reload" },
 			{ role: "forceReload" },
 			{ role: "toggleDevTools" },
+			{ type: "separator" },
+			{
+				label: "Appearance",
+				submenu: [
+					{
+						label: "System",
+						type: "radio",
+						checked: currentTheme === "system",
+						click: () => runMenuAction(() => actions.setTheme?.("system")),
+					},
+					{
+						label: "Light",
+						type: "radio",
+						checked: currentTheme === "light",
+						click: () => runMenuAction(() => actions.setTheme?.("light")),
+					},
+					{
+						label: "Dark",
+						type: "radio",
+						checked: currentTheme === "dark",
+						click: () => runMenuAction(() => actions.setTheme?.("dark")),
+					},
+				],
+			},
 			{ type: "separator" },
 			{ role: "resetZoom" },
 			{ role: "zoomIn" },
@@ -2162,13 +2263,6 @@ export function createApplicationMenuTemplate({
 					label: "Window",
 					submenu: [{ role: "minimize" }, { role: "close" }],
 				};
-	const runMenuAction = (fn) => {
-		try {
-			Promise.resolve(fn?.()).catch(() => undefined);
-		} catch {
-			// Prevent unhandled synchronous or asynchronous menu errors.
-		}
-	};
 	const helpMenu = {
 		label: "Help",
 		role: "help",

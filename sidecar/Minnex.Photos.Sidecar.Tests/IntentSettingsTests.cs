@@ -14,6 +14,7 @@ internal static class IntentSettingsTests
     ThePhotoDetailsStayOpenOnThisHost();
     FiltersAndDetailSectionsAreOrderedAndHiddenPerHost();
     DetailSectionsStartClosedAndVideosPlay();
+    ThemePreferenceIsPerHostWithoutHistoryAndRejectsUnknownValues();
     PeopleWithPreferencesArePerHostWithoutHistoryAndRejectUnknownValues();
     DefaultStackLevelIsPerHostWithoutHistoryAndRejectsUnknownLevels();
     SurfacePermissionsArePerHostNormalizeOrderAndRejectUnknownGroups();
@@ -21,6 +22,30 @@ internal static class IntentSettingsTests
     ContactsAreNoSetting();
     CopyThresholdSettingsDefaultsValidationAndHistory();
     Console.WriteLine("Intent settings tests passed.");
+  }
+
+  /// <summary>Appearance theme defaults to system, saves per host without history, and rejects unknown themes.</summary>
+  private static void ThemePreferenceIsPerHostWithoutHistoryAndRejectsUnknownValues()
+  {
+    using var library = new IntentTestLibrary();
+    var initial = library.Service.Settings()["viewer"]!["ui.theme"]!;
+    Require(initial["value"]!.GetValue<string>() == "system" && initial["isDefault"]!.GetValue<bool>(), "Appearance theme defaults to system.");
+
+    foreach (var theme in new[] { "light", "dark", "system" })
+    {
+      var set = library.Run("settings.set", new { key = "ui.theme", value = theme }, surface: "settings");
+      Require(set.ChangeSetId is null && set.LogIds.Count == 0, "Theme preference has no undo history.");
+      var current = library.Service.Settings()["viewer"]!["ui.theme"]!;
+      Require(current["value"]!.GetValue<string>() == theme && !current["isDefault"]!.GetValue<bool>(), $"ui.theme reads back {theme}.");
+    }
+
+    library.Run("settings.set", new { key = "ui.theme", value = "dark" }, surface: "settings");
+    var otherHost = library.CreateService(library.Services with { HostId = "host_other" });
+    var otherTheme = otherHost.Settings()["viewer"]!["ui.theme"]!;
+    Require(otherTheme["value"]!.GetValue<string>() == "system" && otherTheme["isDefault"]!.GetValue<bool>(), "Another host keeps its own default theme.");
+
+    library.Fails("settings.set", new { key = "ui.theme", value = "neon" }, null, "payload.value", surface: "settings");
+    library.Fails("settings.set", new { key = "ui.theme", value = 123 }, null, "payload.value", surface: "settings");
   }
 
   /// <summary>Names and birthdays come from Minnex Contacts when it runs: there is no contacts file to set.</summary>

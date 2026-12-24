@@ -38,6 +38,27 @@ if (isLocalLoopbackOrigin) {
 					target,
 				});
 			},
+			setTheme: (theme) => {
+				const normalized =
+					theme === "light" || theme === "dark" ? theme : "system";
+				return ipcRenderer.invoke("minnex-desktop:set-theme", {
+					theme: normalized,
+				});
+			},
+			onThemeChange: (listener) => {
+				if (typeof listener !== "function") {
+					return () => undefined;
+				}
+				const handler = (_event, theme) => {
+					const normalized =
+						theme === "light" || theme === "dark" ? theme : "system";
+					listener(normalized);
+				};
+				ipcRenderer.on("minnex-desktop:theme-changed", handler);
+				return () => {
+					ipcRenderer.removeListener("minnex-desktop:theme-changed", handler);
+				};
+			},
 		}),
 	);
 }
