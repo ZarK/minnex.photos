@@ -58,9 +58,11 @@ export function mountOverview(el, app) {
 	/** One summary block under a room's title: bold count + detail, or a quiet line when nothing waits. */
 	function setLine(key, count, rest, quiet, sub = "") {
 		const subHtml = sub ? `<span class="td-rs-sub">${esc(sub)}</span>` : "";
-		line(key).innerHTML = count > 0
+		const target = line(key);
+		target.innerHTML = count > 0
 			? `<span class="td-rs-main"><b>${fmt(count)}</b> ${esc(rest)}</span>${subHtml}`
 			: `<span class="td-rs-main">${esc(quiet)}</span>${subHtml}`;
+		target?.closest?.(".td-room")?.classList?.toggle("is-empty", count === 0);
 	}
 
 	/** A cover of up to four of the best photos among `ids`; sensitive ones never appear. */

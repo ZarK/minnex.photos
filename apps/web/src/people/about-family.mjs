@@ -24,6 +24,7 @@ export function createFamily(shared) {
 	const animal = shared.kind === "animal";
 	let filter = "family";
 	let link = null;
+	let editingLinks = false;
 
 	const me = () => index.all().find((person) => person.isMe) ?? null;
 	const nameOf = (id) => index.get(id)?.shortName || index.get(id)?.name || "Someone";
@@ -71,8 +72,13 @@ export function createFamily(shared) {
 		const kinds = filter === "all" ? GROUP_KEYS.flatMap(([, , items]) => items) : GROUP_KEYS.find(([key]) => key === filter)?.[2] ?? [];
 		const byKind = kinds.map((kind) => [kind, list.filter((entry) => entry.kind === kind)]).filter(([, items]) => items.length);
 		const suggestions = (person.familySuggestions ?? []).filter((entry) => showable(entry.a) && showable(entry.b));
+		const hasDirect = list.some((entry) => entry.direct);
+		if (!hasDirect) editingLinks = false;
+		const editBtn = hasDirect
+			? `<button type="button" class="linkbtn pp-edit-links" data-act="toggle-edit-links" aria-pressed="${editingLinks}">${editingLinks ? "Done" : "Edit"}</button>`
+			: "";
 		const tabs = list.length ? `<div class="seg tiny pp-rf" role="group" aria-label="Which relations">${GROUP_KEYS.filter(([key]) => counts[key] || key === "family").map(([key, label]) => `<button type="button" data-filter="${key}" class="${filter === key ? "on" : ""}">${label} ${counts[key]}</button>`).join("")}<button type="button" data-filter="all" class="${filter === "all" ? "on" : ""}">All ${list.length}</button></div>` : "";
-		return `<section class="pp-es"><h3>Family and others</h3>${tabs}`
+		return `<section class="pp-es${editingLinks ? " is-editing" : ""}"><div class="pp-es-head"><h3>Family and others</h3>${editBtn}</div>${tabs}`
 			+ byKind.map(([kind, items]) => `<div class="pp-rg"><span class="pp-rgl">${relName(kind, null)}</span><div class="pp-rgt">${items.map((entry) => {
 				const who = index.get(entry.id);
 				const via = entry.through ? ` title="${esc(relName(kind, who.sex))} through ${esc(nameOf(entry.through))}"` : "";
@@ -196,6 +202,9 @@ export function createFamily(shared) {
 		} else if (button.dataset.person) {
 			const target = button.dataset.person;
 			env.go(`/people/${encodeURIComponent(target)}${index.get(target)?.isMe ? "?tab=about" : ""}`);
+		} else if (button.dataset.act === "toggle-edit-links") {
+			editingLinks = !editingLinks;
+			render();
 		} else if (button.dataset.act === "addlink") {
 			link = { who: null, kind: null };
 			render();

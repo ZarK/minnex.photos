@@ -57,6 +57,8 @@ export const GLYPHS = {
   navSettings: svg('<path d="M2 4.5h7M12.5 4.5H14M2 11.5h1.5M7 11.5h7"/><circle cx="10.75" cy="4.5" r="1.75"/><circle cx="5.25" cy="11.5" r="1.75"/>'),
   panelFilters: svg('<rect x="1.5" y="2.5" width="13" height="11" rx="1.2"/><path d="M5.5 2.5v11"/><path d="M3 5.5h1M3 7.5h1M3 9.5h1"/>'),
   panelFacets: svg('<rect x="1.5" y="2.5" width="13" height="11" rx="1.2"/><path d="M1.5 6.5h13"/><path d="M4 4.5h2M8 4.5h4"/>'),
+  search: svg('<circle cx="7" cy="7" r="4.5"/><path d="M10.3 10.3 14 14"/>'),
+  viewControls: svg('<path d="M2 4h2M7 4h7M2 8h7M12 8h2M2 12h3M8 12h6"/><circle cx="5.5" cy="4" r="1.5"/><circle cx="10.5" cy="8" r="1.5"/><circle cx="6.5" cy="12" r="1.5"/>'),
   // Layouts and sort
   layoutYears: svg('<rect x="1.5" y="2" width="13" height="5.5" rx="0.8"/><rect x="1.5" y="9" width="13" height="5.5" rx="0.8"/>'),
   layoutMonths: svg('<rect x="1.5" y="2" width="6" height="5.5" rx="0.7"/><rect x="8.5" y="2" width="6" height="5.5" rx="0.7"/><rect x="1.5" y="9" width="6" height="5.5" rx="0.7"/><rect x="8.5" y="9" width="6" height="5.5" rx="0.7"/>'),

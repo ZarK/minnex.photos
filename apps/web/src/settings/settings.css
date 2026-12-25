@@ -14,8 +14,14 @@
   .area-settings .st-tab[aria-selected="true"] { background: var(--seg-on-bg); color: var(--seg-on-ink); box-shadow: inset 0 0 0 1px var(--seg-on-line); }
   .area-settings .st-tabpanel[hidden] { display: none; }
   .area-settings .st-tabpanel > .st-sec:first-child { border-top: 0; padding-top: 0.5rem; }
-  body.mobile .area-settings .st-tabs { width: 100%; border-radius: 0.75rem; }
-  body.mobile .area-settings .st-tab { min-height: 2.5rem; flex: 1 1 auto; text-align: center; }
+  body.mobile .area-settings .st-tabs {
+    width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    border-radius: 999px; -webkit-overflow-scrolling: touch;
+  }
+  body.mobile .area-settings .st-tabs::-webkit-scrollbar { display: none; }
+  body.mobile .area-settings .st-tab {
+    flex: 0 0 auto; min-height: 2.25rem; padding: 0.35rem 0.85rem;
+  }
   .area-settings .st-sec { padding: 1.25rem 0 1.5rem; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
   .area-settings .st-sec h2 { font: 500 1.375rem/1.2 var(--serif); margin: 0 0 0.5rem; }
   .area-settings .st-sec-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.875rem; margin-bottom: 0.5rem; }

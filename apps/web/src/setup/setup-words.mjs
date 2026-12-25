@@ -3,9 +3,6 @@
 // The engine judges the packs (setup status); this only puts that into plain words.
 import { esc } from "../ui/format.mjs";
 
-/** Where the packs and their install commands are listed. */
-export const SETUP_DOCS = "docs/setup-resources.md";
-
 const SIZE_UNITS = ["B", "KB", "MB", "GB", "TB"];
 
 /** "12 MB", for the size of a pack on its way. */
@@ -93,5 +90,5 @@ export function needHtml(words) {
 	const copy = words.commands.length > 0 ? '<button type="button" class="btn" data-setup-copy>Copy</button>' : "";
 	return `<p class="setup-lead">${esc(words.lead)}</p>${words.step ? `<p class="setup-step">${esc(words.step)}</p>` : ""}${bars}${commands}`
 		+ `<div class="setup-acts">${copy}<button type="button" class="btn" data-setup-check>Check again</button></div>`
-		+ `<p class="setup-docs">The packs and their commands are listed in ${esc(SETUP_DOCS)}.</p>`;
+		+ '<p class="setup-docs">Manage offline maps and AI models in <button type="button" class="linkbtn" data-goto="/settings?part=ai-models">Settings → AI &amp; models</button>.</p>';
 }

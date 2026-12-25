@@ -492,15 +492,23 @@
     .sc-head-tools { width: 100%; justify-content: space-between; }
     .sc-session { padding: 0.75rem 0.875rem 0.875rem; border-radius: 0.75rem; }
     .sc-session-hrow h2 { font-size: 1.125rem; }
-    .sc-session-right { width: 100%; justify-content: space-between; }
-    .sc-status-tabs { flex: 1; justify-content: space-between; }
+    .sc-session-right { flex-direction: column; align-items: stretch; gap: 0.5rem; width: 100%; }
+    .sc-status-tabs { width: 100%; overflow-x: visible; justify-content: space-between; }
     .sc-status-tabs button { flex: 1; text-align: center; padding: 0.35rem 0.45rem; }
+    .sc-group-acts { display: flex; width: 100%; gap: 0.5rem; }
+    .sc-group-acts .btn { display: inline-flex; align-items: center; justify-content: center; flex: 1; }
     .sc-cmp-grid { grid-template-columns: minmax(0, 1fr); }
     .sc-cmp-pic { height: 12rem; }
     .sc-modal-backdrop { padding: 0.5rem; }
     .sc-modal-foot { justify-content: stretch; }
     .sc-modal-foot .btn { flex: 1; justify-content: center; }
   }
+
+  body.mobile .sc-session-right { flex-direction: column; align-items: stretch; gap: 0.5rem; width: 100%; }
+  body.mobile .sc-status-tabs { width: 100%; overflow-x: visible; justify-content: space-between; }
+  body.mobile .sc-status-tabs button { flex: 1; text-align: center; padding: 0.35rem 0.45rem; }
+  body.mobile .sc-group-acts { display: flex; width: 100%; gap: 0.5rem; }
+  body.mobile .sc-group-acts .btn { display: inline-flex; align-items: center; justify-content: center; flex: 1; }
 
   @media (pointer: coarse) {
     .sc-choose, .sc-onphoto-btn { width: 2.15rem; height: 2.15rem; }

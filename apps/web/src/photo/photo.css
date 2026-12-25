@@ -346,6 +346,7 @@
 		.pv-grip { position: static; flex: none; transform: none; width: 2.75rem; height: 2.75rem; margin-left: -0.875rem; opacity: 0.8; }
 		.pv-secbtn { min-height: 2.75rem; align-items: center; }
 	}
+	body.mobile .pv-grip { display: none; }
 	@media (prefers-reduced-motion: reduce) { .pv-chev { transition: none; } }
 	.viewer aside .pv-loading { margin: 0.5rem 0; color: var(--ink-3); }
 	.viewer aside .pv-loading .btn { margin-left: 0.4rem; }

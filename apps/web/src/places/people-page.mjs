@@ -82,7 +82,8 @@ export function createPeopleView({ places, context, follow, setMeta }) {
 	function draw() {
 		const label = el.querySelector("[data-year]");
 		const slider = el.querySelector("[data-slider]");
-		label.textContent = year == null ? "All years" : String(year);
+		label.textContent = year == null ? "" : String(year);
+		label.hidden = year == null;
 		el.querySelector("[data-all]").setAttribute("aria-pressed", String(year == null));
 		if (year != null) slider.value = String(year);
 		const shown = year == null ? stays : stays.filter((stay) => livedIn(stay, year));
@@ -102,7 +103,7 @@ export function createPeopleView({ places, context, follow, setMeta }) {
 		const spots = new Set(stays.map((stay) => `${stay.workplace}${stay.placeId}`)).size;
 		setMeta(view, `Where ${who} ${who === 1 ? "person" : "people"} lived and worked · ${spots} ${spots === 1 ? "place" : "places"}`);
 		el.innerHTML = '<div class="pl-pmbar"><button type="button" class="btn" data-act="play" data-play aria-label="Play the years">Play</button>'
-			+ `<input type="range" data-slider min="${range.first}" max="${range.last}" step="1" value="${year ?? range.last}" aria-label="Year"><b class="pl-yl" data-year></b>`
+			+ `<input type="range" data-slider min="${range.first}" max="${range.last}" step="1" value="${year ?? range.last}" aria-label="Year"><b class="pl-yl" data-year hidden></b>`
 			+ `<button type="button" class="btn" data-act="all" data-all aria-pressed="true">All years</button><span class="pl-keys">${keys}</span></div>`
 			+ '<div class="pl-pmhost" data-host></div><div class="pl-pminfo" data-info></div>';
 	}

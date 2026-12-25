@@ -145,7 +145,8 @@ export function createPhotosTab(shared) {
 		return `<section class="pp-es pp-lifeline" aria-label="Their years in photos"><div class="pp-way" style="height:${(6.75 * textScale()).toFixed(2)}rem">${points.length ? '<span class="pp-wayline" aria-hidden="true"></span>' : ""}`
 			+ points.map((point) => {
 				const year = years.find((entry) => entry.year === point.year);
-				return `<button type="button" class="pp-wp" style="left:${point.x.toFixed(1)}px" data-year="${point.year}" data-preview-year="${point.year}" aria-label="${point.year}, ${fmt(point.count)} ${point.count === 1 ? "photo" : "photos"}"><i>${waypointPicture(year)}</i><b>${point.year}</b><span>· ${fmt(point.count)}</span></button>`;
+				const countLabel = `${fmt(point.count)} ${point.count === 1 ? "photo" : "photos"}`;
+				return `<button type="button" class="pp-wp" style="left:${point.x.toFixed(1)}px" data-year="${point.year}" data-preview-year="${point.year}" aria-label="${point.year}, ${countLabel}"><i>${waypointPicture(year)}</i><b>${point.year}</b><span>${countLabel}</span></button>`;
 			}).join("")
 			+ "</div></section>";
 	}

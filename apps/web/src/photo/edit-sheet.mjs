@@ -74,7 +74,7 @@ export function openEditor({ minnexItemId, original = null, aspect, version = nu
 				</div>
 				<div class="pe-row"><button type="button" class="btn" data-swap>Swap orientation</button><button type="button" class="btn" data-reset="crop">Reset crop</button></div>
 				<p class="pe-size" aria-live="polite"></p>
-				<p id="pe-crop-help" class="pe-help">Drag the crop or its handles. With the keys: arrows move it by one pixel, Shift by ten; on a handle they resize.</p>
+				<p id="pe-crop-help" class="pe-help">Drag the crop or its handles.<span class="pe-kbd-help"> With the keys: arrows move it by one pixel, Shift by ten; on a handle they resize.</span></p>
 			</section>
 			<section class="pe-sec" aria-labelledby="pe-rotate-h">
 				<h3 id="pe-rotate-h">Rotate</h3>

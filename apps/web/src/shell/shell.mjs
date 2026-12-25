@@ -173,6 +173,20 @@ export function mountShell(els, library, hooks) {
 		els.tabbar.innerHTML = sections().map((s) => `<button type="button" data-go="${s.path}" class="${s.on ? "on" : ""}">${s.glyph}<span>${esc(s.label)}</span></button>`).join("");
 	}
 
+	function hasSearchText() {
+		const input = els.topbar.querySelector('input[id="gq"]');
+		return Boolean(input && String(input.value ?? "").trim());
+	}
+
+	function syncMobSearchButton() {
+		const btn = els.topbar.querySelector('[data-panel="search"]');
+		if (!btn) return;
+		const open = document.body.classList.contains("mob-search-open");
+		btn.classList.toggle("on", open);
+		btn.setAttribute("aria-expanded", String(open));
+		btn.setAttribute("aria-pressed", String(open));
+	}
+
 	function ensureTopbarSlots() {
 		if (!els.topbar.querySelector('[data-slot="search"]')) {
 			els.topbar.innerHTML = '<span class="app-tb" data-slot="left"></span>'
@@ -180,6 +194,7 @@ export function mountShell(els, library, hooks) {
 				+ '<div data-slot="search"></div>'
 				+ '<span class="spacer"></span>'
 				+ '<div class="tb-actions" data-slot="actions" hidden></div>'
+				+ '<span class="app-tb" data-slot="mob-search" hidden></span>'
 				+ '<span class="app-tb" data-slot="controls"></span>';
 			renderedActionsHtml = "";
 		}
@@ -218,6 +233,19 @@ export function mountShell(els, library, hooks) {
 				actionsSlot.innerHTML = nextActionsHtml;
 			}
 		}
+		const mobSearchSlot = els.topbar.querySelector('[data-slot="mob-search"]');
+		if (mobSearchSlot) {
+			mobSearchSlot.hidden = isLibrary;
+			if (!isLibrary) {
+				const searchOpen = document.body.classList.contains("mob-search-open") || hasSearchText();
+				if (searchOpen && !document.body.classList.contains("mob-search-open")) {
+					document.body.classList.add("mob-search-open");
+				}
+				mobSearchSlot.innerHTML = `<button type="button" class="tb-ico mob-search-btn${searchOpen ? " on" : ""}" data-panel="search" aria-label="Search" aria-expanded="${searchOpen}" aria-pressed="${searchOpen}">${GLYPHS.search}</button>`;
+			} else if (mobSearchSlot.innerHTML) {
+				mobSearchSlot.innerHTML = "";
+			}
+		}
 		const controls = els.topbar.querySelector('[data-slot="controls"]');
 		if (controls) controls.hidden = !isLibrary;
 		if (!isLibrary) return;
@@ -231,6 +259,8 @@ export function mountShell(els, library, hooks) {
 		document.body.classList.add("gridview");
 		const groups = library.state.search ? [["match", "Match"], ...GROUPS] : GROUPS;
 		const facetsOn = !document.body.classList.contains("facets-off");
+		const viewOpen = document.body.classList.contains("mob-view-open");
+		const hasActiveView = groupBy !== "date" || sort !== "new" || layout !== "days";
 		// The size and stack controls keep their elements across redraws: every change of size or step redraws the
 		// bar, and a slider replaced under the pointer cannot be dragged.
 		const sizeControl = controls.querySelector(".dens");
@@ -244,6 +274,7 @@ export function mountShell(els, library, hooks) {
 		const shownLayout = effectivePhotoLayout(layout, groupBy, hasSearch);
 		const daysLabel = groupBy === "date" ? "Days" : groupBy === "none" ? "Chapters" : "Sections";
 		controls.innerHTML = ""
+			+ '<span class="mob-view-sep" aria-hidden="true"></span>'
 			+ `<span class="seg-label">Group by</span><span class="seg" data-seg="group" role="group" aria-label="Group by">${groups.map(([k, l]) => `<button type="button" data-v="${k}" class="${groupBy === k ? "on" : ""}" aria-pressed="${groupBy === k}">${l}</button>`).join("")}</span>`
 			+ `<span class="sortsel"><span class="glyphwrap" data-tip="Sort">${GLYPHS.sort}</span><select id="sort" data-testid="grid-toolbar-sort" aria-label="Sort">${sorts.map(([k, l]) => `<option value="${k}" ${sort === k ? "selected" : ""}>${l}</option>`).join("")}</select><button type="button" id="sort-direction" class="sortdir" data-testid="grid-toolbar-sort-direction" data-sort-direction="${sortDirection}" data-reversed="${sortReversed}" data-tip="${directionTip}" aria-label="${directionLabel}">${sortDirection === "asc" ? GLYPHS.sortAsc : GLYPHS.sortDesc}</button></span>`
 			+ `<span class="seg icons zoomseg" data-seg="layout" role="group" aria-label="Layout" data-tip="Pinch, Ctrl+scroll or + and − to zoom">${LAYOUTS.map(([k, l, g]) => {
@@ -252,8 +283,10 @@ export function mountShell(els, library, hooks) {
 				const hiddenBtn = (groupBy === "none" && CARD_LAYOUTS.includes(k)) || ((groupBy !== "date" || hasSearch) && k === "chapters");
 				return `<button type="button" data-v="${k}" class="${activeBtn ? "on" : ""}" data-tip="${label}" aria-label="${label}" aria-pressed="${activeBtn}"${hiddenBtn ? " hidden" : ""}>${GLYPHS[g]}</button>`;
 			}).join("")}</span>`
+			+ '<span class="mob-view-br" aria-hidden="true"></span>'
 			+ stackControlHtml(library.state.stackLevel)
 			+ `<button type="button" class="tb-ico ${facetsOn ? "on" : ""}" data-panel="facets" data-tip="${facetsOn ? "Hide facets" : "Show facets"}" aria-label="Facets" aria-pressed="${facetsOn}">${GLYPHS.panelFacets}</button>`
+			+ `<button type="button" class="tb-ico mob-view-btn${viewOpen ? " on" : ""}${hasActiveView ? " has-active" : ""}" data-panel="view" aria-label="View options" aria-expanded="${viewOpen}" aria-pressed="${viewOpen}">${GLYPHS.viewControls}</button>`
 			+ `<span class="dens"><button type="button" data-size="-1" data-tip="Smaller photos" aria-label="Smaller photos">${GLYPHS.gridSmall}</button><input type="range" id="density" min="${MIN_SIZE}" max="${MAX_SIZE}" step="4" value="${target}" aria-label="Photo size"><button type="button" data-size="1" data-tip="Larger photos" aria-label="Larger photos">${GLYPHS.photoLarge}</button></span>`;
 		if (sizeControl) {
 			controls.querySelector(".dens").replaceWith(sizeControl);
@@ -304,6 +337,25 @@ export function mountShell(els, library, hooks) {
 	});
 
 	els.topbar.addEventListener("click", (e) => {
+		const panel = e.target.closest?.("[data-panel]")?.dataset.panel;
+		if (panel === "view") {
+			document.body.classList.toggle("mob-view-open");
+			renderTopbar();
+			return;
+		}
+		if (panel === "search") {
+			const input = els.topbar.querySelector('input[id="gq"]');
+			const isOpen = document.body.classList.contains("mob-search-open");
+			if (isOpen && !hasSearchText()) {
+				document.body.classList.remove("mob-search-open");
+				syncMobSearchButton();
+			} else {
+				document.body.classList.add("mob-search-open");
+				syncMobSearchButton();
+				input?.focus?.();
+			}
+			return;
+		}
 		const backBtn = e.target.closest?.("[data-tb-back]");
 		if (backBtn) {
 			if (typeof header.back?.onClick === "function") header.back.onClick();
@@ -343,6 +395,24 @@ export function mountShell(els, library, hooks) {
 			const level = levelAt(e.target.value).key;
 			showStackStep(e.target.closest(".stackctl"), level);
 			library.setStackLevel(level);
+		} else if (e.target.id === "gq" && area !== "library") {
+			if (hasSearchText() && !document.body.classList.contains("mob-search-open")) {
+				document.body.classList.add("mob-search-open");
+				syncMobSearchButton();
+			}
+		}
+	});
+	els.topbar.addEventListener("search", (e) => {
+		if (e.target.id === "gq" && area !== "library" && !hasSearchText()) {
+			document.body.classList.remove("mob-search-open");
+			syncMobSearchButton();
+		}
+	});
+	els.topbar.addEventListener("keydown", (e) => {
+		if (e.target.id === "gq" && e.key === "Escape" && area !== "library" && !hasSearchText()) {
+			document.body.classList.remove("mob-search-open");
+			syncMobSearchButton();
+			e.target.blur?.();
 		}
 	});
 
@@ -523,14 +593,14 @@ export function mountShell(els, library, hooks) {
 		a2hsBanner.className = "app-a2hs";
 		a2hsBanner.setAttribute("aria-label", "Add to Home Screen");
 		a2hsBanner.dataset.testid = "mobile-a2hs-banner";
-		a2hsBanner.innerHTML = '<div class="app-a2hs-copy"><b>Add to Home Screen</b><span>Install Minnex Photos on your phone for full-screen browsing.</span></div>'
+		a2hsBanner.innerHTML = '<div class="app-a2hs-copy"><b>Add to Home Screen</b><span>Full-screen browsing</span></div>'
 			+ '<button type="button" class="app-a2hs-dismiss" data-testid="mobile-a2hs-dismiss" aria-label="Dismiss Add to Home Screen">Dismiss</button>';
 		a2hsBanner.querySelector("[data-testid='mobile-a2hs-dismiss']")?.addEventListener("click", () => {
 			try { window.localStorage?.setItem(A2HS_DISMISSED_KEY, "1"); } catch {}
 			a2hsBanner?.remove();
 			a2hsBanner = null;
 		});
-		document.body.appendChild(a2hsBanner);
+		document.body.append(a2hsBanner);
 	}
 	function applyViewport() {
 		const w = innerWidth;
@@ -539,11 +609,18 @@ export function mountShell(els, library, hooks) {
 		viewport = next;
 		document.body.classList.toggle("mobile", next === "mobile");
 		document.body.classList.toggle("narrow", next === "narrow");
+		if (next !== "mobile") {
+			document.body.classList.remove("mob-view-open", "mob-search-open", "mob-hide-tb-title");
+		}
 		// Smaller screens start with the filters tucked away.
 		document.body.classList.toggle("filters-off", next !== "wide");
 		// On phones the facets start tucked away too.
 		document.body.classList.toggle("facets-off", next === "mobile");
 		renderNav();
+		if (next === "mobile" && area !== "library" && hasSearchText()) {
+			document.body.classList.add("mob-search-open");
+			syncMobSearchButton();
+		}
 		syncMobileA2hsBanner();
 	}
 	let viewportTimer = 0;
@@ -599,6 +676,7 @@ export function mountShell(els, library, hooks) {
 			if (key === area) return;
 			area = key;
 			header = { title: defaultAreaLabel(key), back: null, actionsHtml: "", onAction: null };
+			document.body.classList.remove("mob-view-open", "mob-search-open", "mob-hide-tb-title");
 			renderNav();
 			renderTopbar();
 			syncMobileA2hsBanner();

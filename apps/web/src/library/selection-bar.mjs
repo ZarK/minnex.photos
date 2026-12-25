@@ -31,6 +31,16 @@ export function mountSelectionBar(el, hooks) {
 		const show = chosen.size > 0 || selection.choosing;
 		if (show && el.hidden) shownAt = performance.now();
 		el.hidden = !show;
+		document.body.classList?.toggle("selecting-photos", show);
+		if (show && document.body.classList?.contains("mobile") && document.body.classList?.contains("mob-view-open")) {
+			document.body.classList.remove("mob-view-open");
+			const viewBtn = document.querySelector?.('.mob-view-btn[data-panel="view"]');
+			if (viewBtn) {
+				viewBtn.classList.remove("on");
+				viewBtn.setAttribute("aria-expanded", "false");
+				viewBtn.setAttribute("aria-pressed", "false");
+			}
+		}
 		if (!show) return;
 		const inView = hooks.inView();
 		const extra = hooks.actions?.() ?? [];
@@ -38,7 +48,12 @@ export function mountSelectionBar(el, hooks) {
 			el.innerHTML = `<div class="sb-n">Click or drag to select photos ${button("data-selall", `All ${fmt(inView)} in view`)} ${button("data-selclear", "Done")}</div>`;
 			return;
 		}
-		el.innerHTML = `<div class="sb-n"><b>${fmt(chosen.size)}</b> selected${chosen.size < inView ? ` ${button("data-selall", `All ${fmt(inView)} in view`)}` : ""} ${button("data-selclear", "Clear")}</div><div class="sb-g"><span>Favourites</span>${button("data-selfav", "♥ Favourite", "Add to Favourites")}${button("data-selunfav", "Unfavourite", "Remove from Favourites")}</div>${hooks.sensitiveActions?.() ? `<div class="sb-g"><span>Sensitive</span>${button('data-selsens="sensitive"', "Sensitive")}${button('data-selsens="not"', "Not sensitive")}${button("data-selrestore", "Reset", "Reset to automatic")}</div>` : ""}${[...Map.groupBy(extra, (action) => action.group ?? "Album")].map(([group, actions]) => `<div class="sb-g"><span>${esc(group)}</span>${actions.map(actionButton).join("")}</div>`).join("")}<div class="sb-g"><span>Rough sort</span>${button('data-selscan="mark"', "Send to Rough sort", "Add selected photos to Tidy → Rough sort to date by age or memory")}${button('data-selscan="not"', "Not a scan", "Do not treat as a scan")}</div><div class="sb-g"><span>Exclude</span>${button("data-selout", "Exclude", "Exclude from library")}${button("data-selkeep", "Include", "Include in library")}</div>`;
+		const groupsHtml = `<div class="sb-g"><span>Favourites</span>${button("data-selfav", "♥ Favourite", "Add to Favourites")}${button("data-selunfav", "Unfavourite", "Remove from Favourites")}</div>`
+			+ `${hooks.sensitiveActions?.() ? `<div class="sb-g"><span>Sensitive</span>${button('data-selsens="sensitive"', "Sensitive")}${button('data-selsens="not"', "Not sensitive")}${button("data-selrestore", "Reset", "Reset to automatic")}</div>` : ""}`
+			+ `${[...Map.groupBy(extra, (action) => action.group ?? "Album")].map(([group, actions]) => `<div class="sb-g"><span>${esc(group)}</span>${actions.map(actionButton).join("")}</div>`).join("")}`
+			+ `<div class="sb-g"><span>Rough sort</span>${button('data-selscan="mark"', "Send to Rough sort", "Add selected photos to Tidy → Rough sort to date by age or memory")}${button('data-selscan="not"', "Not a scan", "Do not treat as a scan")}</div>`
+			+ `<div class="sb-g"><span>Exclude</span>${button("data-selout", "Exclude", "Exclude from library")}${button("data-selkeep", "Include", "Include in library")}</div>`;
+		el.innerHTML = `<div class="sb-n"><b>${fmt(chosen.size)}</b> selected${chosen.size < inView ? ` ${button("data-selall", `All ${fmt(inView)} in view`)}` : ""} ${button("data-selclear", "Clear")}</div><div class="sb-actions">${groupsHtml}</div>`;
 	}
 
 	/** The minnex item ids of the chosen ordinals, asked for in blocks. */

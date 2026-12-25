@@ -131,16 +131,26 @@ export function mount(host, context) {
 	let activeEveryone = null;
 	let peopleSearchMode = null;
 
-	function peopleActionsHtml(naming) {
+	function reviewLabels(naming) {
 		const readyFaces = naming?.facesToConfirm ?? 0;
 		const readyGroups = naming?.recurringGroups ?? 0;
-		const showReview = readyFaces > 0 || readyGroups > 0;
-		const reviewLabel = readyFaces > 0
-			? `Review faces · ${fmt(readyFaces)} ready`
-			: `Review faces · ${fmt(readyGroups)} to name`;
-		return `${showReview ? `<button type="button" class="btn primary" data-act="reviewfaces">${esc(reviewLabel)}</button>` : ""}`
-			+ '<button type="button" class="btn" data-act="addperson">Add a person</button>'
-			+ '<button type="button" class="btn" data-act="addpet">Add a pet</button>';
+		const show = readyFaces > 0 || readyGroups > 0;
+		return {
+			show,
+			long: readyFaces > 0
+				? `Review faces · ${fmt(readyFaces)} ready`
+				: `Review faces · ${fmt(readyGroups)} to name`,
+			short: readyFaces > 0
+				? `Review · ${fmt(readyFaces)}`
+				: `Review · ${fmt(readyGroups)}`,
+		};
+	}
+
+	function peopleActionsHtml(naming) {
+		const review = reviewLabels(naming);
+		return `${review.show ? `<button type="button" class="btn primary" data-act="reviewfaces"><span class="pp-lbl-long">${esc(review.long)}</span><span class="pp-lbl-short">${esc(review.short)}</span></button>` : ""}`
+			+ '<button type="button" class="btn" data-act="addperson"><span class="pp-lbl-long">Add a person</span><span class="pp-lbl-short">+ Person</span></button>'
+			+ '<button type="button" class="btn" data-act="addpet"><span class="pp-lbl-long">Add a pet</span><span class="pp-lbl-short">+ Pet</span></button>';
 	}
 
 	function onPeopleHeaderAction(event) {
@@ -180,14 +190,10 @@ export function mount(host, context) {
 			if (meta) meta.innerHTML = esc(said.join(" · "));
 			const reviewBtn = page.querySelector('[data-act="reviewfaces"]');
 			if (reviewBtn) {
-				const readyFaces = naming.facesToConfirm ?? 0;
-				const readyGroups = naming.recurringGroups ?? 0;
-				const showReview = readyFaces > 0 || readyGroups > 0;
-				reviewBtn.hidden = !showReview;
-				if (showReview) {
-					reviewBtn.textContent = readyFaces > 0
-						? `Review faces · ${fmt(readyFaces)} ready`
-						: `Review faces · ${fmt(readyGroups)} to name`;
+				const review = reviewLabels(naming);
+				reviewBtn.hidden = !review.show;
+				if (review.show) {
+					reviewBtn.innerHTML = `<span class="pp-lbl-long">${esc(review.long)}</span><span class="pp-lbl-short">${esc(review.short)}</span>`;
 				}
 			}
 			syncPeopleHeader(naming);
@@ -206,9 +212,24 @@ export function mount(host, context) {
 		const birthdays = createBirthdaysLine(env);
 		const inlineHead = hasShellHeader
 			? ""
-			: '<div class="ctx-row"><h1>People</h1><button type="button" class="btn primary" data-act="reviewfaces" hidden>Review faces</button><button type="button" class="btn" data-act="addperson">Add a person</button><button type="button" class="btn" data-act="addpet">Add a pet</button></div>';
+			: '<div class="ctx-row"><h1>People</h1><button type="button" class="btn primary" data-act="reviewfaces" hidden><span class="pp-lbl-long">Review faces</span><span class="pp-lbl-short">Review</span></button><button type="button" class="btn" data-act="addperson"><span class="pp-lbl-long">Add a person</span><span class="pp-lbl-short">+ Person</span></button><button type="button" class="btn" data-act="addpet"><span class="pp-lbl-long">Add a pet</span><span class="pp-lbl-short">+ Pet</span></button></div>';
 		page.innerHTML = `<div class="ctx">${inlineHead}${tabsHtml("people")}<div class="meta" data-meta>&nbsp;</div></div>`;
-		page.append(everyone.meEl, samePerson.el, whoIsThis.el, isThis.el, animals.el, family.el, circles.el, setAside.el, birthdays.el, places.el, everyone.el, pets.el);
+		const slots = [
+			["me", everyone.meEl],
+			["same", samePerson.el],
+			["who", whoIsThis.el],
+			["isthis", isThis.el],
+			["animals", animals.el],
+			["family", family.el],
+			["circles", circles.el],
+			["aside", setAside.el],
+			["birthdays", birthdays.el],
+			["places", places.el],
+			["everyone", everyone.el],
+			["pets", pets.el],
+		];
+		for (const [name, slot] of slots) slot.setAttribute("data-pp-slot", name);
+		page.append(...slots.map(([, slot]) => slot));
 		syncPeopleHeader(index.meta()?.naming ?? lastNaming);
 		peopleSearchMode = {
 			placeholder: "Search people or library…",
@@ -385,6 +406,7 @@ export function mount(host, context) {
 		hide() {
 			inSight = false;
 			clearPeopleSearch();
+			document.body?.classList?.remove("mob-hide-tb-title");
 			names.hide();
 			seen?.disconnect();
 			for (const part of parts) part.live.hide();

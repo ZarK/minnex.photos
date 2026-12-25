@@ -37,7 +37,7 @@ export function mount(host, context) {
 		const here = path.at(-1) ?? null;
 		const parent = path.length >= 2 ? path[path.length - 2] : null;
 		const back = here ? { label: parent?.name ?? "Albums", path: pathOf(parent?.id ?? null) } : null;
-		const actionsHtml = `${here ? `<button type="button" class="btn" data-edit="folder:${esc(here.id)}">Rename or move</button>` : ""}${canAddFolder() ? '<button type="button" class="btn" data-newfolder>New folder</button>' : ""}`;
+		const actionsHtml = `${here ? `<button type="button" class="btn" data-edit="folder:${esc(here.id)}"><span class="alb-lbl-long">Rename or move</span><span class="alb-lbl-short">Edit</span></button>` : ""}${canAddFolder() ? '<button type="button" class="btn" data-newfolder><span class="alb-lbl-long">New folder</span><span class="alb-lbl-short">+ Folder</span></button>' : ""}`;
 		context.setHeader({
 			title: here?.name ?? "Albums",
 			back,
@@ -86,11 +86,11 @@ export function mount(host, context) {
 		const albums = albumsIn(data.albums, folderId);
 		const crumbs = path.length === 0 ? "" : `<nav class="alb-path" aria-label="Folders"><button type="button" data-folder="" data-drop="root">Albums</button>${path.map((folder, index) =>
 			`<span class="sep" aria-hidden="true">/</span>${index === path.length - 1 ? `<b aria-current="page">${esc(folder.name)}</b>` : `<button type="button" data-folder="${esc(folder.id)}" data-drop="folder:${esc(folder.id)}">${esc(folder.name)}</button>`}`).join("")}</nav>`;
-		const hint = albums.length + folders.length > 1 ? " · drag a card to arrange it, or onto a folder" : "";
+		const hint = albums.length + folders.length > 1 ? '<span class="alb-drag-hint"> · drag a card to arrange it, or onto a folder</span>' : "";
 		const titleRow = hasShellHeader
 			? ""
 			: `<div class="ctx-row"><h1>${esc(here?.name ?? "Albums")}</h1>`
-				+ `${here ? `<button type="button" class="btn" data-edit="folder:${esc(here.id)}">Rename or move</button>` : ""}${canAddFolder() ? '<button type="button" class="btn" data-newfolder>New folder</button>' : ""}</div>`;
+				+ `${here ? `<button type="button" class="btn" data-edit="folder:${esc(here.id)}"><span class="alb-lbl-long">Rename or move</span><span class="alb-lbl-short">Edit</span></button>` : ""}${canAddFolder() ? '<button type="button" class="btn" data-newfolder><span class="alb-lbl-long">New folder</span><span class="alb-lbl-short">+ Folder</span></button>' : ""}</div>`;
 		const headHtml = `${crumbs}${titleRow}`
 			+ `<div class="meta">${esc(countsText(albums.length, folders.length) || "Nothing here yet")}${hint}</div>`;
 		const importShim = loaded && folders.length === 0 && albums.length === 0 && !folderId && context.importWatch?.isActive?.()

@@ -286,7 +286,13 @@ export function openReviewFacesModal({ env, personId = null, personName = null, 
 			modal.setTitle("Review faces", pillText);
 			const avatarHtml = pictures.avatar(index.get(person.id) ?? { name: person.name, portrait: person.portrait }, 2.75);
 			const tilesHtml = tiles.map((tile, i) => tileHtml(tile, i + 1)).join("");
-			modal.body.innerHTML = `<div class="pp-rv-wrap"><div class="pp-rv-prompt pp-rv-prompt-named">${avatarHtml}<div class="pp-rv-ptext"><h3>Are these ${esc(person.name)}?</h3><p class="pp-note">All ${fmt(tiles.length)} ${tiles.length === 1 ? "face" : "faces"} on screen start selected for one-click confirmation. Uncheck any face that is not ${esc(first)}, or use the actions below to remove, reassign, or ignore them.</p></div></div><div class="pp-faces pp-rv-grid" data-rv-grid>${tilesHtml}</div></div>`;
+			const heading = tiles.length === 1
+				? `Is this ${esc(person.name)}?`
+				: `Are these ${esc(person.name)}?`;
+			const noteHtml = tiles.length === 1
+				? `This face starts selected for one-click confirmation. Uncheck it if it is not ${esc(first)}, or use the actions below to remove, reassign, or ignore it.`
+				: `All ${fmt(tiles.length)} faces on screen start selected for one-click confirmation. Uncheck any face that is not ${esc(first)}, or use the actions below to remove, reassign, or ignore them.`;
+			modal.body.innerHTML = `<div class="pp-rv-wrap"><div class="pp-rv-prompt pp-rv-prompt-named">${avatarHtml}<div class="pp-rv-ptext"><h3>${heading}</h3><p class="pp-note">${noteHtml}</p></div></div><div class="pp-faces pp-rv-grid" data-rv-grid>${tilesHtml}</div></div>`;
 			modal.foot.innerHTML = '<button type="button" class="btn primary" data-rv-confirm></button>'
 				+ '<button type="button" class="btn" data-rv-skip>Skip for now</button>'
 				+ '<span class="pp-rv-finfo" data-rv-finfo role="status" aria-live="polite"></span>'
@@ -398,7 +404,7 @@ export function openReviewFacesModal({ env, personId = null, personName = null, 
 				otherRow.hidden = total === 0;
 				const targets = namedSecondaryTargets(selection);
 				const scopeEl = otherRow.querySelector("[data-rv-scope]");
-				if (scopeEl) scopeEl.textContent = targets.label;
+				if (scopeEl) scopeEl.textContent = total === 1 ? "On this face:" : targets.label;
 				const notBtn = otherRow.querySelector("[data-rv-not]");
 				if (notBtn) {
 					notBtn.disabled = busy || total === 0;

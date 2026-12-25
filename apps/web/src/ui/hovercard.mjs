@@ -24,7 +24,12 @@ export function mountHoverCard(selector, resolve) {
 	let warmUntil = 0;
 	let actions = [];
 	let leaving = 0;
+	let lastInput = "pointer";
 	const reachable = () => actions.length > 0 && card.classList.contains("on");
+	const isTouchLike = () => Boolean(
+		document.body?.classList?.contains("mobile")
+		|| globalThis.matchMedia?.("(hover: none)")?.matches
+	);
 
 	function position(el, place, beside) {
 		const r = el.getBoundingClientRect();
@@ -46,7 +51,7 @@ export function mountHoverCard(selector, resolve) {
 		card.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
 	}
 
-	async function show(el) {
+	async function show(el, trigger = "hover") {
 		let info;
 		try {
 			info = await resolve(el);
@@ -60,6 +65,13 @@ export function mountHoverCard(selector, resolve) {
 		if (!info) {
 			hide();
 			return;
+		}
+		// On touch/mobile, skip text-only tooltips triggered by touch or pointer/programmatic focus so they never stick.
+		if (info.text && isTouchLike()) {
+			if (trigger === "touch" || (trigger === "focus" && lastInput !== "keyboard") || (trigger === "hover" && lastInput === "touch")) {
+				hide();
+				return;
+			}
 		}
 		if (info.text) {
 			card.className = "hovercard text on";
@@ -125,11 +137,12 @@ export function mountHoverCard(selector, resolve) {
 		target = el;
 		const warm = card.classList.contains("on") || performance.now() < warmUntil;
 		timer = setTimeout(() => {
-			if (target === el) show(el);
+			if (target === el) show(el, "hover");
 		}, warm ? 0 : 110);
 	});
-	// Touch: a long press shows the card; it stays until a tap elsewhere.
+	// Touch: a long press shows rich preview cards; it stays until a tap elsewhere.
 	document.addEventListener("pointerdown", (e) => {
+		lastInput = e.pointerType === "touch" ? "touch" : "pointer";
 		if (card.contains(e.target)) return;
 		if (e.pointerType !== "touch") {
 			hide();
@@ -140,21 +153,27 @@ export function mountHoverCard(selector, resolve) {
 		if (!el) return;
 		timer = setTimeout(() => {
 			target = el;
-			show(el);
+			show(el, "touch");
 		}, LONG_PRESS_MS);
 	}, true);
-	document.addEventListener("pointermove", (e) => {
+	const cancelTouchTimer = (e) => {
 		if (e.pointerType === "touch" && !card.classList.contains("on")) clearTimeout(timer);
-	});
+	};
+	document.addEventListener("pointermove", cancelTouchTimer);
+	document.addEventListener("pointerup", cancelTouchTimer, true);
+	document.addEventListener("pointercancel", cancelTouchTimer, true);
 	document.addEventListener("pointerleave", hide);
 	document.addEventListener("scroll", hide, true);
-	document.addEventListener("keydown", hide, true);
+	document.addEventListener("keydown", (e) => {
+		if (!e?.metaKey && !e?.ctrlKey && !e?.altKey) lastInput = "keyboard";
+		hide();
+	}, true);
 	// Keyboard users get the same card on focus.
 	document.addEventListener("focusin", (e) => {
 		const el = e.target.closest?.(selector);
-		if (!el || !e.target.matches(":focus-visible")) return;
+		if (!el || !e.target.matches?.(":focus-visible")) return;
 		target = el;
-		show(el);
+		show(el, "focus");
 	});
 	document.addEventListener("focusout", (e) => {
 		if (!card.contains(e.relatedTarget)) hide();

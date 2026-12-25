@@ -89,7 +89,9 @@ test("the words are drawn escaped, with Copy only when there is a command, and C
 	assert.match(html, /<pre class="setup-code">minnex-node packs install map-assets<\/pre>/);
 	assert.match(html, /data-setup-copy/);
 	assert.match(html, /data-setup-check/);
-	assert.match(html, /docs\/setup-resources\.md/);
+	assert.match(html, /data-goto="\/settings\?part=ai-models"/);
+	assert.match(html, /Settings → AI &amp; models/);
+	assert.doesNotMatch(html, /docs\/setup-resources\.md/);
 	const none = needHtml(needWords(need("installing", [pack("map-assets", "installing")]), node, "The offline map"));
 	assert.doesNotMatch(none, /data-setup-copy/);
 	assert.match(none, /data-setup-check/);

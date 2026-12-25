@@ -10,7 +10,36 @@
   @media (pointer: coarse) {
     .area-albums .alb-more { opacity: 1; width: 2.25rem; height: 2.25rem; }
   }
+  body.mobile .area-albums .alb-drag-hint { display: none; }
+  @media (hover: none) {
+    .area-albums .alb-drag-hint { display: none; }
+  }
+  .area-albums .alb-cover.empty {
+    background: var(--bg-2);
+    border: 1.5px dashed var(--line-2);
+    box-shadow: none;
+    padding: 0.5rem;
+  }
+  .area-albums .alb-cover.empty i {
+    border-radius: 0.35rem;
+    border: 1px solid var(--line);
+    background: var(--card);
+    opacity: 0.72;
+  }
+  .area-albums .alb:hover .alb-cover.empty {
+    border-color: var(--ink-3);
+    box-shadow: 0 8px 20px rgba(42, 33, 24, 0.12);
+  }
+  .area-albums .alb.drop-into .alb-cover.empty {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent), 0 14px 30px rgba(42, 33, 24, 0.2);
+  }
   .area-albums .ctx-row { gap: 0.5rem; }
+
+  /* Compact folder action labels in shell topbar and fallback header */
+  .alb-lbl-short { display: none; }
+  body.mobile .alb-lbl-long { display: none; }
+  body.mobile .alb-lbl-short { display: inline; }
 
   .alb-save-form { display: flex; flex-direction: column; gap: 0.75rem; }
   .alb-save-form label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.75rem; color: var(--ink-2); }

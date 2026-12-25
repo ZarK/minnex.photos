@@ -5,7 +5,7 @@ import { inDays, nextOccurrence, relName } from "./model.mjs";
 
 export const NODE_WIDTH = 7;
 export const GAP = 1.125;
-export const ROW_HEIGHT = 9.875;
+export const ROW_HEIGHT = 10.25;
 export const PORTRAIT = 3.75;
 const LABEL = 2.25;
 const TOP = 0.875;

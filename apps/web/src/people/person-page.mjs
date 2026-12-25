@@ -33,13 +33,36 @@ export function createPersonPage(page, env, personId, { tab = null, focus = null
 	const hasShellHeader = typeof context.setHeader === "function";
 	const path = pagePath({ id: personId, kind });
 	const tabPath = (name) => `${path}?tab=${name}`;
+	let headObserver = null;
+	let observedHead = null;
 
-	function syncChrome() {
+	function observeHero(force = false) {
+		if (closed || typeof IntersectionObserver !== "function") return;
+		const hero = page.querySelector(".pp-phead");
+		if (!hero) return;
+		if (!force && hero === observedHead) return;
+		headObserver?.disconnect();
+		observedHead = hero;
+		const root = page.closest?.(".area-host") ?? null;
+		headObserver = new IntersectionObserver((entries) => {
+			if (closed) return;
+			const entry = entries.at(-1);
+			if (!entry) return;
+			document.body?.classList?.toggle("mob-hide-tb-title", Boolean(entry.isIntersecting));
+		}, { root, threshold: 0.05 });
+		headObserver.observe(hero);
+	}
+
+	function syncHeaderTitle() {
 		if (!hasShellHeader) return;
 		const title = person?.name || index.get(personId)?.name || (animal ? "Pet" : "Person");
 		context.setHeader({ title, back: { label: "People", path: "/people" } });
 	}
-	syncChrome();
+	function syncChrome() {
+		syncHeaderTitle();
+		observeHero(true);
+	}
+	syncHeaderTitle();
 
 	/** What the tabs share: the person as last read, and how to change something and read it again. */
 	const shared = {
@@ -127,7 +150,13 @@ export function createPersonPage(page, env, personId, { tab = null, focus = null
 	function personFacts() {
 		const relation = person.isMe ? "You" : person.relationToMe?.kind ? `Your ${relName(person.relationToMe.kind, person.sex).toLowerCase()}` : "";
 		const home = livesAt(person);
-		return [relation, lifeText(person), home ? livesAtText(home) : "", soonestDate(person, (id) => index.get(id)?.name)].filter(Boolean).map((text) => `<span>${esc(text)}</span>`).join("");
+		const items = [
+			[relation, ""],
+			[lifeText(person), ""],
+			[home ? livesAtText(home) : "", "pp-fact-home"],
+			[soonestDate(person, (id) => index.get(id)?.name), ""],
+		];
+		return items.filter(([text]) => text).map(([text, cls]) => `<span${cls ? ` class="${cls}"` : ""}>${esc(text)}</span>`).join("");
 	}
 
 	/** A pet's facts: "Cat · 5 years old · Belongs to Kari", each owner a link to their page. */
@@ -137,15 +166,17 @@ export function createPersonPage(page, env, personId, { tab = null, focus = null
 			return `<a href="${esc(withBasePath(to))}" data-go="${esc(to)}">${esc(owner.shortName || owner.name)}</a>`;
 		}).join(", ");
 		const words = [speciesLabel(person.species) || person.speciesLabel, lifeText(person), person.died ? `Died ${dateText(person.died)}` : ""].filter((text, at, all) => text && all.indexOf(text) === at).map((text) => `<span>${esc(text)}</span>`).join("");
-		return words + (owners ? `<span>Belongs to ${owners}</span>` : "");
+		return words + (owners ? `<span class="pp-fact-owners">Belongs to ${owners}</span>` : "");
 	}
 
 	function header() {
 		if (!person) return;
-		syncChrome();
+		syncHeaderTitle();
 		const facts = animal ? petFacts() : personFacts();
 		const counts = metaText(person, { years: yearsText(person.firstYear, person.lastYear), fmt });
-		const chips = animal ? "" : homeChips(person).map((chip) => `<button type="button" class="pp-homechip" data-home="${esc(chip.id)}">${esc([chip.name, chip.period].filter(Boolean).join(" · "))}</button>`).join("");
+		const chips = !animal && current === "photos"
+			? homeChips(person).map((chip) => `<button type="button" class="pp-homechip" data-home="${esc(chip.id)}">${esc([chip.name, chip.period].filter(Boolean).join(" · "))}</button>`).join("")
+			: "";
 		const faces = person.faceCounts?.faceTiles ?? 0;
 		const look = person.faceCounts?.lookAgainTiles ?? 0;
 		const tabButton = (key, label, more) => `<button type="button" role="tab" data-tab="${key}" aria-selected="${current === key}" class="${current === key ? "on" : ""}">${label}${more ? ` <span>${esc(more)}</span>` : ""}</button>`;
@@ -158,10 +189,11 @@ export function createPersonPage(page, env, personId, { tab = null, focus = null
 			: avatarHtml;
 		patchHtml(page.querySelector("[data-head]"), `${backHtml}`
 			+ `<div class="pp-phead">${avatarBlock}<div class="pp-pid"><${nameTag}>${esc(person.name || "Unnamed")}</${nameTag}>`
-			+ `${facts ? `<p class="pp-facts">${facts}</p>` : ""}<p class="pp-meta">${esc(counts)}</p>`
+			+ `${facts ? `<p class="pp-facts">${facts}</p>` : ""}<p class="pp-meta">${esc(counts)}</p></div></div>`
 			+ `${chips ? `<div class="pp-homechips" role="group" aria-label="Places they have lived">${chips}</div>` : ""}`
-			+ `${suggestBar()}</div></div>`
+			+ `${suggestBar()}`
 			+ `<nav class="seg pp-tabs" role="tablist" aria-label="${esc(person.name)}">${tabButton("photos", "Photos", person.photoCount ? fmt(person.photoCount) : "")}${tabButton("about", "About")}${tabButton("faces", "Faces", faces ? `${fmt(faces)}${look ? ` · ${fmt(look)} to review` : ""}` : "")}</nav>`);
+		observeHero();
 	}
 
 	// Faces that may be them: the bar says how many, and opens the Faces tab, whose first band holds them. On the Faces
@@ -234,6 +266,10 @@ export function createPersonPage(page, env, personId, { tab = null, focus = null
 		refresh: () => shared.reload(),
 		destroy() {
 			closed = true;
+			headObserver?.disconnect();
+			headObserver = null;
+			observedHead = null;
+			document.body?.classList?.remove("mob-hide-tb-title");
 			for (const tabView of Object.values(tabs)) tabView.destroy?.();
 		},
 	};

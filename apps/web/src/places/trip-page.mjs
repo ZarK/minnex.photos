@@ -169,7 +169,7 @@ export function createTripView(shared) {
 		context.setHeader({
 			title: trip?.title ?? "Trip",
 			back: { label: "Trips", path: "/places?tab=trips" },
-			actionsHtml: trip ? '<button type="button" class="btn" data-act="photos">Show these photos</button>' : "",
+			actionsHtml: trip ? '<button type="button" class="btn" data-act="photos"><span class="pl-lbl-long">Show these photos</span><span class="pl-lbl-short">Photos</span></button>' : "",
 			onAction(event) {
 				if (event.target.closest('[data-act="photos"]') && trip) {
 					context.showFilters({ trip: { selected: [`trip:${trip.id}`], excluded: [] } });
@@ -184,7 +184,7 @@ export function createTripView(shared) {
 		el.innerHTML = (hasShellHeader
 			? ""
 			: '<button type="button" class="linkbtn pl-back" data-act="back">‹ Trips</button>'
-				+ `<div class="pl-titlerow"><h1>${esc(trip.title)}</h1><button type="button" class="btn" data-act="photos">Show these photos</button></div>`)
+				+ `<div class="pl-titlerow"><h1>${esc(trip.title)}</h1><button type="button" class="btn" data-act="photos"><span class="pl-lbl-long">Show these photos</span><span class="pl-lbl-short">Photos</span></button></div>`)
 			+ `<p class="pl-meta">${esc(spanText(trip.firstDay, trip.lastDay))}</p>`
 			+ `<div class="pl-facts">${facts.map(([value, label]) => `<span><b>${esc(value)}</b>${esc(label)}</span>`).join("")}</div>`
 			+ '<div class="pl-tmap" data-map></div><p class="pl-note" data-map-note role="status" hidden></p>'

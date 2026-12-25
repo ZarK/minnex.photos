@@ -150,7 +150,7 @@ export function createFamily(env) {
 			return `<div class="kg"><div class="kg-h">${pictures.avatar(subject, 2.75)}<b>${esc(subject.isMe ? "You" : subject.name)}</b>${group.items.length > 1 ? `<button type="button" class="linkbtn" data-yes-subject="${esc(group.id)}">Yes to all ${group.items.length}</button>` : ""}</div><div class="kg-list">`
 				+ group.items.map((item) => (item.type === "kin" ? kinRow(item.entry) : homeRow(item.entry))).join("") + "</div></div>";
 		};
-		return `<div class="pp-h kg-head"><h3>Fill in the family</h3><span class="pp-count">${fmt(total)} ${total === 1 ? "suggestion" : "suggestions"} from what you have added; point at one to see why</span>${total > 1 ? `<button type="button" class="btn" data-yes-all>Yes to all ${fmt(total)}</button>` : ""}</div>`
+		return `<div class="pp-h kg-head"><h3>Fill in the family</h3><span class="pp-count">${fmt(total)} ${total === 1 ? "suggestion" : "suggestions"} from what you have added; tap or hover to see why</span>${total > 1 ? `<button type="button" class="btn" data-yes-all>Yes to all ${fmt(total)}</button>` : ""}</div>`
 			+ `<div class="kgs">${cards.map(card).join("")}</div>`;
 	}
 
