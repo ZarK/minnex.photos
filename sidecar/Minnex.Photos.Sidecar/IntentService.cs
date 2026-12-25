@@ -255,6 +255,36 @@ internal sealed class IntentService
     return folded;
   }
 
+  /// <summary>
+  /// Folds nested auto-detected animal faces of these minnex items into their surviving enclosing animal boxes
+  /// (<see cref="IntentCarry.FoldNestedAnimalFaces"/>), inside the caller's write transaction, which holds the write
+  /// turn. Any moved user intent is recorded as one engine change set. Returns how many nested animal faces folded,
+  /// and appends every item that actually changed to <paramref name="foldedItems"/> when supplied.
+  /// </summary>
+  public int FoldNestedAnimalFaces(
+      Microsoft.Data.Sqlite.SqliteConnection connection,
+      Microsoft.Data.Sqlite.SqliteTransaction transaction,
+      IEnumerable<string> minnexItemIds,
+      ICollection<string>? foldedItems = null)
+  {
+    ArgumentNullException.ThrowIfNull(minnexItemIds);
+    using var write = new IntentWriteContext(connection, transaction, utcNow(), IntentActor.Engine, newId);
+    write.StartChangeSet(new IntentChangeSetDraft("faces.fold", "engine.carry", IntentSurface.Engine, null, null, null, null));
+    var folded = 0;
+    foreach (var minnexItemId in minnexItemIds)
+    {
+      var count = IntentCarry.FoldNestedAnimalFaces(write, minnexItemId);
+      if (count > 0)
+      {
+        folded += count;
+        foldedItems?.Add(minnexItemId);
+      }
+    }
+
+    write.FinishChangeSet("Nested pet detections collapsed into one animal box", Array.Empty<string>());
+    return folded;
+  }
+
   public IntentHistoryPage MinnexItemHistory(string minnexItemId, int offset, int limit) =>
       Read(ctx => IntentHistory.MinnexItem(ctx, services, minnexItemId, offset, limit));
 

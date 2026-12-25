@@ -33,6 +33,8 @@ internal static partial class PetTests
     FacesFoundAfterTheAnimalsAskForTheAnimalsAgain();
     PetPhotosAndFilePersonNamesTriggerPetDetectionAndNeverLoop();
     AnAnimalsHeadIsNoPersonsFace();
+    ApplePetRegionMatchesFullBodyAnimalBoxByContainment();
+    NestedAnimalFacesCollapseIntoEnclosingBodyAndKeepIntent();
     PetDetectionWatchRunsOnTimeProvider();
     Console.WriteLine("Pet tests passed.");
   }

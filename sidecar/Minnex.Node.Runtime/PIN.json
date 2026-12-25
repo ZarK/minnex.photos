@@ -2,10 +2,10 @@
 	"package": "Minnex.Node.Runtime",
 	"source": "https://github.com/ZarK/minnex.node",
 	"path": "src/Minnex.Node.Runtime",
-	"commit": "523ec97ba94b8fe653da3818a74a3f65b40cf73a",
+	"commit": "be8e9ed1b31c7d2d45ffd244607e2321cc9cccc1",
 	"license": "AGPL-3.0-or-later",
 	"files": {
-		"AnimalDetector.cs": "72681d1ba4804acc7d4a1c8397d366ee51dcd914def6cc9800d7d3407ba4185a",
+		"AnimalDetector.cs": "874c40d937b63a58a3c8dac3005feaae22e6c4a23d6802959184e51d49ab3395",
 		"AnimalEmbedder.cs": "4e42eaaba099a5bc409b979565c301e47fdd2cf426eaab2d16bae4f9f29387e4",
 		"AnimalLaneAnalyzer.cs": "c57186b79a5cb65f646593e11e278e0e92c669f1a6c38895f25097dbe562152b",
 		"AnimalModels.cs": "ad89a9a3566c4acef485ba851153ba82b364d00ad8be7f5f13c21e80b782a129",

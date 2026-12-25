@@ -272,4 +272,119 @@ internal static partial class PetTests
     clock.Advance(TimeSpan.FromSeconds(5));
     Require(runs == 2, "A single change runs once the quiet period elapses.");
   }
+
+  private static void ApplePetRegionMatchesFullBodyAnimalBoxByContainment()
+  {
+    static Minnex.Photos.Sidecar.People.FaceEmbeddingMatrix DummyEmbeddings(int count) =>
+        new(new sbyte[count * Minnex.Photos.Sidecar.People.FaceEmbeddingMatrix.Dimensions]);
+
+    // Purre-like geometry: Apple Photos writes a tight pet-head region (0.34, 0.56, 0.20, 0.24) while YOLOX keeps a
+    // full-body cat box (0.525, 0.655, 0.51, 0.43). Pure IoU ≈ 0.18 < 0.25, but ~85% of the head region lies inside.
+    var faces = new Minnex.Photos.Sidecar.People.FaceLearningFaces(
+        embeddings: DummyEmbeddings(2),
+        item: [0, 0],
+        px: [400, 120],
+        score: [0.85f, 0.90f],
+        sharpness: [100f, 100f],
+        yaw: [0f, 0f],
+        boxes: [0.525f, 0.655f, 0.51f, 0.43f, 0.34f, 0.56f, 0.20f, 0.24f],
+        set: [(byte)Minnex.Photos.Sidecar.People.FaceSetKind.Cat, (byte)Minnex.Photos.Sidecar.People.FaceSetKind.Person]);
+    var itemFaces = faces.BuildItemIndex(1);
+    var persons = new[]
+    {
+      new Minnex.Photos.Sidecar.People.LearningPerson(Active: true, Pet: true, Species: Minnex.Photos.Sidecar.People.FaceSetKind.Cat),
+      new Minnex.Photos.Sidecar.People.LearningPerson(Active: true, Pet: false),
+    };
+
+    // Pet head region inside the full-body cat box matches face 0 (cat) via containment fallback, NOT face 1 (person).
+    var petMatched = Minnex.Photos.Sidecar.People.FaceOwnership.MatchRegions(
+        faces,
+        itemFaces,
+        [new Minnex.Photos.Sidecar.People.FaceItemNames(Regions: [new Minnex.Photos.Sidecar.People.MetadataFaceRegion(0, 0.34f, 0.56f, 0.20f, 0.24f)])],
+        persons);
+    Require(petMatched[0] == 0 && petMatched[1] == -1, "An Apple Photos head-only pet region inside a full-body cat box binds to the cat box via containment.");
+
+    // A distant pet region (< 50% inside the cat box) does not match.
+    var distant = Minnex.Photos.Sidecar.People.FaceOwnership.MatchRegions(
+        faces,
+        itemFaces,
+        [new Minnex.Photos.Sidecar.People.FaceItemNames(Regions: [new Minnex.Photos.Sidecar.People.MetadataFaceRegion(0, 0.10f, 0.15f, 0.15f, 0.15f)])],
+        persons);
+    Require(distant[0] == -1, "A distant pet region outside the animal box does not match.");
+
+    // Human regions still require direct IoU > 0.25 (containment fallback is pet-only).
+    var humanSmallInsideLarge = new Minnex.Photos.Sidecar.People.FaceLearningFaces(
+        embeddings: DummyEmbeddings(1),
+        item: [0],
+        px: [400],
+        score: [0.95f],
+        sharpness: [100f],
+        yaw: [0f],
+        boxes: [0.5f, 0.5f, 0.6f, 0.6f],
+        set: [(byte)Minnex.Photos.Sidecar.People.FaceSetKind.Person]);
+    var humanMatched = Minnex.Photos.Sidecar.People.FaceOwnership.MatchRegions(
+        humanSmallInsideLarge,
+        humanSmallInsideLarge.BuildItemIndex(1),
+        [new Minnex.Photos.Sidecar.People.FaceItemNames(Regions: [new Minnex.Photos.Sidecar.People.MetadataFaceRegion(1, 0.5f, 0.5f, 0.15f, 0.15f)])],
+        persons);
+    Require(humanMatched[0] == -1, "Human face regions keep the strict 0.25 IoU requirement.");
+  }
+
+  private static void NestedAnimalFacesCollapseIntoEnclosingBodyAndKeepIntent()
+  {
+    using var library = new FaceTestLibrary();
+    var purre = library.Run("pets.create", new { name = "Purre", species = "cat" }, surface: "people_page").Created["personId"]!.GetValue<string>();
+    var embedding = new sbyte[PetSchema.EmbeddingValues];
+    embedding[0] = 64;
+
+    // Photo 1: Purre-style head box (user-named + portrait) nested inside body box (higher score).
+    var purrePhoto = library.AddItem("purre_nested");
+    var headFace = library.AddAnimalFace(purrePhoto, "cat", embedding, x: 0.34, y: 0.56, w: 0.20, h: 0.24, score: 0.78);
+    var bodyFace = library.AddAnimalFace(purrePhoto, "cat", embedding, x: 0.525, y: 0.655, w: 0.51, h: 0.43, score: 0.85);
+    library.Run("faces.assign", new { personId = purre }, new[] { headFace });
+    library.Execute("UPDATE persons SET portrait_face_id = $face WHERE id = $person;", ("$face", headFace), ("$person", purre));
+
+    // Photo 2: 4B9C02AE-style higher-scoring inner box (0.67) nested 99% inside confident body box (0.64).
+    var innerHigherPhoto = library.AddItem("inner_higher");
+    var innerFace = library.AddAnimalFace(innerHigherPhoto, "cat", embedding, x: 0.304, y: 0.519, w: 0.585, h: 0.167, score: 0.668);
+    var outerFace = library.AddAnimalFace(innerHigherPhoto, "cat", embedding, x: 0.503, y: 0.482, w: 0.975, h: 0.329, score: 0.641);
+
+    // Photo 3: Two distinct cats side by side — must BOTH remain!
+    var twoCatsPhoto = library.AddItem("two_cats");
+    library.AddAnimalFace(twoCatsPhoto, "cat", embedding, x: 0.25, y: 0.5, w: 0.30, h: 0.35, score: 0.88);
+    library.AddAnimalFace(twoCatsPhoto, "cat", embedding, x: 0.75, y: 0.5, w: 0.30, h: 0.35, score: 0.84);
+
+    // Photo 4: Cross-species nested box (cat 97% inside dog at IoU ≈ 0.66 < 0.70) — stronger dog box stays.
+    var crossPhoto = library.AddItem("cross_nested");
+    var dogBox = library.AddAnimalFace(crossPhoto, "dog", embedding, x: 0.454, y: 0.539, w: 0.748, h: 0.878, score: 0.613);
+    var catBox = library.AddAnimalFace(crossPhoto, "cat", embedding, x: 0.429, y: 0.435, w: 0.726, h: 0.625, score: 0.553);
+
+    var derivations = new EngineDerivationRequests(library.Path);
+    var folded = PetSuppressionRules.Run(library.Path, library.Intent, derivations);
+    Require(folded == 3, $"Expected 3 nested animal boxes collapsed across photos 1, 2 and 4; got {folded}.");
+
+    // Photo 1: body face survives, head face is deleted, Purre's answer and portrait moved onto body face.
+    Require(library.Scalar<long>("SELECT COUNT(*) FROM faces WHERE minnex_item_id = $id AND kind = 'animal' AND state = 'current';", ("$id", purrePhoto)) == 1, "Only the enclosing body box remains on Purre's photo.");
+    Require(library.Scalar<string>("SELECT id FROM faces WHERE minnex_item_id = $id AND kind = 'animal' AND state = 'current';", ("$id", purrePhoto)) == bodyFace, "The surviving face is the enclosing body box.");
+    Require(library.Scalar<long>("SELECT COUNT(*) FROM faces WHERE id = $id;", ("$id", headFace)) == 0, "The folded head box has no leftover face row after its intent moved.");
+    Require(library.Scalar<string>("SELECT person_id FROM face_answers WHERE face_id = $id AND answer = 'person';", ("$id", bodyFace)) == purre, "Purre's user answer moved from the folded head box onto the enclosing body box.");
+    Require(library.Scalar<string>("SELECT portrait_face_id FROM persons WHERE id = $id;", ("$id", purre)) == bodyFace, "Purre's portrait moved onto the surviving body box.");
+    Require(library.Scalar<long>("SELECT crop_count FROM pet_detections WHERE minnex_item_id = $id;", ("$id", purrePhoto)) == 1, "pet_detections.crop_count updated to 1.");
+
+    // Photo 2: confident enclosing outer box replaced higher-scoring inner box.
+    Require(library.Scalar<string>("SELECT id FROM faces WHERE minnex_item_id = $id AND kind = 'animal' AND state = 'current';", ("$id", innerHigherPhoto)) == outerFace, "The enclosing outer body box survives even when the inner box scored slightly higher.");
+    Require(library.Scalar<long>("SELECT COUNT(*) FROM faces WHERE id = $id;", ("$id", innerFace)) == 0, "The inner box was deleted.");
+
+    // Photo 3: both distinct cats stay.
+    Require(library.Scalar<long>("SELECT COUNT(*) FROM faces WHERE minnex_item_id = $id AND kind = 'animal' AND state = 'current';", ("$id", twoCatsPhoto)) == 2, "Two distinct side-by-side cats remain two faces.");
+
+    // Photo 4: stronger enclosing dog box stays, nested cat box removed.
+    Require(library.Scalar<string>("SELECT id FROM faces WHERE minnex_item_id = $id AND kind = 'animal' AND state = 'current';", ("$id", crossPhoto)) == dogBox, "Stronger cross-species box stays.");
+    Require(library.Scalar<long>("SELECT COUNT(*) FROM faces WHERE id = $id;", ("$id", catBox)) == 0, "Nested cross-species box was deleted.");
+
+    // FoldedFaces derivation was queued for the 3 folded photos, and a second run is a no-op.
+    var queued = derivations.Take(_ => false).Single();
+    Require(queued.Derivation == EngineDerivationRequests.FoldedFaces && queued.MinnexItemIds.Count == 3, "FoldedFaces derivation queued for the folded photos.");
+    Require(PetSuppressionRules.Run(library.Path, library.Intent, new EngineDerivationRequests(library.Path)) == 0, "Second run is a no-op once version 1 is recorded.");
+  }
 }

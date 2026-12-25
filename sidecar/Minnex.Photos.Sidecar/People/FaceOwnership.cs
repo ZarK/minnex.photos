@@ -50,6 +50,12 @@ public static class FaceOwnership
 {
   public const float RegionMatchOverlap = 0.25f;
 
+  /// <summary>
+  /// Minimum share of a pet metadata region (such as Apple Photos' head-only Pet box) that must lie inside a
+  /// full-body detected animal box to match it when pure IoU is below <see cref="RegionMatchOverlap"/>.
+  /// </summary>
+  public const float PetRegionMatchContainment = 0.50f;
+
   /// <summary>Intersection over union of two [centre x, centre y, width, height] boxes.</summary>
   public static float IntersectionOverUnion(
           float ax, float ay, float aw, float ah,
@@ -61,18 +67,36 @@ public static class FaceOwnership
     return intersection / ((aw * ah) + (bw * bh) - intersection + 1e-9f);
   }
 
+  /// <summary>Share of the inner [centre x, centre y, width, height] box's area that lies inside the outer box.</summary>
+  public static float Containment(
+          float innerX, float innerY, float innerW, float innerH,
+          float outerX, float outerY, float outerW, float outerH)
+  {
+    var area = innerW * innerH;
+    if (area <= 0f)
+    {
+      return 0f;
+    }
+
+    var ix = Math.Max(0f, Math.Min(innerX + (innerW / 2), outerX + (outerW / 2)) - Math.Max(innerX - (innerW / 2), outerX - (outerW / 2)));
+    var iy = Math.Max(0f, Math.Min(innerY + (innerH / 2), outerY + (outerH / 2)) - Math.Max(innerY - (innerH / 2), outerY - (outerH / 2)));
+    return (ix * iy) / (area + 1e-9f);
+  }
+
   /// <summary>
   /// Matches each metadata face region of every item to the detected face it overlaps best, when the overlap is
-  /// above 0.25, among the faces of the kind of the region's person (a person's region names a person's face, a pet's
-  /// region an animal face of any detected species). A region without a positive width and height is ignored. When
-  /// two regions reach one face, the better overlap keeps it. Returns the matched region per face (−1 for none).
+  /// above 0.25 — or, for a pet region (which tools like Apple Photos draw tightly around a pet's head), when at
+  /// least <see cref="PetRegionMatchContainment"/> of the region lies inside a full-body animal box — among the faces
+  /// of the kind of the region's person (a person's region names a person's face, a pet's region an animal face of
+  /// any detected species). A region without a positive width and height is ignored. When two regions reach one face,
+  /// the better match keeps it. Returns the matched region per face (−1 for none).
   /// </summary>
   public static int[] MatchRegions(FaceLearningFaces faces, FaceItemIndex itemFaces, IReadOnlyList<FaceItemNames> names, IReadOnlyList<LearningPerson>? persons = null, int onlyItem = -1)
   {
     var boxes = faces.Boxes ?? throw new InvalidOperationException("Matching face regions needs face boxes.");
     var matched = new int[faces.Count];
     Array.Fill(matched, -1);
-    var overlap = new float[faces.Count];
+    var bestMatchScore = new float[faces.Count];
     for (var item = onlyItem < 0 ? 0 : onlyItem; item < (onlyItem < 0 ? names.Count : onlyItem + 1); item++)
     {
       var regions = names[item].Regions;
@@ -89,7 +113,7 @@ public static class FaceOwnership
           continue;
         }
 
-        var best = RegionMatchOverlap;
+        var best = 0f;
         var bestFace = -1;
         var petRegion = persons is not null && region.Person >= 0 && region.Person < persons.Count && persons[region.Person].Pet;
         foreach (var face in itemFaces.FacesOf(item))
@@ -100,20 +124,42 @@ public static class FaceOwnership
           }
 
           var o = face * 4;
-          var value = IntersectionOverUnion(
+          var iou = IntersectionOverUnion(
                   boxes[o], boxes[o + 1], boxes[o + 2], boxes[o + 3],
                   region.CentreX, region.CentreY, region.Width, region.Height);
-          if (value > best)
+          float score;
+          if (iou > RegionMatchOverlap)
           {
-            best = value;
+            score = 1f + iou;
+          }
+          else if (petRegion)
+          {
+            var inside = Containment(
+                    region.CentreX, region.CentreY, region.Width, region.Height,
+                    boxes[o], boxes[o + 1], boxes[o + 2], boxes[o + 3]);
+            if (inside < PetRegionMatchContainment)
+            {
+              continue;
+            }
+
+            score = (inside * 0.5f) + iou;
+          }
+          else
+          {
+            continue;
+          }
+
+          if (score > best)
+          {
+            best = score;
             bestFace = face;
           }
         }
 
-        if (bestFace >= 0 && (matched[bestFace] < 0 || best > overlap[bestFace]))
+        if (bestFace >= 0 && (matched[bestFace] < 0 || best > bestMatchScore[bestFace]))
         {
           matched[bestFace] = r;
-          overlap[bestFace] = best;
+          bestMatchScore[bestFace] = best;
         }
       }
     }

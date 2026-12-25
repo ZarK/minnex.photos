@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Minnex.Node.Runtime;
 using Minnex.Photos.Sidecar.People;
 
 namespace Minnex.Photos.Sidecar;
@@ -345,6 +346,166 @@ internal static class IntentCarry
 
     return lost;
   }
+
+  /// <summary>
+  /// Folds nested auto-detected animal faces of one minnex item (such as a cat's head box inside its full-body box
+  /// left by older animal detection) into the surviving enclosing boxes chosen by
+  /// <see cref="AnimalDetector.SuppressNonMaxima(IReadOnlyList{AnimalDetection}, float)"/>. Any user answer,
+  /// rejection, keep-apart pair or portrait on a folded box moves to its surviving box via
+  /// <see cref="MoveFaceIntent"/>; a folded box left with no intent is deleted, and one keeping a conflicting answer
+  /// becomes lost without derived data. Drawn faces are never folded. Updates <c>pet_detections.crop_count</c> to the
+  /// remaining current auto animal faces and returns how many faces were folded.
+  /// </summary>
+  public static int FoldNestedAnimalFaces(IntentWriteContext write, string minnexItemId)
+  {
+    var faces = CurrentAutoAnimalFaces(write, minnexItemId);
+    if (faces.Count < 2)
+    {
+      return 0;
+    }
+
+    var nmsThreshold = new AnimalDetectionOptions().NmsThreshold;
+    var detections = new AnimalDetection[faces.Count];
+    var faceByDetection = new Dictionary<AnimalDetection, StoredAnimalFace>(ReferenceEqualityComparer.Instance);
+    for (var i = 0; i < faces.Count; i++)
+    {
+      var face = faces[i];
+      var species = string.Equals(face.Species, "dog", StringComparison.OrdinalIgnoreCase) ? AnimalSpecies.Dog : AnimalSpecies.Cat;
+      var box = ToAnimalBox(face.Box);
+      var detection = new AnimalDetection(species, face.Score, box);
+      detections[i] = detection;
+      faceByDetection[detection] = face;
+    }
+
+    var keptDetections = AnimalDetector.SuppressNonMaxima(detections, nmsThreshold);
+    if (keptDetections.Count >= faces.Count)
+    {
+      return 0;
+    }
+
+    var keptSet = new HashSet<AnimalDetection>(keptDetections, ReferenceEqualityComparer.Instance);
+    var foldedInto = new Dictionary<string, string>(StringComparer.Ordinal);
+    var droppedFaces = new List<StoredAnimalFace>();
+    for (var i = 0; i < detections.Length; i++)
+    {
+      var detection = detections[i];
+      if (keptSet.Contains(detection))
+      {
+        continue;
+      }
+
+      var dropped = faces[i];
+      droppedFaces.Add(dropped);
+      var survivor = BestSurvivingAnimal(detection, dropped.Box, keptDetections, faceByDetection, nmsThreshold);
+      if (survivor is not null)
+      {
+        foldedInto[dropped.Id] = survivor.Id;
+        MoveFaceIntent(write, minnexItemId, dropped.Id, survivor.Id);
+      }
+    }
+
+    KeepApartThroughFolds(write, minnexItemId, foldedInto);
+    using var command = write.Connection.CreateCommand();
+    command.Transaction = write.Transaction;
+    foreach (var dropped in droppedFaces)
+    {
+      if (FaceRecords.HasIntent(command, dropped.Id))
+      {
+        FaceRecords.Execute(
+            command,
+            "UPDATE faces SET state = 'lost', minnex_item_id = $item, updated_at = $now WHERE ordinal = $ordinal;",
+            ("$item", minnexItemId),
+            ("$now", write.Now),
+            ("$ordinal", dropped.Ordinal));
+        FaceRecords.ForgetDerived(command, dropped.Ordinal, dropped.Id);
+      }
+      else
+      {
+        FaceRecords.Delete(command, dropped.Ordinal, dropped.Id);
+      }
+    }
+
+    FaceRecords.Execute(
+        command,
+        """
+        UPDATE pet_detections
+        SET crop_count = (SELECT COUNT(*) FROM faces
+                          WHERE (minnex_item_id = $item OR minnex_item_id IN (SELECT alias_id FROM minnex_item_aliases WHERE minnex_item_id = $item))
+                            AND kind = 'animal' AND detection_source = 'auto' AND state = 'current')
+        WHERE minnex_item_id = $item AND state = 'detected';
+        """,
+        ("$item", minnexItemId));
+    return droppedFaces.Count;
+  }
+
+  private static StoredAnimalFace? BestSurvivingAnimal(
+      AnimalDetection dropped,
+      FaceBox droppedBox,
+      IReadOnlyList<AnimalDetection> kept,
+      IReadOnlyDictionary<AnimalDetection, StoredAnimalFace> faceByDetection,
+      float nmsThreshold)
+  {
+    StoredAnimalFace? best = null;
+    var bestSameSpecies = false;
+    var bestScore = -1d;
+    foreach (var candidate in kept)
+    {
+      var survivor = faceByDetection[candidate];
+      var sameSpecies = candidate.Species == dropped.Species;
+      var iou = droppedBox.IntersectionOverUnion(survivor.Box);
+      var inside = AnimalDetector.Containment(dropped.Box, candidate.Box);
+      var encloses = AnimalDetector.Containment(candidate.Box, dropped.Box);
+      var maxContain = Math.Max(inside, encloses);
+      var matches = sameSpecies
+          ? iou > nmsThreshold || maxContain >= AnimalDetector.NestedContainment
+          : iou > AnimalDetector.CrossSpeciesOverlap || maxContain >= AnimalDetector.CrossSpeciesNestedContainment;
+      if (!matches)
+      {
+        continue;
+      }
+
+      var score = Math.Max(maxContain, iou);
+      if (best is null || (sameSpecies && !bestSameSpecies) || (sameSpecies == bestSameSpecies && score > bestScore))
+      {
+        best = survivor;
+        bestSameSpecies = sameSpecies;
+        bestScore = score;
+      }
+    }
+
+    return best;
+  }
+
+  private static AnimalBox ToAnimalBox(FaceBox box) =>
+      new((float)(box.CenterX - (box.Width / 2)), (float)(box.CenterY - (box.Height / 2)), (float)box.Width, (float)box.Height);
+
+  private static List<StoredAnimalFace> CurrentAutoAnimalFaces(IntentWriteContext write, string minnexItemId)
+  {
+    var command = write.Command("""
+        SELECT ordinal, id, minnex_item_id, species, COALESCE(score, 0.5), box_x, box_y, box_w, box_h
+        FROM faces
+        WHERE (minnex_item_id = $id OR minnex_item_id IN (SELECT alias_id FROM minnex_item_aliases WHERE minnex_item_id = $id))
+          AND kind = 'animal' AND detection_source = 'auto' AND state = 'current'
+        ORDER BY ordinal;
+        """);
+    command.Parameters.AddWithValue("$id", minnexItemId);
+    var faces = new List<StoredAnimalFace>();
+    using var reader = command.ExecuteReader();
+    while (reader.Read())
+    {
+      faces.Add(new StoredAnimalFace(
+          reader.GetInt64(0),
+          reader.GetString(1),
+          reader.GetString(2),
+          reader.IsDBNull(3) ? null : reader.GetString(3),
+          (float)reader.GetDouble(4),
+          new FaceBox(reader.GetDouble(5), reader.GetDouble(6), reader.GetDouble(7), reader.GetDouble(8))));
+    }
+
+    return faces;
+  }
+
+  private sealed record StoredAnimalFace(long Ordinal, string Id, string MinnexItemId, string? Species, float Score, FaceBox Box);
 
   /// <summary>Each matched copy face and the shown face it folds into, one to one per file, best match first.</summary>
   private static Dictionary<string, string> MatchCopyFaces(IReadOnlyList<FoldFace> copies, IReadOnlyList<FoldFace> shown)

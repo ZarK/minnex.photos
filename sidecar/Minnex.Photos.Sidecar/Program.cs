@@ -1489,6 +1489,8 @@ try
       Check("pick score rules", () => PickScoreDerivation.RequestStale(databaseBootstrap.DatabasePath, engineDerivations));
       // Faces found on several files of a photo fold into the faces of the file it shows, batch by batch.
       Check("face copy rules", () => FaceCopyRules.Run(databaseBootstrap.DatabasePath, intentService, engineDerivations));
+      // Nested auto-detected animal boxes (e.g. a pet's head inside its full body) fold into the enclosing animal box.
+      Check("pet suppression rules", () => PetSuppressionRules.Run(databaseBootstrap.DatabasePath, intentService, engineDerivations));
       // Copies refused by rules that changed are found again, and photos whose time older rules chose take it again.
       Check("copy rules", () => CopyRules.RequestStale(databaseBootstrap.DatabasePath, engineDerivations));
       // Photos merged by older rules for the file they show are merged again to show their richer file.
