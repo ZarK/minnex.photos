@@ -8,7 +8,7 @@ permissions: {}
 jobs:
   ci:
     # The Minnex CI from minnex.core, pinned by commit SHA; its tools come from the same commit.
-    uses: ZarK/minnex.core/.github/workflows/reusable-ci.yml@653f5ad905b88da976def1627731c4a050c88d7d
+    uses: ZarK/minnex.core/.github/workflows/reusable-ci.yml@f28e9a755ea95571eeebcda981fd888febc5e0d8
     permissions:
       contents: read
     with:

@@ -732,11 +732,11 @@ test(".github/workflows/release.yml pins every action by SHA and runs real six-t
 	assert.doesNotMatch(yml, /^\s*version="1\.0\.0"$/m);
 	const coreRefs = [...yml.matchAll(/ref:\s*([0-9a-f]{40})/g)].map((m) => m[1]);
 	assert.deepEqual(coreRefs, [
-		"653f5ad905b88da976def1627731c4a050c88d7d",
-		"653f5ad905b88da976def1627731c4a050c88d7d",
+		"f28e9a755ea95571eeebcda981fd888febc5e0d8",
+		"f28e9a755ea95571eeebcda981fd888febc5e0d8",
 		"bd8ea4c765d048d7c951056d09984697c492a78d",
-		"31ae77cd56273929c9f7e132de0310d3070075c6",
-		"653f5ad905b88da976def1627731c4a050c88d7d",
+		"bb05d21b40105b21f44e31fd4e700a4b843ba621",
+		"f28e9a755ea95571eeebcda981fd888febc5e0d8",
 	]);
 	assert.equal(
 		[...yml.matchAll(/dotnet-version:\s*"10\.0\.405"/g)].length,
@@ -754,7 +754,7 @@ test(".github/workflows/release.yml pins every action by SHA and runs real six-t
 	);
 	assert.match(
 		ciYml,
-		/reusable-ci\.yml@653f5ad905b88da976def1627731c4a050c88d7d/,
+		/reusable-ci\.yml@f28e9a755ea95571eeebcda981fd888febc5e0d8/,
 	);
 	const desktopPkg = JSON.parse(
 		fs.readFileSync(path.join(REPO_ROOT, "apps", "desktop", "package.json"), "utf8"),
