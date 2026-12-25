@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import test, { mock } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { MAX_SIZE, MIN_SIZE, SIZE_STEP, nextZoomAction, nextZoomBoundary } from "../../apps/web/src/library/zoom-ladder.mjs";
 import { createPrefs } from "../../apps/web/src/shell/prefs.mjs";
@@ -416,4 +419,17 @@ test("production library + shell path initializes from per-computer default, kee
 	} finally {
 		els.scroll.remove();
 	}
+});
+
+test("mobile layout keeps tile size slider visible, allows grid pinch zoom, and clears safe-area tabbar", () => {
+	const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+	const proto = fs.readFileSync(path.join(root, "apps", "web", "src", "ui", "prototype.css"), "utf8");
+	assert.doesNotMatch(
+		proto,
+		/body\.mobile[^{]*\.dens[^{]*\{[^}]*display:\s*none/,
+		"mobile topbar must not hide the .dens tile-size control",
+	);
+	assert.match(proto, /body\.mobile \.topbar \.dens\s*\{[^}]*order:\s*7/, "mobile topbar positions .dens cleanly");
+	assert.match(proto, /body\.mobile \.scroll\s*\{[^}]*touch-action:\s*pan-x pan-y/, "mobile grid enables two-finger pinch zoom without native page zoom");
+	assert.match(proto, /body\.mobile \.main\s*\{[^}]*env\(safe-area-inset-bottom\)/, "mobile main reserves safe-area inset above bottom tabbar");
 });

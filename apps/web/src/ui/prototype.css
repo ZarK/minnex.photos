@@ -852,8 +852,8 @@ body.mobile:not(.filters-off) .rail { display: flex; position: fixed; z-index: 7
 body.mobile:not(.filters-off) .rail .nav { display: none; }
 body.mobile:not(.filters-off) .rail-done { display: inline-block; }
 @keyframes sheetin { from { transform: translateY(2rem); opacity: 0; } }
-body.mobile .main { padding-bottom: 3.6rem; }
-body.mobile .tabbar { display: flex; position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; height: 3.6rem; background: var(--surface-glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-top: 1px solid var(--line); justify-content: space-around; align-items: stretch; padding-bottom: env(safe-area-inset-bottom); }
+body.mobile .main { padding-bottom: calc(3.6rem + env(safe-area-inset-bottom)); }
+body.mobile .tabbar { display: flex; position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; height: calc(3.6rem + env(safe-area-inset-bottom)); background: var(--surface-glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-top: 1px solid var(--line); justify-content: space-around; align-items: stretch; padding-bottom: env(safe-area-inset-bottom); }
 .tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; font-size: 0.64rem; color: var(--ink-3); }
 .tabbar button .glyph { width: 1.25rem; height: 1.25rem; }
 .tabbar button.on { color: var(--ink); }
@@ -863,13 +863,17 @@ body.mobile .topbar { padding: 0.55rem 0.7rem 0.45rem; gap: 0.45rem; }
 body.mobile .gsearch { flex: 1 1 0; max-width: none; min-width: 0; order: 1; }
 body.mobile .topbar > .tb-ico[data-panel="filters"] { order: 0; }
 body.mobile .topbar > .tb-ico[data-panel="facets"] { order: 2; }
-body.mobile .topbar .spacer, body.mobile .topbar .seg-label, body.mobile .topbar .dens { display: none; }
+body.mobile .topbar .spacer, body.mobile .topbar .seg-label { display: none; }
 body.mobile .topbar [data-seg="group"] { order: 3; flex: 1 1 100%; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
 body.mobile .topbar .sortsel { order: 4; }
 body.mobile .topbar [data-seg="layout"] { order: 5; margin-left: auto; }
 body.mobile .topbar .stackctl { order: 6; }
 body.mobile .topbar .stackctl-l { min-width: 0; font-size: 0.75rem; }
 body.mobile .topbar .stackctl input[type=range] { width: 4.5rem; }
+body.mobile .topbar .dens { order: 7; gap: 0.25rem; margin-left: auto; }
+body.mobile .topbar .dens input[type=range] { width: 4.5rem; }
+body.mobile .topbar .dens button { width: 1.85rem; height: 1.85rem; }
+body.mobile .scroll { touch-action: pan-x pan-y; }
 
 body.mobile .facetbar { padding: 0.45rem 0.7rem 0.55rem; flex-direction: column; gap: 0.45rem; }
 body.mobile .fmode { flex-direction: row; align-items: center; }

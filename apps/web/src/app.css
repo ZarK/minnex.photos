@@ -216,7 +216,7 @@
   .sel-dock button[data-selact="export"]:hover { background: var(--accent); color: light-dark(#fffdf8, #1a1612); }
   .sel-dock .sb-n button { border: 0; background: none; padding: 0; color: var(--accent-ink); font-weight: 500; }
   .sel-dock .sb-n button:hover { background: none; text-decoration: underline; text-underline-offset: 2px; }
-  body.mobile .sel-dock { padding: 0.5rem 0.75rem; }
+  body.mobile .sel-dock { padding: 0.5rem 0.75rem; max-height: 32vh; }
   @media (pointer: coarse) { .sel-dock button { min-height: 2.25rem; padding: 0.3rem 0.8rem; } }
 
   /* ---------- Photo view (photo/) ---------- */
