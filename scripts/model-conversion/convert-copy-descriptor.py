@@ -154,6 +154,7 @@ def main() -> None:
             output_names=["descriptor"],
             dynamic_axes={"image": {0: "batch"}, "descriptor": {0: "batch"}},
             do_constant_folding=True,
+            dynamo=False,
         )
 
     # The exporter can leave the descriptor width as a symbol; it is fixed by the model, so the file states it.
