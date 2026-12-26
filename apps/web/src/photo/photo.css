@@ -111,6 +111,11 @@
 	.viewer[data-details="open"] .pv-edge.prev { left: 0.875rem; }
 	.pv-edge .pv-i { width: 1.5rem; height: 1.5rem; stroke-width: 1.8; }
 	.pv-edge:disabled { visibility: hidden; }
+	@media (any-pointer: coarse) {
+		.pv-tb { width: 2.625rem; height: 2.625rem; }
+		.pv-pill { height: 2.625rem; }
+		.pv-secbtn { min-height: 2.5rem; align-items: center; }
+	}
 	@media (pointer: coarse) { .pv-edge { display: none; } }
 
 	/* ---------- The caption: the day, the place and the chips, where the room is ---------- */

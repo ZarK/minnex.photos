@@ -363,12 +363,32 @@
   .msw-setup-anchor {
     display: none;
   }
+  .msw-landscape-anchor {
+    display: none;
+  }
   body[data-area="setup"] .msw-setup-anchor {
     display: block;
     position: fixed;
     top: calc(10px + env(safe-area-inset-top, 0px));
     left: 12px;
     z-index: 55;
+  }
+  body.mobile.mobile-landscape:not([data-area="setup"]) .msw-landscape-anchor {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 61;
+    width: calc(56px + env(safe-area-inset-left, 0px));
+    height: calc(54px + env(safe-area-inset-top, 0px));
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 0 8px env(safe-area-inset-left, 0px);
+    background: var(--bg);
+    border-right: 1px solid var(--line);
+  }
+  body.mobile.mobile-landscape .msw-mob-slot {
+    display: none;
   }
   .msw-trigger {
     position: relative;
@@ -469,6 +489,18 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
+    overflow-y: auto;
+    min-height: 0;
+    scrollbar-width: none;
+  }
+  .msw-list::-webkit-scrollbar {
+    display: none;
+  }
+  .msw-menu {
+    max-height: calc(100dvh - 64px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+  body.mobile.mobile-landscape .msw-menu {
+    left: calc(12px + env(safe-area-inset-left, 0px));
   }
   .msw-item {
     min-height: 48px;
@@ -1307,9 +1339,286 @@
   .td-imp-status .imp-shim-note { margin: 0; }
   body.mobile .imp-shim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
   body.mobile .main { padding-bottom: calc(3.6rem + env(safe-area-inset-bottom)); }
+
+  /* ---------- Phone Landscape (844x390 etc.): 56px left icon rail + sleek 48px single-row topbar ---------- */
+  body.mobile.mobile-landscape {
+    --rail: calc(56px + env(safe-area-inset-left, 0px));
+  }
+  body.mobile.mobile-landscape[data-area="setup"] {
+    --rail: 0px;
+  }
+  body.mobile.mobile-landscape .main {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  body.mobile.mobile-landscape .tabbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: auto;
+    bottom: 0;
+    width: calc(56px + env(safe-area-inset-left, 0px));
+    height: auto;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 2px;
+    padding: calc(56px + env(safe-area-inset-top, 0px)) 0 calc(6px + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px);
+    background: var(--bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.mobile.mobile-landscape .tabbar::-webkit-scrollbar {
+    display: none;
+  }
+  body.mobile.mobile-landscape .tabbar button {
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 38px;
+    min-height: 38px;
+    padding: 0;
+    border-radius: 10px;
+    color: var(--ink-2);
+    transition: background 120ms ease, color 120ms ease;
+  }
+  body.mobile.mobile-landscape .tabbar button span {
+    display: none;
+  }
+  body.mobile.mobile-landscape .tabbar button .glyph {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  body.mobile.mobile-landscape .tabbar button:hover {
+    background: var(--bar);
+    color: var(--ink);
+  }
+  body.mobile.mobile-landscape .tabbar button.on {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  body.mobile.mobile-landscape .tabbar button.on::before {
+    content: "";
+    position: absolute;
+    left: -6px;
+    top: 7px;
+    bottom: 7px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--accent);
+  }
+  body.mobile.mobile-landscape .topbar,
+  body.mobile.mobile-landscape.area-on .topbar {
+    min-height: 48px;
+    padding: calc(5px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 6px 12px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  body.mobile.mobile-landscape.mob-view-open .topbar,
+  body.mobile.mobile-landscape.area-on.mob-search-open .topbar {
+    flex-wrap: wrap;
+  }
+  body.mobile.mobile-landscape .topbar .gsearch .search {
+    padding: 0.25rem 0.5rem;
+  }
+  body.mobile.mobile-landscape .topbar .tb-h1 {
+    font-size: 1.125rem;
+  }
+  body.mobile.mobile-landscape:not(.filters-off) .rail {
+    width: min(22rem, calc(100vw - 3rem));
+    right: auto;
+    max-height: 100dvh;
+    padding-left: env(safe-area-inset-left, 0px);
+    box-shadow: 0 0 40px rgba(42, 33, 24, 0.24);
+  }
+  body.mobile.mobile-landscape .sc-inner {
+    padding: 0 max(2.4rem, calc(2.4rem + env(safe-area-inset-right, 0px))) 2rem 0.875rem;
+  }
+  body.mobile.mobile-landscape .ctx {
+    padding: 0.5rem 0 0.375rem;
+  }
+  body.mobile.mobile-landscape .ctx h1 {
+    font-size: 1.375rem;
+  }
+  body.mobile.mobile-landscape :is(.area-people, .area-albums, .area-places, .area-events, .area-tidy, .area-activity, .area-settings) {
+    padding-right: max(1rem, env(safe-area-inset-right, 0px));
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+  }
+  body.mobile.mobile-landscape .app-status {
+    left: calc(50% + 28px);
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 56px - 1.5rem);
+  }
+  body.mobile.mobile-landscape .app-conn {
+    left: calc(50% + 28px);
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  }
+  body.mobile.mobile-landscape:has(.app-status:not(:empty)) .app-conn {
+    bottom: calc(3.75rem + env(safe-area-inset-bottom, 0px));
+  }
+  body.mobile.mobile-landscape .app-a2hs {
+    display: none;
+  }
+  body.mobile.mobile-landscape .app-modal .app-modal-head {
+    padding-top: calc(0.5rem + env(safe-area-inset-top, 0px));
+    padding-bottom: 0.5rem;
+  }
+  body.mobile.mobile-landscape .app-modal .app-modal-body {
+    padding: 0.75rem calc(1rem + env(safe-area-inset-right, 0px)) 0.75rem calc(1rem + env(safe-area-inset-left, 0px));
+  }
+  body.mobile.mobile-landscape .app-modal .app-modal-foot {
+    padding-top: 0.5rem;
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  body.mobile.mobile-landscape .sel-dock {
+    padding: 0.375rem max(0.75rem, env(safe-area-inset-right, 0px)) calc(0.375rem + env(safe-area-inset-bottom, 0px)) 0.75rem;
+  }
+  body.mobile.mobile-landscape .evgrid,
+  body.mobile.mobile-landscape .albgrid {
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  }
+  body.mobile.mobile-landscape .people-grid {
+    grid-template-columns: repeat(auto-fill, minmax(7.25rem, 1fr));
+  }
+  body.mobile.mobile-landscape .setup-hero {
+    padding: 1rem 1.25rem;
+  }
+  body.mobile.mobile-landscape .setup-hero h2 {
+    font-size: 1.375rem;
+  }
+
+  /* ---------- Tablet Portrait & Landscape (body.narrow: 720px-1099px) & Surface Book 2 polish ---------- */
+  body.filters-off:not(.mobile) .nav {
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+  }
+  body.filters-off:not(.mobile) .nav::-webkit-scrollbar {
+    display: none;
+  }
+  body.narrow:not(.filters-off) .rail {
+    width: min(21.5rem, 88vw);
+  }
+  body.narrow:not(.area-on) .topbar {
+    padding: 0.5rem 1rem;
+    gap: 0.45rem 0.5rem;
+    align-items: center;
+  }
+  body.narrow:not(.area-on) .topbar .spacer,
+  body.narrow:not(.area-on) .topbar .seg-label {
+    display: none;
+  }
+  body.narrow:not(.area-on) .topbar [data-panel="filters"] { order: 0; }
+  body.narrow:not(.area-on) .topbar .gsearch {
+    order: 1;
+    flex: 1 1 10rem;
+    min-width: 8rem;
+    max-width: none;
+  }
+  body.narrow:not(.area-on) .topbar .sortsel { order: 2; flex: none; }
+  body.narrow:not(.area-on) .topbar [data-seg="layout"] { order: 3; flex: none; }
+  body.narrow:not(.area-on) .topbar [data-panel="facets"] { order: 4; flex: none; }
+  body.narrow:not(.area-on) .topbar .mob-view-sep {
+    display: block;
+    order: 5;
+    flex: 1 0 100%;
+    height: 0;
+    margin: -0.225rem 0;
+    background: transparent;
+  }
+  body.narrow:not(.area-on) .topbar [data-seg="group"] {
+    order: 6;
+    flex: 0 1 auto;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  body.narrow:not(.area-on) .topbar [data-seg="group"]::-webkit-scrollbar { display: none; }
+  body.narrow:not(.area-on) .topbar [data-seg="group"] button { padding: 0.22rem 0.5rem; white-space: nowrap; }
+  body.narrow:not(.area-on) .topbar .stackctl { order: 7; flex: none; }
+  body.narrow:not(.area-on) .topbar .stackctl input[type="range"] { width: 4.25rem; }
+  body.narrow:not(.area-on) .topbar .stackctl-l { min-width: 5.2em; font-size: 0.75rem; }
+  body.narrow:not(.area-on) .topbar .dens { order: 8; margin-left: auto; flex: none; gap: 0.35rem; }
+  body.narrow:not(.area-on) .topbar .dens input[type="range"] { width: 5.5rem; }
+  body.narrow .sc-inner { padding: 0 1rem 4rem 1.25rem; }
+  body.narrow .month > h2,
+  body.narrow .vg-pin > h2 { margin: 0 -1rem 0 -1.25rem; padding-left: 1.25rem; padding-right: 1rem; }
+
+  /* Wide desktop & Surface Book 2 landscape (1500x1000): crisp single-row topbar rhythm without lonely wrap */
+  body:not(.mobile):not(.narrow):not(.area-on) .topbar {
+    min-height: 56px;
+    gap: 0.45rem 0.45rem;
+    padding: 0.625rem 0.9375rem;
+  }
+  body:not(.mobile):not(.narrow):not(.area-on) .topbar .spacer {
+    flex: 0 1 0;
+  }
+  body:not(.mobile):not(.narrow):not(.area-on) .topbar .gsearch {
+    flex: 1 1 8rem;
+    min-width: 7.5rem;
+    max-width: 22rem;
+  }
+  body:not(.mobile):not(.narrow):not(.area-on) .topbar [data-seg="group"] button {
+    padding: 0.25rem 0.475rem;
+  }
+  body:not(.mobile):not(.narrow):not(.area-on) .topbar [data-seg="layout"] button {
+    padding: 0.25rem 0.375rem;
+  }
+  body:not(.mobile):not(.narrow):not(.area-on) .topbar .sortsel {
+    padding: 0.12rem 0.15rem 0.12rem 0.45rem;
+  }
+  body:not(.mobile):not(.narrow):not(.area-on) .topbar .sortsel select {
+    max-width: 7.75rem;
+    text-overflow: ellipsis;
+  }
+  body:not(.mobile):not(.narrow):not(.area-on) .topbar .dens {
+    gap: 0.25rem;
+  }
+  body:not(.mobile):not(.narrow):not(.area-on) .topbar .dens input[type="range"] {
+    width: 4.5rem;
+  }
+  body:not(.mobile):not(.narrow):not(.area-on) .topbar .stackctl {
+    gap: 0.3rem;
+  }
+  body:not(.mobile):not(.narrow):not(.area-on) .topbar .stackctl input[type="range"] {
+    width: 3.75rem;
+  }
+  body:not(.mobile):not(.narrow):not(.area-on) .topbar .stackctl-l {
+    min-width: 4.4em;
+    font-size: 0.78125rem;
+  }
+  @media (max-width: 1560px) {
+    body:not(.mobile):not(.narrow):not(.area-on) .topbar .seg-label {
+      display: none;
+    }
+  }
+
+  /* Hybrid touch + mouse devices (Surface Book 2, touch laptops, tablets with keyboard/trackpad) */
+  @media (any-pointer: coarse) {
+    .nav button { min-height: 2.5rem; }
+    .topbar .tb-ico { width: 2.375rem; height: 2.375rem; }
+    .topbar .seg button { min-height: 2.25rem; padding: 0.25rem 0.575rem; }
+    .topbar .sortsel { min-height: 2.25rem; }
+    .topbar .sortdir { width: 1.9rem; height: 1.9rem; }
+    .tb-actions .btn, .tb-back { min-height: 2.375rem; display: inline-flex; align-items: center; }
+    .sel-dock button { min-height: 2.375rem; padding: 0.3rem 0.8rem; }
+    .rail .brandrow .theme-btn { width: 2rem; height: 2rem; position: relative; }
+    .rail .brandrow .theme-btn::after { content: ""; position: absolute; inset: -6px; }
+    body.mobile .topbar .tb-ico { width: 36px; height: 36px; min-height: 36px; }
+  }
   @media (pointer: coarse) {
     .seg button, .tb-ico, .nav button { min-height: 2.75rem; }
     body.mobile .topbar .tb-ico { width: 36px; height: 36px; min-height: 36px; }
+    body.narrow .topbar .seg button,
+    body.narrow .topbar .tb-ico { min-height: 2.5rem; }
+    body.narrow .topbar .tb-ico { width: 2.5rem; height: 2.5rem; }
+    .rail .brandrow .theme-btn { width: 2rem; height: 2rem; position: relative; }
+    .rail .brandrow .theme-btn::after { content: ""; position: absolute; inset: -6px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

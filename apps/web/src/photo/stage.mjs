@@ -302,7 +302,7 @@ export function createStage(viewer, els, hooks) {
 		const height = viewer.clientHeight;
 		if (!width || !height) return;
 		const open = hooks.detailsOpen();
-		const touchLandscape = coarse() && height < LANDSCAPE_SHORT_HEIGHT && width > height;
+		const touchLandscape = (coarse() || document.body?.classList?.contains("mobile-landscape") === true) && height < LANDSCAPE_SHORT_HEIGHT && width > height;
 		// A phone on its side uses compact landscape layout; with details open on a wide-enough touch phone sideways,
 		// the details sit in a side drawer instead of crushing the photo vertically.
 		const phone = touchLandscape ? (open && width < 560) : (width < PHONE_WIDTH && (open || height >= width));

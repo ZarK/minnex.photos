@@ -20,6 +20,15 @@ import { mountAppSwitcher, switcherTriggerHtml } from "../ui/app-switcher.mjs";
 import { THEME_ICONS, THEME_LABELS, THEME_OPTIONS, applyTheme, normalizeTheme, watchSystemTheme } from "../ui/theme.mjs";
 
 const TEXT_STEPS = [0.75, 0.8125, 0.875, 1, 1.125, 1.25, 1.375, 1.5, 1.75, 2];
+
+/** Classifies a viewport into shell mode ("mobile", "narrow", "wide") and short-height phone landscape. */
+export function classifyViewport(width, height = 0) {
+	const w = Number(width) || 0;
+	const h = Number(height) || 0;
+	const mobileLandscape = h > 0 && h <= 500 && w > h && w < 1024;
+	const mode = (w < 720 || mobileLandscape) ? "mobile" : w < 1100 ? "narrow" : "wide";
+	return { mode, mobileLandscape };
+}
 const GROUPS = [["date", "Date"], ["place", "Place"], ["person", "People"], ["event", "Event"], ["folder", "Folder"], ["source", "Source"]];
 const LAYOUTS = [["years", "Years", "layoutYears"], ["months", "Months", "layoutMonths"], ["grid", "Grid", "layoutGrid"], ["days", "Days", "layoutDays"], ["chapters", "Chapters", "layoutFlow"]];
 const SORTS = { date: CAPTURE_SORTS, other: [["count", "Most photos"], ["name", "A–Z"], ["new", "Most recent"], ["old", "Earliest"]] };
@@ -54,6 +63,7 @@ export function mountShell(els, library, hooks) {
 	/** What the rail says beside the other sections: their counts. */
 	const asides = new Map();
 	let viewport = null;
+	let mobileLandscape = false;
 	let area = "library";
 	let header = { title: "", back: null, actionsHtml: "", onAction: null };
 	let renderedActionsHtml = "";
@@ -171,7 +181,10 @@ export function mountShell(els, library, hooks) {
 			const tip = iconRail ? ` data-tip="${esc(s.label)}"` : "";
 			return `<button type="button" data-go="${s.path}" class="${s.on ? "on" : ""}" aria-label="${esc(s.label)}"${tip} aria-current="${s.on ? "page" : "false"}">${inner}</button>`;
 		}).join("");
-		els.tabbar.innerHTML = sections().map((s) => `<button type="button" data-go="${s.path}" class="${s.on ? "on" : ""}">${s.glyph}<span>${esc(s.label)}</span></button>`).join("");
+		els.tabbar.innerHTML = sections().map((s) => {
+			const tip = mobileLandscape ? ` data-tip="${esc(s.label)}"` : "";
+			return `<button type="button" data-go="${s.path}" class="${s.on ? "on" : ""}" aria-label="${esc(s.label)}"${tip} aria-current="${s.on ? "page" : "false"}">${s.glyph}<span>${esc(s.label)}</span></button>`;
+		}).join("");
 	}
 
 	function hasSearchText() {
@@ -447,7 +460,7 @@ export function mountShell(els, library, hooks) {
 	applyTextScale();
 
 	// ---------- Minnex M Mark App Switcher ----------
-	for (const slotName of ["rail", "setup"]) {
+	for (const slotName of ["rail", "setup", "landscape"]) {
 		const slotEl = document.querySelector?.(`[data-switcher-slot="${slotName}"]`);
 		if (slotEl && !slotEl.querySelector?.("[data-minnex-switcher]")) {
 			slotEl.innerHTML = switcherTriggerHtml(slotName);
@@ -607,6 +620,7 @@ export function mountShell(els, library, hooks) {
 	}
 	function syncMobileA2hsBanner() {
 		const shouldShow = viewport === "mobile"
+			&& !mobileLandscape
 			&& area !== "setup"
 			&& !isStandaloneDisplay()
 			&& !isA2hsDismissed()
@@ -631,20 +645,28 @@ export function mountShell(els, library, hooks) {
 		document.body.append(a2hsBanner);
 	}
 	function applyViewport() {
-		const w = innerWidth;
-		const next = w < 720 ? "mobile" : w < 1100 ? "narrow" : "wide";
-		if (next === viewport) return;
+		const { mode: next, mobileLandscape: nextLandscape } = classifyViewport(
+			globalThis.innerWidth,
+			globalThis.innerHeight,
+		);
+		if (next === viewport && nextLandscape === mobileLandscape) return;
+		const modeChanged = next !== viewport;
 		viewport = next;
+		mobileLandscape = nextLandscape;
 		document.body.classList.toggle("mobile", next === "mobile");
+		document.body.classList.toggle("mobile-landscape", nextLandscape);
 		document.body.classList.toggle("narrow", next === "narrow");
 		if (next !== "mobile") {
 			document.body.classList.remove("mob-view-open", "mob-search-open", "mob-hide-tb-title");
 		}
-		// Smaller screens start with the filters tucked away.
-		document.body.classList.toggle("filters-off", next !== "wide");
-		// On phones the facets start tucked away too.
-		document.body.classList.toggle("facets-off", next === "mobile");
+		if (modeChanged) {
+			// Smaller screens start with the filters tucked away.
+			document.body.classList.toggle("filters-off", next !== "wide");
+			// On phones the facets start tucked away too.
+			document.body.classList.toggle("facets-off", next === "mobile");
+		}
 		renderNav();
+		if (els.topbar.querySelector?.('[data-slot="search"]')) renderTopbar();
 		if (next === "mobile" && area !== "library" && hasSearchText()) {
 			document.body.classList.add("mob-search-open");
 			syncMobSearchButton();
@@ -652,10 +674,12 @@ export function mountShell(els, library, hooks) {
 		syncMobileA2hsBanner();
 	}
 	let viewportTimer = 0;
-	addEventListener("resize", () => {
+	const scheduleViewport = () => {
 		clearTimeout(viewportTimer);
 		viewportTimer = setTimeout(applyViewport, 120);
-	});
+	};
+	addEventListener("resize", scheduleViewport);
+	addEventListener("orientationchange", scheduleViewport);
 	applyViewport();
 
 	return Object.freeze({

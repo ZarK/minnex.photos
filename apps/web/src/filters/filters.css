@@ -117,6 +117,13 @@
 		.filters .fsec.flash { animation: none; }
 	}
 
+	/* Hybrid touch + mouse (e.g. Surface Book 2): comfortable touch hit sizes without hiding mouse affordances. */
+	@media (any-pointer: coarse) {
+		.filters .ix, .filters .zrow, .filters .vr, .filters .vp, .filters .vt, .filters .vt-main { min-height: 2.5rem; }
+		.filters .ftitle, .filters .fmore, .filters .fpath button, .filters .ferr .linkbtn { min-height: 2.5rem; display: inline-flex; align-items: center; }
+		.filters .fmore { display: flex; }
+	}
+
 	/* Touch: every control is at least 2.75 rem high. */
 	@media (pointer: coarse) {
 		.filters .ix, .filters .zrow, .filters .vr, .filters .vp, .filters .vt, .filters .vt-main { min-height: 2.75rem; }
