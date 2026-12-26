@@ -11,7 +11,7 @@ import { calendarsSummaryHtml } from "./calendars.mjs";
 import { comingCard, eventCard, repeatCard, tripCard, yearCard } from "./cards.mjs";
 import { createCovers } from "./covers.mjs";
 import { addDays, datesFilter, dayFilter, dayKey, dayText, eventsOf, headText, initialsOf, partsChanged, tripFilter } from "./events-logic.mjs";
-import { collectYearAnchors, createYearScrubber, groupByYear } from "./year-scrubber.mjs";
+import { collectYearAnchors, createYearScrubber, groupByYear } from "../ui/year-scrubber.mjs";
 
 const FACES = 4;
 const PARTS = [

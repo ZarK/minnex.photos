@@ -3,6 +3,7 @@
 import { esc, fmt } from "../ui/format.mjs";
 import { importShimHtml } from "../ui/import-shim.mjs";
 import { enhanceHorizontalScroll } from "../ui/scroll-affordance.mjs";
+import { collectYearAnchors, createYearScrubber } from "../ui/year-scrubber.mjs";
 import { PLACES_CHANGES } from "./changes.mjs";
 import { addSame, forgetDrawn, keepSame } from "./keep-same.mjs";
 import { kmText, noWorkoutsText, readWorkouts, sportLabel, WORKOUTS_PAGE, yearBars } from "./places-logic.mjs";
@@ -22,15 +23,21 @@ const WORKOUTS_PACE = Object.freeze({ restMs: 10_000 });
 export function createWorkoutsView({ places, covers, context, follow, setMeta, setCount }) {
 	const el = document.createElement("div");
 	el.className = "pl-workouts";
-	el.innerHTML = '<div data-top></div><div class="pl-wlist" data-list></div><div class="pl-more" data-rest></div>';
+	el.innerHTML = '<div class="ys-layout pl-workouts-layout" data-workouts-layout><div class="ys-main pl-workouts-main"><div data-top></div><div class="pl-wlist" data-list></div><div class="pl-more" data-rest></div></div></div>';
+	const layout = el.querySelector("[data-workouts-layout]");
 	const top = el.querySelector("[data-top]");
 	const list = el.querySelector("[data-list]");
 	const rest = el.querySelector("[data-rest]");
+	const scrubber = typeof el.setAttribute === "function"
+		? createYearScrubber({ label: "Jump to year in Workouts" })
+		: { el: null, update() {}, refresh() {}, setVisible() {}, jumpToYear: () => false, destroy() {} };
+	if (scrubber.el) layout?.append?.(scrubber.el);
 	const view = { el };
 	// `whole`: the list on screen has every workout that matches; false while the rest is on its way or could not be read.
 	const state = { sport: null, withPhotos: true, totals: null, workouts: [], whole: false, token: 0, decided: false };
 	let drawnTop = null;
 	let chipsScroll = null;
+	let pendingJumpYear = null;
 
 	function enhanceChips() {
 		chipsScroll?.destroy?.();
@@ -57,7 +64,7 @@ export function createWorkoutsView({ places, covers, context, follow, setMeta, s
 				const { years, max } = yearBars(totals, state.sport);
 				const chips = [`<button type="button" class="pl-chip" data-act="sport" data-sport="" aria-pressed="${state.sport === null}">All <span>${fmt(totals.count)}</span></button>`]
 					.concat((totals.sports ?? []).map((s) => `<button type="button" class="pl-chip" data-act="sport" data-sport="${esc(s.sport)}" aria-pressed="${state.sport === s.sport}">${esc(sportLabel(s.sport))} <span>${fmt(s.count)}</span></button>`));
-				return `<div class="pl-years" role="group" aria-label="Distance per year">${years.map((y) => `<span class="pl-yb" role="img" aria-label="${y.year}: ${esc(kmText(y.metres))}" title="${y.year}: ${esc(kmText(y.metres))}"><i style="height:${Math.max(2, (y.metres / max) * 100)}%"></i><b>${String(y.year).slice(2)}</b></span>`).join("")}</div>`
+				return `<div class="pl-years" role="group" aria-label="Distance per year">${years.map((y) => `<button type="button" class="pl-yb" data-act="jump-year" data-year="${esc(String(y.year))}" aria-label="Jump to ${esc(String(y.year))}: ${esc(kmText(y.metres))}" title="${esc(String(y.year))}: ${esc(kmText(y.metres))}"><i style="height:${Math.max(2, (y.metres / max) * 100)}%"></i><b>${esc(String(y.year).slice(2))}</b></button>`).join("")}</div>`
 					+ `<div class="pl-filter"><div class="pl-chips">${chips.join("")}</div>`
 					+ `<label class="pl-check"><input type="checkbox" data-act="photos"${state.withPhotos ? " checked" : ""}>Only with photos (${fmt(totals.withPhotos)})</label></div>`;
 			})();
@@ -70,6 +77,35 @@ export function createWorkoutsView({ places, covers, context, follow, setMeta, s
 		}
 	}
 
+	function scrollHeadingIntoView(heading) {
+		if (!heading || typeof heading.scrollIntoView !== "function") return;
+		const behavior = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth";
+		try {
+			heading.scrollIntoView({ behavior, block: "start" });
+		} catch {
+			heading.scrollIntoView();
+		}
+	}
+
+	function jumpToYear(year) {
+		const targetYear = String(year ?? "").trim();
+		if (!targetYear) return;
+		if (scrubber.jumpToYear?.(targetYear)) {
+			pendingJumpYear = null;
+			return;
+		}
+		const safeYear = typeof globalThis.CSS?.escape === "function"
+			? globalThis.CSS.escape(targetYear)
+			: targetYear.replace(/["\\]/g, "\\$&");
+		const heading = list.querySelector(`[data-year-anchor="${safeYear}"]`);
+		if (heading) {
+			pendingJumpYear = null;
+			scrollHeadingIntoView(heading);
+			return;
+		}
+		if (!state.whole && loading) pendingJumpYear = targetYear;
+	}
+
 	/**
 	 * The workouts read so far, by year. A page read after the first (`added`) joins the cards on screen; otherwise a card
 	 * drawn the same as before stays as it is, with its preview.
@@ -80,6 +116,7 @@ export function createWorkoutsView({ places, covers, context, follow, setMeta, s
 			list.innerHTML = (state.totals?.count ?? 0) === 0 && context.importWatch?.isActive?.()
 				? importShimHtml({ message: "Import in progress. Workouts appear here as workout files are read." })
 				: `<p class="pl-note">${esc(noWorkoutsText(state.totals, state.sport, state.withPhotos))}</p>`;
+			scrubber.update([]);
 			return;
 		}
 		if (added) {
@@ -87,6 +124,8 @@ export function createWorkoutsView({ places, covers, context, follow, setMeta, s
 			addSame(list, workoutsByYear(added, before?.localDate.slice(0, 4)), ".pl-w");
 			covers.scan(list);
 		} else if (keepSame(list, workoutsByYear(state.workouts), ".pl-w")) covers.scan(list);
+		scrubber.update(collectYearAnchors(list));
+		if (pendingJumpYear && scrubber.jumpToYear?.(pendingJumpYear)) pendingJumpYear = null;
 	}
 
 	function drawRest(failed) {
@@ -136,16 +175,22 @@ export function createWorkoutsView({ places, covers, context, follow, setMeta, s
 					drawRest(false);
 				},
 			});
-			if (mine === state.token) state.whole = whole;
+			if (mine === state.token) {
+				state.whole = whole;
+				if (whole) pendingJumpYear = null;
+			}
 		} catch (error) {
 			if (error?.name === "AbortError" || mine !== state.token) return;
 			if (read.length > 0) {
+				pendingJumpYear = null;
 				drawRest(true);
 				return;
 			}
 			state.workouts = [];
+			pendingJumpYear = null;
 			forgetDrawn(list);
 			list.innerHTML = `<p class="pl-note">Workouts could not be loaded. ${esc(error.message)} <button type="button" class="linkbtn" data-act="retry">Retry</button></p>`;
+			scrubber.update([]);
 			drawRest(false);
 		}
 	}
@@ -193,10 +238,12 @@ export function createWorkoutsView({ places, covers, context, follow, setMeta, s
 			context.go("/activity");
 			return;
 		}
-		const { act, id, sport } = target.dataset;
+		const { act, id, sport, year } = target.dataset;
 		if (act === "workout") context.go(workoutPath(id));
+		else if (act === "jump-year") jumpToYear(year);
 		else if (act === "sport") {
 			state.sport = sport || null;
+			pendingJumpYear = null;
 			covers.reset();
 			load();
 		} else if (act === "retry") {
@@ -208,6 +255,7 @@ export function createWorkoutsView({ places, covers, context, follow, setMeta, s
 	el.addEventListener("change", (event) => {
 		if (event.target.dataset.act !== "photos") return;
 		state.withPhotos = event.target.checked;
+		pendingJumpYear = null;
 		covers.reset();
 		load();
 	});
@@ -219,6 +267,7 @@ export function createWorkoutsView({ places, covers, context, follow, setMeta, s
 
 	return Object.assign(view, {
 		show() {
+			scrubber.setVisible(true);
 			if (!stopImportWatch) {
 				stopImportWatch = context.importWatch?.subscribe?.(({ active }) => {
 					if ((state.totals?.count ?? 0) === 0 && state.workouts.length === 0) {
@@ -228,13 +277,27 @@ export function createWorkoutsView({ places, covers, context, follow, setMeta, s
 				}) ?? null;
 			}
 			if (!state.totals) load();
-			else drawTop();
+			else {
+				drawTop();
+				scrubber.update(collectYearAnchors(list));
+			}
 			live.show();
 		},
 		hide() {
+			pendingJumpYear = null;
+			scrubber.setVisible(false);
 			stopImportWatch?.();
 			stopImportWatch = null;
 			live.hide();
+		},
+		destroy() {
+			pendingJumpYear = null;
+			stopImportWatch?.();
+			stopImportWatch = null;
+			chipsScroll?.destroy?.();
+			chipsScroll = null;
+			scrubber.destroy();
+			live.stop?.();
 		},
 	});
 }

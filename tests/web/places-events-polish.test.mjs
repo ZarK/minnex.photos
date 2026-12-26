@@ -44,7 +44,7 @@ const {
 	sampleYearLabels,
 	shortYearLabel,
 	yearIndexToRatio,
-} = await import("../../apps/web/src/events/year-scrubber.mjs");
+} = await import("../../apps/web/src/ui/year-scrubber.mjs");
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -351,6 +351,75 @@ test("createYearScrubber hides for <2 distinct years, supports tap-to-jump and p
 	assert.equal(area.classList.contains("has-year-scrubber"), false);
 });
 
+test("createYearScrubber.jumpToYear normalizes targets, scrolls to matching anchor, and preserves sibling scrubber class on .area", () => {
+	const areaHost = makeAreaHost();
+	const area = document.createElement("section");
+	area.className = "area area-places";
+	areaHost.append(area);
+
+	const makeTab = (years) => {
+		const tab = document.createElement("div");
+		const layout = document.createElement("div");
+		layout.className = "ys-layout";
+		const content = document.createElement("div");
+		content.className = "ys-main";
+		layout.append(content);
+		const scrubber = createYearScrubber({ label: "Jump to year" });
+		layout.append(scrubber.el);
+		tab.append(layout);
+		area.append(tab);
+		years.forEach((year, idx) => {
+			const h = document.createElement("h2");
+			h.dataset.yearAnchor = year;
+			h.textContent = year;
+			h.getBoundingClientRect = () => ({ top: 100 + idx * 420 - areaHost.scrollTop, height: 32, left: 0, right: 300, width: 300, bottom: 132 + idx * 420 - areaHost.scrollTop });
+			content.append(h);
+		});
+		scrubber.update(collectYearAnchors(content));
+		return { tab, layout, content, scrubber };
+	};
+
+	const trips = makeTab(["2026", "2024", "2021", "2018"]);
+	const workouts = makeTab(["2026", "2025", "2023"]);
+
+	// jumpToYear accepts 4-digit string, numeric year, and ISO date strings, and passes behavior through.
+	assert.equal(trips.scrubber.jumpToYear("2021"), true);
+	assert.equal(trips.scrubber.getActiveIndex(), 2);
+	assert.equal(trips.scrubber.el.getAttribute("aria-valuetext"), "2021");
+	assert.equal(areaHost.scrollCalls.at(-1).behavior, "smooth");
+
+	assert.equal(trips.scrubber.jumpToYear(2024, "auto"), true);
+	assert.equal(trips.scrubber.getActiveIndex(), 1);
+	assert.equal(areaHost.scrollCalls.at(-1).behavior, "auto");
+
+	assert.equal(trips.scrubber.jumpToYear("2018-09-12"), true);
+	assert.equal(trips.scrubber.getActiveIndex(), 3);
+	assert.equal(trips.scrubber.el.getAttribute("aria-valuetext"), "2018");
+
+	// Missing or empty years return false without changing active index.
+	assert.equal(trips.scrubber.jumpToYear("1999"), false);
+	assert.equal(trips.scrubber.jumpToYear(""), false);
+	assert.equal(trips.scrubber.jumpToYear(null), false);
+	assert.equal(trips.scrubber.getActiveIndex(), 3);
+
+	// Hiding Trips scrubber while Workouts scrubber is still visible preserves .has-year-scrubber on .area.
+	assert.equal(area.classList.contains("has-year-scrubber"), true);
+	trips.scrubber.setVisible(false);
+	assert.equal(trips.layout.classList.contains("has-year-scrubber"), false);
+	assert.equal(area.classList.contains("has-year-scrubber"), true, "area keeps has-year-scrubber while sibling rail is visible");
+
+	// Clearing Trips anchors while Workouts is visible also preserves .has-year-scrubber on .area.
+	trips.scrubber.update([]);
+	assert.equal(area.classList.contains("has-year-scrubber"), true);
+
+	// Once Workouts hides too, .has-year-scrubber is removed cleanly from .area.
+	workouts.scrubber.setVisible(false);
+	assert.equal(area.classList.contains("has-year-scrubber"), false);
+
+	trips.scrubber.destroy();
+	workouts.scrubber.destroy();
+});
+
 // =============================================================================
 // 3. Events & Trips Scrubber Wiring + CSS Overflow Guard Verification
 // =============================================================================
@@ -462,22 +531,39 @@ test("Events page groups multi-year trips & events by year and wires vertical ye
 	assert.equal(rail.hidden, true);
 });
 
-test("places.css and events.css enforce compact notice cards, responsive scrubber widths, and zero horizontal overflow", () => {
+test("year-scrubber.css, places.css, and events.css enforce compact notices, shared responsive scrubber styles, and zero overflow", () => {
+	const indexHtml = readFileSync(new URL("../../apps/web/src/index.html", import.meta.url), "utf8");
+	const scrubberCss = readFileSync(new URL("../../apps/web/src/ui/year-scrubber.css", import.meta.url), "utf8");
 	const placesCss = readFileSync(new URL("../../apps/web/src/places/places.css", import.meta.url), "utf8");
 	const eventsCss = readFileSync(new URL("../../apps/web/src/events/events.css", import.meta.url), "utf8");
 
-	// Compact single-card inline map notice styles.
+	// Shared stylesheet linked right after scroll-affordance.css in index.html.
+	assert.match(indexHtml, /scroll-affordance\.css">\s*<link rel="stylesheet" href="\.\/ui\/year-scrubber\.css">/);
+
+	// Shared year-scrubber.css owns layout helpers, responsive widths, mobile landscape, and reduced motion.
+	assert.match(scrubberCss, /@layer app\s*\{/);
+	assert.match(scrubberCss, /\.ys-layout\s*\{[^}]*display:\s*flex/s);
+	assert.match(scrubberCss, /\.ys-main\s*\{[^}]*flex:\s*1 1 auto/s);
+	assert.match(scrubberCss, /\.ys-rail\s*\{[^}]*width:\s*3rem/s, "desktop scrubber rail is 3rem");
+	assert.match(scrubberCss, /\.ys-lbl\s*\{[^}]*margin-right:\s*0\.85rem/s, "desktop scrubber labels clear the axis dot and thumb");
+	assert.match(scrubberCss, /body\.mobile \.ys-rail\s*\{[^}]*width:\s*2\.25rem/s, "mobile scrubber rail is 2.25rem");
+	assert.match(scrubberCss, /body\.mobile \.area\.has-year-scrubber\s*\{[^}]*padding-right:\s*0\.25rem/s);
+	assert.match(scrubberCss, /body\.mobile\.mobile-landscape \.area\.has-year-scrubber\s*\{[^}]*safe-area-inset-right/s);
+	assert.match(scrubberCss, /body\.mobile\.mobile-landscape \.ys-rail\s*\{[^}]*calc\(100dvh - 4\.5rem\)/s);
+	assert.match(scrubberCss, /@media \(prefers-reduced-motion: reduce\)/);
+
+	// Compact single-card inline map notice styles and clickable Workouts year bar button reset.
 	assert.match(placesCss, /\.mp-notice\s*\{[^}]*padding:\s*0\.6rem 0\.85rem/s);
 	assert.match(placesCss, /\.mp-notice\s*\{[^}]*font-size:\s*0\.8125rem/s);
 	assert.match(placesCss, /\.mp-notice\s*\{[^}]*background:\s*var\(--card\)/s);
 	assert.match(placesCss, /\.pl-maphost\.is-map-missing[\s\S]*height:\s*auto/);
 	assert.match(placesCss, /body\.mobile \.area-places \.pl-maphost\.is-map-missing[\s\S]*height:\s*auto/);
+	assert.match(placesCss, /button\.pl-yb\s*\{[^}]*cursor:\s*pointer/s);
 
-	// Harmonized vertical year scrubber widths (2.75rem desktop, 2.25rem mobile) + minmax(0, 1fr) layout.
+	// Area stylesheets retain minmax(0, 1fr) auto layouts without duplicating .ys-* rules.
 	for (const [name, css] of [["places.css", placesCss], ["events.css", eventsCss]]) {
-		assert.match(css, /\.ys-rail\s*\{[^}]*width:\s*2\.75rem/s, `${name} desktop scrubber rail is 2.75rem`);
-		assert.match(css, /body\.mobile [^{]*\.ys-rail\s*\{[^}]*width:\s*2\.25rem/s, `${name} mobile scrubber rail is 2.25rem`);
+		assert.doesNotMatch(css, /\.ys-rail\b/, `${name} does not duplicate shared .ys-rail rules`);
+		assert.doesNotMatch(css, /\.has-year-scrubber\b/, `${name} does not duplicate shared .has-year-scrubber rules`);
 		assert.match(css, /grid-template-columns:\s*minmax\(0,\s*1fr\)\s+auto/, `${name} uses minmax(0, 1fr) auto to prevent overflow`);
-		assert.match(css, /mobile-landscape/, `${name} handles 844x390 landscape viewport cleanly`);
 	}
 });

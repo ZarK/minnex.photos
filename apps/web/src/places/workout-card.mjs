@@ -45,7 +45,7 @@ export function workoutsByYear(workouts, year = null) {
 	let last = year;
 	for (const workout of workouts) {
 		const its = workout.localDate.slice(0, 4);
-		if (its !== last) html += `<h2 class="pl-year">${esc(its)}</h2>`;
+		if (its !== last) html += `<h2 class="pl-year" data-year-anchor="${esc(its)}">${esc(its)}</h2>`;
 		last = its;
 		html += workoutCard(workout);
 	}

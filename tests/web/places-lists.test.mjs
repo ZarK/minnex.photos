@@ -107,7 +107,7 @@ test("the workout list has a heading where a year begins, and its pages joined a
 	const workouts = ["2024-03-01", "2024-01-02", "2023-12-31", "2023-06-10", "2023-02-01", "2019-08-08"]
 		.map((localDate, index) => ({ id: `w${index}`, sport: "running", localDate, durationSeconds: 1800, photoCount: index % 2 }));
 	const whole = workoutsByYear(workouts);
-	assert.deepEqual([...whole.matchAll(/<h2 class="pl-year">(\d+)<\/h2>/g)].map((match) => match[1]), ["2024", "2023", "2019"]);
+	assert.deepEqual([...whole.matchAll(/<h2 class="pl-year" data-year-anchor="\d+">(\d+)<\/h2>/g)].map((match) => match[1]), ["2024", "2023", "2019"]);
 	assert.equal((whole.match(/class="pl-w[ "]/g) ?? []).length, 6, "every workout has its card");
 	assert.ok(whole.indexOf("2023</h2>") < whole.indexOf('data-id="w2"') && whole.indexOf('data-id="w1"') < whole.indexOf("2023</h2>"), "a card is under the heading of its year");
 	// The second page goes on in 2023, whose heading the first page drew.

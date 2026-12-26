@@ -1,8 +1,8 @@
-// Reusable vertical year / timeline scrubber shared by Events and Places → Trips.
+// Reusable vertical year / timeline scrubber shared across Events, Places (Trips, Workouts), and People.
 // Styled to harmonize with Library's right-edge scrubber: thin warm right rail, sampled year labels ('26, '24, '19),
 // active amber marker dot tracked via IntersectionObserver + scroll, tap-to-jump, and touch/pointer drag scrubbing
 // with a floating full-year pill.
-import { esc } from "../ui/format.mjs";
+import { esc } from "./format.mjs";
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const prefersReducedMotion = () => Boolean(globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
@@ -179,13 +179,34 @@ export function createYearScrubber({ getScroller, label = "Jump to year", onActi
 	let ro = null;
 	let scrollRaf = 0;
 	let peekTimer = 0;
+	let settleTimers = [];
 	let lockUntil = 0;
+
+	function clearSettle() {
+		for (const id of settleTimers) clearTimeout(id);
+		settleTimers = [];
+	}
 
 	const resolveScroller = () => getScroller?.() ?? el.closest?.(".area-host") ?? globalThis.document?.scrollingElement ?? null;
 
+	const isHiddenWithin = (node, root) => {
+		for (let cur = node; cur && cur !== root; cur = cur.parentElement) {
+			if (cur.hidden) return true;
+		}
+		return false;
+	};
+
 	function syncHasClass(shown) {
 		el.parentElement?.classList?.toggle("has-year-scrubber", shown);
-		el.closest?.(".area")?.classList?.toggle("has-year-scrubber", shown);
+		const area = el.closest?.(".area");
+		if (!area?.classList) return;
+		if (shown) {
+			area.classList.add("has-year-scrubber");
+			return;
+		}
+		const otherVisible = typeof area.querySelectorAll === "function"
+			&& [...area.querySelectorAll(".ys-rail:not([hidden])")].some((rail) => rail !== el && !isHiddenWithin(rail, area));
+		area.classList.toggle("has-year-scrubber", otherVisible);
 	}
 
 	function syncHeight() {
@@ -234,17 +255,33 @@ export function createYearScrubber({ getScroller, label = "Jump to year", onActi
 
 	function scrollToAnchor(anchor, behavior = "smooth") {
 		if (!anchor?.el) return;
+		clearSettle();
 		const effective = behavior === "smooth" && prefersReducedMotion() ? "auto" : behavior;
 		const target = resolveScroller();
 		if (target && typeof target.scrollTo === "function" && typeof anchor.el.getBoundingClientRect === "function" && typeof target.getBoundingClientRect === "function") {
-			const aRect = anchor.el.getBoundingClientRect();
-			const sRect = target.getBoundingClientRect();
-			if (sRect.height > 0 || aRect.top !== 0) {
-				const nextTop = Math.max(0, (target.scrollTop || 0) + (aRect.top - sRect.top) - 12);
+			const align = (mode) => {
+				if (mode === "settle" && (!anchor.el.isConnected || el.hidden || dragging)) return false;
+				const aRect = anchor.el.getBoundingClientRect();
+				const sRect = target.getBoundingClientRect();
+				if (!(sRect.height > 0 || aRect.top !== 0)) return false;
+				const delta = (aRect.top - sRect.top) - 12;
+				if (mode === "settle" && Math.abs(delta) <= 24) return true;
+				const nextTop = Math.max(0, (target.scrollTop || 0) + delta);
+				const scrollMode = mode === "settle" ? "auto" : effective;
 				try {
-					target.scrollTo({ top: nextTop, behavior: effective });
+					target.scrollTo({ top: nextTop, behavior: scrollMode });
 				} catch {
 					target.scrollTop = nextTop;
+				}
+				return true;
+			};
+			if (align("initial")) {
+				// Re-align after off-screen content-visibility: auto cards expand during a long jump.
+				if (!dragging) {
+					const delays = effective === "smooth" ? [140, 340] : [80];
+					settleTimers = delays.map((ms) => setTimeout(() => {
+						align("settle");
+					}, ms));
 				}
 				return;
 			}
@@ -261,10 +298,19 @@ export function createYearScrubber({ getScroller, label = "Jump to year", onActi
 	function jumpTo(index, behavior = "smooth") {
 		if (anchors.length === 0) return;
 		const clamped = clamp(index, 0, anchors.length - 1);
-		lockUntil = Date.now() + (behavior === "smooth" ? 450 : 120);
+		lockUntil = Date.now() + (behavior === "smooth" ? 520 : 160);
 		paintActive(clamped);
 		scrollToAnchor(anchors[clamped], behavior);
 		peekPill();
+	}
+
+	function jumpToYear(year, behavior = "smooth") {
+		const target = extractYear(year) ?? String(year ?? "").trim();
+		if (!target) return false;
+		const index = anchors.findIndex((anchor) => anchor.year === target);
+		if (index < 0) return false;
+		jumpTo(index, behavior);
+		return true;
 	}
 
 	function renderTicks() {
@@ -363,6 +409,7 @@ export function createYearScrubber({ getScroller, label = "Jump to year", onActi
 			observeAnchors();
 			scheduleSync();
 		} else {
+			clearSettle();
 			disconnectObservers();
 		}
 	}
@@ -375,6 +422,7 @@ export function createYearScrubber({ getScroller, label = "Jump to year", onActi
 	const onPointerDown = (event) => {
 		if (el.hidden || anchors.length < 2) return;
 		if (typeof event.button === "number" && event.button !== 0) return;
+		clearSettle();
 		event.preventDefault?.();
 		dragging = true;
 		dragMoved = false;
@@ -492,10 +540,13 @@ export function createYearScrubber({ getScroller, label = "Jump to year", onActi
 			applyVisibility();
 		},
 		jumpTo,
+		/** Jumps to the first anchor matching `year` (4-digit year or date string). Returns true if found. */
+		jumpToYear,
 		getActiveIndex: () => activeIndex,
 		destroy() {
 			if (scrollRaf && typeof globalThis.cancelAnimationFrame === "function") globalThis.cancelAnimationFrame(scrollRaf);
 			clearTimeout(peekTimer);
+			clearSettle();
 			disconnectObservers();
 			ro?.disconnect();
 			scroller?.removeEventListener?.("scroll", scheduleSync);
@@ -507,6 +558,7 @@ export function createYearScrubber({ getScroller, label = "Jump to year", onActi
 			el.removeEventListener("click", onClick);
 			el.removeEventListener("keydown", onKeyDown);
 			el.removeEventListener("wheel", onWheel);
+			el.hidden = true;
 			syncHasClass(false);
 		},
 	};

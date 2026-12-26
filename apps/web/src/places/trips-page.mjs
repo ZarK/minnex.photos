@@ -1,6 +1,6 @@
 // The trips found in the photos, by year. Every card opens the trip's own page.
 import { faceCropUrl } from "../engine/places.mjs";
-import { collectYearAnchors, createYearScrubber } from "../events/year-scrubber.mjs";
+import { collectYearAnchors, createYearScrubber } from "../ui/year-scrubber.mjs";
 import { esc, fmt } from "../ui/format.mjs";
 import { importShimHtml } from "../ui/import-shim.mjs";
 import { PLACES_CHANGES } from "./changes.mjs";

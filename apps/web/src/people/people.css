@@ -5,12 +5,13 @@
 	.area-people, .pp-sheet, .pp-dialog, .pp-facecard { --pp-skin: var(--placeholder); --pp-bad: var(--warn); --pp-good: var(--ok); --pp-work: light-dark(#5a6f86, #7f9bb8); --pp-school: light-dark(#8a6aa0, #b292c8); --pp-other: light-dark(#8d8272, #a89d8d); --pp-on-accent: #fff; }
 	.area-people { padding: 1.5rem 1.75rem 3rem; }
 	body.mobile .area-people { padding: 1rem 0.875rem 5rem; }
+	body.mobile .area-people.has-year-scrubber .pp-person > [data-head] { padding-right: 0.625rem; }
 	.area-people button:focus-visible, .pp-sheet button:focus-visible, .pp-dialog button:focus-visible, .area-people a:focus-visible { outline: none; box-shadow: var(--focus); }
 	.area-people .ctx-row { gap: 0.75rem; flex-wrap: wrap; }
 	.pp-lbl-short { display: none; }
 	body.mobile .pp-lbl-long { display: none; }
 	body.mobile .pp-lbl-short { display: inline; }
-	body.mobile .pp-page { display: flex; flex-direction: column; }
+	body.mobile .pp-page { display: flex; flex-direction: column; min-width: 0; }
 	body.mobile .pp-page > .ctx { order: 0; }
 	body.mobile .pp-page > .pp-secnav-bar { order: 0; }
 	body.mobile .pp-page > [data-pp-slot="me"] { order: 1; }
@@ -555,7 +556,12 @@
 	.pp-strip { display: flex; gap: 3px; overflow: hidden; border-radius: 0.5rem; height: 9rem; margin-bottom: 1.25rem; }
 	.pp-strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
 	/* A person's best photos year by year: the year and its count, then a row of its best photos. */
-	.pp-yrows { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.25rem; }
+	.pp-person, .pp-photos { min-width: 0; }
+	.pp-photos-layout { overflow: visible; min-width: 0; }
+	.pp-photos-main { min-width: 0; max-width: 100%; }
+	.pp-photos .pp-es { min-width: 0; }
+	.pp-yrows { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.25rem; min-width: 0; }
+	.pp-yrow { scroll-margin-top: 0.75rem; min-width: 0; }
 	.pp-yh { display: inline-flex; align-items: baseline; gap: 0.375rem; margin-bottom: 0.375rem; padding: 0.125rem 0.25rem; border-radius: 0.375rem; color: var(--ink-2); font-size: 0.8125rem; }
 	.pp-yh b { font: 500 1rem var(--serif); color: var(--ink); }
 	.pp-yh:hover b { text-decoration: underline; text-underline-offset: 3px; }
@@ -1176,7 +1182,7 @@
 
 	/* The life line of the Photos tab: horizontally pannable face-per-year strip with shared edge fades & chevrons. */
 	.pp-lifeline { border-top: 0; padding-top: 0; }
-	.pp-way-wrap { max-width: 100%; }
+	.pp-way-wrap { max-width: 100%; min-width: 0; }
 	.pp-way-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 0.25rem 0.125rem; }
 	.pp-way-scroll::-webkit-scrollbar { display: none; }
 	.pp-way { position: relative; display: inline-flex; align-items: flex-start; gap: 0.875rem; min-width: 100%; padding: 0 0.25rem; }
@@ -1741,7 +1747,7 @@
 	.pp-born-sugg-x { margin-left: auto; }
 
 	/* Person Photos life-stage filter chips */
-	.pp-stages-wrap { max-width: 100%; margin: 0 0 0.875rem; }
+	.pp-stages-wrap { max-width: 100%; min-width: 0; margin: 0 0 0.875rem; }
 	.pp-stages {
 		display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem;
 		margin: 0;

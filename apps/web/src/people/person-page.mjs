@@ -235,8 +235,8 @@ export function createPersonPage(page, env, personId, { tab = null, focus = null
 	}
 
 	function showTab(name, field = null) {
-		// Going to another tab lets go of the faces that were chosen.
-		if (current === "faces" && name !== "faces") tabs.faces.leave();
+		// Leaving a tab releases transient state (chosen faces, year scrubber, etc.).
+		if (current && current !== name) tabs[current]?.leave?.();
 		current = name;
 		for (const key of TABS) tabs[key].el.hidden = key !== name;
 		header();
@@ -299,6 +299,7 @@ export function createPersonPage(page, env, personId, { tab = null, focus = null
 			headObserver = null;
 			observedHead = null;
 			document.body?.classList?.remove("mob-hide-tb-title");
+			if (current) tabs[current]?.leave?.();
 			for (const tabView of Object.values(tabs)) tabView.destroy?.();
 		},
 	};
