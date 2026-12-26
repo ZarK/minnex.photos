@@ -156,6 +156,15 @@ export function roomSub(counts) {
 	return "No photos waiting for rough sorting right now.";
 }
 
+/** Concise count pill text for the compact Rough sort header row ("12 left", "All dated", or "0 left"). */
+export function compactQueueCount(counts) {
+	if (!counts) return "";
+	const undated = counts.notDated ?? counts.waitingScans ?? 0;
+	if (undated > 0) return `${fmt(undated)} left`;
+	if ((counts.datedSessions ?? 0) > 0 || (counts.scans ?? 0) > 0) return "All dated";
+	return "0 left";
+}
+
 /** The year a session was scanned, or null when it has no scan time. */
 export const scanYearOf = (scannedAt) => (scannedAt ? Number(scannedAt.slice(0, 4)) : null);
 
@@ -427,8 +436,9 @@ export function findPeople(people, text, limit = 6) {
 /**
  * Single source of truth for visible recognised human people across a modal's targets
  * (used by both the Date Setter renderer and modal state/save handlers). Excludes pets and hidden people.
+ * Prefers a person with a birth year when auto-selecting an anchor without an explicit `selectedPersonId`.
  */
-export function recognizedPeopleForTargets(targets, { personLookup, selectedPersonId = null } = {}) {
+export function recognizedPeopleForTargets(targets, { personLookup, selectedPersonId = null, activeFaces = null } = {}) {
 	const seenSet = new Set();
 	const listedPeople = [];
 	const add = (id) => {
@@ -438,6 +448,7 @@ export function recognizedPeopleForTargets(targets, { personLookup, selectedPers
 		seenSet.add(id);
 		listedPeople.push(resolved);
 	};
+	for (const f of activeFaces ?? []) add(f.personId);
 	for (const { photo, clue } of targets ?? []) {
 		for (const f of clue?.faces ?? []) add(f.personId);
 		for (const p of photo?.people ?? []) {
@@ -445,8 +456,38 @@ export function recognizedPeopleForTargets(targets, { personLookup, selectedPers
 		}
 	}
 	if (selectedPersonId) add(selectedPersonId);
-	const activePerson = listedPeople.find((p) => p.id === selectedPersonId) ?? listedPeople[0] ?? null;
+	const activePerson = listedPeople.find((p) => p.id === selectedPersonId)
+		?? preferredAgePerson(listedPeople);
 	return { listedPeople, activePerson };
+}
+
+/** Auto-selection preference for the age-estimating setter: first known person with a birth year, else first named person. */
+export function preferredAgePerson(listedPeople) {
+	if (!Array.isArray(listedPeople) || listedPeople.length === 0) return null;
+	return listedPeople.find((p) => Boolean(p?.born)) ?? listedPeople[0] ?? null;
+}
+
+/**
+ * Computes an edge-clamped CSS transform (`scale(...) translate(...%, ...%)` around center 50% 50%)
+ * that smoothly frames an upright normalized `[cx, cy, w, h]` face box with head-and-shoulders context.
+ */
+export function computeFaceZoomTransform(box) {
+	if (!Array.isArray(box) || box.length < 4) return null;
+	const cx = Number(box[0]);
+	const cy = Number(box[1]);
+	const w = Number(box[2]);
+	const h = Number(box[3]);
+	if (![cx, cy, w, h].every(Number.isFinite) || w <= 0 || h <= 0) return null;
+	const scale = Math.max(1.8, Math.min(4.2, 0.48 / Math.max(w, h, 0.1)));
+	const maxShift = (scale - 1) / (2 * scale);
+	const tx = Math.max(-maxShift, Math.min(maxShift, 0.5 - cx));
+	const ty = Math.max(-maxShift, Math.min(maxShift, 0.5 - cy));
+	return {
+		scale,
+		tx,
+		ty,
+		css: `scale(${scale.toFixed(3)}) translate(${(tx * 100).toFixed(2)}%, ${(ty * 100).toFixed(2)}%)`,
+	};
 }
 
 // ---------- Year stepper & hints ----------

@@ -8,14 +8,16 @@ import { EngineError } from "../engine/client.mjs";
 import { CALENDAR_SETTINGS } from "../engine/events-calendar.mjs";
 import { groupBySubject, homeReason, layoutTree, PORTRAIT, NODE_WIDTH, reasonLine, sentence, upcomingDays, yearsSpan, yesNotice } from "./family-model.mjs";
 import { createHouseholds, stayFromSuggestion } from "./households.mjs";
+import { destroyHorizontalScrolls, syncHorizontalScroll } from "./hscroll.mjs";
 import { lifeText, relName } from "./model.mjs";
 
 const MISSING_SHOWN = 16;
 
 /**
  * @param {import("./people-page.mjs").Env} env
+ * @param {{ onCount?: (count: number) => void }} [options]
  */
-export function createFamily(env) {
+export function createFamily(env, { onCount } = {}) {
 	const { people, index, pictures } = env;
 	const households = createHouseholds(people);
 	const el = document.createElement("div");
@@ -106,7 +108,7 @@ export function createFamily(env) {
 				? `<span class="ft-pop" role="dialog" aria-label="${esc(text)}"><b>${esc(text)}</b><span><button type="button" class="btn primary" data-kin-yes="${esc(entry.key)}">Yes</button><button type="button" class="btn" data-kin-no="${esc(entry.key)}">No</button></span></span>`
 				: `<button type="button" data-pop="${esc(mark.key)}" aria-label="${esc(text)}" title="${esc(text)}">?</button>`}</span>`;
 		}).join("");
-		return `<div class="ft-wrap"><div class="ft" style="width:${layout.width}rem;height:${layout.height}rem"><svg viewBox="0 0 ${layout.width} ${layout.height}" width="${layout.width}rem" height="${layout.height}rem" aria-hidden="true">${paths}</svg>${nodes}${marks}</div></div>`;
+		return `<div class="hscroll-wrap" data-key="ft-scroll"><div class="ft-wrap"><div class="ft" style="width:${layout.width}rem;height:${layout.height}rem"><svg viewBox="0 0 ${layout.width} ${layout.height}" width="${layout.width}rem" height="${layout.height}rem" aria-hidden="true">${paths}</svg>${nodes}${marks}</div></div></div>`;
 	}
 
 	/** Age as a short word under a name in the tree: 34, or 1948–2014. */
@@ -126,11 +128,11 @@ export function createFamily(env) {
 		const soon = upcomingDays(persons, { rememberOnBirthday, rememberOnDeathDay });
 		const missing = tree.nodes.map((node) => index.get(node.personId)).filter((person) => person && !person.hidden && !person.born);
 		if (!soon.length && !missing.length) return "";
-		return `<div class="fd">${soon.length ? `<div class="fd-list">${soon.map((item) => {
+		return `<div class="fd">${soon.length ? `<div class="hscroll-wrap" data-key="fd-scroll"><div class="fd-list">${soon.map((item) => {
 			const person = index.get(item.id);
 			const target = `/people/${encodeURIComponent(item.id)}?tab=about`;
 			return `<a class="fd-i" href="${esc(withBasePath(target))}" data-go="${esc(target)}">${pictures.avatar(person, 2.125)}<span><b>${esc(item.text)}</b><small>${esc(item.when)}</small></span></a>`;
-		}).join("")}</div>` : '<p class="pp-note">No birthdays or anniversaries in the next two months.</p>'}`
+		}).join("")}</div></div>` : '<p class="pp-note">No birthdays or anniversaries in the next two months.</p>'}`
 			+ (missing.length ? `<div class="fd-miss"><span class="pp-note">No birthday yet:</span>${missing.slice(0, MISSING_SHOWN).map((person) => {
 				const target = `/people/${encodeURIComponent(person.id)}?tab=about&focus=born`;
 				return `<a class="fd-m" href="${esc(withBasePath(target))}" data-go="${esc(target)}" title="Add ${esc(person.shortName || person.name)}’s birthday">${pictures.avatar(person, 1.625)}${esc(person.shortName || person.name)}</a>`;
@@ -180,10 +182,14 @@ export function createFamily(env) {
 	function render() {
 		if (!loaded) return;
 		const html = conflictsHtml() + treeHtml() + daysHtml() + cardsHtml();
+		const totalSuggestions = cards.reduce((sum, group) => sum + group.items.length, 0);
+		onCount?.(totalSuggestions);
 		const next = html ? `<section class="pp-sec fam"><div class="pp-h"><h2 class="pg-h">Your family</h2>${tree && kin.length ? '<span class="pp-count">dashed lines are suggestions; choose the ? on one to answer it</span>' : ""}</div>${html}</section>` : "";
 		if (next === drawnHtml) return;
 		drawnHtml = next;
 		patchHtml(el, next);
+		syncHorizontalScroll(el.querySelector(".ft-wrap"), { surface: "var(--bg)", labelLeft: "Scroll family tree left", labelRight: "Scroll family tree right" });
+		syncHorizontalScroll(el.querySelector(".fd-list"), { surface: "var(--bg)", compact: true, labelLeft: "Earlier dates", labelRight: "More dates" });
 	}
 
 	// ---------- Answers ----------
@@ -259,5 +265,12 @@ export function createFamily(env) {
 	};
 	document.addEventListener("click", closeElsewhere);
 
-	return { el, load, destroy: () => document.removeEventListener("click", closeElsewhere) };
+	return {
+		el,
+		load,
+		destroy: () => {
+			document.removeEventListener("click", closeElsewhere);
+			destroyHorizontalScrolls(el);
+		},
+	};
 }

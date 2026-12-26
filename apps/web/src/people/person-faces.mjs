@@ -13,6 +13,7 @@ import { createFaceGrid } from "./face-grid.mjs";
 import { TILE_PIXELS } from "./faces.mjs";
 import {
 	BANDS,
+	FACE_COL_BUCKETS,
 	FACE_UNDO,
 	SETTLED,
 	SETTLED_FILTERS,
@@ -20,16 +21,21 @@ import {
 	WORTH_CHECKING,
 	batchSecondaryTargets,
 	batchSizeForWidth,
+	clampFaceCols,
 	copiesOf,
 	countSettledBySource,
 	createFaceBatchState,
+	faceColBucket,
 	faceTitle,
 	filterSettledTiles,
 	matchScore,
 	matchWidth,
 	mergeSettledBands,
+	readFaceCols,
 	scoreTitle,
+	writeFaceCols,
 } from "./faces-model.mjs";
+import { destroyHorizontalScrolls, syncHorizontalScroll } from "./hscroll.mjs";
 import { openFaceView } from "./face-view.mjs";
 import { lookAt } from "./look.mjs";
 import { chooseFaces, monthYearText, reasonsText } from "./model.mjs";
@@ -44,10 +50,6 @@ const SAVING_LINE_MS = 500;
 /** How many of the faces most in doubt say who else they could be. */
 const CANDIDATE_FACES = 300;
 const SUGGESTED_PAGE_SIZE = 200;
-const SIZES = [["small", "Small", 6], ["medium", "Medium", 8], ["large", "Large", 11]];
-
-/** The size of the faces stays the same for every person until the app is loaded again. */
-const view = { size: "medium" };
 
 const LOOK_ICON = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>';
 
@@ -78,6 +80,8 @@ export function createFacesTab(shared) {
 	let lookSweep = null;
 	let alikeWatch = null;
 	let resizeObserver = null;
+	let activeBucket = "wide";
+	let faceCols = FACE_COL_BUCKETS.wide.defaultCols;
 	let working = false;
 	/** Counts the reads and the drawings, so an answer that comes late is not drawn over newer ones. */
 	let reads = 0;
@@ -115,6 +119,44 @@ export function createFacesTab(shared) {
 	const measureBatchSize = () => {
 		const width = el.clientWidth || (typeof globalThis.innerWidth === "number" ? globalThis.innerWidth : 0);
 		return batchSizeForWidth(width);
+	};
+
+	const currentModalityBucket = () => {
+		const vw = typeof globalThis.innerWidth === "number" && globalThis.innerWidth > 0 ? globalThis.innerWidth : 0;
+		const bodyClasses = globalThis.document?.body?.classList;
+		if (bodyClasses?.contains?.("mobile") && !bodyClasses?.contains?.("mobile-landscape")) return "mobile";
+		if (bodyClasses?.contains?.("narrow")) return "narrow";
+		return faceColBucket(vw || el.clientWidth || 1280);
+	};
+
+	function applyFaceCols(nextCols = null, { persist = false } = {}) {
+		const bucket = currentModalityBucket();
+		activeBucket = bucket;
+		const spec = FACE_COL_BUCKETS[bucket] ?? FACE_COL_BUCKETS.wide;
+		const resolved = nextCols === null
+			? readFaceCols(bucket)
+			: persist
+				? writeFaceCols(bucket, nextCols)
+				: clampFaceCols(nextCols, bucket);
+		faceCols = resolved;
+		el.style.setProperty("--face-cols", String(faceCols));
+		el.dataset.faceBucket = bucket;
+		el.dataset.faceCols = String(faceCols);
+		for (const label of el.querySelectorAll("[data-face-cols-label]")) {
+			label.textContent = `${faceCols}/row`;
+		}
+		for (const btn of el.querySelectorAll('[data-face-cols-step="-1"]')) {
+			btn.disabled = faceCols <= spec.min;
+		}
+		for (const btn of el.querySelectorAll('[data-face-cols-step="1"]')) {
+			btn.disabled = faceCols >= spec.max;
+		}
+	}
+
+	const onWindowResize = () => {
+		if (!loaded || !active) return;
+		const nextBucket = currentModalityBucket();
+		if (nextBucket !== activeBucket) applyFaceCols(null, { persist: false });
 	};
 
 	const visibleSuggested = () => suggestedBatch.visible(openSuggested());
@@ -332,7 +374,14 @@ export function createFacesTab(shared) {
 		return candidates.map((candidate) => `<button type="button" class="pp-cand" data-person="${esc(candidate.personId)}">${pictures.avatar(index.get(candidate.personId) ?? { name: candidate.name }, 1.5)}<span><b>${esc(candidate.name ?? "")}</b><small>${esc(reasonsText(candidate, names))}</small></span></button>`).join("");
 	}
 
-	const sizeSegHtml = () => `<span class="seg tiny" role="group" aria-label="Face size">${SIZES.map(([value, label]) => `<button type="button" data-size="${value}" class="${view.size === value ? "on" : ""}" aria-pressed="${view.size === value}">${label}</button>`).join("")}</span>`;
+	const densityStepperHtml = () => {
+		const spec = FACE_COL_BUCKETS[activeBucket] ?? FACE_COL_BUCKETS.wide;
+		return `<span class="pp-face-zoom" role="group" aria-label="Faces per row" data-testid="person-faces-density">`
+			+ `<button type="button" class="pp-fz-btn" data-face-cols-step="-1" data-testid="person-faces-zoom-in" aria-label="Fewer faces per row (larger faces)" title="Larger faces (fewer per row)"${faceCols <= spec.min ? " disabled" : ""}>−</button>`
+			+ `<span class="pp-fz-val" data-face-cols-label data-testid="person-faces-cols-label" aria-live="polite">${faceCols}/row</span>`
+			+ `<button type="button" class="pp-fz-btn" data-face-cols-step="1" data-testid="person-faces-zoom-out" aria-label="More faces per row (smaller faces)" title="Smaller faces (more per row)"${faceCols >= spec.max ? " disabled" : ""}>+</button>`
+			+ "</span>";
+	};
 
 	const SUGGESTED_BAR_ATTRS = {
 		wrapperAttr: "data-sfw",
@@ -611,9 +660,10 @@ export function createFacesTab(shared) {
 		).join("");
 
 		const workingHtml = working ? '<p class="pp-wait">Comparing face similarity…</p>' : "";
+		applyFaceCols(null, { persist: false });
 		el.innerHTML = [
 			workingHtml,
-			`<div class="pp-ftop" data-top-size hidden><span class="pp-note" data-top-named></span>${sizeSegHtml()}</div>`,
+			`<div class="pp-ftop" data-top-size><span class="pp-note" data-top-named></span>${densityStepperHtml()}</div>`,
 			"<div data-suggested-host>",
 			'<section class="pp-fband pp-fband-suggested" data-part="suggested" hidden>',
 			`<div class="pp-fbh"><div class="pp-fbtitle"><h3>${esc(SUGGESTED.title(name))}</h3><span class="pp-count" data-suggested-meta></span></div><button type="button" class="btn tiny" data-quick-review>Quick review ${esc(name)}</button></div>`,
@@ -637,7 +687,7 @@ export function createFacesTab(shared) {
 			"<div data-assigned-host>",
 			'<section class="pp-fband pp-fband-settled" data-part="settled" hidden>',
 			`<div class="pp-fbh pp-fbh-settled"><div class="pp-fbtitle"><h3>${esc(SETTLED.title(name))}</h3><span class="pp-count" data-settled-total></span></div>`,
-			`<div class="pp-settled-tools"><div class="pp-sfilters" role="group" aria-label="Filter by source">${filterPills}</div>${sizeSegHtml()}</div></div>`,
+			`<div class="pp-settled-tools"><div class="hscroll-wrap pp-sfilters-wrap"><div class="pp-sfilters" role="group" aria-label="Filter by source">${filterPills}</div></div></div></div>`,
 			'<p class="pp-note pp-fempty" data-filter-empty hidden>No faces match this filter.</p>',
 			'<div class="pp-faces pp-bigfaces" data-band="settled"></div>',
 			"</section>",
@@ -647,7 +697,13 @@ export function createFacesTab(shared) {
 			'<button type="button" class="linkbtn" data-clear>Clear</button></footer>',
 			"</div>",
 		].join("");
-		el.style.setProperty("--tile", `${SIZES.find(([value]) => value === view.size)?.[2] ?? 8}rem`);
+		applyFaceCols(faceCols, { persist: false });
+		syncHorizontalScroll(el.querySelector(".pp-sfilters"), {
+			surface: "var(--bg)",
+			compact: true,
+			labelLeft: "Previous source filters",
+			labelRight: "More source filters",
+		});
 		const assignedHost = el.querySelector("[data-assigned-host]");
 		const scroller = el.closest(".area-host") ?? document.scrollingElement;
 		grid.bind(assignedHost, scroller);
@@ -823,14 +879,18 @@ export function createFacesTab(shared) {
 			if (empty) empty.hidden = counts[settledFilter] > 0 || counts.all === 0;
 		}
 
-		// Show fallback size bar only when the settled section (which hosts the size bar) is hidden.
+		// Show the Faces review toolbar with the dynamic density stepper whenever any face band is open.
 		const topSize = el.querySelector("[data-top-size]");
 		if (topSize) {
-			topSize.hidden = counts.all > 0 || (openSuggested().length === 0 && lookOpen.length === 0);
+			const hasAnyOpen = openSuggested().length > 0 || lookOpen.length > 0 || counts.all > 0;
+			topSize.hidden = !hasAnyOpen;
 			const topNamed = topSize.querySelector("[data-top-named]");
 			if (topNamed) {
 				const assigned = lookOpen.length + counts.all;
-				topNamed.textContent = assigned > 0 ? `${fmt(assigned)} ${assigned === 1 ? "face" : "faces"} assigned` : "";
+				const parts = [];
+				if (assigned > 0) parts.push(`${fmt(assigned)} ${assigned === 1 ? "face" : "faces"} assigned`);
+				if (openSuggested().length > 0) parts.push(`${fmt(suggestedOpenTotal())} suggested`);
+				topNamed.textContent = parts.join(" · ");
 			}
 		}
 	}
@@ -1407,13 +1467,10 @@ export function createFacesTab(shared) {
 		const button = event.target.closest("button");
 		if (!button || button.disabled) return;
 		const d = button.dataset;
-		if (d.size) {
-			view.size = d.size;
-			el.style.setProperty("--tile", `${SIZES.find(([value]) => value === view.size)[2]}rem`);
-			for (const btn of el.querySelectorAll("[data-size]")) {
-				const on = btn.dataset.size === view.size;
-				btn.classList.toggle("on", on);
-				btn.setAttribute("aria-pressed", String(on));
+		if (d.faceColsStep) {
+			const delta = Number(d.faceColsStep);
+			if (Number.isFinite(delta) && delta !== 0) {
+				applyFaceCols(faceCols + delta, { persist: true });
 			}
 		} else if (d.sfilter) {
 			settledFilter = d.sfilter;
@@ -1524,6 +1581,8 @@ export function createFacesTab(shared) {
 		if (resizeObserver || typeof globalThis.ResizeObserver !== "function") return;
 		resizeObserver = new globalThis.ResizeObserver(() => {
 			if (!loaded || !active) return;
+			const nextBucket = currentModalityBucket();
+			if (nextBucket !== activeBucket) applyFaceCols(null, { persist: false });
 			const nextSize = measureBatchSize();
 			const suggChanged = suggestedBatch.resize(openSuggested(), nextSize);
 			const lookChanged = lookBatch.resize(openLook(), nextSize);
@@ -1540,12 +1599,14 @@ export function createFacesTab(shared) {
 			if (back) {
 				active = true;
 				document.addEventListener("keydown", onKey);
+				globalThis.window?.addEventListener?.("resize", onWindowResize, { passive: true });
 				startResizeWatch();
 			}
 			if (!loaded && !el.dataset.loading) {
 				el.dataset.loading = "1";
 				load().finally(() => delete el.dataset.loading);
 			} else if (loaded && (back || suggestedCount() !== suggestedFor)) {
+				applyFaceCols(null, { persist: false });
 				addSuggested();
 			}
 		},
@@ -1553,17 +1614,20 @@ export function createFacesTab(shared) {
 			active = false;
 			closeSuggestedElse();
 			document.removeEventListener("keydown", onKey);
+			globalThis.window?.removeEventListener?.("resize", onWindowResize);
 			grid?.clear();
 		},
 		destroy() {
 			other?.destroy();
 			closeSuggestedElse();
+			destroyHorizontalScrolls(el);
 			resizeObserver?.disconnect();
 			resizeObserver = null;
 			loaded = false;
 			reads += 1;
 			drawings += 1;
 			document.removeEventListener("keydown", onKey);
+			globalThis.window?.removeEventListener?.("resize", onWindowResize);
 			alikeWatch?.stop();
 			suggestedSweep?.stop();
 			suggestedSweep = null;

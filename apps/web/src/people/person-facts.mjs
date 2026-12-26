@@ -75,6 +75,48 @@ export function homeChips(person) {
 		.filter(Boolean);
 }
 
+/**
+ * Splits a person's residence chips into a primary/current residence and any remaining places
+ * so multi-residence people render a single compact row with a `+N more places ▾` disclosure pill.
+ * Prefers the active current home (`livesAt`), then the latest open-ended or most recent stay, else first chip.
+ * @param {object} person
+ * @param {Date} [now]
+ * @returns {{ primary: { id: string, name: string, period: string } | null, more: Array<{ id: string, name: string, period: string }> }}
+ */
+export function collapseHomeChips(person, now = new Date()) {
+	const chips = homeChips(person);
+	if (chips.length <= 1) return { primary: chips[0] ?? null, more: [] };
+	const current = livesAt(person, now);
+	let primaryIdx = current ? chips.findIndex((chip) => chip.id === current.id) : -1;
+	if (primaryIdx < 0) {
+		// Fall back to the most recent home stay (open-ended first, else latest `to` or `from`).
+		const scoreOf = (homeId) => {
+			const home = (person.homes ?? []).find((entry) => entry.id === homeId);
+			const stays = (home?.stays ?? []).filter((stay) => stay.personId === person.id);
+			let best = "";
+			for (const stay of stays) {
+				const key = !stay.to ? "9999-99" : String(stay.to);
+				if (key > best) best = key;
+				if (!best && stay.from) best = String(stay.from);
+			}
+			return best;
+		};
+		let bestIdx = 0;
+		let bestScore = scoreOf(chips[0].id);
+		for (let i = 1; i < chips.length; i++) {
+			const s = scoreOf(chips[i].id);
+			if (s > bestScore) {
+				bestScore = s;
+				bestIdx = i;
+			}
+		}
+		primaryIdx = bestIdx;
+	}
+	const primary = chips[primaryIdx];
+	const more = chips.filter((_, idx) => idx !== primaryIdx);
+	return { primary, more };
+}
+
 /** A place name as a chip says it: "Photo area near X" reads "Near X". */
 export const placeShort = (name) => String(name ?? "").replace(/^Photo area near /i, "Near ");
 

@@ -7,6 +7,7 @@
 import { quickView } from "../map/quick-view.mjs";
 import { esc, fmt } from "../ui/format.mjs";
 import { patchHtml } from "../ui/patch.mjs";
+import { enhanceHorizontalScroll } from "../ui/scroll-affordance.mjs";
 import { ageBlock, captureBlock, colorsBlock, detailsBlock, eventsBlock, peopleBlock, placesBlock, seenBlock, sourcesBlock, weatherBlock, whenBlock } from "./facet-blocks.mjs";
 import { buildFacets, FACET_DIMENSIONS, planRequests, viewSignature, walkCalendar } from "./facet-model.mjs";
 import { drawPlaces, loadPlaces, mapSize } from "./facet-places.mjs";
@@ -52,6 +53,7 @@ export function mountFacets(el, hooks) {
 	let dirty = false;
 	let drawnHtml = null;
 	let drawnMapSig = null;
+	let hscroll = null;
 	const portraits = new Map();
 	const covers = new Map();
 	/** Last known cover URL per event id, kept stale-while-revalidate across count changes and non-sensitive refreshes. */
@@ -83,9 +85,25 @@ export function mountFacets(el, hooks) {
 		return { request, signature, key, trees, view: scoped, size, version: String(answer.version ?? ""), model, places, everything: mapEverything };
 	}
 
-	const modeSwitch = (total) => '<div class="fmode"><span class="fml">Facets for</span><span class="seg small" data-seg="facetmode" role="group" aria-label="Facets for">'
+	const modeSwitchInner = (total) => '<span class="fml">Facets for</span><span class="seg small" data-seg="facetmode" role="group" aria-label="Facets for">'
 		+ `<button type="button" data-v="screen" class="${mode === "screen" ? "on" : ""}" aria-pressed="${mode === "screen"}">In view${mode === "screen" ? ` ${fmt(total)}` : ""}</button>`
-		+ `<button type="button" data-v="results" class="${mode === "results" ? "on" : ""}" aria-pressed="${mode === "results"}">All ${fmt(hooks.total())}</button></span></div>`;
+		+ `<button type="button" data-v="results" class="${mode === "results" ? "on" : ""}" aria-pressed="${mode === "results"}">All ${fmt(hooks.total())}</button></span>`;
+	const modeSwitch = (total) => `<div class="fmode">${modeSwitchInner(total)}</div>`;
+
+	function ensureHscroll(fblocksEl) {
+		if (!fblocksEl) return null;
+		if (hscroll && fblocksEl._hscrollController === hscroll) {
+			hscroll.scheduleUpdate();
+			return hscroll;
+		}
+		hscroll = enhanceHorizontalScroll(fblocksEl, {
+			surface: "var(--bg)",
+			labelLeft: "Scroll facets left",
+			labelRight: "Scroll facets right",
+		});
+		hscroll?.wrap?.classList?.add("fblocks-wrap");
+		return hscroll;
+	}
 
 	/** A bar that is turned off, or whose Library is out of sight, is not worked out. */
 	const off = () => document.body.classList.contains("facets-off") || hooks.shown?.() === false;
@@ -99,6 +117,7 @@ export function mountFacets(el, hooks) {
 		dirty = false;
 		// The first time, the switch shows at once and the blocks follow.
 		if (!el.firstElementChild) el.innerHTML = modeSwitch(0);
+		else hscroll?.scheduleUpdate();
 		let data;
 		try {
 			data = await compute();
@@ -141,6 +160,7 @@ export function mountFacets(el, hooks) {
 		const mapSig = JSON.stringify({ places, size, everything: data.everything });
 		if (nextHtml === drawnHtml && mapSig === drawnMapSig) {
 			markHere();
+			hscroll?.scheduleUpdate();
 			hydrate(data);
 			return;
 		}
@@ -158,8 +178,18 @@ export function mountFacets(el, hooks) {
 		if (reuseMap) reuseMap.setAttribute("data-keep", "");
 		drawnHtml = nextHtml;
 		drawnMapSig = mapSig;
-		patchHtml(el, nextHtml);
+		const existingMode = el.querySelector(".fmode");
+		const existingBlocks = el.querySelector(".fblocks");
+		const existingExpand = el.querySelector("[data-fexpand]");
+		if (existingMode && existingBlocks && existingExpand) {
+			el.querySelector(".fberr")?.remove();
+			patchHtml(existingMode, modeSwitchInner(model.total));
+			patchHtml(existingBlocks, blocks);
+		} else {
+			patchHtml(el, nextHtml);
+		}
 		if (reuseMap) reuseMap.removeAttribute("data-keep");
+		ensureHscroll(el.querySelector(".fblocks"));
 		settle();
 		markHere();
 		const host = el.querySelector("[data-fmap]");
@@ -175,10 +205,12 @@ export function mountFacets(el, hooks) {
 					if (host.isConnected && places.outside > 0 && !data.everything) {
 						host.insertAdjacentHTML("beforeend", `<button type="button" class="fmap-out" data-map-all>${fmt(places.outside)} outside</button>`);
 					}
+					hscroll?.scheduleUpdate();
 				}).catch(() => {});
 			}
 		}
 		if (focusedAttr && document.activeElement !== el.querySelector(focusedAttr)) el.querySelector(focusedAttr)?.focus?.({ preventScroll: true });
+		hscroll?.scheduleUpdate();
 		hydrate(data);
 	}
 
@@ -346,6 +378,7 @@ export function mountFacets(el, hooks) {
 	new ResizeObserver(() => {
 		const wrap = el.querySelector(".fblocks");
 		if (wrap && wrap.clientWidth !== barWidth) settle();
+		hscroll?.scheduleUpdate();
 	}).observe(el);
 
 	return Object.freeze({
@@ -363,6 +396,7 @@ export function mountFacets(el, hooks) {
 		/** The Library is back in sight: the bar reads what it was asked for while it was away. */
 		show() {
 			if (dirty) refresh();
+			else hscroll?.scheduleUpdate();
 		},
 		/** What the blocks offer changed (a filter hidden in Settings): they are drawn again from what was read. */
 		redraw() {
@@ -375,6 +409,7 @@ export function mountFacets(el, hooks) {
 			if (block && chosen) {
 				const next = `<div class="fbh">Chosen</div>${chosen}`;
 				if (block.innerHTML !== next) patchHtml(block, next);
+				hscroll?.scheduleUpdate();
 			} else if (shown) render(shown);
 		},
 		/** The view scrolled: "In view" follows once the scrolling has paused, and only if the photos in view changed. */

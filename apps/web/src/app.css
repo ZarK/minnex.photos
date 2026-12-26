@@ -204,16 +204,18 @@
   .sel-dock .sb-n { display: inline-flex; align-items: baseline; gap: 0.5rem; color: var(--ink); font-size: 0.8125rem; }
   .sel-dock .sb-n b { font: 600 1rem var(--serif); color: var(--ink); font-variant-numeric: tabular-nums; }
   .sel-dock .sb-actions { display: contents; }
+  body:not(.mobile) .sel-dock > .hscroll-wrap { display: contents; }
+  body:not(.mobile) .sel-dock > .hscroll-wrap > .hscroll-edge { display: none; }
   .sel-dock .sb-g {
     display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.3125rem;
   }
   .sel-dock .sb-g > span { color: var(--ink-2); font-size: 0.75rem; font-weight: 500; margin-right: 0.15rem; }
-  .sel-dock button {
+  .sel-dock button:where(:not(.hscroll-edge)) {
     padding: 0.25rem 0.6875rem; border-radius: 999px;
     border: 1px solid var(--line-2); background: var(--card); color: var(--ink);
     font-size: 0.78125rem; font-weight: 500; transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
   }
-  .sel-dock button:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+  .sel-dock button:where(:not(.hscroll-edge)):hover { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
   .sel-dock button[data-selact="export"] {
     border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); font-weight: 600;
   }
@@ -226,8 +228,15 @@
     flex-wrap: nowrap;
     gap: 0.45rem;
     padding: 0.5rem 0.75rem;
+    background: var(--card);
     max-height: none;
     overflow: visible;
+  }
+  body.mobile .sel-dock > .hscroll-wrap {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
   }
   body.mobile .sel-dock .sb-n {
     display: flex;
@@ -245,17 +254,18 @@
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: none;
+    -ms-overflow-style: none;
     -webkit-overflow-scrolling: touch;
     gap: 0.375rem;
     width: 100%;
     padding-bottom: 0.0625rem;
   }
-  body.mobile .sel-dock .sb-actions::-webkit-scrollbar { display: none; }
+  body.mobile .sel-dock .sb-actions::-webkit-scrollbar { display: none; width: 0; height: 0; }
   body.mobile .sel-dock .sb-g { display: contents; }
   body.mobile .sel-dock .sb-g > span { display: none; }
   body.mobile .sel-dock .sb-actions button { flex: none; white-space: nowrap; }
   @media (pointer: coarse) {
-    .sel-dock button { min-height: 2.25rem; padding: 0.3rem 0.8rem; }
+    .sel-dock button:where(:not(.hscroll-edge)) { min-height: 2.25rem; padding: 0.3rem 0.8rem; }
     body.mobile .sel-dock .sb-n button { min-height: 1.75rem; padding: 0.15rem 0.25rem; }
   }
 
@@ -1476,6 +1486,7 @@
     padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
   }
   body.mobile.mobile-landscape .sel-dock {
+    gap: 0.3rem;
     padding: 0.375rem max(0.75rem, env(safe-area-inset-right, 0px)) calc(0.375rem + env(safe-area-inset-bottom, 0px)) 0.75rem;
   }
   body.mobile.mobile-landscape .evgrid,
@@ -1606,7 +1617,7 @@
     .topbar .sortsel { min-height: 2.25rem; }
     .topbar .sortdir { width: 1.9rem; height: 1.9rem; }
     .tb-actions .btn, .tb-back { min-height: 2.375rem; display: inline-flex; align-items: center; }
-    .sel-dock button { min-height: 2.375rem; padding: 0.3rem 0.8rem; }
+    .sel-dock button:where(:not(.hscroll-edge)) { min-height: 2.375rem; padding: 0.3rem 0.8rem; }
     .rail .brandrow .theme-btn { width: 2rem; height: 2rem; position: relative; }
     .rail .brandrow .theme-btn::after { content: ""; position: absolute; inset: -6px; }
     body.mobile .topbar .tb-ico { width: 36px; height: 36px; min-height: 36px; }

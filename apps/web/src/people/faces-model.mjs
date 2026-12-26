@@ -40,6 +40,77 @@ export const SETTLED_FILTERS = Object.freeze([
 /** How long the notice after a face answer offers Undo: face review goes on quickly, so it stays a little longer. */
 export const FACE_UNDO = Object.freeze({ seconds: 20 });
 
+/** Per-modality column bounds and defaults for the Person Faces dynamic zoom / faces-per-row stepper. */
+export const FACE_COL_BUCKETS = Object.freeze({
+	mobile: Object.freeze({ min: 1, max: 4, defaultCols: 3 }),
+	narrow: Object.freeze({ min: 1, max: 6, defaultCols: 4 }),
+	wide: Object.freeze({ min: 2, max: 8, defaultCols: 6 }),
+});
+
+export const FACE_COLS_STORAGE_PREFIX = "minnex.photos.personFacesCols.";
+
+/**
+ * Modality bucket for Person Faces density from viewport width:
+ * - mobile portrait (< 720px): 1..4 (default 3)
+ * - tablet / landscape (720–1099px): 1..6 (default 4)
+ * - desktop (>= 1100px): 2..8 (default 6)
+ * @param {number} width
+ * @returns {"mobile" | "narrow" | "wide"}
+ */
+export function faceColBucket(width) {
+	const w = typeof width === "number" && Number.isFinite(width) && width > 0 ? width : 1280;
+	if (w < 720) return "mobile";
+	if (w < 1100) return "narrow";
+	return "wide";
+}
+
+/**
+ * Clamps a requested faces-per-row count into the modality bucket's `[min, max]` bounds.
+ * @param {number} cols
+ * @param {"mobile" | "narrow" | "wide"} bucket
+ * @returns {number}
+ */
+export function clampFaceCols(cols, bucket = "wide") {
+	const spec = FACE_COL_BUCKETS[bucket] ?? FACE_COL_BUCKETS.wide;
+	const n = Math.round(Number(cols));
+	if (!Number.isFinite(n)) return spec.defaultCols;
+	return Math.max(spec.min, Math.min(spec.max, n));
+}
+
+/**
+ * Reads the persisted faces-per-row choice for `bucket` from `storage`, falling back cleanly to the bucket default.
+ * @param {"mobile" | "narrow" | "wide"} bucket
+ * @param {Storage | null} [storage]
+ * @returns {number}
+ */
+export function readFaceCols(bucket = "wide", storage = globalThis.localStorage) {
+	const spec = FACE_COL_BUCKETS[bucket] ?? FACE_COL_BUCKETS.wide;
+	try {
+		const raw = storage?.getItem?.(`${FACE_COLS_STORAGE_PREFIX}${bucket}`);
+		if (raw == null || raw === "") return spec.defaultCols;
+		return clampFaceCols(Number(raw), bucket);
+	} catch {
+		return spec.defaultCols;
+	}
+}
+
+/**
+ * Persists a clamped faces-per-row choice for `bucket` in `storage` and returns the clamped count.
+ * @param {"mobile" | "narrow" | "wide"} bucket
+ * @param {number} cols
+ * @param {Storage | null} [storage]
+ * @returns {number}
+ */
+export function writeFaceCols(bucket = "wide", cols = 6, storage = globalThis.localStorage) {
+	const clamped = clampFaceCols(cols, bucket);
+	try {
+		storage?.setItem?.(`${FACE_COLS_STORAGE_PREFIX}${bucket}`, String(clamped));
+	} catch {
+		// Ignore storage quota or private-mode errors.
+	}
+	return clamped;
+}
+
 /**
  * How many faces fit in one visible batch of Suggested for <Name> or Worth checking (2 rows):
  * 16 on wide desktop (>= 1040 px), 12 on medium (>= 760 px), 8 on narrow (< 760 px).

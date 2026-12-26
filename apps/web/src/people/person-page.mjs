@@ -7,7 +7,7 @@ import { withBasePath } from "../engine/base-path.mjs";
 import { esc, fmt } from "../ui/format.mjs";
 import { patchHtml } from "../ui/patch.mjs";
 import { dateText, lifeText, pagePath, relName, yearsText } from "./model.mjs";
-import { homeChips, livesAt, livesAtText, metaText, photosView, soonestDate } from "./person-facts.mjs";
+import { collapseHomeChips, livesAt, livesAtText, metaText, photosView, soonestDate } from "./person-facts.mjs";
 import { speciesLabel } from "./pets-model.mjs";
 import { createAboutTab } from "./person-about.mjs";
 import { createFacesTab } from "./person-faces.mjs";
@@ -29,10 +29,12 @@ export function createPersonPage(page, env, personId, { tab = null, focus = null
 	let current = TABS.includes(tab) ? tab : null;
 	let tabs = {};
 	let closed = false;
+	let placesExpanded = false;
 	const animal = kind === "animal";
 	const hasShellHeader = typeof context.setHeader === "function";
 	const path = pagePath({ id: personId, kind });
 	const tabPath = (name) => `${path}?tab=${name}`;
+	const placesListId = `pp-places-more-${String(personId).replace(/[^a-zA-Z0-9_-]/g, "_")}`;
 	let headObserver = null;
 	let observedHead = null;
 
@@ -169,14 +171,35 @@ export function createPersonPage(page, env, personId, { tab = null, focus = null
 		return words + (owners ? `<span class="pp-fact-owners">Belongs to ${owners}</span>` : "");
 	}
 
+	function homeChipHtml(chip, extraClass = "") {
+		const cls = extraClass ? `pp-homechip ${extraClass}` : "pp-homechip";
+		return `<button type="button" class="${cls}" data-home="${esc(chip.id)}">${esc([chip.name, chip.period].filter(Boolean).join(" · "))}</button>`;
+	}
+
+	function homeChipsSectionHtml() {
+		if (animal || current !== "photos") return "";
+		const { primary, more } = collapseHomeChips(person);
+		if (!primary) return "";
+		if (more.length === 0) {
+			return `<div class="pp-homechips" role="group" aria-label="Places they have lived">${homeChipHtml(primary, "pp-homechip-primary")}</div>`;
+		}
+		const moreCount = more.length;
+		const toggleLabel = placesExpanded
+			? "Less ▴"
+			: `+${fmt(moreCount)} more ${moreCount === 1 ? "place" : "places"} ▾`;
+		return `<div class="pp-homechips ${placesExpanded ? "is-expanded" : "is-collapsed"}" role="group" aria-label="Places they have lived">`
+			+ `<div class="pp-homechips-row">${homeChipHtml(primary, "pp-homechip-primary")}`
+			+ `<button type="button" class="pp-homechip-toggle" data-toggle-places data-testid="person-places-toggle" aria-expanded="${placesExpanded}" aria-controls="${esc(placesListId)}">${esc(toggleLabel)}</button></div>`
+			+ `<div class="pp-homechips-more" id="${esc(placesListId)}" data-places-more${placesExpanded ? "" : " hidden"}>${more.map((chip) => homeChipHtml(chip)).join("")}</div>`
+			+ "</div>";
+	}
+
 	function header() {
 		if (!person) return;
 		syncHeaderTitle();
 		const facts = animal ? petFacts() : personFacts();
 		const counts = metaText(person, { years: yearsText(person.firstYear, person.lastYear), fmt });
-		const chips = !animal && current === "photos"
-			? homeChips(person).map((chip) => `<button type="button" class="pp-homechip" data-home="${esc(chip.id)}">${esc([chip.name, chip.period].filter(Boolean).join(" · "))}</button>`).join("")
-			: "";
+		const chipsHtml = homeChipsSectionHtml();
 		const faces = person.faceCounts?.faceTiles ?? 0;
 		const look = person.faceCounts?.lookAgainTiles ?? 0;
 		const tabButton = (key, label, more) => `<button type="button" role="tab" data-tab="${key}" aria-selected="${current === key}" class="${current === key ? "on" : ""}">${label}${more ? ` <span>${esc(more)}</span>` : ""}</button>`;
@@ -190,7 +213,7 @@ export function createPersonPage(page, env, personId, { tab = null, focus = null
 		patchHtml(page.querySelector("[data-head]"), `${backHtml}`
 			+ `<div class="pp-phead">${avatarBlock}<div class="pp-pid"><${nameTag}>${esc(person.name || "Unnamed")}</${nameTag}>`
 			+ `${facts ? `<p class="pp-facts">${facts}</p>` : ""}<p class="pp-meta">${esc(counts)}</p></div></div>`
-			+ `${chips ? `<div class="pp-homechips" role="group" aria-label="Places they have lived">${chips}</div>` : ""}`
+			+ `${chipsHtml}`
 			+ `${suggestBar()}`
 			+ `<nav class="seg pp-tabs" role="tablist" aria-label="${esc(person.name)}">${tabButton("photos", "Photos", person.photoCount ? fmt(person.photoCount) : "")}${tabButton("about", "About")}${tabButton("faces", "Faces", faces ? `${fmt(faces)}${look ? ` · ${fmt(look)} to review` : ""}` : "")}</nav>`);
 		observeHero();
@@ -236,6 +259,12 @@ export function createPersonPage(page, env, personId, { tab = null, focus = null
 			if (itemId && typeof context.openPhoto === "function") {
 				context.openPhoto(itemId, { sequence: [itemId] });
 			}
+			return;
+		}
+		const togglePlaces = event.target.closest("[data-toggle-places]");
+		if (togglePlaces) {
+			placesExpanded = !placesExpanded;
+			header();
 			return;
 		}
 		const chip = event.target.closest("[data-home]");

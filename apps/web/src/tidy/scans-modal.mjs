@@ -10,9 +10,86 @@ import { boxStyle, turnBox } from "../people/photo-frame.mjs";
 import { ICON_FACES, ICON_ROT_L, ICON_ROT_R, ICON_ZOOM } from "./scans-cards.mjs";
 import { buildInspectorHtml } from "./scans-inspector.mjs";
 import {
-	FILMSTRIP_WINDOW, analyzeBatchConsensus, filmstripWindow, firstName, formatFaceAge, layoutFacePills,
-	photoClueBadge, photoFaceCount, plural, sessionTitleText,
+	FILMSTRIP_WINDOW, analyzeBatchConsensus, computeFaceZoomTransform, filmstripWindow, firstName,
+	formatFaceAge, layoutFacePills, lifeParts, photoClueBadge, photoFaceCount, plural,
+	recognizedPeopleForTargets, sessionTitleText,
 } from "./scans-logic.mjs";
+
+const ICON_FACE_ZOOM = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.5"/><path d="M5.6 7.2h3.2M7.2 5.6v3.2M10.8 10.8 14 14"/></svg>';
+
+/**
+ * Renders the immediate clickable face strip directly beneath the modal photo
+ * (circular face crops + names + birth years + unnamed face triggers + "+ Other"),
+ * ready for `enhanceHorizontalScroll` wiring.
+ */
+export function renderFaceStripHtml({ faces = [], listedPeople = [], activePersonId = null, zoomedFaceId = null, ctx = {}, isAgeMode = true, isMob = false, showSearch = false }) {
+	const items = [];
+	const seenPersonIds = new Set();
+
+	for (const face of faces) {
+		if (face.personId) {
+			if (seenPersonIds.has(face.personId)) continue;
+			seenPersonIds.add(face.personId);
+			const resolved = ctx.person?.(face.personId);
+			const name = resolved?.name || face.name || "Named";
+			const born = lifeParts(resolved?.born ?? face.born);
+			const initial = [...firstName(name)][0]?.toUpperCase() || "?";
+			const cropUrl = ctx.faceCropUrl?.(face.faceId, face.personId) || ctx.portraitUrl?.(resolved) || null;
+			const isActive = isAgeMode && activePersonId === face.personId;
+			const isZoomed = zoomedFaceId === face.faceId;
+			const ageHint = formatFaceAge(face, { compact: true });
+			const sub = born ? `b. ${born.year}${ageHint ? ` · ${ageHint}` : ""}` : (ageHint ? `${ageHint} · add birth` : "Set birth yr");
+			items.push(
+				`<button type="button" class="dm-fs-chip${isActive ? " on" : ""}${isZoomed ? " zoomed" : ""}" role="listitem"`
+				+ ` data-face-strip-person="${esc(face.personId)}" data-face-id="${esc(face.faceId)}"`
+				+ ` aria-pressed="${isActive}" aria-label="${esc(`${firstName(name)}${born ? `, born ${born.year}` : ""}${isZoomed ? ", zoomed on face" : ""}`)}">`
+				+ `<span class="dm-fs-av pp-av" data-initial="${esc(initial)}">${cropUrl ? `<img ${photoSrc(cropUrl)} alt="" loading="lazy" decoding="async">` : `<b>${esc(initial)}</b>`}</span>`
+				+ `<span class="dm-fs-info"><span class="dm-fs-name">${esc(firstName(name))}</span><span class="dm-fs-sub">${esc(sub)}</span></span>`
+				+ `</button>`,
+			);
+		}
+	}
+
+	for (const p of listedPeople) {
+		if (!p?.id || seenPersonIds.has(p.id)) continue;
+		seenPersonIds.add(p.id);
+		const name = p.name || "Named";
+		const born = lifeParts(p.born);
+		const initial = [...firstName(name)][0]?.toUpperCase() || "?";
+		const cropUrl = ctx.portraitUrl?.(p) || null;
+		const isActive = isAgeMode && activePersonId === p.id;
+		const sub = born ? `b. ${born.year}` : "Set birth yr";
+		items.push(
+			`<button type="button" class="dm-fs-chip${isActive ? " on" : ""}" role="listitem"`
+			+ ` data-face-strip-person="${esc(p.id)}" aria-pressed="${isActive}"`
+			+ ` aria-label="${esc(`${firstName(name)}${born ? `, born ${born.year}` : ""}`)}">`
+			+ `<span class="dm-fs-av pp-av" data-initial="${esc(initial)}">${cropUrl ? `<img ${photoSrc(cropUrl)} alt="" loading="lazy" decoding="async">` : `<b>${esc(initial)}</b>`}</span>`
+			+ `<span class="dm-fs-info"><span class="dm-fs-name">${esc(firstName(name))}</span><span class="dm-fs-sub">${esc(sub)}</span></span>`
+			+ `</button>`,
+		);
+	}
+
+	for (const face of faces) {
+		if (face.personId) continue;
+		const cropUrl = ctx.faceCropUrl?.(face.faceId) || null;
+		const ageHint = formatFaceAge(face, { compact: true });
+		const sub = ageHint ? `${ageHint} · + Name` : "+ Name";
+		items.push(
+			`<button type="button" class="dm-fs-chip unknown" role="listitem"`
+			+ ` data-face-strip-name="${esc(face.faceId)}" aria-label="${esc(`Name unknown face${ageHint ? `, ${ageHint}` : ""}`)}">`
+			+ `<span class="dm-fs-av dm-fs-av-unk pp-av" data-initial="?">${cropUrl ? `<img ${photoSrc(cropUrl)} alt="" loading="lazy" decoding="async">` : "<b>?</b>"}</span>`
+			+ `<span class="dm-fs-info"><span class="dm-fs-name">Unknown</span><span class="dm-fs-sub">${esc(sub)}</span></span>`
+			+ `</button>`,
+		);
+	}
+
+	if (items.length === 0) return "";
+	items.push(
+		`<button type="button" class="dm-fs-chip dm-fs-other${showSearch ? " on" : ""}" role="listitem"`
+		+ ` data-act="toggle-person-search" aria-expanded="${showSearch}">${isMob ? "+ Other" : "+ Someone else…"}</button>`,
+	);
+	return `<div class="dm-face-strip-bar" data-dm-face-strip><div class="dm-face-strip" data-hscroll-faces role="list" aria-label="People in this photo">${items.join("")}</div></div>`;
+}
 
 /** Renders the clickable face bounding boxes and collision-free under-face pills for the active modal photo. */
 export function renderFaceBoxesHtml({ faces, totalTurns, activePersonId, namingFaceId, hideFaces, isAgeMode, isMob, displayAr }) {
@@ -134,13 +211,15 @@ export function dateModalHtml({ modal, targets, activeEntry, visibleList, active
 		? `<header class="dm-head">`
 			+ `<div class="dm-head-left">`
 			+ `<button type="button" class="linkbtn dm-mob-back" data-modal-close>‹ Rough sort</button>`
-			+ `<span class="dm-title">${isMulti ? `${multiIdx + 1} of ${targets.length}` : `${visIdx + 1} of ${Math.max(1, visibleList.length)}`}</span>`
-			+ (isMulti ? `<span class="mob-sel-chip">${fmt(targets.length)} selected</span>` : "")
+			+ `<span class="dm-head-sep" aria-hidden="true">·</span>`
+			+ `<span class="dm-title">${isMulti ? `${multiIdx + 1}/${targets.length}` : `${visIdx + 1}/${Math.max(1, visibleList.length)}`}</span>`
+			+ (fileName ? `<span class="dm-file dm-mob-file" title="${esc(fileName)}">${esc(fileName)}</span>` : "")
+			+ (isMulti ? `<span class="mob-sel-chip">${fmt(targets.length)}</span>` : "")
 			+ `</div>`
 			+ `<div class="dm-head-right">`
-			+ `<button type="button" class="dm-nav-btn dm-nav-icon" data-act="zoom" data-photo="${esc(activeId)}" data-session="${esc(card.session.key)}" aria-label="View full photo">${ICON_ZOOM}</button>`
 			+ `<button type="button" class="dm-nav-btn dm-nav-icon" data-modal-step="-1" aria-label="Previous photo">‹</button>`
 			+ `<button type="button" class="dm-nav-btn dm-nav-icon" data-modal-step="1" aria-label="Next photo">›</button>`
+			+ `<button type="button" class="dm-close dm-mob-close" data-modal-close aria-label="Close modal" title="Close">✕</button>`
 			+ `</div></header>`
 		: `<header class="dm-head">`
 			+ `<div class="dm-head-left">`
@@ -161,7 +240,7 @@ export function dateModalHtml({ modal, targets, activeEntry, visibleList, active
 		const stripMeta = win.windowed
 			? `<span class="dm-strip-meta" aria-live="polite">Showing ${fmt(win.items.length)} of ${fmt(win.total)}</span>`
 			: "";
-		stripHtml = `<div class="dm-strip" role="list" aria-label="Selected photos">`
+		stripHtml = `<div class="dm-strip" data-hscroll-strip role="list" aria-label="Selected photos">`
 			+ (win.hiddenBefore > 0 ? `<button type="button" class="dm-strip-more" data-modal-step="-1" aria-label="${fmt(win.hiddenBefore)} earlier photos">+${fmt(win.hiddenBefore)}</button>` : "")
 			+ win.items.map((t) => {
 				const id = t.photo.minnexItemId;
@@ -185,15 +264,37 @@ export function dateModalHtml({ modal, targets, activeEntry, visibleList, active
 			+ `</div>`;
 	}
 
+	const { listedPeople, activePerson } = recognizedPeopleForTargets(targets, {
+		personLookup: ctx.person,
+		selectedPersonId: state.agePersonId,
+		activeFaces,
+	});
+	const activePersonId = activePerson?.id ?? state.agePersonId;
+	const zoomedFace = ui.zoomedFaceId
+		? activeFaces.find((f) => f.faceId === ui.zoomedFaceId && Array.isArray(f.box) && f.box.length >= 4) ?? null
+		: null;
+	const zoomTransform = zoomedFace ? computeFaceZoomTransform(turnBox(zoomedFace.box, totalTurns)) : null;
+
 	const facesHtml = renderFaceBoxesHtml({
 		faces: activeFaces,
 		totalTurns,
-		activePersonId: state.agePersonId,
+		activePersonId,
 		namingFaceId: ui.namingFaceId,
 		hideFaces: ui.hideFaces,
 		isAgeMode: state.mode === "age",
 		isMob,
 		displayAr,
+	});
+
+	const faceStripHtml = renderFaceStripHtml({
+		faces: activeFaces,
+		listedPeople,
+		activePersonId,
+		zoomedFaceId: zoomedFace?.faceId ?? null,
+		ctx,
+		isAgeMode: state.mode === "age",
+		isMob,
+		showSearch: ui.showSearch,
 	});
 
 	const facesErrHtml = ui.facesError && activeFaces.length === 0
@@ -210,8 +311,14 @@ export function dateModalHtml({ modal, targets, activeEntry, visibleList, active
 		twoCol: isIpadPortrait,
 		showNextBtn: !isMulti,
 		showSearch: ui.showSearch,
+		hasFaceStrip: Boolean(faceStripHtml),
 	});
 
+	const hasAnyFaceBox = activeFaces.some((f) => Array.isArray(f.box) && f.box.length >= 4);
+	const faceZoomBtn = hasAnyFaceBox
+		? `<span class="dm-tool-sep" aria-hidden="true"></span>`
+			+ `<button type="button" class="dm-tool-btn${zoomTransform ? " on" : ""}" data-act="toggle-face-zoom" aria-pressed="${Boolean(zoomTransform)}" title="${zoomTransform ? "Show full photo" : "Zoom onto face"}">${ICON_FACE_ZOOM} ${zoomTransform ? "Full photo" : "Zoom face"}</button>`
+		: "";
 	const faceToggleLabel = ui.hideFaces ? "Show faces" : (isMob ? "Faces" : "Hide faces");
 	const modalityCls = isMob ? " is-mobile" : isIpadPortrait ? " is-ipad-portrait" : isIpad ? " is-ipad-landscape" : " is-desktop";
 
@@ -219,20 +326,25 @@ export function dateModalHtml({ modal, targets, activeEntry, visibleList, active
 		+ `<div class="dm-dialog" role="dialog" aria-modal="true" tabindex="-1" aria-label="${esc(isMulti ? `Date ${plural(targets.length, "selected photo")}` : `Date ${fileName || "photo"}`)}" data-no-preview>`
 		+ headHtml
 		+ `<div class="dm-body">`
-		+ `<div class="dm-stage${isMulti ? " has-strip" : ""}">`
+		+ `<div class="dm-stage${isMulti ? " has-strip" : ""}${faceStripHtml ? " has-face-strip" : ""}">`
 		+ `<div class="dm-canvas">`
-		+ `<div class="dm-photo-frame" data-dm-frame style="--ar:${displayAr.toFixed(4)};">`
+		+ `<div class="dm-photo-frame${zoomTransform ? " is-face-zoomed" : ""}" data-dm-frame style="--ar:${displayAr.toFixed(4)};">`
+		+ `<div class="dm-stage-zoom" data-dm-zoom${zoomTransform ? ` style="transform:${zoomTransform.css}"` : ""}>`
 		+ `<div class="dm-photo-imgwrap${visualTurn ? ` q${visualTurn}` : ""}"><img ${photoSrc(ctx.thumbnail(activeId, "large"))} data-dm-img alt="${esc(fileName)}" decoding="async"></div>`
 		+ facesHtml
+		+ `</div>`
 		+ `</div>`
 		+ facesErrHtml
 		+ `<div class="dm-photo-tools" role="toolbar" aria-label="Photo tools">`
 		+ `<button type="button" class="dm-tool-btn" data-act="modal-rot-l" data-photo="${esc(activeId)}" data-session="${esc(card.session.key)}" aria-label="Rotate left" title="Rotate left (Shift+R)">${ICON_ROT_L}${isMob ? "" : " Rotate"}</button>`
 		+ `<button type="button" class="dm-tool-btn" data-act="modal-rot-r" data-photo="${esc(activeId)}" data-session="${esc(card.session.key)}" aria-label="Rotate right" title="Rotate right (R)">${ICON_ROT_R}</button>`
-		+ (isMob ? "" : `<span class="dm-tool-sep" aria-hidden="true"></span><button type="button" class="dm-tool-btn" data-act="zoom" data-photo="${esc(activeId)}" data-session="${esc(card.session.key)}" title="View full photo (Z)">${ICON_ZOOM} Zoom</button>`)
+		+ faceZoomBtn
+		+ `<span class="dm-tool-sep" aria-hidden="true"></span>`
+		+ `<button type="button" class="dm-tool-btn" data-act="zoom" data-photo="${esc(activeId)}" data-session="${esc(card.session.key)}" aria-label="View full photo" title="View full photo (Z)">${ICON_ZOOM}${isMob ? "" : " Zoom"}</button>`
 		+ `<span class="dm-tool-sep" aria-hidden="true"></span>`
 		+ `<button type="button" class="dm-tool-btn${ui.hideFaces ? " on" : ""}" data-act="toggle-faces" aria-pressed="${ui.hideFaces}" title="Toggle face overlays">${ICON_FACES} ${esc(faceToggleLabel)}</button>`
 		+ `</div></div>`
+		+ faceStripHtml
 		+ stripHtml
 		+ `</div>`
 		+ setterHtml

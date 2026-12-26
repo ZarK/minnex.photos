@@ -44,8 +44,9 @@ export function isThisCountText({ person = 0, animal = 0 }) {
 
 /**
  * @param {import("./people-page.mjs").Env} env
+ * @param {{ onCount?: (count: number) => void }} [options]
  */
-export function createIsThis(env) {
+export function createIsThis(env, { onCount } = {}) {
 	const { people, pictures } = env;
 	const el = document.createElement("div");
 	el.className = "pp-slot";
@@ -117,6 +118,7 @@ export function createIsThis(env) {
 		total = Math.max(answer.total, cards.length);
 		// An engine that does not give the counts per kind counts everyone as people.
 		totals = answer.totals ?? { person: total, animal: 0 };
+		onCount?.(total);
 		render();
 		rows.drew(frame?.cards ?? null);
 	}

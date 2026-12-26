@@ -6,12 +6,12 @@
 import { esc, fmt, textScale } from "../ui/format.mjs";
 import { patchHtml } from "../ui/patch.mjs";
 import { coverOf, createCovers } from "../events/covers.mjs";
+import { destroyHorizontalScrolls, syncHorizontalScroll } from "./hscroll.mjs";
 import { pagePath } from "./model.mjs";
-import { layoutYears, newestFirst, photosView, placeShort, yearView } from "./person-facts.mjs";
+import { newestFirst, photosView, placeShort, yearView } from "./person-facts.mjs";
 import { usePreviews } from "./previews.mjs";
 import { photoSrc } from "../ui/veil.mjs";
 
-const WAYPOINT_GAP = 78;
 /** How many of a year's best photos its row shows. */
 const YEAR_PHOTOS = 6;
 
@@ -48,7 +48,6 @@ export function createPhotosTab(shared) {
 	 * photos of each year as read for them.
 	 */
 	let rows = null;
-	let lastWidth = 0;
 	/** Counts the photos opened, so a photo opened while the one before waits for its years opens alone. */
 	let opening = 0;
 	/** Currently selected life-stage chip key and place id (null = unfiltered). */
@@ -138,17 +137,32 @@ export function createPhotosTab(shared) {
 	}
 
 	function lifeLine(person) {
-		const years = person.statistics?.years ?? [];
-		const width = el.clientWidth || 720;
-		lastWidth = width;
-		const points = layoutYears(years, width - 8, WAYPOINT_GAP * textScale());
-		return `<section class="pp-es pp-lifeline" aria-label="Their years in photos"><div class="pp-way" style="height:${(6.75 * textScale()).toFixed(2)}rem">${points.length ? '<span class="pp-wayline" aria-hidden="true"></span>' : ""}`
-			+ points.map((point) => {
-				const year = years.find((entry) => entry.year === point.year);
-				const countLabel = `${fmt(point.count)} ${point.count === 1 ? "photo" : "photos"}`;
-				return `<button type="button" class="pp-wp" style="left:${point.x.toFixed(1)}px" data-year="${point.year}" data-preview-year="${point.year}" aria-label="${point.year}, ${countLabel}"><i>${waypointPicture(year)}</i><b>${point.year}</b><span>${countLabel}</span></button>`;
+		const years = [...(person.statistics?.years ?? [])].sort((a, b) => a.year - b.year);
+		if (years.length === 0) return "";
+		return `<section class="pp-es pp-lifeline" aria-label="Their years in photos">`
+			+ `<div class="hscroll-wrap pp-way-wrap" data-key="pp-lifeline-wrap">`
+			+ `<div class="pp-way-scroll" data-lifeline-scroll>`
+			+ `<div class="pp-way" style="min-height:${(6.5 * textScale()).toFixed(2)}rem">`
+			+ `${years.length > 1 ? '<span class="pp-wayline" aria-hidden="true"></span>' : ""}`
+			+ years.map((year) => {
+				const countLabel = `${fmt(year.count)} ${year.count === 1 ? "photo" : "photos"}`;
+				return `<button type="button" class="pp-wp" data-year="${year.year}" data-preview-year="${year.year}" aria-label="${year.year}, ${countLabel}"><i>${waypointPicture(year)}</i><b>${year.year}</b><span>${countLabel}</span></button>`;
 			}).join("")
-			+ "</div></section>";
+			+ "</div></div></div></section>";
+	}
+
+	function enhancePhotoScrolls() {
+		syncHorizontalScroll(el.querySelector("[data-lifeline-scroll]"), {
+			surface: "var(--bg)",
+			labelLeft: "Earlier years",
+			labelRight: "Later years",
+		});
+		syncHorizontalScroll(el.querySelector("[data-stages-track]"), {
+			surface: "var(--bg)",
+			compact: true,
+			labelLeft: "Previous life stages",
+			labelRight: "More life stages",
+		});
 	}
 
 	/** Reconciles year rows in place so one year gaining a photo never clears covers on unaffected years. */
@@ -253,7 +267,7 @@ export function createPhotosTab(shared) {
 		const placeTag = activePlaceObj
 			? `<span class="pp-filter-tag">in ${esc(placeShort(activePlaceObj.name))} <button type="button" class="linkbtn" data-act="clear-place" aria-label="Clear place filter">×</button></span>`
 			: "";
-		return `<div class="pp-stages" role="group" aria-label="Life stages" data-testid="person-life-stages">${allChip}${stageChips}${placeTag}${openLib}</div>`;
+		return `<div class="hscroll-wrap pp-stages-wrap" data-key="pp-stages-wrap"><div class="pp-stages" data-stages-track role="group" aria-label="Life stages" data-testid="person-life-stages">${allChip}${stageChips}${placeTag}${openLib}</div></div>`;
 	}
 
 	function placeChipHtml(place) {
@@ -292,6 +306,7 @@ export function createPhotosTab(shared) {
 			rowContainer.hidden = filtering;
 			syncYearRows(person, rowContainer);
 		}
+		enhancePhotoScrolls();
 		if (filtering) renderFilteredGrid();
 		else covers.scan(el);
 	}
@@ -356,13 +371,12 @@ export function createPhotosTab(shared) {
 
 	// The people this page names are read a moment after the page opens; they show as soon as they are there.
 	index.ready().then(() => el.isConnected && !el.hidden && render());
-	// The life line spaces its years by the width it has.
-	const resize = new ResizeObserver(() => {
-		if (el.hidden || !shared.person || Math.abs(el.clientWidth - lastWidth) < 40) return;
-		const line = el.querySelector(".pp-lifeline");
-		if (line) line.outerHTML = lifeLine(shared.person);
-	});
-	resize.observe(el);
 
-	return { el, render, destroy: () => resize.disconnect() };
+	return {
+		el,
+		render,
+		destroy: () => {
+			destroyHorizontalScrolls(el);
+		},
+	};
 }

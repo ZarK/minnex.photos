@@ -69,9 +69,9 @@ function createGroupList(people, days, surface, kind) {
 
 /**
  * @param {import("./people-page.mjs").Env} env
- * @param {{ kind?: "person" | "animal" }} [options]  whose groups the section shows: people's (the default) or animals'
+ * @param {{ kind?: "person" | "animal", onCount?: (count: number) => void }} [options]  whose groups the section shows: people's (the default) or animals'
  */
-export function createWhoIsThis(env, { kind = "person" } = {}) {
+export function createWhoIsThis(env, { kind = "person", onCount } = {}) {
 	const { people, index, pictures } = env;
 	const el = document.createElement("div");
 	el.className = "pp-slot";
@@ -134,6 +134,7 @@ export function createWhoIsThis(env, { kind = "person" } = {}) {
 		if (changed === null) return;
 		const first = !loaded;
 		loaded = true;
+		onCount?.(counts.recurring);
 		if (changed || first) render();
 		rows.drew(frame?.cards ?? null);
 		singleRows.drew(frame?.singles ?? null);

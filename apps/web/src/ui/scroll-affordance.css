@@ -1,0 +1,117 @@
+/* Shared horizontal scroll affordance for Minnex Photos:
+   hides native browser scrollbars and shows soft edge fades + clickable chevron cues
+   strictly when more content exists off-screen to the left or right. */
+@layer app {
+  .hscroll-wrap {
+    position: relative;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .hscroll-track {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .hscroll-track::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .hscroll-edge {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.16s ease;
+    cursor: pointer;
+    width: 2.5rem;
+  }
+
+  .hscroll-edge-l {
+    left: 0;
+    justify-content: flex-start;
+    padding-left: 0.15rem;
+    background: linear-gradient(
+      to right,
+      var(--hscroll-surface, var(--bg)) 38%,
+      color-mix(in srgb, var(--hscroll-surface, var(--bg)) 72%, transparent) 70%,
+      transparent 100%
+    );
+  }
+
+  .hscroll-edge-r {
+    right: 0;
+    justify-content: flex-end;
+    padding-right: 0.15rem;
+    background: linear-gradient(
+      to left,
+      var(--hscroll-surface, var(--bg)) 38%,
+      color-mix(in srgb, var(--hscroll-surface, var(--bg)) 72%, transparent) 70%,
+      transparent 100%
+    );
+  }
+
+  .hscroll-wrap[data-can-left="true"] > .hscroll-edge-l,
+  .hscroll-wrap[data-can-right="true"] > .hscroll-edge-r {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .hscroll-chev {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink-2);
+    border: 1px solid var(--line);
+    box-shadow: 0 1px 4px light-dark(rgba(42, 33, 24, 0.12), rgba(0, 0, 0, 0.42));
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+  }
+
+  .hscroll-edge:hover .hscroll-chev {
+    background: var(--bar);
+    color: var(--ink);
+    border-color: var(--line-2, var(--line));
+  }
+
+  .hscroll-edge:active .hscroll-chev {
+    transform: scale(0.94);
+  }
+
+  .hscroll-edge:focus-visible {
+    outline: none;
+  }
+
+  .hscroll-edge:focus-visible .hscroll-chev {
+    box-shadow: var(--focus);
+  }
+
+  .hscroll-chev svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    display: block;
+  }
+
+  /* Compact variant for tight toolbars like the mobile selection dock */
+  .hscroll-wrap.hscroll-compact > .hscroll-edge {
+    width: 2.15rem;
+  }
+
+  .hscroll-wrap.hscroll-compact .hscroll-chev {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+}

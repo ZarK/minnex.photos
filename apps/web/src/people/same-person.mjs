@@ -145,8 +145,9 @@ export function pairCard(pair, { chosen = pair.keep.name, pictures, thumbnail, f
 
 /**
  * @param {import("./people-page.mjs").Env} env
+ * @param {{ onCount?: (count: number) => void }} [options]
  */
-export function createSamePerson(env) {
+export function createSamePerson(env, { onCount } = {}) {
 	const { people, index, pictures, context } = env;
 	const el = document.createElement("div");
 	el.className = "pp-slot";
@@ -274,6 +275,7 @@ export function createSamePerson(env) {
 	}
 
 	function renderAll() {
+		onCount?.(total);
 		render();
 		sheet?.render();
 	}

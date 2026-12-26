@@ -5,6 +5,7 @@
 import { createPlaces } from "../engine/places.mjs";
 import { esc, fmt } from "../ui/format.mjs";
 import { patchHtml } from "../ui/patch.mjs";
+import { enhanceHorizontalScroll } from "../ui/scroll-affordance.mjs";
 import { quickView } from "../map/quick-view.mjs";
 import { createLive } from "../shell/live.mjs";
 import { cardPreview } from "./card-preview.mjs";
@@ -33,6 +34,14 @@ export function mount(host, context) {
 	const tabs = host.querySelector("[data-tabs]");
 	const sub = host.querySelector("[data-sub]");
 	const holder = host.querySelector("[data-views]");
+	const tabsScroll = tabs?.classList
+		? enhanceHorizontalScroll(tabs, {
+			surface: "var(--bg)",
+			compact: true,
+			labelLeft: "Scroll places tabs left",
+			labelRight: "Scroll places tabs right",
+		})
+		: null;
 
 	const counts = { trips: null, workouts: null };
 	const metas = new Map();
@@ -46,6 +55,7 @@ export function mount(host, context) {
 			const n = counts[key];
 			return `<button type="button" data-tab="${key}"${key === currentTab ? ' class="on" aria-current="page"' : ""}>${esc(label)}${n != null ? ` <span>${fmt(n)}</span>` : ""}</button>`;
 		}).join(""));
+		tabsScroll?.scheduleUpdate?.();
 	}
 
 	const setCount = (name, n) => {
@@ -152,6 +162,7 @@ export function mount(host, context) {
 				counted = true;
 				count().catch(() => {});
 			}
+			tabsScroll?.scheduleUpdate?.();
 			counting.show();
 		},
 		hide() {

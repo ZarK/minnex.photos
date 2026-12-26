@@ -5,6 +5,7 @@
 // and standard Revert/Save CTAs.
 import { MONTHS, esc, fmt } from "../ui/format.mjs";
 import { dayFieldHtml, parseDay } from "../ui/day-picker.mjs";
+import { isManualPhoto } from "./scans-cards.mjs";
 import {
 	FIRST_YEAR, MONTHS_SHORT, SEASONS, ageMatchesDetected, computeAgeEstimate, dateText,
 	detectedAgeForPerson, firstName, hasSavedUserDate, inspectorSaveSpec, lifeParts, plural,
@@ -33,6 +34,7 @@ export function buildInspectorHtml(
 		twoCol = false,
 		showNextBtn = modalKind === "single",
 		showSearch = false,
+		hasFaceStrip = false,
 	} = {},
 ) {
 	const count = targets.length;
@@ -43,6 +45,7 @@ export function buildInspectorHtml(
 	const { listedPeople, activePerson } = recognizedPeopleForTargets(targets, {
 		personLookup: ctx.person,
 		selectedPersonId: state.agePersonId,
+		activeFaces,
 	});
 
 	const maxYear = targets.reduce((cap, t) => {
@@ -87,7 +90,7 @@ export function buildInspectorHtml(
 	}
 
 	const modeSeg = `<div class="ds-mode" role="tablist" aria-label="Dating mode">`
-		+ `<button type="button" role="tab" data-insp-mode="age" aria-selected="${state.mode === "age"}" class="${state.mode === "age" ? "on" : ""}">By person’s age</button>`
+		+ `<button type="button" role="tab" data-insp-mode="age" aria-selected="${state.mode === "age"}" class="${state.mode === "age" ? "on" : ""}">${isMob ? "By age" : "By person’s age"}</button>`
 		+ `<button type="button" role="tab" data-insp-mode="date" aria-selected="${state.mode === "date"}" class="${state.mode === "date" ? "on" : ""}">By date</button>`
 		+ "</div>";
 
@@ -110,10 +113,11 @@ export function buildInspectorHtml(
 
 		let agePanel = "";
 		if (!activePerson) {
-			agePanel = '<div class="ds-box sci-empty">Click a named face on the photo, or search for any person above.</div>';
+			agePanel = '<div class="ds-box sci-empty">Tap a face above, or search for any person to date by age.</div>';
 		} else if (!activePerson.born) {
 			const name = firstName(activePerson.name);
-			agePanel = `<div class="ds-box sci-born"><span class="ds-section-lbl">When was ${esc(name)} born?</span>`
+			agePanel = `<div class="ds-box sci-born"><div class="ds-age-hero"><span class="ds-person-badge"><span class="c-dot" aria-hidden="true"></span><b>${esc(name)}</b><span class="ds-person-born warn">Set birth year</span></span></div>`
+				+ `<span class="ds-section-lbl">When was ${esc(name)} born?</span>`
 				+ `<p class="ds-prec-note">A year is enough, or type the exact day.</p>`
 				+ `<div class="sci-born-row">${dayFieldHtml({ label: `When ${name} was born`, className: "sci-bi", attributes: `data-insp-born="${esc(activePerson.id)}"` })}`
 				+ `<button type="button" class="btn primary" data-insp-save-born="${esc(activePerson.id)}">Save</button></div>`
@@ -130,7 +134,8 @@ export function buildInspectorHtml(
 				others: listedPeople,
 				maxYear,
 			});
-			const maxYears = Math.max(2, Math.min(100, maxYear - (lifeParts(activePerson.born)?.year ?? maxYear)));
+			const bornYear = lifeParts(activePerson.born)?.year;
+			const maxYears = Math.max(2, Math.min(100, maxYear - (bornYear ?? maxYear)));
 			const maxSlider = state.ageUnit === "months" ? 23 : maxYears;
 			const minSlider = state.ageUnit === "months" ? 0 : 2;
 			const sliderVal = Math.max(minSlider, Math.min(maxSlider, state.ageVal));
@@ -160,11 +165,18 @@ export function buildInspectorHtml(
 					: `<b>${esc(firstName(activePerson.name))}</b> at ${sliderVal} ${state.ageUnit === "months" ? "mo" : "yrs"} → <b>${est.year}</b>`)
 				: "";
 
-			agePanel = `<div class="ds-box">`
+			const liveReadout = outLabel || (est ? String(est.year) : "—");
+			agePanel = `<div class="ds-box ds-age-box">`
+				+ `<div class="ds-age-hero">`
+				+ `<span class="ds-person-badge"><span class="c-dot" aria-hidden="true"></span><b>${esc(firstName(activePerson.name))}</b>`
+				+ (bornYear ? `<span class="ds-person-born">born ${esc(String(bornYear))}</span>` : "")
+				+ `</span>`
+				+ `<span class="ds-live-date" data-live-date>${esc(liveReadout)}</span>`
+				+ `</div>`
 				+ `<div class="ds-box-head"><span class="ds-section-lbl">Age in photo</span>`
 				+ `<div class="ds-unit-seg" role="group" aria-label="Age scale">`
-				+ `<button type="button" data-age-unit="months" aria-pressed="${state.ageUnit === "months"}" class="${state.ageUnit === "months" ? "on" : ""}">Baby (0–23 mo)</button>`
-				+ `<button type="button" data-age-unit="years" aria-pressed="${state.ageUnit === "years"}" class="${state.ageUnit === "years" ? "on" : ""}">Years (2+)</button>`
+				+ `<button type="button" data-age-unit="months" aria-pressed="${state.ageUnit === "months"}" class="${state.ageUnit === "months" ? "on" : ""}">${isMob ? "0–23 mo" : "Baby (0–23 mo)"}</button>`
+				+ `<button type="button" data-age-unit="years" aria-pressed="${state.ageUnit === "years"}" class="${state.ageUnit === "years" ? "on" : ""}">${isMob ? "Years" : "Years (2+)"}</button>`
 				+ "</div></div>"
 				+ `<div class="ds-slider-row">`
 				+ `<button type="button" class="ds-step" data-age-step="-1" aria-label="Decrease age">−</button>`
@@ -180,11 +192,11 @@ export function buildInspectorHtml(
 				const activePrec = state.ageUnit === "months" ? state.ageBabyPrecision : state.ageYearRefine;
 				const bornParts = lifeParts(activePerson.born);
 				const precOpts = [
-					{ id: "month", label: "Month", disabled: state.ageUnit === "months" && !est.hasExactBirthMonth },
-					{ id: "season", label: "Season", disabled: state.ageUnit === "months" && !est.hasExactBirthMonth },
-					{ id: "year", label: "Year", disabled: false },
 					{ id: "about", label: "Roughly", disabled: false },
+					{ id: "year", label: "Exact yr", shortLabel: "Year", disabled: false },
 					{ id: "range", label: "Range", disabled: false },
+					{ id: "season", label: "Season", disabled: state.ageUnit === "months" && !est.hasExactBirthMonth },
+					{ id: "month", label: "Month", disabled: state.ageUnit === "months" && !est.hasExactBirthMonth },
 				];
 				let subPicker = "";
 				if (state.ageUnit === "years" && activePrec === "month") {
@@ -209,12 +221,13 @@ export function buildInspectorHtml(
 					+ `<div class="ds-prec-head"><span class="ds-section-lbl">Precision</span>`
 					+ `<span class="ds-preview-tag" data-saves-as>${outLabel ? `Saves as: ${esc(outLabel)}` : ""}</span></div>`
 					+ `<div class="ds-prec-pills" role="group" aria-label="Precision">`
-					+ precOpts.map((o) => `<button type="button" class="ds-pill${activePrec === o.id ? " on" : ""}" data-age-prec="${o.id}" aria-pressed="${activePrec === o.id}"${o.disabled ? " disabled" : ""}>${esc(o.label)}</button>`).join("")
+					+ precOpts.map((o) => `<button type="button" class="ds-pill${activePrec === o.id ? " on" : ""}" data-age-prec="${o.id}" aria-pressed="${activePrec === o.id}"${o.disabled ? " disabled" : ""}>${esc(isMob ? (o.shortLabel ?? o.label) : (o.shortLabel ?? o.label))}</button>`).join("")
 					+ `</div>${subPicker}</div>`;
 			}
 		}
 
-		leftBlock = `<div class="ds-chips">${chipsHtml}${otherChip}</div>${searchBox}${agePanel}`;
+		const showSetterChips = !isMob || !hasFaceStrip;
+		leftBlock = `${showSetterChips ? `<div class="ds-chips">${chipsHtml}${otherChip}</div>` : ""}${searchBox}${agePanel}`;
 	} else {
 		const spans = [
 			{ id: "day", label: "Exact day" },
@@ -304,14 +317,21 @@ export function buildInspectorHtml(
 		const primaryTxt = saveSpec
 			? (showNextBtn ? `Save ${outLabel} & next` : `Save ${outLabel}`)
 			: invalidReason;
+		const activeId = activeEntry?.photo?.minnexItemId ?? "";
+		const activeSessionKey = activeEntry?.card?.session?.key ?? "";
+		const notScanLabel = activeEntry && isManualPhoto(activeEntry.card, activeEntry.photo) ? "Remove" : "Not a scan";
+		const quietNotScan = activeId && activeSessionKey
+			? `<button type="button" class="btn ghost dm-notscan-btn" data-act="modal-notscan" data-photo="${esc(activeId)}" data-session="${esc(activeSessionKey)}"${ctx.busy ? " disabled" : ""}>${esc(notScanLabel)}</button>`
+			: "";
 		footHtml = `<div class="dm-foot">`
 			+ `<div class="dm-foot-row">`
 			+ `<button type="button" class="btn primary dm-save-primary" data-save-targets="${esc(targetIds.join(","))}" data-save-next="${showNextBtn ? "1" : "0"}"${ctaDisabled ? " disabled" : ""}>${esc(primaryTxt)}</button>`
 			+ (showNextBtn && !isMob ? `<button type="button" class="btn" data-save-targets="${esc(targetIds.join(","))}" data-save-next="0"${ctaDisabled ? " disabled" : ""}>Save</button>` : "")
 			+ (showNextBtn ? '<button type="button" class="btn ghost" data-modal-step="1">Skip</button>' : "")
+			+ (isMob ? quietNotScan : "")
 			+ `</div>`
 			+ revertHtml
-			+ `<div class="dm-foot-meta"><span>← / → navigate · R rotate · Z zoom</span><span>Reversible with Undo</span></div>`
+			+ `<div class="dm-foot-meta"><span>← / → navigate · R rotate · Z zoom</span>${quietNotScan || "<span>Reversible with Undo</span>"}</div>`
 			+ `</div>`;
 	}
 
@@ -324,7 +344,6 @@ export function buildInspectorHtml(
 	}
 
 	return `<div class="dm-setter sci-body">`
-		+ `<div class="mob-handle" aria-hidden="true"><span></span></div>`
-		+ `<div class="dm-setter-scroll">${clueHtml}${modeSeg}${leftBlock}${rightBlock}</div>`
+		+ `<div class="dm-setter-scroll">${isMob ? `${modeSeg}${leftBlock}${rightBlock}${clueHtml}` : `${clueHtml}${modeSeg}${leftBlock}${rightBlock}`}</div>`
 		+ `${footHtml}</div>`;
 }

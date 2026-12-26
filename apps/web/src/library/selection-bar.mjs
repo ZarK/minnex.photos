@@ -4,6 +4,7 @@
 // command with its own undo.
 import { engine } from "../engine/index.mjs";
 import { esc, fmt } from "../ui/format.mjs";
+import { enhanceHorizontalScroll } from "../ui/scroll-affordance.mjs";
 
 const SURFACE = "library_selection_bar";
 const INERT_MS = 400;
@@ -22,9 +23,17 @@ export function mountSelectionBar(el, hooks) {
 	el.hidden = true;
 	let shownAt = 0;
 	let busy = false;
+	let actionsHscroll = null;
+	let lastGroupsHtml = null;
 
 	const button = (attr, label, tip = "") => `<button type="button" ${attr}${tip ? ` data-tip="${esc(tip)}"` : ""}>${esc(label)}</button>`;
 	const actionButton = (action) => button(`data-selact="${esc(action.key)}"`, action.label, action.tip ?? "");
+
+	function teardownActionsScroll() {
+		actionsHscroll?.destroy();
+		actionsHscroll = null;
+		lastGroupsHtml = null;
+	}
 
 	function render(chosen) {
 		const { selection } = hooks;
@@ -41,19 +50,47 @@ export function mountSelectionBar(el, hooks) {
 				viewBtn.setAttribute("aria-pressed", "false");
 			}
 		}
-		if (!show) return;
+		if (!show) {
+			teardownActionsScroll();
+			return;
+		}
 		const inView = hooks.inView();
 		const extra = hooks.actions?.() ?? [];
 		if (chosen.size === 0) {
+			teardownActionsScroll();
 			el.innerHTML = `<div class="sb-n">Click or drag to select photos ${button("data-selall", `All ${fmt(inView)} in view`)} ${button("data-selclear", "Done")}</div>`;
 			return;
 		}
+		const summaryHtml = `<b>${fmt(chosen.size)}</b> selected${chosen.size < inView ? ` ${button("data-selall", `All ${fmt(inView)} in view`)}` : ""} ${button("data-selclear", "Clear")}`;
 		const groupsHtml = `<div class="sb-g"><span>Favourites</span>${button("data-selfav", "♥ Favourite", "Add to Favourites")}${button("data-selunfav", "Unfavourite", "Remove from Favourites")}</div>`
 			+ `${hooks.sensitiveActions?.() ? `<div class="sb-g"><span>Sensitive</span>${button('data-selsens="sensitive"', "Sensitive")}${button('data-selsens="not"', "Not sensitive")}${button("data-selrestore", "Reset", "Reset to automatic")}</div>` : ""}`
 			+ `${[...Map.groupBy(extra, (action) => action.group ?? "Album")].map(([group, actions]) => `<div class="sb-g"><span>${esc(group)}</span>${actions.map(actionButton).join("")}</div>`).join("")}`
 			+ `<div class="sb-g"><span>Rough sort</span>${button('data-selscan="mark"', "Send to Rough sort", "Add selected photos to Tidy → Rough sort to date by age or memory")}${button('data-selscan="not"', "Not a scan", "Do not treat as a scan")}</div>`
 			+ `<div class="sb-g"><span>Exclude</span>${button("data-selout", "Exclude", "Exclude from library")}${button("data-selkeep", "Include", "Include in library")}</div>`;
-		el.innerHTML = `<div class="sb-n"><b>${fmt(chosen.size)}</b> selected${chosen.size < inView ? ` ${button("data-selall", `All ${fmt(inView)} in view`)}` : ""} ${button("data-selclear", "Clear")}</div><div class="sb-actions">${groupsHtml}</div>`;
+		const existingSummary = el.querySelector(".sb-n");
+		const existingActions = el.querySelector(".sb-actions");
+		if (existingSummary && existingActions && actionsHscroll && existingActions._hscrollController === actionsHscroll) {
+			existingSummary.innerHTML = summaryHtml;
+			if (groupsHtml !== lastGroupsHtml) {
+				existingActions.innerHTML = groupsHtml;
+				lastGroupsHtml = groupsHtml;
+			}
+			actionsHscroll.update();
+			actionsHscroll.scheduleUpdate();
+			return;
+		}
+		teardownActionsScroll();
+		el.innerHTML = `<div class="sb-n">${summaryHtml}</div><div class="sb-actions">${groupsHtml}</div>`;
+		lastGroupsHtml = groupsHtml;
+		const actionsEl = el.querySelector(".sb-actions");
+		actionsHscroll = enhanceHorizontalScroll(actionsEl, {
+			surface: "var(--card)",
+			compact: true,
+			labelLeft: "More actions left",
+			labelRight: "More actions right",
+		});
+		actionsHscroll?.update();
+		actionsHscroll?.scheduleUpdate();
 	}
 
 	/** The minnex item ids of the chosen ordinals, asked for in blocks. */
@@ -119,7 +156,7 @@ export function mountSelectionBar(el, hooks) {
 
 	el.addEventListener("click", (e) => {
 		const target = e.target.closest("button");
-		if (!target) return;
+		if (!target || target.classList?.contains("hscroll-edge")) return;
 		const data = target.dataset;
 		if ("selclear" in data) {
 			hooks.selection.clear();

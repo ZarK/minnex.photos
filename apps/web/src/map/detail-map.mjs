@@ -110,7 +110,7 @@ const escAttr = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": 
 
 const STYLES = `@layer app {
 .dm-wrap { padding: 0; }
-.dm-name { position: absolute; top: 50%; left: calc(100% + 0.25rem); transform: translateY(-50%); white-space: nowrap; font: 500 0.75rem var(--sans); color: var(--ink); text-shadow: 0 0 3px #fffdf8, 0 0 3px #fffdf8, 0 0 3px #fffdf8; cursor: pointer; }
+.dm-name { position: absolute; top: 50%; left: calc(100% + 0.25rem); transform: translateY(-50%); white-space: nowrap; font: 500 0.75rem var(--sans); color: #2a2118; text-shadow: 0 0 3px #fffdf8, 0 0 3px #fffdf8, 0 0 4px #fffdf8; cursor: pointer; }
 .dm-name.left { left: auto; right: calc(100% + 0.25rem); }
 .dm-mk { position: relative; display: grid; place-items: center; width: var(--d, 1.9rem); height: var(--d, 1.9rem); padding: 0; border-radius: 50%; background: var(--accent); color: #fffdf8; border: 2px solid #fffdf8; box-shadow: 0 1px 4px rgba(42, 33, 24, 0.35); font: 600 0.6875rem/1 var(--sans); cursor: pointer; }
 .dm-mk.t2 { background: var(--accent-ink); }

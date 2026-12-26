@@ -8,6 +8,7 @@ import { esc, fmt } from "../ui/format.mjs";
 import { importShimHtml } from "../ui/import-shim.mjs";
 import { patchHtml } from "../ui/patch.mjs";
 import { pagePath, personSub, yearsText } from "./model.mjs";
+import { destroyHorizontalScrolls, syncHorizontalScroll } from "./hscroll.mjs";
 import { usePreviews } from "./previews.mjs";
 import { inCircle, windowOf } from "./virtual-window.mjs";
 
@@ -194,13 +195,19 @@ export function createEveryone(env, { onNaming = () => {} } = {}) {
 				+ '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 				+ `<span>${esc(group.title)}</span><span class="pp-apart-n">${fmt(groups[group.key])}</span></button>`
 				+ `<div class="pp-apart-body"${open.has(group.key) ? "" : " hidden"}><p class="pp-note">${esc(group.note)}</p><div class="people-grid" data-key="apart-grid-${group.key}" data-apart-grid data-keep></div></div></section>`).join("");
-		const nextHtml = `<section class="pp-sec" data-key="everyone-main"><div class="pp-h"><h2 class="pg-h">Everyone</h2><span class="seg pp-circles" role="group" aria-label="Circles">${chips.map(chip).join("")}</span></div>`
+		const nextHtml = `<section class="pp-sec" data-key="everyone-main"><div class="pp-h"><h2 class="pg-h">Everyone</h2><div class="hscroll-wrap pp-circles-wrap" data-key="everyone-circles"><span class="seg pp-circles" role="group" aria-label="Circles">${chips.map(chip).join("")}</span></div></div>`
 			+ searchStatusMarkup
 			+ '<div class="people-grid" data-key="everyone-grid" data-grid data-keep></div>'
 			+ emptyMarkup
 			+ "</section>"
 			+ apartHtml;
 		patchHtml(el, nextHtml);
+		syncHorizontalScroll(el.querySelector(".pp-circles"), {
+			surface: "var(--bg)",
+			compact: true,
+			labelLeft: "Previous circles",
+			labelRight: "More circles",
+		});
 		grid = el.querySelector("[data-grid]");
 		if (grid && grid === prevGrid) {
 			if (prevPadTop) grid.style.paddingTop = prevPadTop;
@@ -340,8 +347,14 @@ export function createEveryone(env, { onNaming = () => {} } = {}) {
 			if (loaded) render();
 		},
 		getQuery: () => query,
+		repaint() {
+			rowHeight = 0;
+			drawn = "";
+			paint();
+		},
 		destroy() {
 			stopImportWatch?.();
+			destroyHorizontalScrolls(el);
 			document.removeEventListener("scroll", later, { capture: true });
 			window.removeEventListener("resize", resized);
 			cancelAnimationFrame(frame);

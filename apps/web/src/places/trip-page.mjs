@@ -1,7 +1,7 @@
 // One trip's page: its facts, the way between its places with the trip's photos on the map, the days with their
 // weather and where they were, who was along and the workouts on the way.
 import { detailMap } from "../map/detail-map.mjs";
-import { mapMissing } from "../map/map-missing.mjs";
+import { clearMapMissing, mapMissing } from "../map/map-missing.mjs";
 import { esc } from "../ui/format.mjs";
 import { GLYPHS } from "../ui/glyphs.mjs";
 import { alongHtml, namedAlong } from "./along.mjs";
@@ -119,13 +119,14 @@ export function createTripView(shared) {
 
 	function startMap(mine) {
 		const host = el.querySelector("[data-map]");
+		clearMapMissing(host);
 		detailMap(host, { points: [], lines: baseLines(), fitTo: trip.path.length > 0 ? trip.path : null, radius: 26 }).then((made) => {
 			if (mine !== token || !el.isConnected) {
 				made?.destroy();
 				return;
 			}
 			if (!made) {
-				mapMissing(host, () => startMap(token));
+				mapMissing(host, () => startMap(token), { compact: true, dismissible: true, after: "Day list still works below." });
 				return;
 			}
 			map = made;
@@ -159,8 +160,8 @@ export function createTripView(shared) {
 				onError: (error) => mapNote(error ? `${esc(MAP_MESSAGES.photos)} <button type="button" class="linkbtn" data-act="retry-map">${MAP_MESSAGES.retry}</button>` : ""),
 			});
 			layer.now();
-		}).catch(() => {
-			if (mine === token) mapMissing(host, () => startMap(token));
+		}).catch((error) => {
+			if (mine === token) mapMissing(host, () => startMap(token), { compact: true, dismissible: true, after: "Day list still works below.", error });
 		});
 	}
 

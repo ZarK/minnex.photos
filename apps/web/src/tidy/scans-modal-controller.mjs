@@ -2,18 +2,20 @@
 // overlays and inline "+ Name") and scans-modal-setter.mjs (Date Setter state and Apply/unit logic),
 // adding modal lifecycle, cached batch consensus, targeted DOM patching, and WCAG 2.2 AA focus management.
 import { esc } from "../ui/format.mjs";
+import { enhanceHorizontalScroll } from "../ui/scroll-affordance.mjs";
+import { turnBox } from "../people/photo-frame.mjs";
 import { buildInspectorHtml } from "./scans-inspector.mjs";
-import { dateModalHtml, modalPhotoGeometry, renderFaceBoxesHtml } from "./scans-modal.mjs";
+import { dateModalHtml, modalPhotoGeometry, renderFaceBoxesHtml, renderFaceStripHtml } from "./scans-modal.mjs";
 import { createModalFacesController } from "./scans-modal-faces.mjs";
 import { createModalSetterController } from "./scans-modal-setter.mjs";
-import { analyzeBatchConsensus } from "./scans-logic.mjs";
+import { analyzeBatchConsensus, computeFaceZoomTransform } from "./scans-logic.mjs";
 
 const FOCUSABLE_SEL = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 function captureFocusSelector(container) {
 	const active = document.activeElement;
 	if (!active || !container?.contains?.(active)) return null;
-	for (const attr of ["data-age-step", "data-age-unit", "data-age-prec", "data-age-mo", "data-age-sea", "data-age-person", "data-insp-mode", "data-date-span", "data-ystep", "data-pick-mo", "data-pick-sea", "data-act", "data-face-pick", "data-name-face", "data-modal-step", "data-strip-jump", "data-strip-drop"]) {
+	for (const attr of ["data-age-step", "data-age-unit", "data-age-prec", "data-age-mo", "data-age-sea", "data-age-person", "data-face-strip-person", "data-face-strip-name", "data-insp-mode", "data-date-span", "data-ystep", "data-pick-mo", "data-pick-sea", "data-act", "data-face-pick", "data-name-face", "data-modal-step", "data-strip-jump", "data-strip-drop"]) {
 		const val = active.getAttribute?.(attr);
 		if (val !== null && val !== undefined) return `[${attr}="${CSS.escape(val)}"]`;
 	}
@@ -52,6 +54,7 @@ export function createDateModalController(deps) {
 	let modalOpener = null;
 	let modalOpenerSelector = null;
 	let hideFaces = false;
+	let zoomedFaceId = null;
 	let consensusCache = { key: "", value: null };
 
 	function targets() {
@@ -77,6 +80,14 @@ export function createDateModalController(deps) {
 		getModal: () => modal,
 		getTargets: targets,
 		onSyncFace: (face, targetList) => setterCtrl.syncFaceToSetter(face, targetList),
+		onFacesLoaded: () => {
+			const targetList = targets();
+			if (targetList.length > 0 && !setterCtrl.isTouched()) {
+				setterCtrl.seed(targetList, { force: false });
+			}
+			patchFaces();
+			patchSetter();
+		},
 		onPatchFaces: () => patchFaces(),
 		onPatchSetter: () => patchSetter(),
 		onOverlayUpdated,
@@ -130,6 +141,50 @@ export function createDateModalController(deps) {
 		else img.addEventListener?.("load", applyNatural, { once: true });
 	}
 
+	function enhanceModalScrollers() {
+		const faceStrip = overlaysEl.querySelector("[data-hscroll-faces]");
+		if (faceStrip) enhanceHorizontalScroll(faceStrip, { surface: "var(--card)", compact: true });
+		const filmstrip = overlaysEl.querySelector("[data-hscroll-strip]");
+		if (filmstrip) enhanceHorizontalScroll(filmstrip, { surface: "var(--sc-stage-bg)", compact: true });
+		const setterChips = overlaysEl.querySelector(".dm-setter .ds-chips");
+		if (setterChips && getModality() === "mobile") {
+			enhanceHorizontalScroll(setterChips, { surface: "var(--card)", compact: true });
+		}
+	}
+
+	function toggleFaceZoom(faceId = null) {
+		if (!modal) return;
+		const activeEntry = entryOf(modal.activeId);
+		if (!activeEntry) return;
+		const faces = facesCtrl.facesForEntry(activeEntry).filter((f) => Array.isArray(f.box) && f.box.length >= 4);
+		if (faces.length === 0) {
+			zoomedFaceId = null;
+			patchFaces();
+			return;
+		}
+		if (faceId) {
+			zoomedFaceId = zoomedFaceId === faceId ? null : (faces.some((f) => f.faceId === faceId) ? faceId : null);
+		} else if (zoomedFaceId) {
+			zoomedFaceId = null;
+		} else {
+			const { activePerson } = setterCtrl.activePersonFor(targets());
+			const targetFace = (activePerson?.id && faces.find((f) => f.personId === activePerson.id)) || faces[0];
+			zoomedFaceId = targetFace?.faceId ?? null;
+		}
+		patchFaces();
+	}
+
+	function focusFaceZoom(faceId) {
+		if (!modal || !faceId) return;
+		const activeEntry = entryOf(modal.activeId);
+		if (!activeEntry) return;
+		const faces = facesCtrl.facesForEntry(activeEntry);
+		if (faces.some((f) => f.faceId === faceId && Array.isArray(f.box) && f.box.length >= 4)) {
+			zoomedFaceId = faceId;
+			patchFaces();
+		}
+	}
+
 	function renderHtml() {
 		if (!modal) return "";
 		const targetList = targets();
@@ -137,6 +192,7 @@ export function createDateModalController(deps) {
 		if (!activeEntry || targetList.length === 0) {
 			modal = null;
 			facesCtrl.namingFaceId = null;
+			zoomedFaceId = null;
 			return "";
 		}
 		modal.activeId = activeEntry.photo.minnexItemId;
@@ -154,6 +210,7 @@ export function createDateModalController(deps) {
 				modality: getModality(),
 				isPortrait: isPortrait(),
 				hideFaces,
+				zoomedFaceId,
 				namingFaceId: facesCtrl.namingFaceId,
 				clueApplied: setterCtrl.clueApplied,
 				showSearch: setterCtrl.showSearch,
@@ -177,6 +234,7 @@ export function createDateModalController(deps) {
 		}
 		const focusSel = captureFocusSelector(existing);
 		const modality = getModality();
+		const hasFaceStrip = Boolean(overlaysEl.querySelector("[data-dm-face-strip]"));
 		const wrap = document.createElement("div");
 		wrap.innerHTML = buildInspectorHtml({ targets: targetList, state: setterCtrl.insp, ctx }, {
 			modalKind: modal.kind,
@@ -188,10 +246,12 @@ export function createDateModalController(deps) {
 			twoCol: modality === "ipad" && isPortrait(),
 			showNextBtn: modal.kind !== "multi",
 			showSearch: setterCtrl.showSearch,
+			hasFaceStrip,
 		});
 		const next = wrap.firstElementChild;
 		if (next) {
 			existing.replaceWith(next);
+			enhanceModalScrollers();
 			if (focusSel) next.querySelector(focusSel)?.focus?.();
 		}
 	}
@@ -206,42 +266,102 @@ export function createDateModalController(deps) {
 		const activeEntry = entryOf(modal.activeId);
 		if (!activeEntry) return;
 		facesCtrl.destroyNamingPicker();
-		const focusSel = captureFocusSelector(frame);
+		const stageEl = overlaysEl.querySelector(".dm-stage");
+		const focusSel = captureFocusSelector(stageEl ?? frame);
 		const { totalTurns, displayAr } = modalPhotoGeometry(activeEntry.photo);
+		const activeFaces = facesCtrl.facesForEntry(activeEntry);
+		const targetList = targets();
+		const { listedPeople, activePerson } = setterCtrl.activePersonFor(targetList);
+		const activePersonId = activePerson?.id ?? setterCtrl.insp.agePersonId;
+		const isMob = getModality() === "mobile";
+
+		const zoomedFace = zoomedFaceId
+			? activeFaces.find((f) => f.faceId === zoomedFaceId && Array.isArray(f.box) && f.box.length >= 4) ?? null
+			: null;
+		if (zoomedFaceId && !zoomedFace) zoomedFaceId = null;
+		const zoomTransform = zoomedFace ? computeFaceZoomTransform(turnBox(zoomedFace.box, totalTurns)) : null;
+
+		frame.classList.toggle("is-face-zoomed", Boolean(zoomTransform));
+		const zoomWrap = frame.querySelector("[data-dm-zoom]") ?? frame;
+		if (zoomWrap !== frame) {
+			if (zoomTransform) zoomWrap.style.setProperty("transform", zoomTransform.css);
+			else zoomWrap.style.removeProperty("transform");
+		}
+
 		const html = renderFaceBoxesHtml({
-			faces: facesCtrl.facesForEntry(activeEntry),
+			faces: activeFaces,
 			totalTurns,
-			activePersonId: setterCtrl.insp.agePersonId,
+			activePersonId,
 			namingFaceId: facesCtrl.namingFaceId,
 			hideFaces,
 			isAgeMode: setterCtrl.insp.mode === "age",
-			isMob: getModality() === "mobile",
+			isMob,
 			displayAr,
 		});
-		const prevFaces = frame.querySelector("[data-dm-faces]");
+		const prevFaces = zoomWrap.querySelector("[data-dm-faces]");
 		if (html) {
 			const wrap = document.createElement("div");
 			wrap.innerHTML = html;
 			const nextFaces = wrap.firstElementChild;
 			if (prevFaces && nextFaces) prevFaces.replaceWith(nextFaces);
-			else if (nextFaces) frame.append(nextFaces);
+			else if (nextFaces) zoomWrap.append(nextFaces);
 		} else if (prevFaces) {
 			prevFaces.remove();
 		}
 		if (!facesCtrl.errorFor(activeEntry.photo.minnexItemId)) {
 			overlaysEl.querySelector(".dm-faces-err")?.remove();
 		}
+
+		// Sync immediate clickable face strip directly beneath the photo.
+		const nextStripHtml = renderFaceStripHtml({
+			faces: activeFaces,
+			listedPeople,
+			activePersonId,
+			zoomedFaceId: zoomedFace?.faceId ?? null,
+			ctx,
+			isAgeMode: setterCtrl.insp.mode === "age",
+			isMob,
+			showSearch: setterCtrl.showSearch,
+		});
+		const prevStrip = stageEl?.querySelector("[data-dm-face-strip]");
+		if (nextStripHtml && stageEl) {
+			const stripWrap = document.createElement("div");
+			stripWrap.innerHTML = nextStripHtml;
+			const nextStrip = stripWrap.firstElementChild;
+			if (prevStrip && nextStrip) prevStrip.replaceWith(nextStrip);
+			else if (nextStrip) {
+				const filmstrip = stageEl.querySelector("[data-hscroll-strip], .dm-strip")?.closest(".hscroll-wrap") ?? stageEl.querySelector(".dm-strip");
+				if (filmstrip) stageEl.insertBefore(nextStrip, filmstrip);
+				else stageEl.append(nextStrip);
+			}
+			stageEl.classList.add("has-face-strip");
+		} else if (prevStrip) {
+			prevStrip.remove();
+			stageEl?.classList.remove("has-face-strip");
+		}
+
+		const zoomBtn = overlaysEl.querySelector("[data-act='toggle-face-zoom']");
+		if (zoomBtn) {
+			zoomBtn.classList.toggle("on", Boolean(zoomTransform));
+			zoomBtn.setAttribute("aria-pressed", String(Boolean(zoomTransform)));
+			zoomBtn.setAttribute("title", zoomTransform ? "Show full photo" : "Zoom onto face");
+			const svg = zoomBtn.querySelector("svg");
+			const label = zoomTransform ? "Full photo" : "Zoom face";
+			if (svg) zoomBtn.innerHTML = `${svg.outerHTML} ${esc(label)}`;
+		}
+
 		const toggleBtn = overlaysEl.querySelector("[data-act='toggle-faces']");
 		if (toggleBtn) {
-			const isMob = getModality() === "mobile";
 			toggleBtn.classList.toggle("on", hideFaces);
 			toggleBtn.setAttribute("aria-pressed", String(hideFaces));
 			const label = hideFaces ? "Show faces" : (isMob ? "Faces" : "Hide faces");
 			const svg = toggleBtn.querySelector("svg");
 			if (svg) toggleBtn.innerHTML = `${svg.outerHTML} ${esc(label)}`;
 		}
+
+		enhanceModalScrollers();
 		if (facesCtrl.namingFaceId) facesCtrl.mountInlineFacePicker();
-		else if (focusSel) frame.querySelector(focusSel)?.focus?.();
+		else if (focusSel) (stageEl ?? frame).querySelector(focusSel)?.focus?.();
 	}
 
 	function recordOpener() {
@@ -259,6 +379,7 @@ export function createDateModalController(deps) {
 		invalidateConsensus();
 		modal = { kind: "single", ids: [photoId], activeId: photoId };
 		hideFaces = false;
+		zoomedFaceId = null;
 		facesCtrl.namingFaceId = null;
 		setterCtrl.setTouched(null);
 		setterCtrl.seed([entry], { force: true });
@@ -280,6 +401,7 @@ export function createDateModalController(deps) {
 		invalidateConsensus();
 		modal = { kind: "multi", ids: valid, activeId: valid[0] };
 		hideFaces = false;
+		zoomedFaceId = null;
 		facesCtrl.namingFaceId = null;
 		setterCtrl.setTouched(null);
 		const targetList = valid.map(entryOf).filter(Boolean);
@@ -294,6 +416,7 @@ export function createDateModalController(deps) {
 		facesCtrl.destroyNamingPicker();
 		invalidateConsensus();
 		modal = null;
+		zoomedFaceId = null;
 		facesCtrl.namingFaceId = null;
 		setterCtrl.showSearch = false;
 		drawDock();
@@ -304,6 +427,7 @@ export function createDateModalController(deps) {
 	function step(delta) {
 		if (!modal) return;
 		facesCtrl.namingFaceId = null;
+		zoomedFaceId = null;
 		if (modal.kind === "multi") {
 			if (modal.ids.length < 2) return;
 			const cur = Math.max(0, modal.ids.indexOf(modal.activeId));
@@ -354,11 +478,16 @@ export function createDateModalController(deps) {
 		set namingFaceId(v) { facesCtrl.namingFaceId = v; },
 		get hideFaces() { return hideFaces; },
 		set hideFaces(v) { hideFaces = v; },
+		get zoomedFaceId() { return zoomedFaceId; },
+		set zoomedFaceId(v) { zoomedFaceId = v; },
 		get showSearch() { return setterCtrl.showSearch; },
 		set showSearch(v) { setterCtrl.showSearch = v; },
 		get clueApplied() { return setterCtrl.clueApplied; },
 		set clueApplied(v) { setterCtrl.clueApplied = v; },
+		isTouched: setterCtrl.isTouched,
 		setTouched: setterCtrl.setTouched,
+		toggleFaceZoom,
+		focusFaceZoom,
 		targets,
 		targetsSignature: setterCtrl.targetsSignature,
 		maxYearFor: setterCtrl.maxYearFor,
@@ -384,6 +513,7 @@ export function createDateModalController(deps) {
 		syncLive: setterCtrl.syncLive,
 		afterRender() {
 			syncFrameAspect();
+			enhanceModalScrollers();
 			if (facesCtrl.namingFaceId) facesCtrl.mountInlineFacePicker();
 		},
 		focusIntoDialog,
@@ -402,6 +532,7 @@ export function createDateModalController(deps) {
 			facesCtrl.resetAll();
 			invalidateConsensus();
 			modal = null;
+			zoomedFaceId = null;
 			modalOpener = null;
 			modalOpenerSelector = null;
 			setterCtrl.setTouched(null);
@@ -410,6 +541,7 @@ export function createDateModalController(deps) {
 			facesCtrl.cancelInFlight();
 			invalidateConsensus();
 			modal = null;
+			zoomedFaceId = null;
 			modalOpener = null;
 			modalOpenerSelector = null;
 		},

@@ -6,6 +6,7 @@ import { withBasePath } from "../engine/base-path.mjs";
 import { esc, fmt, textScale } from "../ui/format.mjs";
 import { aroundInput, circleLabel, circlesInput, colorOf, distinctLabels, initialCircleName } from "./circles-model.mjs";
 import { createLegend, saveCircleName } from "./circle-legend.mjs";
+import { destroyHorizontalScrolls, syncHorizontalScroll } from "./hscroll.mjs";
 import { mountNetwork } from "./network.mjs";
 import { openReviewFacesModal } from "./review-faces-modal.mjs";
 
@@ -43,11 +44,25 @@ export function createCircles(env) {
 		me: data.me,
 	})));
 
+	function enhanceLegendScrolls() {
+		if (!root) return;
+		for (const strip of root.querySelectorAll(".sc-faces")) {
+			syncHorizontalScroll(strip, { surface: "var(--bg)", compact: true, labelLeft: "Previous people", labelRight: "More people" });
+		}
+		for (const strip of root.querySelectorAll(".sc-edit-chips")) {
+			syncHorizontalScroll(strip, { surface: "var(--card)", compact: true, labelLeft: "Previous circles", labelRight: "More circles" });
+		}
+		for (const strip of root.querySelectorAll(".sc-tagf")) {
+			syncHorizontalScroll(strip, { surface: "var(--accent-soft)", compact: true, labelLeft: "Previous people", labelRight: "More people" });
+		}
+	}
+
 	function syncLabelsInPlace() {
 		if (!root || !data) return;
 		labels = computeLabels();
 		labels.forEach((entry, at) => net?.setGroupLabel?.(at, entry.label));
 		root.querySelector("[data-legend]")?.replaceChildren(...legendNodes());
+		enhanceLegendScrolls();
 		renderFocusBar();
 	}
 
@@ -86,6 +101,7 @@ export function createCircles(env) {
 		if (same) {
 			labels.forEach((entry, at) => net?.setGroupLabel?.(at, entry.label));
 			root.querySelector("[data-legend]")?.replaceChildren(...legendNodes());
+			enhanceLegendScrolls();
 			renderFocusBar();
 			return;
 		}
@@ -95,6 +111,7 @@ export function createCircles(env) {
 
 	function close() {
 		stopNet();
+		destroyHorizontalScrolls(root);
 		focusedGroup = null;
 		focusEditing = false;
 		legend.clearEdit();
@@ -217,6 +234,7 @@ export function createCircles(env) {
 		const view = mode === "around" && !data.me ? '<p class="pp-note">Choose which one is you first, on the page Everyone.</p>'
 			: `<div class="sn-net live" data-net></div><p class="sn-hint">Drag a face or circle to rearrange. Click a name to view details.</p>`;
 		root.innerHTML = `${view}<div class="scs" data-legend>${legend.html()}</div>`;
+		enhanceLegendScrolls();
 		startNet();
 	}
 
@@ -273,6 +291,7 @@ export function createCircles(env) {
 		const result = legend.onClick(event);
 		if (result === "redraw" || result === "redraw-focus") {
 			root?.querySelector("[data-legend]")?.replaceChildren(...legendNodes());
+			enhanceLegendScrolls();
 			if (result === "redraw-focus") legend.focusEditor(root);
 		}
 		// A face or an offer opens another page or sheet: the circles step aside.
@@ -293,7 +312,10 @@ export function createCircles(env) {
 			return;
 		}
 		const result = legend.onKeyDown(event);
-		if (result === "redraw") root?.querySelector("[data-legend]")?.replaceChildren(...legendNodes());
+		if (result === "redraw") {
+			root?.querySelector("[data-legend]")?.replaceChildren(...legendNodes());
+			enhanceLegendScrolls();
+		}
 	}
 
 	return {

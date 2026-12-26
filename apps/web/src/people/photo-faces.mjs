@@ -14,10 +14,15 @@ import { chosenId, mountPicker } from "./picker.mjs";
 import { reasonsText } from "./model.mjs";
 import { faceSet } from "./set-aside-model.mjs";
 import { ensureStyles, envOf } from "./photo-env.mjs";
+import { destroyHorizontalScrolls, syncHorizontalScroll } from "./hscroll.mjs";
 import { afterAnswer, askText, askedFaces, barCandidates, boxKind, boxLine, boxRect, boxStyle, canNameTogether, editableFaces, facesInRect, initialPhotoFace, namedFaceAskText, pickFace, skipTo, turnBox } from "./photo-frame.mjs";
 import { turnedPicture } from "./photo-picture.mjs";
 
 const MOST_CANDIDATES = 6;
+const COMPACT_SUGGESTIONS = 3;
+const CLOSE_ICON_SVG = '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+const ZOOM_IN_SVG = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/><path d="M7 5v4M5 7h4"/></svg>';
+const ZOOM_OUT_SVG = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/><path d="M5 7h4"/></svg>';
 /** How far the pointer moves, in px, before a press on the photo draws a box to pick faces in. */
 const DRAG_START = 5;
 let collagePanelSeq = 0;
@@ -60,6 +65,9 @@ export async function openPhotoFaces(context, minnexItemId, { onChange, onClosed
 	const candidates = new Map();
 	let collage = answer.collage === true;
 	let collageOpen = false;
+	let faceZoomed = false;
+	let suggestionsExpanded = false;
+	let cropFaceId = null;
 	/** The faces the next answer is for, in number order; the first is the one the bar asks about. */
 	const firstPicked = initialPhotoFace(answer, { highlightPersonId: editNamedMode ? highlightPersonId : null });
 	let picked = firstPicked ? [firstPicked] : [];
@@ -79,14 +87,18 @@ export async function openPhotoFaces(context, minnexItemId, { onChange, onClosed
 		onClose: () => {
 			closed = true;
 			resize?.disconnect();
+			destroyHorizontalScrolls(modal.el);
 			picker?.destroy();
 			shownPicture?.then((picture) => picture.revoke(), () => {});
 			onClosed?.(changed);
 		},
 	});
 	const $ = (selector) => modal.el.querySelector(selector);
+	// Crisp vector close glyph so mobile headers stay clean and aligned.
+	const closeBtn = $(".app-modal-x");
+	if (closeBtn) closeBtn.innerHTML = CLOSE_ICON_SVG;
 	const collagePanelId = `pp-collage-panel-${++collagePanelSeq}`;
-	modal.body.innerHTML = `<div class="pp-work"><aside class="pp-side"><p class="pp-meta-line" data-meta></p><p class="pp-guide" data-guide></p><div class="pp-namebar"><span class="pp-nl" data-label></span><div data-picker></div><p class="pp-note" data-together hidden>Each face here is a different person, so one name cannot go on several faces. <button type="button" class="linkbtn" data-act="collage-open">Open collage option</button></p></div><div class="pp-side-foot"><button type="button" class="linkbtn pp-collage-trigger" data-act="collage-toggle" data-testid="photo-faces-collage-toggle" aria-expanded="false" aria-controls="${collagePanelId}">Mark as collage</button><div class="pp-collage-panel" id="${collagePanelId}" data-collage-panel data-testid="photo-faces-collage-panel" hidden><label class="pp-collage" data-collage-card><input type="checkbox" data-collage data-testid="photo-faces-collage-checkbox"><span><b data-collage-title>This photo is a collage</b><small>Separate photos combined in one image. One person can appear more than once, and this photo does not count for who is with whom.</small></span></label></div></div></aside><div class="pp-main"><div class="pp-pf-stage" data-stage aria-busy="true"></div><p class="pp-pf-hint" data-hint>Shift-click or drag over the photo to pick several faces.</p><div class="pp-faces pp-pf-tiles" data-tiles></div></div></div>`;
+	modal.body.innerHTML = `<div class="pp-work"><aside class="pp-side"><p class="pp-meta-line" data-meta></p><p class="pp-guide" data-guide></p><div class="pp-namebar"><span class="pp-nl" data-label></span><div data-picker></div><button type="button" class="linkbtn pp-pf-more-sugg" data-act="more-suggestions" data-testid="photo-faces-more-suggestions" hidden></button><p class="pp-note" data-together hidden>Each face here is a different person, so one name cannot go on several faces. <button type="button" class="linkbtn" data-act="collage-open">Open collage option</button></p></div><div class="pp-side-foot"><button type="button" class="linkbtn pp-collage-trigger" data-act="collage-toggle" data-testid="photo-faces-collage-toggle" aria-expanded="false" aria-controls="${collagePanelId}">Mark as collage</button><div class="pp-collage-panel" id="${collagePanelId}" data-collage-panel data-testid="photo-faces-collage-panel" hidden><label class="pp-collage" data-collage-card><input type="checkbox" data-collage data-testid="photo-faces-collage-checkbox"><span><b data-collage-title>This photo is a collage</b><small>Separate photos combined in one image. One person can appear more than once, and this photo does not count for who is with whom.</small></span></label></div></div></aside><div class="pp-main"><div class="pp-pf-visual" data-pf-visual><div class="pp-pf-stage" data-stage aria-busy="true"></div><div class="pp-pf-focus" data-pf-focus hidden><button type="button" class="pp-pf-crop" data-act="toggle-zoom" aria-label="Zoom active face" aria-pressed="false"><span class="pp-pf-crop-img" data-pf-crop></span><span class="pp-pf-crop-cap" data-pf-crop-label></span></button><button type="button" class="btn pp-pf-zoom-btn" data-act="toggle-zoom" data-testid="photo-faces-zoom-toggle" aria-pressed="false"><span class="pp-pf-zoom-ico" data-pf-zoom-ico>${ZOOM_IN_SVG}</span><span data-pf-zoom-label>Zoom</span></button></div></div><p class="pp-pf-hint" data-hint>Shift-click or drag over the photo to pick several faces.</p><div class="pp-pf-tiles-wrap" data-tiles-wrap><div class="pp-faces pp-pf-tiles" data-tiles></div></div></div></div>`;
 	modal.foot.innerHTML = '<span class="pp-count" data-position></span>'
 		+ '<span class="pp-pf-nav" data-pf-nav hidden><button type="button" class="btn" data-act="prev-photo">Previous photo</button><span class="pp-count" data-photo-pos></span><button type="button" class="btn" data-act="next-photo">Next photo</button></span>'
 		+ '<span class="spacer"></span>'
@@ -126,10 +138,34 @@ export async function openPhotoFaces(context, minnexItemId, { onChange, onClosed
 		species: () => asked()?.species ?? null,
 	});
 
+	function syncSuggestionsChrome() {
+		const typed = Boolean(picker?.input?.value?.trim());
+		const compact = !typed && !suggestionsExpanded;
+		modal.el.classList.toggle("is-hints-compact", compact);
+		const moreBtn = $('[data-act="more-suggestions"]');
+		const res = $("[data-picker] .pp-res");
+		const optionCount = res ? res.querySelectorAll('button[role="option"]').length : rows.length;
+		const extra = Math.max(0, optionCount - COMPACT_SUGGESTIONS);
+		if (moreBtn) {
+			moreBtn.hidden = !(compact && extra > 0);
+			if (!moreBtn.hidden) moreBtn.textContent = `More (${fmt(extra)})`;
+		}
+		if (res) {
+			syncHorizontalScroll(res, {
+				surface: "var(--bg)",
+				compact: true,
+				labelLeft: "Previous suggestions",
+				labelRight: "More suggestions",
+			});
+		}
+	}
+	picker.input.addEventListener("input", syncSuggestionsChrome);
+
 	async function fillBar() {
 		if (picked.length === 0) {
 			rows = [];
 			picker.redraw();
+			syncSuggestionsChrome();
 			return;
 		}
 		const mine = `${currentItemId}|${picked.join(",")}`;
@@ -137,6 +173,7 @@ export async function openPhotoFaces(context, minnexItemId, { onChange, onClosed
 		if (mine !== `${currentItemId}|${picked.join(",")}` || closed) return;
 		rows = list;
 		picker.redraw();
+		syncSuggestionsChrome();
 	}
 
 	// ---------- The picture ----------
@@ -212,13 +249,60 @@ export async function openPhotoFaces(context, minnexItemId, { onChange, onClosed
 
 	function drawTiles() {
 		const ids = editNamedMode || remaining.length === 0 ? allEditable : remaining;
-		$("[data-tiles]").innerHTML = ids.map((id) => {
+		modal.el.classList.toggle("is-single-face", ids.length <= 1);
+		const tilesHost = $("[data-tiles]");
+		tilesHost.innerHTML = ids.map((id) => {
 			const face = faces.get(id);
 			const ownerName = face?.owner ? index.get(face.owner.personId)?.shortName || index.get(face.owner.personId)?.name || "" : "";
 			const caption = ownerName ? `${ownerName} (Face ${number(id)})` : `Face ${number(id)}`;
 			return `<span class="pp-fw ${picked.includes(id) ? "sel" : ""}" data-fw="${esc(id)}"><button type="button" class="pp-face" data-face="${esc(id)}" aria-pressed="${picked.includes(id)}" aria-label="${esc(caption)}"><i>${pictures.faceImage(id)}</i><span class="pp-fc">${esc(caption)}</span></button>`
 				+ `<button type="button" class="pp-look" data-look="${esc(id)}" aria-label="View in photo" title="View in photo"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg></button></span>`;
 		}).join("");
+		syncHorizontalScroll(tilesHost, {
+			surface: "var(--bg)",
+			compact: true,
+			labelLeft: "Previous faces",
+			labelRight: "More faces",
+		});
+	}
+
+	function drawFocusFace(ownerFirst) {
+		const focusBox = $("[data-pf-focus]");
+		const visual = $("[data-pf-visual]");
+		const activeId = picked[0] ?? null;
+		if (!focusBox) return;
+		if (!activeId) {
+			focusBox.hidden = true;
+			faceZoomed = false;
+			cropFaceId = null;
+			visual?.classList.remove("is-zoomed");
+			modal.el.classList.remove("is-zoomed");
+			return;
+		}
+		focusBox.hidden = false;
+		if (cropFaceId !== activeId) {
+			cropFaceId = activeId;
+			const cropHost = $("[data-pf-crop]");
+			if (cropHost) cropHost.innerHTML = pictures.faceImage(activeId, undefined, 240);
+		}
+		const cap = $("[data-pf-crop-label]");
+		if (cap) {
+			const faceNo = number(activeId);
+			cap.textContent = picked.length > 1
+				? `${picked.length} faces picked`
+				: ownerFirst
+					? `Face ${faceNo} · ${ownerFirst}`
+					: `Face ${faceNo}`;
+		}
+		visual?.classList.toggle("is-zoomed", faceZoomed);
+		modal.el.classList.toggle("is-zoomed", faceZoomed);
+		for (const btn of modal.el.querySelectorAll('[data-act="toggle-zoom"]')) {
+			btn.setAttribute("aria-pressed", String(faceZoomed));
+		}
+		const zoomLabel = $("[data-pf-zoom-label]");
+		if (zoomLabel) zoomLabel.textContent = faceZoomed ? "Full photo" : "Zoom";
+		const zoomIco = $("[data-pf-zoom-ico]");
+		if (zoomIco) zoomIco.innerHTML = faceZoomed ? ZOOM_OUT_SVG : ZOOM_IN_SVG;
 	}
 
 	/**
@@ -302,7 +386,9 @@ export async function openPhotoFaces(context, minnexItemId, { onChange, onClosed
 		$("[data-hint]").hidden = remaining.length < 2;
 		for (const act of ["unknown", "notface"]) $(`[data-act="${act}"]`).disabled = busy || picked.length === 0;
 		drawBoxes();
+		drawFocusFace(ownerFirst);
 		drawTiles();
+		syncSuggestionsChrome();
 	}
 
 	/** Makes these faces the ones being asked about: the name field is empty again and has the cursor. */
@@ -325,9 +411,11 @@ export async function openPhotoFaces(context, minnexItemId, { onChange, onClosed
 		if (kept.length === 0) return;
 		picked = kept;
 		rows = [];
+		suggestionsExpanded = false;
 		paint();
 		picker.input.value = "";
 		picker.redraw();
+		syncSuggestionsChrome();
 		fillBar();
 		if (!viewOpen) picker.focus();
 	}
@@ -360,6 +448,9 @@ export async function openPhotoFaces(context, minnexItemId, { onChange, onClosed
 		turns = answer.quarterTurns ?? 0;
 		collage = answer.collage === true;
 		collageOpen = false;
+		faceZoomed = false;
+		suggestionsExpanded = false;
+		cropFaceId = null;
 		const first = initialPhotoFace(answer, { highlightPersonId: editNamedMode ? highlightPersonId : null });
 		picked = first ? [first] : [];
 		rows = [];
@@ -548,6 +639,15 @@ export async function openPhotoFaces(context, minnexItemId, { onChange, onClosed
 			}
 			$("[data-collage]")?.focus?.();
 		},
+		"toggle-zoom": () => {
+			if (picked.length === 0) return;
+			faceZoomed = !faceZoomed;
+			paint();
+		},
+		"more-suggestions": () => {
+			suggestionsExpanded = true;
+			syncSuggestionsChrome();
+		},
 		notperson: () => removeName(),
 		unknown: () => reply(single((faceIds) => people.markStranger(faceIds, PHOTO_FACES, { twins: false })), picked.length > 1 ? `${facesText(picked.length)} ignored. They will not be suggested again.` : "Ignored. It will not be suggested again."),
 		notface: () => reply(single((faceIds) => people.markNotFace(faceIds, PHOTO_FACES, { twins: false })), picked.length > 1 ? `Not faces: ${facesText(picked.length)} will not be asked about again` : "Not a face: it will not be asked about again"),
@@ -665,6 +765,7 @@ export async function openPhotoFaces(context, minnexItemId, { onChange, onClosed
 		if (closed) return;
 		paint();
 		picker.redraw();
+		syncSuggestionsChrome();
 	});
 	return true;
 }

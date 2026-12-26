@@ -424,7 +424,14 @@ export function areaBounds(area) {
 export const roughAreaView = (area) => ({ scope: {}, selections: { place: { selected: [area.facetNode], excluded: [] } } });
 
 /** The messages every map of the section says in the same words. */
-export const MAP_MESSAGES = Object.freeze({ photos: "Could not load map locations.", map: "Could not load offline map.", route: "Could not load route.", retry: "Try again", webgl: "This browser cannot draw the map: its graphics acceleration (WebGL) is off or not available. Turn it on in the browser settings, or open Minnex Photos in another browser." });
+export const MAP_MESSAGES = Object.freeze({
+	photos: "Could not load map locations.",
+	map: "Could not load offline map.",
+	route: "Could not load route.",
+	retry: "Try again",
+	webgl: "Interactive map unavailable in this browser (WebGL is off).",
+	webglSub: "List view still works below.",
+});
 
 /** A list cut in order into parts of at most `size`: as much as one request carries. */
 export function partsOf(list, size) {

@@ -8,6 +8,7 @@ import { esc, fmt } from "../ui/format.mjs";
 import { patchChildren, patchHtml } from "../ui/patch.mjs";
 import { circleLabel, colorOf, distinctLabels } from "./circles-model.mjs";
 import { createCircles } from "./circles.mjs";
+import { destroyHorizontalScrolls, syncHorizontalScroll } from "./hscroll.mjs";
 import { CIRCLES, chooseFaces } from "./model.mjs";
 import { openPhotoFaces } from "./photo-faces.mjs";
 import { openReviewFacesModal } from "./review-faces-modal.mjs";
@@ -151,10 +152,38 @@ export function createWithPage(page, env, { initialMode = null } = {}) {
 			const scratch = document.createElement("div");
 			scratch.innerHTML = head();
 			if (scratch.firstElementChild) patchChildren(head0, scratch.firstElementChild);
+			enhanceWithScrolls();
 			network.load();
 			return;
 		}
 		render();
+	}
+
+	/** Attaches shared horizontal scroll affordances (soft fades + ‹/› chevrons, zero scrollbar) to every pan strip. */
+	function enhanceWithScrolls() {
+		syncHorizontalScroll(el.querySelector(".pw-head .seg"), {
+			surface: "var(--bg)",
+			compact: true,
+			labelLeft: "Previous views",
+			labelRight: "More views",
+		});
+		syncHorizontalScroll(el.querySelector(".pw-list"), {
+			surface: "var(--bg-2)",
+			compact: true,
+			labelLeft: "Previous items",
+			labelRight: "More items",
+		});
+		syncHorizontalScroll(el.querySelector(".pw-sbar .seg"), {
+			surface: "var(--bg)",
+			compact: true,
+			labelLeft: "Previous lanes",
+			labelRight: "More lanes",
+		});
+		syncHorizontalScroll(el.querySelector(".pw-lanes-scroll"), {
+			surface: "var(--card)",
+			labelLeft: "Earlier years",
+			labelRight: "Later years",
+		});
 	}
 
 	// ---------- The head: modes and the camera filter ----------
@@ -162,7 +191,7 @@ export function createWithPage(page, env, { initialMode = null } = {}) {
 		const seg = MODES.map(([key, label]) => `<button type="button" data-mode="${key}" class="${mode === key ? "on" : ""}" aria-pressed="${mode === key}">${label}</button>`).join("");
 		const left = data?.leftOut;
 		const note = left ? [cameraOnly && left.notCamera ? `${fmt(left.notCamera)} not from a camera` : "", left.collages ? `${fmt(left.collages)} ${left.collages === 1 ? "collage" : "collages"}` : ""].filter(Boolean).join(" and ") : "";
-		return `<div class="pw-head"><span class="seg" role="group" aria-label="How to see them">${seg}</span>`
+		return `<div class="pw-head"><div class="hscroll-wrap pw-seg-wrap" data-key="pw-mode-seg"><span class="seg" role="group" aria-label="How to see them">${seg}</span></div>`
 			+ `<label class="pw-camera" title="Phones, cameras and action cameras only: screenshots, saved images and scans are left out"><input type="checkbox" data-camera ${cameraOnly ? "checked" : ""}> Only camera photos</label>`
 			+ `<span class="pp-note">${note ? `Left out: ${esc(note)}` : ""}</span></div>`;
 	}
@@ -173,10 +202,12 @@ export function createWithPage(page, env, { initialMode = null } = {}) {
 		network.unmount();
 		if (!data || data.nodes.length < 3 || data.circles.length === 0) {
 			el.innerHTML = `${head()}<p class="pp-wait">Nobody is in enough photos together yet.</p>`;
+			enhanceWithScrolls();
 			return;
 		}
 		if (mode === "circles" || mode === "around") {
 			el.innerHTML = `${head()}<div data-network></div>`;
+			enhanceWithScrolls();
 			network.mount(el.querySelector("[data-network]"), { mode, cameraOnly });
 			return;
 		}
@@ -184,6 +215,7 @@ export function createWithPage(page, env, { initialMode = null } = {}) {
 		const typing = document.activeElement?.closest?.("[data-new-for]");
 		const typed = typing ? { id: typing.dataset.newFor, value: typing.value } : null;
 		patchHtml(el, head() + (mode === "seasons" ? seasonsHtml() : untangleHtml()));
+		enhanceWithScrolls();
 		startSweeps();
 		const field = typed && el.querySelector(`[data-new-for="${CSS.escape(typed.id)}"]`);
 		if (field) {
@@ -306,7 +338,7 @@ export function createWithPage(page, env, { initialMode = null } = {}) {
 			+ (moreFaces.length ? `<button type="button" class="linkbtn pw-back" data-act="more-faces">Name ${fmt(moreFaces.length)} more recurring ${moreFaces.length === 1 ? "face" : "faces"}</button>` : "")
 			+ (aside.size ? `<button type="button" class="linkbtn pw-back" data-act="unaside">Show the ${fmt(aside.size)} set aside again</button>` : "");
 		const task = list.find((entry) => entry.id === selected);
-		return `<div class="pw-untangle"><nav class="pw-list" aria-label="What to sort">${nav || '<p class="pp-note">Nothing to sort now.</p>'}</nav><section class="pw-detail" data-detail>${task ? detailHtml(task) : ""}</section></div>`;
+		return `<div class="pw-untangle"><div class="hscroll-wrap pw-list-wrap" data-key="pw-list-wrap"><nav class="pw-list" aria-label="What to sort">${nav || '<p class="pp-note">Nothing to sort now.</p>'}</nav></div><section class="pw-detail" data-detail>${task ? detailHtml(task) : ""}</section></div>`;
 	}
 
 	function detailHtml(task) {
@@ -513,8 +545,8 @@ export function createWithPage(page, env, { initialMode = null } = {}) {
 				+ `<button type="button" class="pw-bt" data-band="${esc(lane.id)}|${at}" title="${esc(bandText(band))}">${esc(bandText(band))}</button></div>`).join("");
 			return `<div class="pw-lane ${found ? "found" : ""}"><div class="pw-ln"><b>${esc(title)}</b>${found ? '<span class="pp-note">suggested · pick a circle for them</span>' : `<span class="pw-tag">${CIRCLES.includes(lane.name) ? lane.name : "Your circle"}</span>`}</div><div class="pw-track">${bands}</div></div>`;
 		}).join("");
-		return `<div class="pw-sbar"><span class="seg" role="group" aria-label="Which lanes">${filters.map(([key, label]) => `<button type="button" data-lanes="${esc(key)}" class="${laneFilter === key ? "on" : ""}" aria-pressed="${laneFilter === key}">${label}</button>`).join("")}</span><span class="pp-note">Click faces in any lane to pick them, or a band’s line to pick all its people. Dashed bands are groups found in the photos.</span></div>`
-			+ `<div class="pw-lanes"><div class="pw-ticks">${ticks.join("")}</div>${lanes || '<p class="pp-note">No lanes here.</p>'}</div>${trayHtml()}`;
+		return `<div class="pw-sbar"><div class="hscroll-wrap pw-sseg-wrap" data-key="pw-sbar-seg"><span class="seg" role="group" aria-label="Which lanes">${filters.map(([key, label]) => `<button type="button" data-lanes="${esc(key)}" class="${laneFilter === key ? "on" : ""}" aria-pressed="${laneFilter === key}">${label}</button>`).join("")}</span></div><span class="pp-note">Click faces in any lane to pick them, or a band’s line to pick all its people. Dashed bands are groups found in the photos.</span></div>`
+			+ `<div class="hscroll-wrap pw-lanes-wrap" data-key="pw-lanes-wrap"><div class="pw-lanes-scroll"><div class="pw-lanes"><div class="pw-ticks">${ticks.join("")}</div>${lanes || '<p class="pp-note">No lanes here.</p>'}</div></div></div>${trayHtml()}`;
 	}
 
 	/** "6 people · 2009–2015", with the faces not named yet: "1 person, 3 not named · 2016–2020". */
@@ -840,6 +872,7 @@ export function createWithPage(page, env, { initialMode = null } = {}) {
 		destroy() {
 			destroyed = true;
 			stopSweeps();
+			destroyHorizontalScrolls(el);
 			document.removeEventListener("keydown", onKey);
 			network.destroy();
 			el.remove();

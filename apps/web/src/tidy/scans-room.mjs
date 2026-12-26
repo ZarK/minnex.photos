@@ -8,13 +8,15 @@ import { createIndex } from "../people/index.mjs";
 import { esc, fmt } from "../ui/format.mjs";
 import { installDayPicker, dayShown, parseDay } from "../ui/day-picker.mjs";
 import { modalOpen } from "../ui/modal.mjs";
+import { enhanceHorizontalScroll } from "../ui/scroll-affordance.mjs";
 import {
 	compareModalHtml, isManualPhoto, selectionDockHtml, sessionSectionHtml,
 } from "./scans-cards.mjs";
 import { createDateModalController } from "./scans-modal-controller.mjs";
 import {
-	FIRST_YEAR, ageMatchesDetected, filterSessionPhotos, findPeople, hasSavedUserDate, hintRough,
-	inspectorSaveSpec, plural, roomSub, roughLabel, roughPayload, sessionCounts, takeRefresh,
+	FIRST_YEAR, ageMatchesDetected, compactQueueCount, filterSessionPhotos, findPeople,
+	hasSavedUserDate, hintRough, inspectorSaveSpec, plural, roomSub, roughLabel, roughPayload,
+	sessionCounts, takeRefresh,
 } from "./scans-logic.mjs";
 import { note, retryLine, roomPath, choice } from "./room-parts.mjs";
 
@@ -24,8 +26,9 @@ const PAGE = 10;
 const HINTS_AT_ONCE = 3;
 
 const isCoarsePointer = () => Boolean(window.matchMedia?.("(pointer: coarse)")?.matches);
+const isBodyMobile = () => Boolean(document.body?.classList?.contains?.("mobile"));
 const modalityOf = (w, h = 900) => {
-	if (w < 720) return "mobile";
+	if (isBodyMobile() || w < 720) return "mobile";
 	if (w < 1024) return "ipad";
 	if (isCoarsePointer() && w <= 1366) return "ipad";
 	if (w <= 1180 && h <= 840) return "ipad";
@@ -58,6 +61,7 @@ export function mountScans(el, app) {
 	let lastPicked = { sessionKey: null, id: null };
 	let ipadSelectMode = false;
 	let mobSelectMode = false;
+	let mobFiltersOpen = false;
 	let compareState = null; // { sessionKey, pairIndex }
 	let compareOpener = null;
 	let backdropPressedOutside = false;
@@ -112,28 +116,37 @@ export function mountScans(el, app) {
 		dismissedSimilar,
 		person,
 		thumbnail: (id, size) => engine.items.thumbnailUrl(id, size),
+		faceCropUrl: (faceId, personId) => people.cropUrl(faceId, 96, personId),
+		portraitUrl: (p) => pictures.portraitUrl(p, 96),
 		thisYear,
 		get ipadSelectMode() { return ipadSelectMode; },
 		get mobSelectMode() { return mobSelectMode; },
 		get busy() { return busy > 0; },
 	};
 
-	el.innerHTML = `<header class="td-head sc-head"><div class="sc-head-top"><div>`
+	el.innerHTML = `<header class="td-head sc-head"><div class="sc-head-top"><div class="sc-head-main">`
 		+ `<a class="td-back" href="${esc(withBasePath("/tidy"))}" data-go="/tidy">Tidy</a>`
-		+ `<h1>Rough sort</h1><p class="td-sub" data-sub></p></div>`
+		+ `<div class="sc-head-title-row"><h1>Rough sort</h1><span class="sc-count-pill" data-count-pill hidden></span></div>`
+		+ `<p class="td-sub" data-sub></p></div>`
 		+ `<div class="sc-head-tools">`
-		+ `<div class="seg" role="tablist" aria-label="Show sessions">`
+		+ `<button type="button" class="btn sm sc-filter-toggle" data-act="toggle-filters" aria-expanded="false" aria-label="Filter sessions"><span data-filter-label>Undated</span> <span class="sc-chev" aria-hidden="true">▾</span></button>`
+		+ `<button type="button" class="btn sm sc-select-toggle" data-act="toggle-select" hidden>Select</button>`
+		+ `</div>`
+		+ `<div class="seg sc-show-seg" role="tablist" aria-label="Show sessions">`
 		+ `<button type="button" role="tab" data-seg="show" data-value="undated" aria-selected="true" class="on">Undated</button>`
 		+ `<button type="button" role="tab" data-seg="show" data-value="dated" aria-selected="false">Dated</button>`
 		+ `<button type="button" role="tab" data-seg="show" data-value="all" aria-selected="false">All</button></div>`
-		+ `<button type="button" class="btn sc-select-toggle" data-act="toggle-select" hidden>Select</button>`
-		+ `</div></div></header>`
+		+ `</div></header>`
 		+ `<div class="sc-workbench" data-workbench>`
 		+ `<div class="sc-main"><div class="sc-sessions" data-list></div><div class="td-more" data-more></div></div>`
 		+ `</div>`
 		+ `<div class="sc-dock-host" data-dock hidden></div>`
 		+ `<div class="sc-overlays" data-overlays></div>`;
 
+	const headEl = el.querySelector(".sc-head");
+	const countPillEl = el.querySelector("[data-count-pill]");
+	const filterToggleBtn = el.querySelector("[data-act='toggle-filters']");
+	const filterLabelEl = el.querySelector("[data-filter-label]");
 	const workbenchEl = el.querySelector("[data-workbench]");
 	const listEl = el.querySelector("[data-list]");
 	const moreEl = el.querySelector("[data-more]");
@@ -215,8 +228,23 @@ export function mountScans(el, app) {
 
 	// ---------- Rendering ----------
 
+	function enhanceSessionScrollers(container) {
+		if (!container) return;
+		const surface = modality === "mobile" ? "var(--bg)" : "var(--card)";
+		for (const strip of container.querySelectorAll("[data-hscroll-clues]")) {
+			if (strip.children.length > 0) {
+				enhanceHorizontalScroll(strip, { surface, compact: true });
+			}
+		}
+	}
+
 	function drawHead(counts) {
 		el.querySelector("[data-sub]").textContent = counts ? roomSub(counts) : "";
+		const pillText = counts ? compactQueueCount(counts) : "";
+		if (countPillEl) {
+			countPillEl.textContent = pillText;
+			countPillEl.hidden = !pillText;
+		}
 		for (const button of el.querySelectorAll("[data-seg='show']")) {
 			const val = button.dataset.value;
 			const on = val === show;
@@ -225,6 +253,14 @@ export function mountScans(el, app) {
 			const n = val === "dated" ? counts?.datedSessions : val === "all" ? counts?.sessions : counts?.undatedSessions;
 			const label = val === "dated" ? "Dated" : val === "all" ? "All" : "Undated";
 			button.textContent = n === undefined ? label : `${label} (${fmt(n)})`;
+		}
+		if (filterLabelEl) {
+			filterLabelEl.textContent = show === "dated" ? "Dated" : show === "all" ? "All" : "Undated";
+		}
+		if (headEl) headEl.classList.toggle("filters-open", modality === "mobile" && mobFiltersOpen);
+		if (filterToggleBtn) {
+			filterToggleBtn.setAttribute("aria-expanded", String(modality === "mobile" && mobFiltersOpen));
+			filterToggleBtn.classList.toggle("on", modality === "mobile" && mobFiltersOpen);
 		}
 		const isTouchMode = modality !== "desktop";
 		selectToggleBtn.hidden = !isTouchMode;
@@ -235,6 +271,7 @@ export function mountScans(el, app) {
 			selectToggleBtn.setAttribute("aria-pressed", String(on));
 		}
 		workbenchEl.dataset.modality = modality;
+		el.classList.toggle("sc-is-mobile", modality === "mobile");
 	}
 
 	function syncSelectingClass() {
@@ -257,6 +294,13 @@ export function mountScans(el, app) {
 		}
 		dockEl.hidden = false;
 		dockEl.innerHTML = selectionDockHtml({ selectedEntries, modality, busy: busy > 0 });
+		const dockActions = dockEl.querySelector("[data-hscroll-dock]");
+		if (dockActions) {
+			enhanceHorizontalScroll(dockActions, {
+				surface: "var(--card)",
+				compact: true,
+			});
+		}
 	}
 
 	function drawOverlays() {
@@ -293,6 +337,7 @@ export function mountScans(el, app) {
 		if (next) {
 			next.dataset.seen = "1";
 			existing.replaceWith(next);
+			enhanceSessionScrollers(next);
 			notifyVeil(next);
 		}
 	}
@@ -308,13 +353,18 @@ export function mountScans(el, app) {
 			node.dataset.seen = "1";
 			observer?.observe(node);
 		}
+		enhanceSessionScrollers(listEl);
 		drawHead(feed.counts);
 		drawDock();
 		drawOverlays();
 		notifyVeil(listEl);
 		if (index.all().length === 0) {
 			index.load().then(() => {
-				if (modalCtrl.state) modalCtrl.patchSetter();
+				if (modalCtrl.state) {
+					if (!modalCtrl.isTouched()) modalCtrl.seed(modalCtrl.targets(), { force: false });
+					modalCtrl.patchFaces();
+					modalCtrl.patchSetter();
+				}
 			}).catch(() => {});
 		}
 	}
@@ -952,14 +1002,59 @@ export function mountScans(el, app) {
 			return true;
 		}
 
+		const faceStripName = e.target.closest("[data-face-strip-name]");
+		if (faceStripName && modalCtrl.state) {
+			const fid = faceStripName.dataset.faceStripName;
+			modalCtrl.namingFaceId = modalCtrl.namingFaceId === fid ? null : fid;
+			modalCtrl.patchFaces();
+			return true;
+		}
+
+		const faceStripPerson = e.target.closest("[data-face-strip-person]");
+		if (faceStripPerson && modalCtrl.state) {
+			const pid = faceStripPerson.dataset.faceStripPerson;
+			const fid = faceStripPerson.dataset.faceId || null;
+			const wasSamePerson = insp.mode === "age" && insp.agePersonId === pid;
+			const activeEntry = entryOf(modalCtrl.state.activeId);
+			const face = modalCtrl.facesForEntry(activeEntry).find((f) => (fid ? f.faceId === fid : f.personId === pid));
+			modalCtrl.namingFaceId = null;
+			if (face) modalCtrl.syncFaceToSetter(face, modalCtrl.targets());
+			else {
+				insp.mode = "age";
+				insp.agePersonId = pid;
+				insp.lastYears = null;
+				insp.lastMonths = null;
+				modalCtrl.setTouched(modalCtrl.targetsSignature(modalCtrl.targets()));
+			}
+			if (face?.faceId) {
+				if (wasSamePerson) modalCtrl.toggleFaceZoom(face.faceId);
+				else if (modalCtrl.zoomedFaceId) modalCtrl.focusFaceZoom(face.faceId);
+				else modalCtrl.patchFaces();
+			} else {
+				modalCtrl.zoomedFaceId = null;
+				modalCtrl.patchFaces();
+			}
+			modalCtrl.patchSetter();
+			return true;
+		}
+
 		const facePick = e.target.closest("[data-face-pick]");
 		if (facePick && modalCtrl.state) {
 			const activeEntry = entryOf(modalCtrl.state.activeId);
 			const face = modalCtrl.facesForEntry(activeEntry).find((f) => f.faceId === facePick.dataset.facePick);
 			if (face?.personId) {
+				const wasSamePerson = insp.mode === "age" && insp.agePersonId === face.personId;
 				modalCtrl.namingFaceId = null;
 				modalCtrl.syncFaceToSetter(face, modalCtrl.targets());
-				modalCtrl.patchFaces();
+				if (wasSamePerson || modality === "mobile") {
+					if (wasSamePerson) modalCtrl.toggleFaceZoom(face.faceId);
+					else if (modalCtrl.zoomedFaceId) modalCtrl.focusFaceZoom(face.faceId);
+					else modalCtrl.patchFaces();
+				} else if (modalCtrl.zoomedFaceId) {
+					modalCtrl.focusFaceZoom(face.faceId);
+				} else {
+					modalCtrl.patchFaces();
+				}
 				modalCtrl.patchSetter();
 			} else if (face) {
 				modalCtrl.namingFaceId = modalCtrl.namingFaceId === face.faceId ? null : face.faceId;
@@ -1171,7 +1266,14 @@ export function mountScans(el, app) {
 		const photoId = actBtn.dataset.photo ?? actBtn.closest("[data-photo]")?.dataset.photo;
 		const photo = card && photoId ? card.photos.find((p) => p.minnexItemId === photoId) : null;
 
-		if (act === "reset-detected-age") {
+		if (act === "toggle-filters") {
+			mobFiltersOpen = !mobFiltersOpen;
+			drawHead(feed?.counts ?? null);
+		} else if (act === "toggle-face-zoom") {
+			modalCtrl.toggleFaceZoom();
+		} else if (act === "modal-notscan" && photo) {
+			dismissPhotos([photo.minnexItemId]);
+		} else if (act === "reset-detected-age") {
 			modalCtrl.resetDetectedAge();
 		} else if (act === "retry-modal-faces" && photoId) {
 			const entry = entryOf(photoId);
@@ -1315,9 +1417,12 @@ export function mountScans(el, app) {
 		const seg = e.target.closest("[data-seg='show']");
 		if (seg) {
 			const val = seg.dataset.value;
+			mobFiltersOpen = false;
 			if (val !== show) {
 				el.closest(".area-host")?.scrollTo?.({ top: 0 });
 				app.go(roomPath("rough-sort", { show: val }, { show: "undated" }), { replace: true });
+			} else {
+				drawHead(feed?.counts ?? null);
 			}
 			return;
 		}

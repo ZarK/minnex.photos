@@ -4,7 +4,7 @@
 // A click on one photo opens it; a click on a group offers its best photos, to show all of them or to zoom in.
 import { createPlaces } from "../engine/places.mjs";
 import { detailMap } from "../map/detail-map.mjs";
-import { mapMissing } from "../map/map-missing.mjs";
+import { clearMapMissing, mapMissing } from "../map/map-missing.mjs";
 import { esc, textScale } from "../ui/format.mjs";
 import { openModal } from "../ui/modal.mjs";
 import { clusterLayer } from "./cluster-layer.mjs";
@@ -64,10 +64,11 @@ export function openOnMap(context, { title, sub = "", view, focusId }) {
 	}
 
 	async function start() {
+		clearMapMissing(host);
 		try {
 			const [made, count] = await Promise.all([detailMap(host, { embedded: false, marked: false, points: [] }), places.itemCount(view).catch(() => 0)]);
 			if (!made) {
-				mapMissing(host, start);
+				mapMissing(host, start, { compact: true, dismissible: false });
 				return;
 			}
 			if (!host.isConnected) {
@@ -102,8 +103,8 @@ export function openOnMap(context, { title, sub = "", view, focusId }) {
 			});
 			await fitFirst().catch(() => {});
 			layer.now();
-		} catch {
-			mapMissing(host, start);
+		} catch (error) {
+			mapMissing(host, start, { compact: true, dismissible: false, error });
 		}
 	}
 

@@ -12,6 +12,33 @@ const VENDOR = { maplibre: "/vendor/maplibre-gl-6.10.0", pmtiles: "/vendor/pmtil
 const FLAVOR = { background: "#f4efe4", earth: "#f7f3ea", water: "#cddcdc", buildings: "#e6dfd2" };
 export const MAP_ACCENT = "#a9761b";
 
+/** Context attributes used when probing or creating a WebGL context; never reject software or power-saving GPUs. */
+export const WEBGL_CONTEXT_ATTRIBUTES = Object.freeze({ failIfMajorPerformanceCaveat: false });
+
+/**
+ * Whether this browser can draw a map with WebGL, probing `webgl2` and `webgl` without
+ * `failIfMajorPerformanceCaveat: true` so software-composited or power-saving mobile GPUs are not falsely rejected.
+ */
+export function probeWebGL(create = () => document.createElement("canvas")) {
+	try {
+		const canvas = create();
+		// Without a canvas API to ask (no browser), nothing is known: the map is tried.
+		if (typeof canvas?.getContext !== "function") return true;
+		const ctx = canvas.getContext("webgl2", WEBGL_CONTEXT_ATTRIBUTES)
+			|| canvas.getContext("webgl", WEBGL_CONTEXT_ATTRIBUTES)
+			|| canvas.getContext("experimental-webgl", WEBGL_CONTEXT_ATTRIBUTES);
+		if (!ctx) return false;
+		try {
+			ctx.getExtension?.("WEBGL_lose_context")?.loseContext?.();
+		} catch {
+			// Best-effort release so repeated probes never exhaust mobile WebGL context limits.
+		}
+		return true;
+	} catch {
+		return false;
+	}
+}
+
 let ready = null;
 /** The archives read last: the ones the next map is drawn on. */
 let current = null;
@@ -107,7 +134,16 @@ export async function createMap(host, { center = [20, 0], zoom = 1.5, maxZoom = 
 	const { maplibregl, archives: first } = await mapSetup();
 	const archives = current ?? first;
 	if (!archives.some((archive) => archive.tileType === "mvt")) return null;
-	const map = new maplibregl.Map({ container: host, style: styleOf(archives), center: [center[1], center[0]], zoom, maxZoom, interactive, attributionControl: { compact: true } });
+	const map = new maplibregl.Map({
+		container: host,
+		style: styleOf(archives),
+		center: [center[1], center[0]],
+		zoom,
+		maxZoom,
+		interactive,
+		attributionControl: { compact: true },
+		canvasContextAttributes: { ...WEBGL_CONTEXT_ATTRIBUTES },
+	});
 	if (controls && interactive) map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
 	return { map, maplibregl };
 }

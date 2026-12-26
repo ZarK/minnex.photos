@@ -4,7 +4,7 @@
 // profile, keeps it where the route puts it, or leaves it out of the workout. Each change is saved at once and only
 // the parts it touches are drawn again, so the map keeps its place.
 import { detailMap } from "../map/detail-map.mjs";
-import { mapMissing } from "../map/map-missing.mjs";
+import { clearMapMissing, mapMissing } from "../map/map-missing.mjs";
 import { quickView } from "../map/quick-view.mjs";
 import { esc, textScale } from "../ui/format.mjs";
 import { namedAlong } from "./along.mjs";
@@ -410,6 +410,7 @@ export function createWorkoutView({ places, context, follow }) {
 	function startMap() {
 		const host = slot("map");
 		if (!host) return;
+		clearMapMissing(host);
 		const mine = token;
 		const lines = [{ pts: activity.route.map((p) => [p[0], p[1]]), width: 3.5 }];
 		detailMap(host, {
@@ -436,9 +437,9 @@ export function createWorkoutView({ places, context, follow }) {
 				return;
 			}
 			map = made;
-			if (!made) mapMissing(host, startMap);
-		}).catch(() => {
-			if (mine === token) mapMissing(host, startMap);
+			if (!made) mapMissing(host, startMap, { compact: true, dismissible: true, after: "Profile and photos still work below." });
+		}).catch((error) => {
+			if (mine === token) mapMissing(host, startMap, { compact: true, dismissible: true, after: "Profile and photos still work below.", error });
 		});
 	}
 

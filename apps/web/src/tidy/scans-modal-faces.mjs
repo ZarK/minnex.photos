@@ -59,7 +59,7 @@ export function createModalFacesController(deps) {
 	const {
 		overlaysEl, people, index, pictures, app, engine,
 		entryOf, person, setPerson, isBusy, addBusy, drawSession, enqueue,
-		getModal, getTargets, onSyncFace, onPatchFaces, onPatchSetter, onOverlayUpdated,
+		getModal, getTargets, onSyncFace, onFacesLoaded, onPatchFaces, onPatchSetter, onOverlayUpdated,
 	} = deps;
 
 	const fallbackFaces = new Map();
@@ -116,7 +116,10 @@ export function createModalFacesController(deps) {
 			const list = normalizeFacesOfItem(answer, { photo: liveEntry.photo, personLookup: person, index });
 			fallbackFaces.set(id, list);
 			fallbackFacesError.delete(id);
-			if (modal.activeId === id) onPatchFaces();
+			if (modal.activeId === id) {
+				if (onFacesLoaded) onFacesLoaded(id, list);
+				else onPatchFaces();
+			}
 		}).catch(() => {
 			const modal = getModal();
 			if (seq !== facesRequestSeq || !modal) return;

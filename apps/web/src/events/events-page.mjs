@@ -11,6 +11,7 @@ import { calendarsSummaryHtml } from "./calendars.mjs";
 import { comingCard, eventCard, repeatCard, tripCard, yearCard } from "./cards.mjs";
 import { createCovers } from "./covers.mjs";
 import { addDays, datesFilter, dayFilter, dayKey, dayText, eventsOf, headText, initialsOf, partsChanged, tripFilter } from "./events-logic.mjs";
+import { collectYearAnchors, createYearScrubber, groupByYear } from "./year-scrubber.mjs";
 
 const FACES = 4;
 const PARTS = [
@@ -42,12 +43,31 @@ export function mount(host, context) {
 
 	const hasShellHeader = typeof context.setHeader === "function";
 	host.innerHTML = `<div class="ev-page"><header class="ev-head">${hasShellHeader ? "" : "<h1>Events</h1>"}<p class="ev-sub" data-sub></p></header>`
+		+ '<div class="ev-layout" data-ev-layout><div class="ev-main">'
 		+ PARTS.map(([key, label]) => `<section class="ev-part" data-part="${key}" aria-labelledby="ev-h-${key}"><h2 id="ev-h-${key}">${label}</h2><div class="ev-body" data-body>${waiting(key)}</div></section>`).join("")
-		+ "</div>";
+		+ "</div></div></div>";
+	const scrubber = createYearScrubber({ label: "Jump to year in Events" });
+	host.querySelector("[data-ev-layout]").append(scrubber.el);
 	const part = (key) => host.querySelector(`[data-part="${key}"]`);
 	const body = (key) => part(key).querySelector("[data-body]");
 	const note = (text) => `<p class="ev-note">${esc(text)}</p>`;
 	const failed = (key) => `<p class="ev-note">This could not be loaded. <button type="button" class="linkbtn" data-act="retry" data-part="${key}">Try again</button></p>`;
+
+	function syncScrubber() {
+		let anchors = collectYearAnchors(host, '[data-part="trips"] [data-year-anchor], [data-part="events"] [data-year-anchor]');
+		if (new Set(anchors.map((a) => a.year)).size < 2) {
+			anchors = collectYearAnchors(host, "[data-year-anchor]");
+		}
+		// Keep one scrubber stop per distinct calendar year so stacked Trips + Events sections
+		// never repeat the same years twice down the right-edge scrubber rail.
+		const seenYears = new Set();
+		const uniqueAnchors = anchors.filter((anchor) => {
+			if (seenYears.has(anchor.year)) return false;
+			seenYears.add(anchor.year);
+			return true;
+		});
+		scrubber.update(uniqueAnchors);
+	}
 
 	function drawHead() {
 		const { trips, events } = state.counts;
@@ -108,7 +128,7 @@ export function mount(host, context) {
 				return same;
 			}
 			template.innerHTML = html;
-			const fresh = template.content.firstElementChild;
+			const fresh = (template.content ?? template).firstElementChild;
 			const id = cardIdentity(fresh);
 			const prev = id !== null ? byId.get(id) : null;
 			if (prev) {
@@ -120,6 +140,78 @@ export function mount(host, context) {
 		}));
 		covers.scan(el);
 		fillFaces(el);
+	}
+
+	/**
+	 * Shows a chronological card list grouped by year when it spans multiple years, keeping existing card DOM nodes
+	 * across live updates so covers and portraits never blink.
+	 */
+	function showYearList(key, items, card, { getDay, groupLabel }) {
+		const el = body(key);
+		const groups = groupByYear(items, getDay);
+		const distinctYears = new Set(groups.map((g) => g.year).filter(Boolean)).size;
+		if (distinctYears < 2) {
+			showList(key, items, card);
+			const grid = el.querySelector(":scope > [data-grid]");
+			const onlyYear = groups.find((g) => g.year)?.year ?? "";
+			if (grid && onlyYear) {
+				grid.dataset.yearAnchor = onlyYear;
+				grid.dataset.yearGroup = groupLabel;
+			}
+			syncScrubber();
+			return;
+		}
+		const kept = new Map();
+		const byId = new Map();
+		for (const child of el.querySelectorAll(".ev-card")) {
+			const prevHtml = cardHtml.get(child);
+			if (prevHtml !== undefined && !kept.has(prevHtml)) kept.set(prevHtml, child);
+			const id = cardIdentity(child);
+			if (id !== null && !byId.has(id)) byId.set(id, child);
+		}
+		const template = document.createElement("template");
+		const buildCard = (item, index) => {
+			const html = card(item, index);
+			const same = kept.get(html);
+			if (same) {
+				kept.delete(html);
+				const sameId = cardIdentity(same);
+				if (sameId !== null && byId.get(sameId) === same) byId.delete(sameId);
+				return same;
+			}
+			template.innerHTML = html;
+			const fresh = (template.content ?? template).firstElementChild;
+			const id = cardIdentity(fresh);
+			const prev = id !== null ? byId.get(id) : null;
+			if (prev) {
+				byId.delete(id);
+				carryCardMedia(prev, fresh);
+			}
+			cardHtml.set(fresh, html);
+			return fresh;
+		};
+		const nodes = [];
+		let itemIndex = 0;
+		for (const bucket of groups) {
+			if (bucket.year) {
+				const heading = document.createElement("h3");
+				heading.className = "ev-year-h";
+				heading.dataset.yearAnchor = bucket.year;
+				heading.dataset.yearGroup = groupLabel;
+				heading.textContent = bucket.year;
+				nodes.push(heading);
+			}
+			const grid = document.createElement("div");
+			grid.className = "ev-grid";
+			grid.dataset.grid = "";
+			if (bucket.year) grid.dataset.yearGrid = bucket.year;
+			grid.replaceChildren(...bucket.items.map((item) => buildCard(item, itemIndex++)));
+			nodes.push(grid);
+		}
+		el.replaceChildren(...nodes);
+		covers.scan(el);
+		fillFaces(el);
+		syncScrubber();
 	}
 
 	/** A part that shows only when it has something. */
@@ -164,14 +256,21 @@ export function mount(host, context) {
 				body("trips").innerHTML = context.importWatch?.isActive?.()
 					? `<div class="ev-wait" role="status"><p class="ev-note">Import in progress. Trips and events appear here as dates and locations are grouped. <button type="button" class="linkbtn" data-act="activity">Open Activity</button></p><div class="ev-grid" aria-hidden="true">${'<span class="ev-card ev-sk"><span class="ev-pics"></span><b></b><i></i></span>'.repeat(4)}</div></div>`
 					: note("No trips yet. Photos taken more than 50 km from home are grouped into trips automatically.");
-			} else showList("trips", trips, tripCard);
+				syncScrubber();
+			} else showYearList("trips", trips, tripCard, { getDay: (trip) => trip.firstDay, groupLabel: "Trips" });
 		},
 		async events() {
 			const chapters = await calendar.eventChapters();
 			state.events = eventsOf(chapters);
 			state.counts.events = distinctEvents(chapters);
 			drawHead();
-			showOrHide("events", state.events, eventCard);
+			part("events").hidden = state.events.length === 0;
+			if (state.events.length > 0) {
+				showYearList("events", state.events, eventCard, { getDay: (ev) => ev.firstDay, groupLabel: "Events" });
+			} else {
+				body("events").innerHTML = "";
+				syncScrubber();
+			}
 		},
 	};
 
@@ -191,6 +290,7 @@ export function mount(host, context) {
 			if (error?.name === "AbortError") return;
 			if (key === "repeat" || key === "soon" || key === "events") part(key).hidden = true;
 			else body(key).innerHTML = failed(key);
+			if (key === "trips" || key === "events") syncScrubber();
 		}
 	}
 
@@ -242,6 +342,7 @@ export function mount(host, context) {
 	return {
 		show() {
 			context.setHeader?.({ title: "Events" });
+			scrubber.setVisible(true);
 			if (!stopImportWatch) {
 				stopImportWatch = context.importWatch?.subscribe?.(() => {
 					if (!state.loaded) return;
@@ -250,9 +351,11 @@ export function mount(host, context) {
 				}) ?? null;
 			}
 			if (!state.loaded || state.today !== dayKey()) loadAll();
+			else scrubber.refresh();
 			live.show();
 		},
 		hide() {
+			scrubber.setVisible(false);
 			stopImportWatch?.();
 			stopImportWatch = null;
 			live.hide();

@@ -3,7 +3,7 @@
 // says what to do once and stays quiet.
 import { faceCropUrl } from "../engine/places.mjs";
 import { detailMap } from "../map/detail-map.mjs";
-import { mapMissing } from "../map/map-missing.mjs";
+import { clearMapMissing, mapMissing } from "../map/map-missing.mjs";
 import { esc } from "../ui/format.mjs";
 import { PLACES_CHANGES } from "./changes.mjs";
 import { coloursOf, livedIn, movesOf, spanOf, STAY_KINDS, staysOf, yearRange } from "./people-stays.mjs";
@@ -110,6 +110,7 @@ export function createPeopleView({ places, context, follow, setMeta }) {
 
 	async function start(mine) {
 		const host = el.querySelector("[data-host]");
+		clearMapMissing(host);
 		try {
 			const made = await detailMap(host, { fitTo: stays.map((stay) => stay.ll), markHtml, radius: 30, embedded: false, marked: false, onPick: (items) => showInfo(items) });
 			if (mine !== token || !host.isConnected) {
@@ -117,10 +118,10 @@ export function createPeopleView({ places, context, follow, setMeta }) {
 				return;
 			}
 			map = made;
-			if (!made) mapMissing(host, () => start(token));
+			if (!made) mapMissing(host, () => start(token), { compact: true, dismissible: true, after: "People list still works below." });
 			else draw();
 		} catch (error) {
-			if (mine === token) mapMissing(host, () => start(token));
+			if (mine === token) mapMissing(host, () => start(token), { compact: true, dismissible: true, after: "People list still works below.", error });
 		}
 	}
 

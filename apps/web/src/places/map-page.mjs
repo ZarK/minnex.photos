@@ -7,7 +7,7 @@
 import { stripBasePath } from "../engine/base-path.mjs";
 import { circleOf, createMap, MAP_ACCENT } from "../map/base-map.mjs";
 import { motion } from "../map/detail-map.mjs";
-import { mapMissing } from "../map/map-missing.mjs";
+import { clearMapMissing, mapMissing } from "../map/map-missing.mjs";
 import { esc, fmt, textScale } from "../ui/format.mjs";
 import { modalOpen } from "../ui/modal.mjs";
 import { PLACES_CHANGES } from "./changes.mjs";
@@ -185,20 +185,21 @@ export function createMapView({ places, context, follow, setMeta }) {
 	}
 
 	async function start() {
+		clearMapMissing(host);
 		host.innerHTML = "";
 		try {
 			made = await createMap(host, { center: [20, 0], zoom: 1.5, maxZoom: MAX_ZOOM });
-		} catch {
+		} catch (error) {
 			mapMissing(host, () => {
 				starting = start();
-			});
+			}, { compact: true, dismissible: true, error });
 			starting = null;
 			return;
 		}
 		if (!made) {
 			mapMissing(host, () => {
 				starting = start();
-			});
+			}, { compact: true, dismissible: true });
 			return;
 		}
 		const { map, maplibregl } = made;
@@ -341,7 +342,7 @@ export function createMapView({ places, context, follow, setMeta }) {
 	const frame = el.querySelector(".pl-mapframe");
 	frame.addEventListener("pointerenter", () => {
 		over = true;
-		el.querySelector("[data-hint]").hidden = false;
+		if (made) el.querySelector("[data-hint]").hidden = false;
 	});
 	frame.addEventListener("pointerleave", () => {
 		over = false;

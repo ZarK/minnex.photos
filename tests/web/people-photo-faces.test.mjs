@@ -176,9 +176,10 @@ test("photo-faces sheet scales box --line with stage size, doubles the highlight
 
 	// Closing the modal disconnects ResizeObserver and ignores any late post-close callback.
 	const detachedMedium = sheet.querySelector('button[data-face="medium"]');
-	const [stageObserver] = [...observers];
+	const stageObserver = [...observers].find((obs) => obs.target === stage);
+	assert.ok(stageObserver, "stage ResizeObserver is registered");
 	await click(sheet.querySelector('[data-act="done"]'));
-	assert.equal(disconnected, 1, "stage ResizeObserver is disconnected on modal close");
+	assert.ok(disconnected >= 1, "stage and scroll ResizeObservers are disconnected on modal close");
 	assert.equal(observers.size, 0, "no ResizeObserver remains active after close");
 	stage.clientWidth = 200;
 	stage.clientHeight = 200;

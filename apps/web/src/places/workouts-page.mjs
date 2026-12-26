@@ -2,6 +2,7 @@
 // first sixty at once, then the rest as they come.
 import { esc, fmt } from "../ui/format.mjs";
 import { importShimHtml } from "../ui/import-shim.mjs";
+import { enhanceHorizontalScroll } from "../ui/scroll-affordance.mjs";
 import { PLACES_CHANGES } from "./changes.mjs";
 import { addSame, forgetDrawn, keepSame } from "./keep-same.mjs";
 import { kmText, noWorkoutsText, readWorkouts, sportLabel, WORKOUTS_PAGE, yearBars } from "./places-logic.mjs";
@@ -29,6 +30,21 @@ export function createWorkoutsView({ places, covers, context, follow, setMeta, s
 	// `whole`: the list on screen has every workout that matches; false while the rest is on its way or could not be read.
 	const state = { sport: null, withPhotos: true, totals: null, workouts: [], whole: false, token: 0, decided: false };
 	let drawnTop = null;
+	let chipsScroll = null;
+
+	function enhanceChips() {
+		chipsScroll?.destroy?.();
+		chipsScroll = null;
+		const chipsEl = top.querySelector(".pl-chips");
+		if (chipsEl?.classList) {
+			chipsScroll = enhanceHorizontalScroll(chipsEl, {
+				surface: "var(--bg)",
+				compact: true,
+				labelLeft: "Scroll sports left",
+				labelRight: "Scroll sports right",
+			});
+		}
+	}
 
 	function drawTop() {
 		const totals = state.totals;
@@ -48,6 +64,9 @@ export function createWorkoutsView({ places, covers, context, follow, setMeta, s
 		if (drawnTop !== nextHtml) {
 			drawnTop = nextHtml;
 			top.innerHTML = nextHtml;
+			enhanceChips();
+		} else {
+			chipsScroll?.scheduleUpdate?.();
 		}
 	}
 

@@ -1,5 +1,6 @@
 // The trips found in the photos, by year. Every card opens the trip's own page.
 import { faceCropUrl } from "../engine/places.mjs";
+import { collectYearAnchors, createYearScrubber } from "../events/year-scrubber.mjs";
 import { esc, fmt } from "../ui/format.mjs";
 import { importShimHtml } from "../ui/import-shim.mjs";
 import { PLACES_CHANGES } from "./changes.mjs";
@@ -26,13 +27,17 @@ export function createTripsView(shared) {
 	const { context, covers } = shared;
 	const el = document.createElement("div");
 	el.className = "pl-trips";
+	el.innerHTML = '<div class="pl-trips-layout" data-trips-layout><div class="pl-trips-main" data-trips-main></div></div>';
+	const main = el.querySelector("[data-trips-main]");
+	const scrubber = createYearScrubber({ label: "Jump to year in Trips" });
+	el.querySelector("[data-trips-layout]").append(scrubber.el);
 	let trips = [];
 	let loaded = false;
 	const view = { el };
 
 	/** The portraits of the people along, up to five, once their names are known. Hidden people are left out. */
 	async function fillPeople() {
-		for (const slot of el.querySelectorAll("[data-people]:not([data-asked])")) {
+		for (const slot of main.querySelectorAll("[data-people]:not([data-asked])")) {
 			slot.dataset.asked = "1";
 			context.engine.personCards.many(slot.dataset.people.split(",").filter(Boolean).slice(0, PORTRAITS * 2)).then((found) => {
 				if (!slot.isConnected) return;
@@ -48,12 +53,13 @@ export function createTripsView(shared) {
 	const TRIPS_IMPORT_NOTE = "Import in progress. Trips appear here as locations and dates are grouped.";
 
 	function drawLoading() {
-		forgetDrawn(el);
+		forgetDrawn(main);
 		const importing = Boolean(context.importWatch?.isActive?.());
-		el.innerHTML = importShimHtml({
+		main.innerHTML = importShimHtml({
 			message: importing ? TRIPS_IMPORT_NOTE : "Loading trips…",
 			action: importing,
 		});
+		scrubber.update([]);
 	}
 
 	function draw() {
@@ -62,19 +68,21 @@ export function createTripsView(shared) {
 			return;
 		}
 		if (trips.length === 0) {
-			forgetDrawn(el);
-			el.innerHTML = context.importWatch?.isActive?.()
+			forgetDrawn(main);
+			main.innerHTML = context.importWatch?.isActive?.()
 				? importShimHtml({ message: TRIPS_IMPORT_NOTE })
 				: '<p class="pl-note">No trips yet. Photos taken more than 50 km from home are grouped into trips automatically.</p>';
 			shared.setMeta(view, "");
+			scrubber.update([]);
 			return;
 		}
 		const days = trips.reduce((sum, trip) => sum + trip.days, 0);
 		shared.setMeta(view, `${fmt(trips.length)} ${trips.length === 1 ? "trip" : "trips"} found in your photos · ${fmt(days)} days away · farthest ${kmText(Math.max(0, ...trips.map((t) => t.farthestMetres)))} from home`);
 		// A card drawn the same as before stays as it is, with its preview and its people.
-		keepSame(el, tripsByYear(trips).map(({ year, trips: list }) => `<h2 class="pl-year">${esc(year)}</h2><div class="pl-cards">${list.map(tripCard).join("")}</div>`).join(""), ".pl-trip");
-		covers.scan(el);
+		keepSame(main, tripsByYear(trips).map(({ year, trips: list }) => `<h2 class="pl-year" data-year-anchor="${esc(year)}">${esc(year)}</h2><div class="pl-cards">${list.map(tripCard).join("")}</div>`).join(""), ".pl-trip");
+		covers.scan(main);
 		fillPeople();
+		scrubber.update(collectYearAnchors(main));
 	}
 
 	async function load() {
@@ -85,8 +93,9 @@ export function createTripsView(shared) {
 		} catch (error) {
 			// A list on screen stays when reading it again fails.
 			if (error?.name === "AbortError" || loaded) return;
-			forgetDrawn(el);
-			el.innerHTML = `<p class="pl-note">Trips could not be loaded. ${esc(error.message)} <button type="button" class="linkbtn" data-act="retry">Retry</button></p>`;
+			forgetDrawn(main);
+			main.innerHTML = `<p class="pl-note">Trips could not be loaded. ${esc(error.message)} <button type="button" class="linkbtn" data-act="retry">Retry</button></p>`;
+			scrubber.update([]);
 		}
 	}
 
@@ -112,6 +121,7 @@ export function createTripsView(shared) {
 
 	return Object.assign(view, {
 		show() {
+			scrubber.setVisible(true);
 			if (!stopImportWatch) {
 				stopImportWatch = context.importWatch?.subscribe?.(({ active }) => {
 					if (!loaded || trips.length === 0) {
@@ -123,10 +133,13 @@ export function createTripsView(shared) {
 			if (!loaded) {
 				drawLoading();
 				load();
+			} else {
+				scrubber.refresh();
 			}
 			live.show();
 		},
 		hide() {
+			scrubber.setVisible(false);
 			stopImportWatch?.();
 			stopImportWatch = null;
 			live.hide();

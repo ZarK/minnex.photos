@@ -55,7 +55,14 @@ export function createModalSetterController(deps) {
 	}
 
 	function activePersonFor(targetList) {
-		return recognizedPeopleForTargets(targetList, { personLookup: person, selectedPersonId: insp.agePersonId });
+		const modal = getModal();
+		const activeEntry = modal ? entryOf(modal.activeId) : targetList[0] ?? null;
+		const activeFaces = activeEntry ? getFacesForEntry(activeEntry) : null;
+		return recognizedPeopleForTargets(targetList, {
+			personLookup: person,
+			selectedPersonId: insp.agePersonId,
+			activeFaces,
+		});
 	}
 
 	function detectedForCurrent() {
@@ -82,7 +89,15 @@ export function createModalSetterController(deps) {
 		const primary = targetList[0];
 		const { photo, card, clue } = primary;
 		const maxYear = maxYearFor(targetList);
-		const { listedPeople } = activePersonFor(targetList);
+		const modal = getModal();
+		const activeEntry = modal ? entryOf(modal.activeId) : primary;
+		const activeFaces = activeEntry ? getFacesForEntry(activeEntry) : null;
+		// Seed strictly from people actually in targetList / activeFaces so a previous photo's selection never leaks in.
+		const { listedPeople } = recognizedPeopleForTargets(targetList, {
+			personLookup: person,
+			selectedPersonId: null,
+			activeFaces,
+		});
 		const withBorn = listedPeople.filter((p) => p.born);
 		const fallbackYear = defaultYearFor(card, clue);
 		showSearch = false;
@@ -106,12 +121,14 @@ export function createModalSetterController(deps) {
 				}
 			} else if (photo.date.kind === "date" || photo.date.kind === "datetime") {
 				insp.mode = "date";
+				insp.agePersonId = withBorn[0]?.id ?? listedPeople[0]?.id ?? null;
 				insp.dateSpan = "day";
 				insp.dateDayText = (photo.date.at || photo.date.date || "").slice(0, 10);
 				insp.dateYear = Number(insp.dateDayText.slice(0, 4)) || fallbackYear;
 				insp.dateRoughly = false;
 			} else if (photo.date.kind === "rough") {
 				insp.mode = "date";
+				insp.agePersonId = withBorn[0]?.id ?? listedPeople[0]?.id ?? null;
 				const prec = photo.date.precision || "year";
 				insp.dateSpan = prec;
 				insp.dateYear = photo.date.year ?? photo.date.fromYear ?? fallbackYear;
@@ -137,10 +154,19 @@ export function createModalSetterController(deps) {
 			clueApplied = true;
 		} else if (withBorn.length > 0) {
 			const who = withBorn[0];
+			const matchingFace = activeFaces?.find((f) => f.personId === who.id) ?? null;
+			const faceDef = faceAgeDefault(matchingFace);
 			const bornY = lifeParts(who.born)?.year ?? (fallbackYear - 5);
 			const diff = Math.max(0, fallbackYear - bornY);
 			insp.agePersonId = who.id;
-			if (diff < 2) {
+			if (faceDef) {
+				insp.ageUnit = faceDef.unit;
+				insp.ageVal = faceDef.unit === "months"
+					? Math.max(0, Math.min(23, faceDef.value))
+					: Math.max(2, Math.min(Math.max(2, maxYear - bornY), faceDef.value));
+				if (faceDef.unit === "months") insp.ageBabyPrecision = "month";
+				else insp.ageYearRefine = "about";
+			} else if (diff < 2) {
 				insp.ageUnit = "months";
 				insp.ageVal = Math.max(0, Math.min(23, diff * 12 + 6));
 				insp.ageBabyPrecision = "month";
@@ -150,7 +176,7 @@ export function createModalSetterController(deps) {
 				insp.ageYearRefine = "about";
 			}
 			insp.mode = "age";
-			clueApplied = Boolean(clue?.suggestedYear);
+			clueApplied = Boolean(clue?.suggestedYear || faceDef);
 		} else if (listedPeople.length > 0) {
 			insp.agePersonId = listedPeople[0].id;
 			insp.mode = "age";
@@ -419,6 +445,8 @@ export function createModalSetterController(deps) {
 
 		const savesAsEl = root.querySelector("[data-saves-as]");
 		if (savesAsEl) savesAsEl.textContent = spec?.label ? `Saves as: ${spec.label}` : "";
+		const liveDateEl = root.querySelector("[data-live-date]");
+		if (liveDateEl) liveDateEl.textContent = spec?.label || "—";
 
 		const parsedDay = insp.mode === "date" && insp.dateSpan === "day" ? parseDay(insp.dateDayText) : null;
 		const dayTooLate = Boolean(parsedDay && Number(parsedDay.slice(0, 4)) > maxYear);
@@ -452,6 +480,7 @@ export function createModalSetterController(deps) {
 		set clueApplied(v) { clueApplied = v; },
 		get showSearch() { return showSearch; },
 		set showSearch(v) { showSearch = v; },
+		isTouched: () => inspTouchedFor !== null,
 		setTouched(sig) { inspTouchedFor = sig; },
 		targetsSignature,
 		maxYearFor,

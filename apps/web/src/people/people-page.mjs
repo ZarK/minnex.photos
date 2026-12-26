@@ -30,6 +30,8 @@ import { openNewPet } from "./new-pet.mjs";
 import { openReviewFacesModal } from "./review-faces-modal.mjs";
 import { createPets } from "./pets.mjs";
 import { createWithPage } from "./with-page.mjs";
+import { destroyHorizontalScrolls, syncHorizontalScroll } from "./hscroll.mjs";
+import { computePeopleSectionCounts, normalizePeopleSection, peopleSectionPills, visibleSlotsForSection } from "./people-sections.mjs";
 
 /** The tabs of the People section: everyone, and who you are with. */
 const TABS = [["/people", "Everyone", "people"], ["/people/with", "Social circles", "with"]];
@@ -130,6 +132,7 @@ export function mount(host, context) {
 	let lastNaming = null;
 	let activeEveryone = null;
 	let peopleSearchMode = null;
+	let activeSection = "all";
 
 	function reviewLabels(naming) {
 		const readyFaces = naming?.facesToConfirm ?? 0;
@@ -173,11 +176,105 @@ export function mount(host, context) {
 		activeEveryone?.setQuery?.("");
 	}
 
-	function showPeople() {
+	function syncSectionUrl(section) {
+		if (typeof globalThis.history?.replaceState !== "function" || typeof globalThis.location?.href !== "string") return;
+		try {
+			const url = new URL(globalThis.location.href);
+			if (section === "all") url.searchParams.delete("section");
+			else url.searchParams.set("section", section);
+			const next = `${url.pathname}${url.search}${url.hash}`;
+			if (next !== `${globalThis.location.pathname}${globalThis.location.search}${globalThis.location.hash}`) {
+				globalThis.history.replaceState(globalThis.history.state, "", next);
+			}
+		} catch {
+			// Ignore invalid/non-http test locations.
+		}
+	}
+
+	function showPeople(initialSection = null) {
 		// Names are read first: the sections that mention people wait for them.
 		index.load();
-		const whoIsThis = createWhoIsThis(env);
-		const animals = createWhoIsThis(env, { kind: "animal" });
+		activeSection = normalizePeopleSection(initialSection ?? activeSection);
+		const liveCounts = {
+			petsCount: 0,
+			sameCount: null,
+			whoCount: null,
+			animalWhoCount: null,
+			isThisCount: null,
+			familySuggestCount: null,
+		};
+		let slots = [];
+		let secNavBar = null;
+		let secNavEl = null;
+		let reviewEmptyEl = null;
+
+		const currentCounts = () => computePeopleSectionCounts({
+			naming: lastNaming ?? index.meta()?.naming ?? null,
+			...liveCounts,
+		});
+
+		function renderSectionNav() {
+			if (!secNavEl) return;
+			const counts = currentCounts();
+			const pills = peopleSectionPills(activeSection, counts);
+			secNavEl.innerHTML = pills.map((pill) => {
+				const countHtml = pill.count > 0
+					? `<span class="pp-secnav-count${pill.badge ? " is-badge" : ""}">${esc(fmt(pill.count))}</span>`
+					: "";
+				return `<button type="button" role="tab" class="pp-secnav-pill${pill.active ? " on" : ""}" data-pp-section="${esc(pill.key)}" data-testid="people-section-${esc(pill.key)}" aria-selected="${pill.active}">${esc(pill.label)}${countHtml}</button>`;
+			}).join("");
+			syncHorizontalScroll(secNavEl, {
+				surface: "var(--bg)",
+				compact: true,
+				labelLeft: "Previous sections",
+				labelRight: "More sections",
+			});
+			const activePill = secNavEl.querySelector(".pp-secnav-pill.on");
+			if (activePill && secNavEl.clientWidth > 0) {
+				const left = activePill.offsetLeft ?? 0;
+				const width = activePill.offsetWidth ?? 0;
+				const pad = 28;
+				if (left + width > secNavEl.scrollLeft + secNavEl.clientWidth - pad) {
+					secNavEl.scrollLeft = Math.max(0, left + width - secNavEl.clientWidth + pad);
+					secNavEl._hscrollController?.scheduleUpdate?.();
+				} else if (left < secNavEl.scrollLeft + pad) {
+					secNavEl.scrollLeft = Math.max(0, left - pad);
+					secNavEl._hscrollController?.scheduleUpdate?.();
+				}
+			}
+			if (reviewEmptyEl) {
+				reviewEmptyEl.hidden = !(activeSection === "review" && counts.review === 0);
+			}
+		}
+
+		function applySection(nextSection, { updateUrl = false, repaint = true } = {}) {
+			const normalized = normalizePeopleSection(nextSection);
+			activeSection = normalized;
+			page.dataset.ppSection = normalized;
+			const visible = visibleSlotsForSection(normalized);
+			for (const [name, slot] of slots) {
+				slot.hidden = !visible.has(name);
+			}
+			renderSectionNav();
+			if (updateUrl) syncSectionUrl(normalized);
+			if (repaint && (normalized === "all" || normalized === "people")) {
+				activeEveryone?.repaint?.();
+			}
+		}
+
+		const whoIsThis = createWhoIsThis(env, {
+			onCount: (n) => {
+				liveCounts.whoCount = n;
+				renderSectionNav();
+			},
+		});
+		const animals = createWhoIsThis(env, {
+			kind: "animal",
+			onCount: (n) => {
+				liveCounts.animalWhoCount = n;
+				renderSectionNav();
+			},
+		});
 		const setAside = createSetAsideLine(env);
 		const head = (naming) => {
 			if (!naming) return;
@@ -200,21 +297,47 @@ export function mount(host, context) {
 			whoIsThis.setNaming(naming);
 			animals.setNaming(naming);
 			setAside.setNaming(naming);
+			renderSectionNav();
 		};
 		const everyone = createEveryone(env, { onNaming: head });
 		activeEveryone = everyone;
-		const samePerson = createSamePerson(env);
-		const isThis = createIsThis(env);
-		const family = createFamily(env);
-		const pets = createPets(env);
+		const samePerson = createSamePerson(env, {
+			onCount: (n) => {
+				liveCounts.sameCount = n;
+				renderSectionNav();
+			},
+		});
+		const isThis = createIsThis(env, {
+			onCount: (n) => {
+				liveCounts.isThisCount = n;
+				renderSectionNav();
+			},
+		});
+		const family = createFamily(env, {
+			onCount: (n) => {
+				liveCounts.familySuggestCount = n;
+				renderSectionNav();
+			},
+		});
+		const pets = createPets(env, {
+			onCount: (n) => {
+				liveCounts.petsCount = n;
+				renderSectionNav();
+			},
+		});
 		const circles = createCircles(env);
 		const places = createPlaces(env);
 		const birthdays = createBirthdaysLine(env);
 		const inlineHead = hasShellHeader
 			? ""
 			: '<div class="ctx-row"><h1>People</h1><button type="button" class="btn primary" data-act="reviewfaces" hidden><span class="pp-lbl-long">Review faces</span><span class="pp-lbl-short">Review</span></button><button type="button" class="btn" data-act="addperson"><span class="pp-lbl-long">Add a person</span><span class="pp-lbl-short">+ Person</span></button><button type="button" class="btn" data-act="addpet"><span class="pp-lbl-long">Add a pet</span><span class="pp-lbl-short">+ Pet</span></button></div>';
-		page.innerHTML = `<div class="ctx">${inlineHead}${tabsHtml("people")}<div class="meta" data-meta>&nbsp;</div></div>`;
-		const slots = [
+		page.innerHTML = `<div class="ctx">${inlineHead}${tabsHtml("people")}<div class="meta" data-meta>&nbsp;</div></div>`
+			+ '<div class="pp-secnav-bar" data-pp-secnav-bar><nav class="pp-secnav" data-pp-secnav role="tablist" aria-label="People sections"></nav></div>'
+			+ '<p class="pp-note pp-review-empty" data-pp-review-empty hidden>All caught up — no faces or possible duplicates need review right now.</p>';
+		secNavBar = page.querySelector("[data-pp-secnav-bar]");
+		secNavEl = page.querySelector("[data-pp-secnav]");
+		reviewEmptyEl = page.querySelector("[data-pp-review-empty]");
+		slots = [
 			["me", everyone.meEl],
 			["same", samePerson.el],
 			["who", whoIsThis.el],
@@ -230,16 +353,20 @@ export function mount(host, context) {
 		];
 		for (const [name, slot] of slots) slot.setAttribute("data-pp-slot", name);
 		page.append(...slots.map(([, slot]) => slot));
+		applySection(activeSection, { updateUrl: false, repaint: false });
 		syncPeopleHeader(index.meta()?.naming ?? lastNaming);
 		peopleSearchMode = {
 			placeholder: "Search people or library…",
 			onInput(text) {
 				const trimmed = String(text ?? "").trim();
 				page.classList.toggle("pp-searching", trimmed.length > 0);
+				if (trimmed.length > 0) everyone.el.hidden = false;
+				else applySection(activeSection, { updateUrl: false, repaint: false });
 				everyone.setQuery(text);
 			},
 			onClear() {
 				page.classList.remove("pp-searching");
+				applySection(activeSection, { updateUrl: false, repaint: false });
 				everyone.setQuery("");
 			},
 			localRows(text) {
@@ -282,12 +409,17 @@ export function mount(host, context) {
 		follow(pets.el, () => pets.load(), PETS_EVENTS, petsMatter, LONG_LIST_PACE);
 		follow(places.el, () => places.load(), PLACES_EVENTS, placesMatter, LONG_LIST_PACE);
 		view = {
+			setSection(section, opts) {
+				applySection(section, opts);
+			},
 			syncChrome() {
 				syncPeopleHeader(index.meta()?.naming ?? lastNaming);
 				context.setSearchMode?.(peopleSearchMode);
 			},
 			destroy: () => {
 				clearPeopleSearch();
+				delete page.dataset.ppSection;
+				destroyHorizontalScrolls(secNavBar);
 				activeEveryone = null;
 				peopleSearchMode = null;
 				stopNames();
@@ -348,6 +480,11 @@ export function mount(host, context) {
 	}
 
 	page.addEventListener("click", (event) => {
+		const secBtn = event.target.closest("[data-pp-section]");
+		if (secBtn) {
+			view?.setSection?.(secBtn.dataset.ppSection, { updateUrl: true, repaint: true });
+			return;
+		}
 		const link = event.target.closest("a[data-go]");
 		if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
 			event.preventDefault();
@@ -374,6 +511,7 @@ export function mount(host, context) {
 			const tab = route.params.get("tab");
 			const focus = route.params.get("focus");
 			const requestedMode = route.params.get("mode");
+			const requestedSection = route.params.get("section");
 			const withTab = personId === "with";
 			const key = withTab ? "with" : petId ? `pet:${petId}` : personId ? `person:${personId}` : "people";
 			if (petId && shown === key && view?.setTab) {
@@ -391,6 +529,7 @@ export function mount(host, context) {
 			if (shown === key && (!(personId || petId) || withTab)) {
 				view?.syncChrome?.();
 				if (withTab && requestedMode) view?.setMode?.(requestedMode);
+				if (!withTab && requestedSection) view?.setSection?.(requestedSection, { updateUrl: false, repaint: true });
 				// Back on the page: the parts in sight catch up on what changed while it was away.
 				for (const part of parts) seen ? seen.observe(part.el) : part.live.show();
 				return;
@@ -400,7 +539,7 @@ export function mount(host, context) {
 			if (withTab) showWith(requestedMode);
 			else if (petId) showPet(petId, tab);
 			else if (personId) showPerson(personId, tab, focus);
-			else showPeople();
+			else showPeople(requestedSection);
 			host.closest(".area-host")?.scrollTo?.({ top: 0 });
 		},
 		hide() {

@@ -7,8 +7,9 @@ import { readKind } from "./index.mjs";
 
 /**
  * @param {import("./people-page.mjs").Env} env
+ * @param {{ onCount?: (count: number) => void }} [options]
  */
-export function createPets(env) {
+export function createPets(env, { onCount } = {}) {
 	const el = document.createElement("div");
 	el.className = "pp-slot";
 	let pets = [];
@@ -16,6 +17,7 @@ export function createPets(env) {
 	let drawnHtml = "";
 
 	function draw() {
+		onCount?.(pets.length);
 		const next = pets.length === 0 ? "" : `<section class="pp-sec"><div class="pp-h"><h2 class="pg-h">Pets</h2></div><div class="people-grid" data-pets>${pets.map((pet) => personCard(env, pet)).join("")}</div></section>`;
 		if (next === drawnHtml) return;
 		drawnHtml = next;

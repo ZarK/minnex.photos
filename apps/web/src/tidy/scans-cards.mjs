@@ -116,11 +116,11 @@ export function photoCardHtml(card, photo, ctx, { mode = "desktop" } = {}) {
 			: `<span class="${dateClass}">Undated</span>`;
 
 	if (mode === "mobile") {
-		return `<article class="sc-card-tile sc-mob-tile${isSel ? " selected" : ""}${photo.date ? " dated-done" : ""}" data-photo="${esc(id)}" data-session="${esc(sessionKey)}" data-no-preview>`
+		return `<article class="sc-card-tile sc-mob-tile${isSel ? " selected sel" : ""}${photo.date ? " dated-done" : ""}" data-photo="${esc(id)}" data-session="${esc(sessionKey)}" data-no-preview>`
 			+ `<div class="sc-pic">`
 			+ `<button type="button" class="sc-open${turnClass(turn)}" data-act="open-date" data-photo="${esc(id)}" data-session="${esc(sessionKey)}" aria-label="${esc(primaryLabel)}">`
 			+ `<img ${photoSrc(ctx.thumbnail(id, "medium"))} alt="" loading="lazy" decoding="async"></button>`
-			+ `<button type="button" class="sc-choose${isSel ? " on" : ""}" data-act="pick" data-photo="${esc(id)}" data-session="${esc(sessionKey)}" aria-pressed="${isSel}" aria-label="Select ${esc(title)}">${ICON_CHECK}</button>`
+			+ `<button type="button" class="sc-choose${isSel ? " on" : ""}" data-act="pick" data-photo="${esc(id)}" data-session="${esc(sessionKey)}" aria-pressed="${isSel}" aria-label="Select ${esc(title)}"><span class="selmark sc-selmark" aria-hidden="true">${ICON_CHECK}</span></button>`
 			+ `<button type="button" class="sc-onphoto-btn sc-zoom-btn sc-mob-zoom pp-look" data-act="zoom" data-photo="${esc(id)}" data-session="${esc(sessionKey)}" aria-label="View full photo" title="View full photo">${ICON_ZOOM}</button>`
 			+ "</div>"
 			+ `<button type="button" class="sc-tile-foot sc-foot-compact" data-act="open-date" data-photo="${esc(id)}" data-session="${esc(sessionKey)}">`
@@ -129,12 +129,12 @@ export function photoCardHtml(card, photo, ctx, { mode = "desktop" } = {}) {
 			+ "</button></article>";
 	}
 
-	return `<article class="sc-card-tile${mode === "ipad" ? " sc-ipad-tile" : ""}${isSel ? " selected" : ""}${photo.date ? " dated-done" : ""}" data-photo="${esc(id)}" data-session="${esc(sessionKey)}" data-no-preview>`
+	return `<article class="sc-card-tile${mode === "ipad" ? " sc-ipad-tile" : ""}${isSel ? " selected sel" : ""}${photo.date ? " dated-done" : ""}" data-photo="${esc(id)}" data-session="${esc(sessionKey)}" data-no-preview>`
 		+ `<div class="sc-pic">`
 		+ `<button type="button" class="sc-open${turnClass(turn)}" data-act="open-date" data-photo="${esc(id)}" data-session="${esc(sessionKey)}" aria-label="${esc(primaryLabel)}" title="${esc(selecting ? "Click to toggle selection" : "Click to date photo")}">`
 		+ `<img ${photoSrc(ctx.thumbnail(id, "medium"))} alt="" loading="lazy" decoding="async">`
 		+ `<span class="sc-hover-cta" aria-hidden="true">Click to date</span></button>`
-		+ `<button type="button" class="sc-choose${isSel ? " on" : ""}" data-act="pick" data-photo="${esc(id)}" data-session="${esc(sessionKey)}" aria-pressed="${isSel}" aria-label="Select ${esc(title)}" title="Select photo (Shift-click for range)">${ICON_CHECK}</button>`
+		+ `<button type="button" class="sc-choose${isSel ? " on" : ""}" data-act="pick" data-photo="${esc(id)}" data-session="${esc(sessionKey)}" aria-pressed="${isSel}" aria-label="Select ${esc(title)}" title="Select photo (Shift-click for range)"><span class="selmark sc-selmark" aria-hidden="true">${ICON_CHECK}</span></button>`
 		+ `<div class="sc-hover-acts">`
 		+ `<button type="button" class="sc-onphoto-btn sc-zoom-btn pp-look" data-act="zoom" data-photo="${esc(id)}" data-session="${esc(sessionKey)}" aria-label="View full photo" title="View full photo">${ICON_ZOOM}</button>`
 		+ `<button type="button" class="sc-onphoto-btn" data-act="rotate" data-photo="${esc(id)}" data-session="${esc(sessionKey)}" aria-label="Rotate 90°" title="Rotate 90°">↻</button>`
@@ -173,6 +173,7 @@ export function sessionSectionHtml(card, ctx, { mode = "desktop" } = {}) {
 	const allVisibleSel = visible.length > 0 && visible.every((p) => ctx.selected.has(p.minnexItemId));
 	const selecting = ctx.selected.size > 0 || (mode === "ipad" && ctx.ipadSelectMode) || (mode === "mobile" && ctx.mobSelectMode);
 
+	const isMob = mode === "mobile";
 	const statusTabs = `<div class="sc-status-tabs" role="tablist" aria-label="Photo status">`
 		+ `<button type="button" role="tab" data-act="status" data-session="${esc(sessionKey)}" data-status="undated" aria-selected="${statusFilter === "undated"}" class="${statusFilter === "undated" ? "on" : ""}">Undated (${fmt(counts.notDated)})</button>`
 		+ `<button type="button" role="tab" data-act="status" data-session="${esc(sessionKey)}" data-status="dated" aria-selected="${statusFilter === "dated"}" class="${statusFilter === "dated" ? "on" : ""}">Dated (${fmt(counts.dated)})</button>`
@@ -187,7 +188,27 @@ export function sessionSectionHtml(card, ctx, { mode = "desktop" } = {}) {
 		: "";
 
 	let rightHead = "";
-	if (singleEra && singleEraLabel) {
+	if (isMob) {
+		if (singleEra && singleEraLabel) {
+			const undatedCount = counts.notDated;
+			rightHead = `<div class="sc-session-right sc-session-right-mob">`
+				+ (undatedCount > 0
+					? (selecting ? `<button type="button" class="btn sm" data-act="toggle-group-sel" data-session="${esc(sessionKey)}">${allVisibleSel ? "Deselect" : "Select all"}</button>` : "")
+						+ `<button type="button" class="btn sm primary" data-act="apply-era" data-session="${esc(sessionKey)}" data-era="${esc(singleEra.key)}">Date ${fmt(undatedCount)}: ${esc(singleEraLabel)}</button>`
+					: `<span class="sc-all-dated">All dated</span>`
+						+ (roughDatedIds.length > 0 ? `<button type="button" class="btn sm" data-act="revert-session" data-session="${esc(sessionKey)}">Revert</button>` : ""))
+				+ "</div>";
+		} else {
+			rightHead = `<div class="sc-session-right sc-session-right-mob">`
+				+ (selecting && visible.length > 0
+					? `<button type="button" class="btn sm" data-act="toggle-group-sel" data-session="${esc(sessionKey)}">${allVisibleSel ? "Deselect" : "Select all"}</button>`
+					: "")
+				+ (visible.length > 0
+					? `<button type="button" class="btn sm primary" data-act="date-group" data-session="${esc(sessionKey)}">Date group</button>`
+					: "")
+				+ "</div>";
+		}
+	} else if (singleEra && singleEraLabel) {
 		const undatedCount = counts.notDated;
 		rightHead = `<div class="sc-session-right">`
 			+ (undatedCount > 0
@@ -201,7 +222,14 @@ export function sessionSectionHtml(card, ctx, { mode = "desktop" } = {}) {
 		rightHead = `<div class="sc-session-right">${statusTabs}${groupButtons}</div>`;
 	}
 
-	const chipsHtml = singleEra ? "" : clueStripHtml(card, ctx);
+	const rawClueChips = singleEra ? "" : clueStripHtml(card, ctx);
+	const mobMixedStatusChips = isMob && !singleEra && counts.dated > 0 && counts.notDated > 0
+		? `<button type="button" class="sc-clue-chip sc-status-chip${statusFilter === "undated" ? " on" : ""}" data-act="status" data-session="${esc(sessionKey)}" data-status="undated" aria-pressed="${statusFilter === "undated"}">Undated (${fmt(counts.notDated)})</button>`
+			+ `<button type="button" class="sc-clue-chip sc-status-chip${statusFilter === "dated" ? " on" : ""}" data-act="status" data-session="${esc(sessionKey)}" data-status="dated" aria-pressed="${statusFilter === "dated"}">Dated (${fmt(counts.dated)})</button>`
+		: "";
+	const chipsHtml = mobMixedStatusChips && rawClueChips
+		? `${mobMixedStatusChips}<span class="sc-chip-sep" aria-hidden="true"></span>${rawClueChips}`
+		: (rawClueChips || mobMixedStatusChips);
 	const hintCopy = selecting
 		? "Click photos to toggle selection · Magnifier still zooms"
 		: "Click any photo to date it · Checkbox for multiple";
@@ -209,7 +237,7 @@ export function sessionSectionHtml(card, ctx, { mode = "desktop" } = {}) {
 		? `<span class="sc-hint-line"><span class="sc-hint-dot" aria-hidden="true"></span>${esc(hintCopy)}</span>`
 		: "";
 	const clueBar = chipsHtml || hintLine
-		? `<div class="sc-clue-bar"><div class="sc-clue-strip">${chipsHtml}</div>${hintLine}</div>`
+		? `<div class="sc-clue-bar"><div class="sc-clue-strip" data-hscroll-clues>${chipsHtml}</div>${hintLine}</div>`
 		: "";
 
 	const itemNoun = card.session.sourceKind === "manual" ? "photo" : "scan";
@@ -240,15 +268,23 @@ export function sessionSectionHtml(card, ctx, { mode = "desktop" } = {}) {
 		? `<p class="sc-err" role="status">${esc(card.hintsError || "Could not load dating clues.")} <button type="button" class="linkbtn" data-act="retry-hints" data-session="${esc(sessionKey)}">Try again</button></p>`
 		: "";
 
-	const countSummary = counts.notDated > 0
-		? `${esc(sessionSourceText(card.session))} (${esc(plural(counts.total, itemNoun))}) · <b>${fmt(counts.notDated)} undated</b>`
-		: `${esc(sessionSourceText(card.session))} (${esc(plural(counts.total, itemNoun))})`;
+	const countSummary = isMob
+		? (counts.notDated > 0 ? `<b>${fmt(counts.notDated)} left</b>` : `All ${fmt(counts.total)} dated`)
+		: counts.notDated > 0
+			? `${esc(sessionSourceText(card.session))} (${esc(plural(counts.total, itemNoun))}) · <b>${fmt(counts.notDated)} undated</b>`
+			: `${esc(sessionSourceText(card.session))} (${esc(plural(counts.total, itemNoun))})`;
 
-	return `<section class="sc-session" data-session="${esc(sessionKey)}">`
+	const sessionMetaHtml = isMob
+		? ""
+		: (singleEra && singleEra.summary
+			? `<p class="sc-session-note">${esc(singleEra.summary)} — consistent estimate: <b>${esc(singleEraLabel)}</b>.</p>`
+			: metaPillsHtml(card));
+
+	return `<section class="sc-session${isMob ? " is-mob-session" : ""}" data-session="${esc(sessionKey)}">`
 		+ `<header class="sc-session-head"><div class="sc-session-title">`
 		+ `<div class="sc-session-hrow"><h2>${esc(sessionTitleText(card.session))}</h2>`
 		+ `<span class="sc-session-sub">${countSummary}</span></div>`
-		+ `${singleEra && singleEra.summary ? `<p class="sc-session-note">${esc(singleEra.summary)} — consistent estimate: <b>${esc(singleEraLabel)}</b>.</p>` : metaPillsHtml(card)}`
+		+ `${sessionMetaHtml}`
 		+ `</div>${rightHead}</header>`
 		+ `${clueBar}${simBanner}${hintsErrHtml}`
 		+ `<div class="${gridClass}" data-grid>${gridHtml}</div>`
@@ -256,30 +292,25 @@ export function sessionSectionHtml(card, ctx, { mode = "desktop" } = {}) {
 		+ "</section>";
 }
 
-/** Floating multi-select action dock for Desktop, iPad, and Mobile (keeping Rotate & Remove reachable on Mobile too). */
+/** Multi-select action dock unified with Library's `.sel-dock` pill styling & horizontal scroll affordance. */
 export function selectionDockHtml({ selectedEntries, modality = "desktop", busy = false }) {
 	const count = selectedEntries.length;
 	if (count === 0) return "";
 	const allAuto = selectedEntries.every((entry) => !isManualPhoto(entry.card, entry.photo));
 	const removeLabel = allAuto ? "Not a scan" : "Remove from rough sort";
 	const isMob = modality === "mobile";
-	const countHtml = isMob
-		? `<span class="sc-dock-count"><span class="sc-dock-badge">${fmt(count)}</span></span>`
-		: `<span class="sc-dock-count"><span class="sc-dock-badge">${fmt(count)}</span> ${esc(count === 1 ? "photo" : "photos")} selected</span>`;
-	const rotBtn = isMob
-		? `<button type="button" class="sc-dock-btn sc-dock-icon" data-act="dock-rotate" aria-label="Rotate ${esc(plural(count, "photo"))}" title="Rotate 90°"${busy ? " disabled" : ""}>${ICON_ROT_R}</button>`
-		: `<button type="button" class="sc-dock-btn" data-act="dock-rotate"${busy ? " disabled" : ""}>${ICON_ROT_R} Rotate</button>`;
-	const remBtn = isMob
-		? `<button type="button" class="sc-dock-btn sc-dock-icon" data-act="dock-remove" aria-label="${esc(removeLabel)}" title="${esc(removeLabel)}"${busy ? " disabled" : ""}>×</button>`
-		: `<button type="button" class="sc-dock-btn" data-act="dock-remove"${busy ? " disabled" : ""}>${esc(removeLabel)}</button>`;
-	return `<div class="sc-dock-pill${isMob ? " is-mob" : ""}" role="region" aria-label="Selected photos actions">`
-		+ countHtml
+	const countHtml = `<div class="sb-n sc-dock-head">`
+		+ `<span class="sc-dock-count"><b>${fmt(count)}</b> ${esc(count === 1 ? "photo" : "photos")} selected</span>`
+		+ `<button type="button" class="sc-dock-clear" data-act="clear-all-sel">Clear${modality === "desktop" ? ' <span class="sc-kbd">Esc</span>' : ""}</button>`
+		+ `</div>`;
+	const actionsHtml = `<div class="sb-actions sc-dock-actions" data-hscroll-dock>`
 		+ `<button type="button" class="sc-dock-btn primary" data-act="dock-date"${busy ? " disabled" : ""}>Date ${esc(isMob ? fmt(count) : plural(count, "photo"))}</button>`
-		+ `<span class="sc-dock-sep" aria-hidden="true"></span>`
-		+ rotBtn
-		+ remBtn
-		+ `<span class="sc-dock-sep" aria-hidden="true"></span>`
-		+ `<button type="button" class="sc-dock-btn muted" data-act="clear-all-sel">Clear${modality === "desktop" ? ' <span class="sc-kbd">Esc</span>' : ""}</button>`
+		+ `<button type="button" class="sc-dock-btn" data-act="dock-rotate" aria-label="Rotate ${esc(plural(count, "photo"))}" title="Rotate 90°"${busy ? " disabled" : ""}>${ICON_ROT_R} Rotate</button>`
+		+ `<button type="button" class="sc-dock-btn" data-act="dock-remove" aria-label="${esc(removeLabel)}" title="${esc(removeLabel)}"${busy ? " disabled" : ""}>${esc(removeLabel)}</button>`
+		+ `</div>`;
+	return `<div class="sc-dock-pill sc-sel-dock${isMob ? " is-mob" : ""}" role="region" aria-label="Selected photos actions">`
+		+ countHtml
+		+ actionsHtml
 		+ "</div>";
 }
 

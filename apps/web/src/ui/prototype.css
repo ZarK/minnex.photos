@@ -290,7 +290,8 @@ input { font: inherit; color: inherit; }
 .seg.small button { padding: 0.1875rem 0.5625rem; font-size: 0.75rem; }
 .seg.small { flex-direction: column; border-radius: 0.75rem; }
 .seg.small button { border-radius: 0.625rem; text-align: left; }
-.fblocks { display: flex; gap: 1.375rem; overflow-x: auto; min-width: 0; flex: 1; scrollbar-width: thin; }
+.fblocks { display: flex; gap: 1.375rem; overflow-x: auto; min-width: 0; flex: 1; scrollbar-width: none; -ms-overflow-style: none; }
+.fblocks::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .fb { flex: none; max-width: 18.75rem; }
 .fbh { font: 500 0.8125rem var(--serif); margin-bottom: 0.375rem; display: flex; gap: 0.5rem; align-items: baseline; }
 .fbmore { font: 0.6875rem var(--sans); color: var(--ink-3); }
@@ -582,7 +583,7 @@ input { font: inherit; color: inherit; }
 .mk.one img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .mk.one:hover, .mk.one:focus-visible { box-shadow: 0 0 0 2px var(--accent), 0 2px 8px rgba(42, 33, 24, 0.35); }
 .mapview:not(.panning) .mk:active { filter: brightness(0.9); }
-.mk-lbl { font: 500 0.72rem/1.2 var(--sans); color: var(--ink); white-space: nowrap; cursor: pointer; pointer-events: auto;
+.mk-lbl { font: 500 0.72rem/1.2 var(--sans); color: #2a2118; white-space: nowrap; cursor: pointer; pointer-events: auto;
   text-shadow: 0 0 2px var(--map-land), 0 0 2px var(--map-land), 0 0 3px var(--map-land), 0 0 4px var(--map-land); }
 .mk-lbl:hover { color: var(--accent-ink); }
 .map-marks .dot { width: var(--r); height: var(--r); margin: calc(var(--r) / -2) 0 0 calc(var(--r) / -2); border-radius: 50%; background: rgba(125, 86, 16, 0.6); box-shadow: 0 0 0 1.2px #fffdf8; cursor: pointer; }
@@ -890,10 +891,12 @@ body.mobile .topbar .dens input[type=range] { width: 4.5rem; }
 body.mobile .topbar .dens button { width: 1.85rem; height: 1.85rem; }
 body.mobile .scroll { touch-action: pan-x pan-y; }
 
-body.mobile .facetbar { padding: 0.45rem 0.7rem 0.55rem; flex-direction: column; gap: 0.45rem; }
-body.mobile .fmode { flex-direction: row; align-items: center; }
-body.mobile .seg.small { flex-direction: row; }
-body.mobile .fblocks { flex-wrap: nowrap; overflow-x: auto; max-height: none; scroll-snap-type: x proximity; padding-bottom: 0.2rem; }
+body.mobile .facetbar { padding: 0.375rem 0.7rem 0.45rem; flex-direction: column; gap: 0.375rem; }
+body.mobile .fmode { flex-direction: row; align-items: center; gap: 0.45rem; padding-top: 0; }
+body.mobile .seg.small { flex-direction: row; border-radius: 999px; }
+body.mobile .seg.small button { border-radius: 999px; text-align: center; font-size: 0.75rem; padding: 0.25rem 0.65rem; min-height: 2rem; }
+body.mobile .fblocks { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; max-height: none; scroll-snap-type: x proximity; padding-bottom: 0.125rem; scrollbar-width: none; -ms-overflow-style: none; }
+body.mobile .fblocks::-webkit-scrollbar { display: none; width: 0; height: 0; }
 body.mobile .fb { scroll-snap-align: start; }
 body.mobile .fexpand { display: none; }
 
