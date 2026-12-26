@@ -25,6 +25,7 @@ import {
 	copiesOf,
 	countSettledBySource,
 	createFaceBatchState,
+	faceAgeBadge,
 	faceColBucket,
 	faceTitle,
 	filterSettledTiles,
@@ -187,12 +188,15 @@ export function createFacesTab(shared) {
 			band: raw.band,
 			section,
 			looksLike: raw.looksLike ?? null,
+			ageCheck: raw.ageCheck ?? null,
+			age: raw.age ?? raw.attributes?.age ?? null,
 			isPortrait: raw.isPortrait,
 			done: null,
 			raw,
 		};
 		if ("capturedAt" in raw) tile.capturedAt = raw.capturedAt;
-		tile.title = faceTitle(raw, { first: first(), otherName: otherPerson?.name, ...limits });
+		tile.ageBadge = section === WORTH_CHECKING.key && !animal() ? faceAgeBadge(tile, shared.person) : null;
+		tile.title = faceTitle(raw, { first: first(), otherName: otherPerson?.name, person: animal() ? null : shared.person, ...limits });
 		tile.caption = bandCaption(tile);
 		const name = first();
 		const portrait = `<button type="button" class="pp-cover ${raw.isPortrait ? "on" : ""}" data-cover="${esc(raw.faceId)}" aria-label="Use as the portrait" aria-pressed="${Boolean(raw.isPortrait)}" title="Use as the portrait">★</button>`;
@@ -251,6 +255,9 @@ export function createFacesTab(shared) {
 		const copies = (tile.twins?.length ?? 0) + 1;
 		const selected = lookBatch.has(tile.faceId);
 		const date = "capturedAt" in tile ? `<span class="pp-fdate">${esc(monthYearText(tile.capturedAt))}</span>` : "";
+		const ageBadge = tile.ageBadge
+			? `<span class="pp-age-badge" data-testid="look-age-badge" title="${esc(tile.ageBadge.tooltip)}">${esc(tile.ageBadge.label)}</span>`
+			: "";
 		const look = tile.minnexItemId
 			? `<button type="button" class="pp-look" data-llook="${esc(tile.faceId)}" aria-label="View in photo" title="View in photo">${LOOK_ICON}</button>`
 			: "";
@@ -258,6 +265,7 @@ export function createFacesTab(shared) {
 			+ `<button type="button" class="pp-face" data-lface="${esc(tile.faceId)}" aria-pressed="${selected}" aria-label="${esc(number ? `Worth checking face ${number}` : "Worth checking face")}${copies > 1 ? `, ${copies} copies` : ""}">`
 			+ `<i${tile.title ? ` title="${esc(tile.title)}"` : ""}>${pictures.faceImage(tile.faceId, shared.id, TILE_PIXELS)}</i>${date}`
 			+ `${tile.caption ? `<span class="pp-fc">${tile.caption}</span>` : ""}`
+			+ ageBadge
 			+ `${copies > 1 ? `<em class="pp-twins" title="${copies} copies, versions or burst frames of this photo">×${copies}</em>` : ""}`
 			+ `<span class="pp-fd"></span></button>${look}${tile.extra ?? ""}</span>`;
 	}

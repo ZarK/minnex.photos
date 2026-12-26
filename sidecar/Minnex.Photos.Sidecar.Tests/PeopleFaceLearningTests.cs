@@ -53,6 +53,8 @@ internal static class PeopleFaceLearningTests
     PortraitQualityPrefersRealSharpFrontalOpenEyeFacesOverMetadataAndBadFaces();
     SuggestionGuardrailsRejectWeakPoisonedSingletonsContestedStrangersAndBadAges();
     UnknownGroupListingIgnoresCrossKindTaggedPetsOnPersonClustersAndKeepsThemOnAnimalClusters();
+    FitAgeChecksPromoteUnconfirmedFacesAndProtectUserAnswers();
+    PeopleQueriesExposeBornDiedAndAgeCheckPayloadsAndSorting();
   }
 
   private static void EmbeddingDotProductsAreExact()
@@ -1589,5 +1591,420 @@ internal static class PeopleFaceLearningTests
       Require(session.SuggestionPerson[candidate] != anna,
           "Even when Ben sits outside candidate's top-32 kNN neighbours, Ben's closer average face (0.56 vs Anna 0.50) must block suggesting Anna.");
     }
+  }
+
+  private static void FitAgeChecksPromoteUnconfirmedFacesAndProtectUserAnswers()
+  {
+    // 1. Rule A (before_birth / after_death), Rule B (general + tight child/adult age_mismatch), User protection,
+    //    surface/reliability guards, and backward-compatible BandOf overloads.
+    {
+      var library = new PeopleTestLibrary();
+      var elise = library.AddPerson(born: "2007-08-01", died: "2024-06-15");
+      var older = library.AddPerson(born: "1980-01-01");
+      var yearBornOnly = library.AddPerson(born: "2007");
+      var yearDiedOnly = library.AddPerson(died: "2020");
+      var eAxis = library.NewAxis();
+      var oAxis = library.NewAxis();
+      var ybAxis = library.NewAxis();
+      var ydAxis = library.NewAxis();
+
+      var eliseRefs = Enumerable.Range(0, 6)
+          .Select(i => library.AddFace(library.AddItem(new DateTime(2018, 1 + i, 15)), library.Toward(eAxis, 0.95), faceAgeEst: 11f, faceAgeSd: 1.5f))
+          .ToArray();
+      var olderRefs = Enumerable.Range(0, 4)
+          .Select(i => library.AddFace(library.AddItem(new DateTime(2020, 1 + i, 15)), library.Toward(oAxis, 0.95), faceAgeEst: 40f, faceAgeSd: 2.0f))
+          .ToArray();
+
+      int AddMetadataFace(int person, int axis, DateTime? time, CaptureSurface surface = CaptureSurface.None, float ageEst = float.NaN, float ageSd = float.NaN)
+      {
+        var item = library.AddItem(time, surface: surface);
+        var face = library.AddFace(item, library.Toward(axis, 0.92), faceAgeEst: ageEst, faceAgeSd: ageSd);
+        library.SetNames(item, new FaceItemNames(Regions: [new MetadataFaceRegion(person, 0.5f, 0.5f, 0.1f, 0.1f)]));
+        return face;
+      }
+
+      // Rule A: before birth (>90 days) without Tier 2 age, with Tier 2 age, and within 90-day grace.
+      var metaBeforeBirthNoTier2 = AddMetadataFace(elise, eAxis, new DateTime(2007, 4, 1));
+      var autoBeforeBirthWithTier2 = library.AddFace(library.AddItem(new DateTime(2006, 6, 1)), library.Toward(eAxis, 0.92), faceAgeEst: 2.0f, faceAgeSd: 1.0f);
+      var metaBeforeBirthGrace = AddMetadataFace(elise, eAxis, new DateTime(2007, 6, 15));
+
+      // Rule A: after death (>90 days) without Tier 2 age and within 90-day grace.
+      var metaAfterDeathNoTier2 = AddMetadataFace(elise, eAxis, new DateTime(2024, 11, 1));
+      var metaAfterDeathGrace = AddMetadataFace(elise, eAxis, new DateTime(2024, 7, 15));
+
+      // Rule B: 19yo tagged on 2yo toddler (general + child/adult), 13yo on 3yo (tight child/adult guard only: diff=10 < 12, z=2.86 >= 2.5),
+      //         1yo baby on 18yo adult (tight baby/adult guard only: z=3.09 < 3.5), high-sd uncertain reading (no false positive),
+      //         and normal close age.
+      var autoToddlerMismatch = library.AddFace(library.AddItem(new DateTime(2023, 12, 20)), library.Toward(eAxis, 0.92), faceAgeEst: 2.1f, faceAgeSd: 1.3f);
+      var metaChildAdultGuard = AddMetadataFace(elise, eAxis, new DateTime(2020, 8, 1), ageEst: 3.0f, ageSd: 3.5f);
+      var metaBabyAdultGuard = AddMetadataFace(elise, eAxis, new DateTime(2008, 8, 1), ageEst: 18.0f, ageSd: 5.5f);
+      var metaHighSdNoTrigger = AddMetadataFace(elise, eAxis, new DateTime(2023, 8, 1), ageEst: 1.0f, ageSd: 8.0f);
+      var metaNormalAge = AddMetadataFace(elise, eAxis, new DateTime(2023, 8, 1), ageEst: 17.5f, ageSd: 2.5f);
+
+      // General Rule B on adult (40yo looking 22 ± 4 -> diff=18 >= 12, z=4.5 >= 3.5).
+      var metaAdultGeneralMismatch = AddMetadataFace(older, oAxis, new DateTime(2020, 1, 15), ageEst: 22.0f, ageSd: 4.0f);
+
+      // User-confirmed faces with before_birth, after_death, and age_mismatch must stay Band == Sure while retaining AgeCheck.
+      var userBeforeBirth = library.AddFace(library.AddItem(new DateTime(2005, 5, 1)), library.Toward(eAxis, 0.92));
+      var userAfterDeath = library.AddFace(library.AddItem(new DateTime(2025, 6, 1)), library.Toward(eAxis, 0.92));
+      var userAgeMismatch = library.AddFace(library.AddItem(new DateTime(2023, 12, 20)), library.Toward(eAxis, 0.92), faceAgeEst: 2.0f, faceAgeSd: 1.2f);
+
+      // Non-plain surfaces & undated items must never trigger age checks.
+      var printBeforeBirth = AddMetadataFace(elise, eAxis, new DateTime(2005, 1, 1), CaptureSurface.Print, ageEst: 20f, ageSd: 1.5f);
+      var screenMismatch = AddMetadataFace(elise, eAxis, new DateTime(2023, 12, 20), CaptureSurface.Screen, ageEst: 2.0f, ageSd: 1.2f);
+      var collageAfterDeath = AddMetadataFace(elise, eAxis, new DateTime(2025, 6, 1), CaptureSurface.Collage);
+      var undatedFace = AddMetadataFace(elise, eAxis, null, ageEst: 2.0f, ageSd: 1.0f);
+
+      // Year-only born/died handling (no false positives inside birth/death year; triggers outside +90d).
+      var yearBornInSameYear = AddMetadataFace(yearBornOnly, ybAxis, new DateTime(2007, 2, 1));
+      var yearBornBefore = AddMetadataFace(yearBornOnly, ybAxis, new DateTime(2006, 6, 1));
+      var yearDiedInSameYear = AddMetadataFace(yearDiedOnly, ydAxis, new DateTime(2020, 11, 15));
+      var yearDiedAfter = AddMetadataFace(yearDiedOnly, ydAxis, new DateTime(2021, 5, 1));
+
+      var autos = new Dictionary<int, AutomaticFaceName>
+      {
+        [autoBeforeBirthWithTier2] = new AutomaticFaceName(elise, AutomaticNamingRule.ByNeighbours, 0.90f, 0.30f, 1),
+        [autoToddlerMismatch] = new AutomaticFaceName(elise, AutomaticNamingRule.ByNeighbours, 0.90f, 0.30f, 1),
+      };
+
+      var session = library.Build(intents =>
+      {
+        foreach (var f in eliseRefs.Append(userBeforeBirth).Append(userAfterDeath).Append(userAgeMismatch))
+        {
+          intents.SetAnswer(f, FaceAnswer.Person, elise);
+        }
+
+        foreach (var f in olderRefs)
+        {
+          intents.SetAnswer(f, FaceAnswer.Person, older);
+        }
+      }, automaticNames: autos);
+
+      var eliseFits = PersonFaceReview.FitOf(session, elise).ToDictionary(fit => fit.Face);
+      Require(eliseFits[eliseRefs[0]].Band == FaceFitBand.Sure && !eliseFits[eliseRefs[0]].AgeCheck.IsFlagged,
+          "In-lifetime reference face has no age flag and stays Sure.");
+
+      Require(eliseFits[metaBeforeBirthNoTier2].Band == FaceFitBand.LookAgain
+              && eliseFits[metaBeforeBirthNoTier2].AgeCheck.Kind == FaceAgeCheckKind.BeforeBirth
+              && eliseFits[metaBeforeBirthNoTier2].AgeCheck.ExpectedAge < 0
+              && eliseFits[metaBeforeBirthNoTier2].AgeCheck.EstimatedAge is null
+              && eliseFits[metaBeforeBirthNoTier2].AgeCheck.EstimatedSd is null
+              && eliseFits[metaBeforeBirthNoTier2].AgeCheck.ReliableTime,
+          "Metadata face >90 days before birth moves to LookAgain with BeforeBirth and omitted Tier 2 estimate.");
+      Require(eliseFits[autoBeforeBirthWithTier2].Band == FaceFitBand.LookAgain
+              && eliseFits[autoBeforeBirthWithTier2].AgeCheck.Kind == FaceAgeCheckKind.BeforeBirth
+              && eliseFits[autoBeforeBirthWithTier2].AgeCheck.EstimatedAge == 2.0f
+              && eliseFits[autoBeforeBirthWithTier2].AgeCheck.EstimatedSd == 1.0f,
+          "Automatic face >90 days before birth moves to LookAgain with BeforeBirth.");
+      Require(eliseFits[metaBeforeBirthGrace].Band == FaceFitBand.Sure && !eliseFits[metaBeforeBirthGrace].AgeCheck.IsFlagged,
+          "Photo within 90 days before birth stays unflagged.");
+
+      Require(eliseFits[metaAfterDeathNoTier2].Band == FaceFitBand.LookAgain
+              && eliseFits[metaAfterDeathNoTier2].AgeCheck.Kind == FaceAgeCheckKind.AfterDeath
+              && eliseFits[metaAfterDeathNoTier2].AgeCheck.EstimatedAge is null
+              && eliseFits[metaAfterDeathNoTier2].AgeCheck.EstimatedSd is null
+              && eliseFits[metaAfterDeathNoTier2].AgeCheck.ReliableTime,
+          "Metadata face >90 days after death moves to LookAgain with AfterDeath.");
+      Require(eliseFits[metaAfterDeathGrace].Band == FaceFitBand.Sure && !eliseFits[metaAfterDeathGrace].AgeCheck.IsFlagged,
+          "Photo within 90 days after death stays unflagged.");
+
+      Require(eliseFits[autoToddlerMismatch].Band == FaceFitBand.LookAgain
+              && eliseFits[autoToddlerMismatch].AgeCheck.Kind == FaceAgeCheckKind.AgeMismatch
+              && eliseFits[autoToddlerMismatch].AgeCheck.EstimatedAge == 2.1f
+              && eliseFits[autoToddlerMismatch].AgeCheck.EstimatedSd == 1.3f,
+          "Automatic toddler mismatch on teenage/adult person moves to LookAgain with AgeMismatch.");
+      Require(eliseFits[metaChildAdultGuard].Band == FaceFitBand.LookAgain
+              && eliseFits[metaChildAdultGuard].AgeCheck.Kind == FaceAgeCheckKind.AgeMismatch,
+          "Tight child/adult guard catches 13-year-old tagged on a toddler even when diff < 12 and z is 2.86.");
+      Require(eliseFits[metaBabyAdultGuard].Band == FaceFitBand.LookAgain
+              && eliseFits[metaBabyAdultGuard].AgeCheck.Kind == FaceAgeCheckKind.AgeMismatch,
+          "Tight baby/adult guard catches 1-year-old baby tagged on an adult when z >= 2.5.");
+      Require(eliseFits[metaHighSdNoTrigger].Band == FaceFitBand.Sure && !eliseFits[metaHighSdNoTrigger].AgeCheck.IsFlagged,
+          "High-uncertainty Tier 2 age estimate does not falsely trigger AgeMismatch.");
+      Require(eliseFits[metaNormalAge].Band == FaceFitBand.Sure && !eliseFits[metaNormalAge].AgeCheck.IsFlagged,
+          "Consistent Tier 2 age stays unflagged in Sure.");
+
+      var olderFits = PersonFaceReview.FitOf(session, older).ToDictionary(fit => fit.Face);
+      Require(olderFits[metaAdultGeneralMismatch].Band == FaceFitBand.LookAgain
+              && olderFits[metaAdultGeneralMismatch].AgeCheck.Kind == FaceAgeCheckKind.AgeMismatch,
+          "General Rule B (diff >= 12, z >= 3.5) promotes adult age mismatch to LookAgain.");
+
+      Require(eliseFits[userBeforeBirth].Band == FaceFitBand.Sure && eliseFits[userBeforeBirth].AgeCheck.Kind == FaceAgeCheckKind.BeforeBirth,
+          "User-confirmed face before birth stays Sure while still carrying BeforeBirth metadata.");
+      Require(eliseFits[userAfterDeath].Band == FaceFitBand.Sure && eliseFits[userAfterDeath].AgeCheck.Kind == FaceAgeCheckKind.AfterDeath,
+          "User-confirmed face after death stays Sure while still carrying AfterDeath metadata.");
+      Require(eliseFits[userAgeMismatch].Band == FaceFitBand.Sure && eliseFits[userAgeMismatch].AgeCheck.Kind == FaceAgeCheckKind.AgeMismatch,
+          "User-confirmed face with Tier 2 mismatch stays Sure while still carrying AgeMismatch metadata.");
+
+      Require(eliseFits[printBeforeBirth].Band == FaceFitBand.Sure && !eliseFits[printBeforeBirth].AgeCheck.IsFlagged,
+          "Print-surface photo never triggers age check.");
+      Require(eliseFits[screenMismatch].Band == FaceFitBand.Sure && !eliseFits[screenMismatch].AgeCheck.IsFlagged,
+          "Screen-surface photo never triggers age check.");
+      Require(eliseFits[collageAfterDeath].Band == FaceFitBand.Sure && !eliseFits[collageAfterDeath].AgeCheck.IsFlagged,
+          "Collage-surface photo never triggers age check.");
+      Require(eliseFits[undatedFace].Band == FaceFitBand.Sure && !eliseFits[undatedFace].AgeCheck.IsFlagged,
+          "Undated photo never triggers age check.");
+
+      var ybFits = PersonFaceReview.FitOf(session, yearBornOnly).ToDictionary(fit => fit.Face);
+      Require(!ybFits[yearBornInSameYear].AgeCheck.IsFlagged && ybFits[yearBornInSameYear].Band == FaceFitBand.Sure,
+          "Year-only birth date never falsely flags a photo taken earlier in that same year.");
+      Require(ybFits[yearBornBefore].AgeCheck.Kind == FaceAgeCheckKind.BeforeBirth && ybFits[yearBornBefore].Band == FaceFitBand.LookAgain,
+          "Year-only birth date flags a photo taken >90 days before Jan 1 of birth year.");
+
+      var ydFits = PersonFaceReview.FitOf(session, yearDiedOnly).ToDictionary(fit => fit.Face);
+      Require(!ydFits[yearDiedInSameYear].AgeCheck.IsFlagged && ydFits[yearDiedInSameYear].Band == FaceFitBand.Sure,
+          "Year-only death date never falsely flags a photo taken inside the death year.");
+      Require(ydFits[yearDiedAfter].AgeCheck.Kind == FaceAgeCheckKind.AfterDeath
+              && ydFits[yearDiedAfter].AgeCheck.ExpectedAge is null
+              && ydFits[yearDiedAfter].Band == FaceFitBand.LookAgain,
+          "Year-only death date without birth date flags photo >90 days after Dec 31 with null ExpectedAge.");
+
+      Require(PersonFaceReview.BandOf(FaceOwnerSource.Metadata, 0.90f, false, hasAgeConflict: true) == FaceFitBand.LookAgain
+              && PersonFaceReview.BandOf(FaceOwnerSource.Automatic, 0.90f, false, hasAgeConflict: true) == FaceFitBand.LookAgain
+              && PersonFaceReview.BandOf(FaceOwnerSource.User, 0.90f, false, hasAgeConflict: true) == FaceFitBand.Sure,
+          "BandOf overload promotes unconfirmed age conflicts to LookAgain while keeping User answers Sure.");
+    }
+
+    // 2. Unreliable capture time (ReliableCaptureTime == false) never triggers age checks.
+    {
+      var axis = PeopleTestLibrary.Mix((1, 1.0));
+      var quantized = new sbyte[FaceEmbeddingMatrix.Dimensions];
+      FaceEmbeddingMatrix.Quantize(axis, quantized);
+      var faces = new FaceLearningFaces(
+          new FaceEmbeddingMatrix(quantized),
+          item: [0],
+          px: [120],
+          score: [0.95f],
+          sharpness: [200f],
+          yaw: [0.05f],
+          boxes: [0.5f, 0.5f, 0.1f, 0.1f],
+          ageEst: [2.0f],
+          ageSd: [1.0f],
+          isTier2Age: [true]);
+      var items = new[] { new FaceLearningItem(new DateTime(2000, 1, 1), ReliableCaptureTime: false) };
+      var persons = new[] { new LearningPerson(true, Born: LifeDate.Parse("2007-08-01")) };
+      var names = new[] { new FaceItemNames(Regions: [new MetadataFaceRegion(0, 0.5f, 0.5f, 0.1f, 0.1f)]) };
+      var session = new FaceLearningSession(
+          faces,
+          PeopleTestLibrary.ExactNeighbours(faces, 1),
+          items,
+          persons,
+          names,
+          new FaceIntentState(1),
+          FaceCalibrationResult.FromLink(0.40f));
+      var fit = PersonFaceReview.FitOf(session, 0).Single();
+      Require(!fit.AgeCheck.IsFlagged && fit.Band == FaceFitBand.Sure,
+          "Unreliable capture time must never trigger age checks or push a face to LookAgain.");
+    }
+
+    // 3. Pet/animal learning sets never trigger age checks even with life dates.
+    {
+      var axis = PeopleTestLibrary.Mix((1, 1.0));
+      var quantized = new sbyte[FaceEmbeddingMatrix.Dimensions];
+      FaceEmbeddingMatrix.Quantize(axis, quantized);
+      var faces = new FaceLearningFaces(
+          new FaceEmbeddingMatrix(quantized),
+          item: [0],
+          px: [120],
+          score: [0.95f],
+          sharpness: [200f],
+          yaw: [0.05f],
+          boxes: [0.5f, 0.5f, 0.1f, 0.1f],
+          set: [(byte)FaceSetKind.Cat]);
+      var items = new[] { new FaceLearningItem(new DateTime(2015, 1, 1), ReliableCaptureTime: true) };
+      var persons = new[] { new LearningPerson(true, Born: LifeDate.Parse("2020-01-01"), Pet: true, Species: FaceSetKind.Cat) };
+      var names = new[] { new FaceItemNames(Regions: [new MetadataFaceRegion(0, 0.5f, 0.5f, 0.1f, 0.1f)]) };
+      var session = new FaceLearningSession(
+          faces,
+          PeopleTestLibrary.ExactNeighbours(faces, 1),
+          items,
+          persons,
+          names,
+          new FaceIntentState(1),
+          FaceCalibrationResult.FromLink(0.40f));
+      var fit = PersonFaceReview.FitOf(session, 0).Single();
+      Require(!fit.AgeCheck.IsFlagged && !PersonFaceReview.AgeCheckOf(session, 0, 0).IsFlagged,
+          "Pet/animal sets must never trigger human age checks.");
+    }
+  }
+
+  private static void PeopleQueriesExposeBornDiedAndAgeCheckPayloadsAndSorting()
+  {
+    using var library = new FaceTestLibrary();
+    var faces = new SyntheticFaces(409);
+    var elise = library.Person("Elise");
+    var other = library.Person("Other");
+    var undated = library.Person("Plain");
+
+    library.Run("people.update", new { born = "2007-08-01", died = "2024-06-15" }, new[] { elise }, surface: "person_page");
+
+    sbyte[] Blend(string primary, double pWeight, string secondary, double sWeight, string noiseName, double nWeight)
+    {
+      var a = faces.Face(primary, 0);
+      var b = faces.Face(secondary, 0);
+      var n = faces.Face(noiseName, 0);
+      var acc = new float[a.Length];
+      var norm = 0.0;
+      for (var d = 0; d < acc.Length; d++)
+      {
+        acc[d] = (float)((a[d] * pWeight) + (b[d] * sWeight) + (n[d] * nWeight));
+        norm += acc[d] * acc[d];
+      }
+
+      var scale = norm > 0 ? 127.0 / Math.Sqrt(norm) : 0.0;
+      var q = new sbyte[acc.Length];
+      for (var d = 0; d < acc.Length; d++)
+      {
+        q[d] = (sbyte)Math.Clamp(Math.Round(acc[d] * scale), -127, 127);
+      }
+
+      return q;
+    }
+
+    var items = new List<string>();
+    var eliseRefs = new List<string>();
+    var otherRefs = new List<string>();
+    for (var i = 0; i < 6; i++)
+    {
+      var eItem = library.AddItem($"elise_ref_{i}", $"2018-0{i + 1}-15T10:00:00");
+      items.Add(eItem);
+      eliseRefs.Add(library.AddFace(eItem, faces.Face("elise", noise: 0.01 + (i * 0.005)), x: 0.4));
+
+      var oItem = library.AddItem($"other_ref_{i}", $"2018-0{i + 1}-16T10:00:00");
+      items.Add(oItem);
+      otherRefs.Add(library.AddFace(oItem, faces.Face("other", noise: 0.01 + (i * 0.005)), x: 0.4));
+    }
+
+    var plainItem = library.AddItem("plain_ref", "2019-06-01T10:00:00");
+    items.Add(plainItem);
+    var plainFace = library.AddFace(plainItem, faces.Face("plain", noise: 0.01), x: 0.5);
+
+    var beforeBirthItem = library.AddItem("elise_before_birth", "2006-05-01T10:00:00");
+    var afterDeathItem = library.AddItem("elise_after_death", "2025-02-01T10:00:00");
+    var otherConflictItem = library.AddItem("elise_other_conflict", "2019-03-01T10:00:00");
+    var ageMismatchItem = library.AddItem("elise_age_mismatch", "2023-12-20T10:00:00");
+    var weakLowItem = library.AddItem("elise_weak_low", "2019-03-02T10:00:00");
+    var userMismatchItem = library.AddItem("elise_user_mismatch", "2023-12-21T10:00:00");
+    var unreliableTimeItem = library.AddItem("elise_unreliable_time", "2005-01-01T10:00:00");
+    items.AddRange([beforeBirthItem, afterDeathItem, otherConflictItem, ageMismatchItem, weakLowItem, userMismatchItem, unreliableTimeItem]);
+
+    // Camera EXIF makes capture time reliable (unlike bare file timestamps such as unreliableTimeItem).
+    foreach (var reliableItem in new[] { beforeBirthItem, afterDeathItem, otherConflictItem, ageMismatchItem, weakLowItem, userMismatchItem })
+    {
+      library.Execute(
+          "UPDATE minnex_items SET camera_make = 'Apple', camera_model = 'iPhone' WHERE id = $id;",
+          ("$id", reliableItem));
+    }
+
+    var beforeBirthFace = library.AddFace(beforeBirthItem, faces.Face("elise", noise: 0.02), x: 0.4);
+    var afterDeathFace = library.AddFace(afterDeathItem, faces.Face("elise", noise: 0.02), x: 0.4);
+    var otherConflictFace = library.AddFace(otherConflictItem, Blend("other", 0.85, "elise", 0.20, "n1", 0.45), x: 0.4);
+    var ageMismatchFace = library.AddFace(ageMismatchItem, faces.Face("elise", noise: 0.02), x: 0.4);
+    var weakLowFace = library.AddFace(weakLowItem, Blend("elise", 0.15, "s1", 0.98, "n2", 0.10), x: 0.4);
+    var userMismatchFace = library.AddFace(userMismatchItem, faces.Face("elise", noise: 0.02), x: 0.4);
+    var unreliableTimeFace = library.AddFace(unreliableTimeItem, faces.Face("elise", noise: 0.02), x: 0.4);
+
+    // Seed Tier 2 continuous age attributes on the two age-mismatch faces (and leave beforeBirth/afterDeath without Tier 2).
+    foreach (var (faceId, est, sd) in new[] { (ageMismatchFace, 2.1, 1.3), (userMismatchFace, 2.0, 1.2) })
+    {
+      library.Execute(
+          """
+          INSERT INTO face_attributes (face_id, model, expression, expression_p, age, age_p, age_est, age_sd, eyewear, eyewear_p, read_at)
+          VALUES ($face, 'minnex-face-age-v1', 'neutral', 0.9, 'child', 0.9, $est, $sd, 'none', 0.95, '2026-09-29T10:00:00.000Z');
+          """,
+          ("$face", faceId),
+          ("$est", est),
+          ("$sd", sd));
+    }
+
+    library.Run("faces.assign", new { personId = elise }, eliseRefs.Append(userMismatchFace).ToArray());
+    library.Run("faces.assign", new { personId = other }, otherRefs.ToArray());
+    library.Run("faces.assign", new { personId = undated }, new[] { plainFace });
+    foreach (var autoFace in new[] { weakLowFace, ageMismatchFace, otherConflictFace, afterDeathFace, beforeBirthFace, unreliableTimeFace })
+    {
+      library.Execute(
+          """
+          INSERT INTO face_automatic_names (face_id, person_id, rule, likeness, margin, model, pass, created_at)
+          VALUES ($face, $person, 'a', 0.80, 0.25, 'arcface-r100', 1, '2026-01-01T00:00:00.000Z');
+          """,
+          ("$face", autoFace),
+          ("$person", elise));
+    }
+
+    library.Sweep(items.ToArray());
+    var queries = library.Queries;
+
+    // 1. Person cards expose both "born" and "died" when set, and omit them when unset.
+    var cards = queries.Cards([elise, undated])["people"]!.AsArray();
+    var eliseCard = cards.Single(card => card!["id"]!.GetValue<string>() == elise)!.AsObject();
+    var plainCard = cards.Single(card => card!["id"]!.GetValue<string>() == undated)!.AsObject();
+    Require(eliseCard["born"]?.GetValue<string>() == "2007-08-01" && eliseCard["died"]?.GetValue<string>() == "2024-06-15",
+        $"Person card must expose born and died when non-empty ({eliseCard.ToJsonString()}).");
+    Require(!plainCard.ContainsKey("born") && !plainCard.ContainsKey("died"),
+        $"Person card omits born/died when unset ({plainCard.ToJsonString()}).");
+
+    // 2. Photo face owner exposes both "born" and "died" when set, and omits when unset.
+    var eliseOwner = queries.FacesOfItem(items[0])!["faces"]!.AsArray().Single()!["owner"]!.AsObject();
+    var plainOwner = queries.FacesOfItem(plainItem)!["faces"]!.AsArray().Single()!["owner"]!.AsObject();
+    Require(eliseOwner["born"]?.GetValue<string>() == "2007-08-01" && eliseOwner["died"]?.GetValue<string>() == "2024-06-15",
+        $"Photo face owner must expose born and died when non-empty ({eliseOwner.ToJsonString()}).");
+    Require(!plainOwner.ContainsKey("born") && !plainOwner.ContainsKey("died"),
+        $"Photo face owner omits born/died when unset ({plainOwner.ToJsonString()}).");
+
+    // 3. Person Faces "look" band surfaces age conflicts and OtherPerson conflicts ahead of low-likeness faces,
+    //    excludes unreliable-timestamp items, and serializes exact "ageCheck" payloads in both Faces() and FacesByBand().
+    var lookTiles = queries.Faces(elise, "look", 0, 20)!["tiles"]!.AsArray();
+    var byBand = queries.FacesByBand(elise, [("look", 20), ("auto", 20), ("sure", 20)])!;
+    var byBandLook = byBand["lists"]!["look"]!["tiles"]!.AsArray();
+    var lookIds = lookTiles.Select(tile => tile!["faceId"]!.GetValue<string>()).ToArray();
+    var byBandLookIds = byBandLook.Select(tile => tile!["faceId"]!.GetValue<string>()).ToArray();
+    Require(lookIds.SequenceEqual(byBandLookIds), "Faces('look') and FacesByBand('look') must return the exact same order.");
+    Require(lookIds.Length == 5, $"Expected 5 tiles in Worth checking, got {lookIds.Length} ({string.Join(", ", lookIds)}).");
+    Require(!lookIds.Contains(unreliableTimeFace), "Unreliable-timestamp photo must not be pushed into Worth checking.");
+    var autoTiles = byBand["lists"]!["auto"]!["tiles"]!.AsArray();
+    var unreliableTile = autoTiles.Single(tile => tile!["faceId"]!.GetValue<string>() == unreliableTimeFace)!.AsObject();
+    Require(!unreliableTile.ContainsKey("ageCheck"), "Unreliable-timestamp tile stays in auto without ageCheck.");
+    Require(lookIds[^1] == weakLowFace, $"Weak low-likeness face without conflict must sort after clear conflicts; got [{string.Join(", ", lookIds)}].");
+    Require(lookIds[0] is var first && (first == beforeBirthFace || first == afterDeathFace)
+            && (lookIds[1] == beforeBirthFace || lookIds[1] == afterDeathFace)
+            && lookIds[2] == otherConflictFace
+            && lookIds[3] == ageMismatchFace,
+        $"Expected [beforeBirth/afterDeath, otherConflict, ageMismatch, weakLow]; got [{string.Join(", ", lookIds)}].");
+
+    var beforeTile = lookTiles.Single(tile => tile!["faceId"]!.GetValue<string>() == beforeBirthFace)!.AsObject();
+    var beforeCheck = beforeTile["ageCheck"]!.AsObject();
+    Require(beforeCheck["reason"]!.GetValue<string>() == "before_birth"
+            && beforeCheck["expectedAge"]!.GetValue<double>() < 0
+            && !beforeCheck.ContainsKey("estimatedAge")
+            && !beforeCheck.ContainsKey("estimatedSd")
+            && beforeCheck["reliableTime"]!.GetValue<bool>(),
+        $"before_birth tile ageCheck payload mismatch: {beforeCheck.ToJsonString()}");
+
+    var afterTile = lookTiles.Single(tile => tile!["faceId"]!.GetValue<string>() == afterDeathFace)!.AsObject();
+    var afterCheck = afterTile["ageCheck"]!.AsObject();
+    Require(afterCheck["reason"]!.GetValue<string>() == "after_death"
+            && !afterCheck.ContainsKey("estimatedAge")
+            && !afterCheck.ContainsKey("estimatedSd")
+            && afterCheck["reliableTime"]!.GetValue<bool>(),
+        $"after_death tile ageCheck payload mismatch: {afterCheck.ToJsonString()}");
+
+    var mismatchTile = lookTiles.Single(tile => tile!["faceId"]!.GetValue<string>() == ageMismatchFace)!.AsObject();
+    var mismatchCheck = mismatchTile["ageCheck"]!.AsObject();
+    Require(mismatchCheck["reason"]!.GetValue<string>() == "age_mismatch"
+            && Math.Abs(mismatchCheck["expectedAge"]!.GetValue<double>() - 16.3) < 0.2
+            && Math.Abs(mismatchCheck["estimatedAge"]!.GetValue<double>() - 2.1) < 0.05
+            && Math.Abs(mismatchCheck["estimatedSd"]!.GetValue<double>() - 1.3) < 0.05
+            && mismatchCheck["reliableTime"]!.GetValue<bool>(),
+        $"age_mismatch tile ageCheck payload mismatch: {mismatchCheck.ToJsonString()}");
+
+    var weakTile = lookTiles.Single(tile => tile!["faceId"]!.GetValue<string>() == weakLowFace)!.AsObject();
+    Require(!weakTile.ContainsKey("ageCheck"), "Unflagged low-likeness tile must not include ageCheck.");
+
+    // 4. User-confirmed age-mismatch face stays in "sure" band while still carrying "ageCheck" metadata.
+    var sureTiles = byBand["lists"]!["sure"]!["tiles"]!.AsArray();
+    var userTile = sureTiles.Single(tile => tile!["faceId"]!.GetValue<string>() == userMismatchFace)!.AsObject();
+    Require(userTile["band"]!.GetValue<string>() == "sure"
+            && userTile["ageCheck"]?["reason"]?.GetValue<string>() == "age_mismatch",
+        $"User-confirmed age-mismatch face must remain in sure with ageCheck attached ({userTile.ToJsonString()}).");
   }
 }

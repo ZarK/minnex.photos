@@ -107,7 +107,8 @@ export function undatedAgeHint(detail, cards) {
  * The grey line under the Taken value: where the time came from, in the user's terms, and what can be done about it.
  * @param {ReturnType<typeof takenOf>} taken
  * @param {{ fileName: (id: string) => string, several: boolean, canonicalId: string | null, sourceKey: string | null, putBackId: string | null,
- *   canFindTime: boolean, undatedHint?: { year: number, name: string, ageText: string } | null, canTidyScans?: boolean }} ctx
+ *   canFindTime: boolean, undatedHint?: { year: number, name: string, ageText: string } | null,
+ *   datedHint?: { kind: string, impliedYear?: number, text: string } | null, canTidyScans?: boolean }} ctx
  * @returns {string} HTML, or "" when there is no time
  */
 export function takenSource(taken, ctx) {
@@ -119,7 +120,12 @@ export function takenSource(taken, ctx) {
 		return `<p class="vnote pv-age-hint" data-testid="taken-age-hint">${joinDot(parts)}</p>`;
 	}
 	const line = takenLine(taken, ctx);
-	return line ? note(`${line}${ctx.why ?? ""}`) : "";
+	const sourceHtml = line ? note(`${line}${ctx.why ?? ""}`) : "";
+	const datedHint = ctx?.datedHint;
+	const datedHtml = datedHint?.kind === "likely_wrong_date" && datedHint.text
+		? `<p class="vnote pv-age-warn" data-testid="taken-date-mismatch">${joinDot([esc(datedHint.text), link("edit", "Change date", { arg: "taken", cls: "pv-age-warn-act" })])}</p>`
+		: "";
+	return `${sourceHtml}${datedHtml}`;
 }
 
 function sidecarLabel(sourceKey, lower = false) {

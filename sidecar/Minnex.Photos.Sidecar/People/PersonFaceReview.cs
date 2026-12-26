@@ -5,7 +5,7 @@ namespace Minnex.Photos.Sidecar.People;
 /// <summary>The band a face is shown in on its person's Faces tab.</summary>
 public enum FaceFitBand : byte
 {
-  /// <summary>Least like the person (under 0.40), or more like someone else.</summary>
+  /// <summary>Least like the person (under 0.40), more like someone else, or flagged by lifespan/age mismatch.</summary>
   LookAgain = 0,
 
   /// <summary>Alike, but not clearly (0.40 to 0.55).</summary>
@@ -18,11 +18,41 @@ public enum FaceFitBand : byte
   Sure = 3,
 }
 
+/// <summary>Kind of lifespan or Tier 2 age discrepancy detected for a face against its owner.</summary>
+public enum FaceAgeCheckKind : byte
+{
+  None = 0,
+  BeforeBirth = 1,
+  AfterDeath = 2,
+  AgeMismatch = 3,
+}
+
+/// <summary>
+/// Lifespan or Tier 2 continuous age check result for one human face on a reliably dated non-print/non-screen photo.
+/// </summary>
+public readonly record struct FaceAgeCheck(
+        FaceAgeCheckKind Kind,
+        double? ExpectedAge = null,
+        float? EstimatedAge = null,
+        float? EstimatedSd = null,
+        bool ReliableTime = false)
+{
+  public static FaceAgeCheck None => default;
+
+  public bool IsFlagged => Kind != FaceAgeCheckKind.None;
+}
+
 /// <summary>
 /// How well one face fits its person: likeness to the person's other current faces, the person it looks more like
-/// (or −1) and that likeness, and its band.
+/// (or −1) and that likeness, its band, and any lifespan or visual-age discrepancy.
 /// </summary>
-public readonly record struct FaceFit(int Face, float Likeness, int OtherPerson, float OtherLikeness, FaceFitBand Band);
+public readonly record struct FaceFit(
+        int Face,
+        float Likeness,
+        int OtherPerson,
+        float OtherLikeness,
+        FaceFitBand Band,
+        FaceAgeCheck AgeCheck = default);
 
 /// <summary>An unknown group that is clearly one named person.</summary>
 public readonly record struct GroupOwner(int GroupKey, int Person, float Likeness, float Margin);
@@ -34,15 +64,22 @@ public static class PersonFaceReview
   public const float LookAgainBelow = 0.40f;
   public const float GroupOwnerLikeness = 0.45f;
   public const float GroupOwnerMargin = 0.08f;
+  public const double LifespanGraceDays = 90.0;
+  public const double ChildAdultOlderMinYears = 12.0;
+  public const double ChildAdultToddlerMaxEst = 4.0;
+  public const double ChildAdultInfantMaxYears = 3.0;
+  public const double ChildAdultAdultMinEst = 15.0;
+  public const double ChildAdultMinZ = 2.5;
   private const int D = FaceEmbeddingMatrix.Dimensions;
 
   /// <summary>
   /// The fit of each face a person now owns (user answers, metadata names and automatic names alike). A face's own
   /// likeness is its cosine with the normalised sum of the person's other current faces (1 when it is the only face).
   /// Below 0.55, every other person's average face (reference faces only) is compared; when the best is higher, the
-  /// face looks more like that person. The user's own answer decides the band first (Sure), then low likeness (under
-  /// 0.40) or looking more like someone else (Look again, including automatic names), then an automatic name (Named for
-  /// you), then Probably under 0.55, else Sure.
+  /// face looks more like that person. The user's own answer decides the band first (Sure, still carrying any age
+  /// check metadata), then low likeness (under 0.40), looking more like someone else, or a lifespan/age contradiction
+  /// on a reliably dated photo (Look again, including automatic names), then an automatic name (Named for you), then
+  /// Probably under 0.55, else Sure.
   /// </summary>
   public static IReadOnlyList<FaceFit> FitOf(FaceLearningSession session, int person)
   {
@@ -72,6 +109,7 @@ public static class PersonFaceReview
     }
 
     var embeddings = session.Faces.Embeddings;
+    var life = person >= 0 && person < session.Persons.Count ? session.Persons[person] : default;
     var sum = new float[D];
     foreach (var face in faces)
     {
@@ -108,7 +146,14 @@ public static class PersonFaceReview
                 }
               }
 
-              result[i] = new FaceFit(face, own, other, otherLikeness, BandOf(session.OwnerSource[face], own, other >= 0));
+              var ageCheck = EvaluateAgeCheck(session, life, face);
+              result[i] = new FaceFit(
+                      face,
+                      own,
+                      other,
+                      otherLikeness,
+                      BandOf(session.OwnerSource[face], own, other >= 0, ageCheck.IsFlagged),
+                      ageCheck);
               return buffers;
             },
             _ => { });
@@ -197,14 +242,98 @@ public static class PersonFaceReview
     return likeness < set.SureFrom ? FaceFitBand.Probably : FaceFitBand.Sure;
   }
 
-  public static FaceFitBand BandOf(FaceOwnerSource source, float likeness, bool looksMoreLikeSomeoneElse)
+  /// <summary>
+  /// Evaluates lifespan and Tier 2 continuous age consistency for one human face against <paramref name="person"/>
+  /// on a reliably dated non-print, non-screen, non-collage photo.
+  /// </summary>
+  public static FaceAgeCheck AgeCheckOf(FaceLearningSession session, int person, int face)
+  {
+    if (person < 0 || person >= session.Persons.Count || !session.SetOf(face).IsPerson)
+    {
+      return FaceAgeCheck.None;
+    }
+
+    return EvaluateAgeCheck(session, session.Persons[person], face);
+  }
+
+  private static FaceAgeCheck EvaluateAgeCheck(FaceLearningSession session, LearningPerson life, int face)
+  {
+    if (life.Pet || (life.Born is null && life.Died is null))
+    {
+      return FaceAgeCheck.None;
+    }
+
+    var item = session.Items[session.Faces.Item[face]];
+    if (item.Surface != CaptureSurface.None || !item.ReliableCaptureTime || item.CaptureTime is not { } captureTime)
+    {
+      return FaceAgeCheck.None;
+    }
+
+    var rawAge = life.AgeAt(captureTime);
+    var hasTier2 = session.Faces.TryGetTier2Age(face, out var ageEst, out var ageSd);
+
+    // Rule A — Hard biological impossibility: more than 90 days before birth or more than 90 days after death.
+    if (life.Born is { } born && (born.FirstMoment - captureTime).TotalDays > LifespanGraceDays)
+    {
+      return new FaceAgeCheck(
+              FaceAgeCheckKind.BeforeBirth,
+              ExpectedAge: rawAge,
+              EstimatedAge: hasTier2 ? ageEst : null,
+              EstimatedSd: hasTier2 ? ageSd : null,
+              ReliableTime: true);
+    }
+
+    if (life.Died is { } died && (captureTime - died.LastMoment).TotalDays > LifespanGraceDays)
+    {
+      return new FaceAgeCheck(
+              FaceAgeCheckKind.AfterDeath,
+              ExpectedAge: rawAge,
+              EstimatedAge: hasTier2 ? ageEst : null,
+              EstimatedSd: hasTier2 ? ageSd : null,
+              ReliableTime: true);
+    }
+
+    // Rule B — Large Tier 2 continuous visual age mismatch against known birth date.
+    if (life.Born is not { } knownBorn || rawAge is not { } trueAge || !hasTier2)
+    {
+      return FaceAgeCheck.None;
+    }
+
+    if (knownBorn.IsYearOnly && captureTime.Year == knownBorn.Year && trueAge < 0.0)
+    {
+      trueAge = 0.0;
+    }
+
+    var diff = Math.Abs(trueAge - ageEst);
+    var z = diff / Math.Max(ageSd, 0.5);
+    var generalMismatch = diff >= NameCandidates.AgeMismatchMinYears && z >= NameCandidates.AgeMismatchMinZ;
+    var childAdultMismatch = z >= ChildAdultMinZ
+            && ((trueAge >= ChildAdultOlderMinYears && ageEst <= ChildAdultToddlerMaxEst)
+                || (trueAge <= ChildAdultInfantMaxYears && ageEst >= ChildAdultAdultMinEst));
+    if (generalMismatch || childAdultMismatch)
+    {
+      return new FaceAgeCheck(
+              FaceAgeCheckKind.AgeMismatch,
+              ExpectedAge: trueAge,
+              EstimatedAge: ageEst,
+              EstimatedSd: ageSd,
+              ReliableTime: true);
+    }
+
+    return FaceAgeCheck.None;
+  }
+
+  public static FaceFitBand BandOf(FaceOwnerSource source, float likeness, bool looksMoreLikeSomeoneElse) =>
+      BandOf(source, likeness, looksMoreLikeSomeoneElse, hasAgeConflict: false);
+
+  public static FaceFitBand BandOf(FaceOwnerSource source, float likeness, bool looksMoreLikeSomeoneElse, bool hasAgeConflict)
   {
     if (source == FaceOwnerSource.User)
     {
       return FaceFitBand.Sure;
     }
 
-    if (likeness < LookAgainBelow || looksMoreLikeSomeoneElse)
+    if (likeness < LookAgainBelow || looksMoreLikeSomeoneElse || hasAgeConflict)
     {
       return FaceFitBand.LookAgain;
     }

@@ -2,6 +2,7 @@
 // homes the photo was taken at, the trip and the workout it belongs to, and the form that changes the place; the People
 // and the When and where sections in one line. Pure: the rows are strings.
 import { esc } from "../ui/format.mjs";
+import { afterDeathAtDate, ageAtDate } from "../people/face-age.mjs";
 import { coordinatesText, distanceText, joinDot, link, note, row, splitLocal } from "./words.mjs";
 
 /** A size in meters as words: "about 500 m", "about 60 km". */
@@ -248,18 +249,38 @@ export function placeForm(positions, names, { canMap }) {
 /** The sport of a workout, with a capital: "Running". */
 const sportOf = (activity) => String(activity.sport ?? "").replace(/^./, (c) => c.toUpperCase());
 
+function personAgeTag(person, capturedAt) {
+	if (!capturedAt || person?.kind === "animal") return "";
+	if (person?.died && afterDeathAtDate(person.died, capturedAt)) {
+		return ' <span class="pv-person-age warn">(after death)</span>';
+	}
+	if (!person?.born) return "";
+	const age = ageAtDate(person.born, capturedAt, { compact: true });
+	if (!age) return "";
+	return ` <span class="pv-person-age${age.beforeBirth ? " warn" : ""}">(${esc(age.label)})</span>`;
+}
+
 /**
- * The People row: the named people as buttons, then "N unnamed" or a quiet "Edit faces" button when every detected
+ * The People row: the named people as buttons (with subtle age-at-photo when birth date & photo date are known),
+ * optional inline single-person age-mismatch note, then "N unnamed" or a quiet "Edit faces" button when every detected
  * face is already named so the user can open the numbered multi-face editor directly from PhotoView.
- * @param {{ personId: string, name: string }[]} named
+ * @param {{ personId: string, name: string, kind?: string, born?: string | null, died?: string | null }[]} named
  */
-export function peopleRows(named, unnamedCount, { canOpenPerson, canName, faceCount = 0 }) {
-	const people = named.map((person) => (canOpenPerson ? `<button type="button" class="pv-link" data-act="person" data-arg="${esc(person.personId)}">${esc(person.name)}</button>` : esc(person.name))).join(", ");
+export function peopleRows(named, unnamedCount, { canOpenPerson, canName, faceCount = 0, capturedAt = null, ageHint = null }) {
+	const people = named.map((person) => {
+		const label = canOpenPerson
+			? `<button type="button" class="pv-link" data-act="person" data-arg="${esc(person.personId)}">${esc(person.name)}</button>`
+			: esc(person.name);
+		return `${label}${personAgeTag(person, capturedAt)}`;
+	}).join(", ");
 	const waiting = unnamedCount > 0 && canName ? `<button type="button" class="pv-link" data-act="nameFaces">${unnamedCount} unnamed</button>` : "";
+	const hintNote = ageHint?.kind === "person_or_date" && ageHint.text
+		? `<div class="vnote pv-age-note" data-testid="people-age-hint">${esc(ageHint.text)}</div>`
+		: "";
 	const editFaces = unnamedCount === 0 && faceCount > 0 && canName
 		? '<div class="pv-people-acts"><button type="button" class="pv-link pv-edit-faces" data-act="nameFaces" data-testid="photo-edit-faces">Edit faces</button></div>'
 		: "";
-	const body = `${joinDot([people, waiting])}${editFaces}`;
+	const body = `${joinDot([people, waiting])}${hintNote}${editFaces}`;
 	return row("People", body);
 }
 

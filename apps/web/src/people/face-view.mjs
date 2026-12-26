@@ -4,6 +4,7 @@
 // buttons and moves by dragging; each box's line width grows with its on-screen size while name labels keep their size.
 import { esc } from "../ui/format.mjs";
 import { aboutPhoto } from "../ui/photo-preview.mjs";
+import { afterDeathAtDate, ageAtDate, evaluateFaceAge } from "./face-age.mjs";
 import { FACE_UNDO } from "./faces-model.mjs";
 import { clampView, faceView, fullWhen, neighbour, sameShape, toScreen, viewerList, wheelFactor, wholeView, zoomAt } from "./face-view-model.mjs";
 import { boxLine, boxRect, faceIn, otherUnnamed, turnBox } from "./photo-frame.mjs";
@@ -177,21 +178,89 @@ export function openFaceView({ env, faceId, minnexItemId, ids = [], itemOf = () 
 		});
 	}
 
+	function personMeta(personId) {
+		if (!personId) return null;
+		const card = index.get(personId) ?? null;
+		const ownerFace = (answer?.faces ?? []).find((entry) => entry.owner?.personId === personId)?.owner ?? null;
+		const suggFace = (answer?.faces ?? []).find((entry) => entry.suggestion?.personId === personId)?.suggestion ?? null;
+		const peopleEntry = (answer?.people ?? []).find((entry) => entry.personId === personId) ?? null;
+		const name = card?.name || ownerFace?.name || suggFace?.name || peopleEntry?.name || "";
+		if (!name && !card && !ownerFace && !suggFace && !peopleEntry) return null;
+		const shortName = card?.shortName || (name ? name.split(/\s+/)[0] : "");
+		const kind = card?.kind || ownerFace?.kind || suggFace?.kind || peopleEntry?.kind || "person";
+		const born = card?.born || ownerFace?.born || suggFace?.born || peopleEntry?.born || null;
+		const died = card?.died || ownerFace?.died || suggFace?.died || peopleEntry?.died || null;
+		return { id: personId, name, shortName, kind, born, died };
+	}
+
+	function ageTagHtml(person, capturedAt, cls = "pp-fv-age") {
+		if (!person || !capturedAt || person.kind === "animal") return "";
+		if (person.died && afterDeathAtDate(person.died, capturedAt)) {
+			return ` <span class="${cls} warn">(after death)</span>`;
+		}
+		if (!person.born) return "";
+		const age = ageAtDate(person.born, capturedAt, { compact: true });
+		if (!age) return "";
+		return ` <span class="${cls}${age.beforeBirth ? " warn" : ""}">(${esc(age.label)})</span>`;
+	}
+
 	function suggestedTarget(face) {
 		const ownerId = face?.owner?.personId ?? null;
 		const candidateId = (face?.suggestion?.personId && face.suggestion.personId !== ownerId ? face.suggestion.personId : null)
 			?? (looksLikeOf?.(currentId)?.personId && looksLikeOf(currentId).personId !== ownerId ? looksLikeOf(currentId).personId : null);
 		if (!candidateId || (review?.personId && candidateId === review.personId)) return null;
-		const person = index.get(candidateId);
-		return person ? { id: person.id ?? candidateId, name: person.name } : null;
+		const person = personMeta(candidateId);
+		return person?.name ? person : null;
 	}
 
 	function drawSide() {
 		const position = list.indexOf(currentId);
 		const face = faceIn(answer, currentId);
-		const inPhoto = (answer?.people ?? []).map((entry) => index.get(entry.personId)?.name).filter(Boolean);
+		const capturedAt = about?.capturedAt ?? answer?.capturedAt ?? null;
+		const capturedPrecision = about?.precision ?? answer?.capturedAtPrecision ?? "datetime";
+		const inPhotoHtml = (answer?.people ?? [])
+			.map((entry) => personMeta(entry.personId))
+			.filter((person) => person?.name)
+			.map((person) => `${esc(person.name)}${ageTagHtml(person, capturedAt)}`)
+			.join(", ");
 		const others = otherUnnamed(answer?.faces ?? [], faceIn(answer, currentId)?.faceId ?? currentId);
 		const suggested = suggestedTarget(face);
+		const suggestedAgeHtml = suggested ? ageTagHtml(suggested, capturedAt, "pp-fv-btn-age") : "";
+		let activeAgeHtml = "";
+		const isAnimalFace = face?.kind === "animal" || review?.kind === "animal";
+		if (face && !isAnimalFace) {
+			const ownerPerson = face.owner?.personId ? personMeta(face.owner.personId) : null;
+			const reviewPerson = review?.personId ? personMeta(review.personId) : null;
+			const primaryPerson = ownerPerson ?? reviewPerson;
+			let activeEval = evaluateFaceAge({
+				born: primaryPerson?.born ?? null,
+				died: primaryPerson?.died ?? null,
+				capturedAt,
+				ageAttr: face.attributes?.age ?? null,
+			});
+			let activePerson = primaryPerson;
+			if (!activeEval.mismatch && ownerPerson && reviewPerson && ownerPerson.id !== reviewPerson.id) {
+				const reviewEval = evaluateFaceAge({
+					born: reviewPerson.born ?? null,
+					died: reviewPerson.died ?? null,
+					capturedAt,
+					ageAttr: face.attributes?.age ?? null,
+				});
+				if (reviewEval.mismatch) {
+					activeEval = reviewEval;
+					activePerson = reviewPerson;
+				}
+			}
+			if (activeEval.mismatch) {
+				activeAgeHtml = `<p class="pp-fv-age-warn" data-testid="fv-age-mismatch">${esc(activeEval.mismatch.detailText)}</p>`;
+			} else if (activeEval.estLabel) {
+				const spokenAge = activeEval.ageLabel === "newborn" ? "a newborn" : activeEval.ageLabel;
+				const subjectText = activePerson?.shortName && spokenAge
+					? `${activePerson.shortName} was ${spokenAge} · face looks ${activeEval.estLabel}`
+					: `Active face looks ${activeEval.estLabel}`;
+				activeAgeHtml = `<p class="pp-fv-age-note" data-testid="fv-age-note">${esc(subjectText)}</p>`;
+			}
+		}
 		const selectable = Boolean(select) && ids.includes(currentId);
 		const selected = selectable && select.has(currentId);
 		const keys = [list.length > 1 ? `Face ${position + 1} of ${list.length} · ← → next · ` : "", selectable ? "space selects · " : "", "scroll to zoom, drag to move"].join("");
@@ -212,11 +281,12 @@ export function openFaceView({ env, faceId, minnexItemId, ids = [], itemOf = () 
 			reviewHtml = `<div class="pp-fv-acts">${confirmBtn}${notBtn}${elseBtn}${elsePanel}${lowerRow}</div>`;
 		}
 		$("[data-side]").innerHTML = '<button type="button" class="pp-fv-x" data-act="close" aria-label="Close">×</button>'
-			+ `<p class="pp-fv-when">${esc(about ? fullWhen(about.capturedAt, about.precision) : "")}</p>`
+			+ `<p class="pp-fv-when">${esc(about || capturedAt ? fullWhen(capturedAt, capturedPrecision) : "")}</p>`
 			+ `<p class="pp-fv-place">${esc(about?.place ? placeShort(about.place) : about ? "No place" : "")}</p>`
-			+ `<h3>In this photo</h3><p>${inPhoto.length ? esc(inPhoto.join(", ")) : "Nobody named yet"}</p>`
+			+ `<h3>In this photo</h3><p data-fv-inphoto>${inPhotoHtml || "Nobody named yet"}</p>`
 			+ (others > 0 ? `<p class="pp-fv-dim">${others} other ${others === 1 ? "face" : "faces"} not named</p>` : "")
-			+ (suggested ? `<button type="button" class="btn pp-fv-looks-btn" data-act="reassign" data-person="${esc(suggested.id)}"${disabledAttr}>${reassigning ? "Saving…" : `Assign to ${esc(suggested.name)}`}</button>` : "")
+			+ activeAgeHtml
+			+ (suggested ? `<button type="button" class="btn pp-fv-looks-btn" data-act="reassign" data-person="${esc(suggested.id)}"${disabledAttr}>${reassigning ? "Saving…" : `Assign to ${esc(suggested.name)}${suggestedAgeHtml}`}</button>` : "")
 			+ (selectable ? `<button type="button" class="btn ${selected && !review ? "primary" : ""}" data-act="select" aria-pressed="${selected}">${selected ? "✓ Selected" : "Select"}</button>` : "")
 			+ reviewHtml
 			+ `<p class="pp-fv-keys">${esc(keys)}</p>`;

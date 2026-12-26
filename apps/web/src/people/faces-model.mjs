@@ -1,5 +1,6 @@
 // The words and the numbers of a person's Faces tab: how a match bar is drawn, what a face's tooltip says, how
 // suggested batches size to the viewport, and how settled faces filter by source. No DOM here.
+import { evaluateFaceAge, formatMonthYear } from "./face-age.mjs";
 
 /** The bands the engine returns on the faces read. */
 export const BANDS = [
@@ -342,19 +343,78 @@ export const likenessWord = (likeness, { sure, lookAgain } = {}) => {
 };
 
 /**
+ * Returns a crisp compact age badge and clear tooltip reason for a face tile when the server flagged `tile.ageCheck`
+ * or client-side age evaluation detects an impossible or strongly mismatched age against `person.born` / `person.died`.
+ * @param {{ capturedAt?: string | null, kind?: string, age?: object | null, attributes?: { age?: object | null }, ageCheck?: object | null }} tile
+ * @param {{ name?: string, shortName?: string, kind?: string, born?: string | null, died?: string | null } | null} [person]
+ * @returns {{ reason: "before_birth" | "after_death" | "age_mismatch", label: string, tooltip: string } | null}
+ */
+export function faceAgeBadge(tile, person = null) {
+	if (!tile || tile.kind === "animal" || person?.kind === "animal") return null;
+	const ageCheck = tile.ageCheck ?? null;
+	const born = person?.born ?? null;
+	const died = person?.died ?? null;
+	if (!ageCheck && !born && !died) return null;
+	const ageAttr = tile.age ?? tile.attributes?.age ?? null;
+	const evaluated = evaluateFaceAge({
+		born,
+		died,
+		capturedAt: tile.capturedAt ?? null,
+		ageAttr,
+		ageCheck,
+	});
+	if (!evaluated.mismatch) return null;
+	const { reason, expectedLabel, estShort } = evaluated.mismatch;
+	const rawName = String(person?.shortName || person?.name || "").trim();
+	const first = rawName ? rawName.split(/\s+/)[0] : "This person";
+	const when = formatMonthYear(tile.capturedAt);
+	if (reason === "before_birth") {
+		return {
+			reason,
+			label: "Not born yet",
+			tooltip: when
+				? `${first} wasn't born yet in ${when} — check person or photo date`
+				: `${first} wasn't born yet — check person or photo date`,
+		};
+	}
+	if (reason === "after_death") {
+		return {
+			reason,
+			label: "After death",
+			tooltip: when
+				? `Photo dated ${when}, after ${first} passed away — check person or photo date`
+				: `Photo dated after ${first} passed away — check person or photo date`,
+		};
+	}
+	const label = expectedLabel && estShort ? `Age ${expectedLabel} · looks ${estShort}` : "Age mismatch";
+	const tooltip = expectedLabel && estShort
+		? `${first} would be ${expectedLabel} here, looks ${estShort} — check person or photo date`
+		: `${first}'s age doesn't match the photo date — check person or photo date`;
+	return { reason, label, tooltip };
+}
+
+/**
  * The tooltip on a face's crop: "You named this Anna; it is clearly like Anna's other faces", or "Somewhat like Anna's
  * other faces, and more like Ben Berg". Without a likeness only the user's own answers say something.
- * @param {{ likeness?: number | null, by?: string, looksLike?: { personId: string } | null }} face
- * @param {{ first: string, otherName?: string, sure?: number | null, lookAgain?: number | null }} words  the person's first
- *   name, the full name of who it looks more like, and the likeness values of the face's set (see likenessWord)
+ * Appends a clear age reason when the face has an `ageCheck` or a strong mismatch against `person.born` / `person.died`.
+ * @param {{ likeness?: number | null, by?: string, looksLike?: { personId: string } | null, capturedAt?: string | null, age?: object | null, ageCheck?: object | null }} face
+ * @param {{ first: string, otherName?: string, sure?: number | null, lookAgain?: number | null, person?: object | null }} words  the person's first
+ *   name, the full name of who it looks more like, the likeness values of the face's set (see likenessWord), and optional person record
  */
-export function faceTitle(face, { first, otherName, sure, lookAgain }) {
+export function faceTitle(face, { first, otherName, sure, lookAgain, person = null }) {
 	const byUser = face.by === "user";
-	if (typeof face.likeness !== "number") return byUser ? `You named this ${first}` : "";
-	const word = likenessWord(face.likeness, { sure, lookAgain });
-	const like = `${byUser ? `it is ${word}` : `${word[0].toUpperCase()}${word.slice(1)}`} like ${first}’s other faces`;
-	const more = otherName ? `, and more like ${otherName}` : "";
-	return byUser ? `You named this ${first}; ${like}${more}` : `${like}${more}`;
+	let base = "";
+	if (typeof face.likeness !== "number") {
+		base = byUser ? `You named this ${first}` : "";
+	} else {
+		const word = likenessWord(face.likeness, { sure, lookAgain });
+		const like = `${byUser ? `it is ${word}` : `${word[0].toUpperCase()}${word.slice(1)}`} like ${first}’s other faces`;
+		const more = otherName ? `, and more like ${otherName}` : "";
+		base = byUser ? `You named this ${first}; ${like}${more}` : `${like}${more}`;
+	}
+	const badge = faceAgeBadge(face, person ?? (face?.ageCheck ? { shortName: first } : null));
+	if (!badge?.tooltip) return base;
+	return base ? `${base}. ${badge.tooltip}` : badge.tooltip;
 }
 
 /**

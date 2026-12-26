@@ -7,6 +7,7 @@
 import { engine } from "../engine/index.mjs";
 import { DETAIL_PARTS } from "../engine/items.mjs";
 import { faceCropUrl } from "../engine/places.mjs";
+import { detectDatedPhotoAgeHint } from "../people/face-age.mjs";
 import { esc } from "../ui/format.mjs";
 import { moveKey } from "../ui/order.mjs";
 import { attachReorder } from "../ui/reorder.mjs";
@@ -340,9 +341,29 @@ export function createDetails(aside, api) {
 
 		const roughSort = (field) => (detail.intent?.values?.[field]?.setBy?.reason?.kind === "rough_sort" ? detail.intent.values[field].setBy.reason.sortName ?? "" : null);
 		const undatedHint = !taken.known ? undatedAgeHint(detail, state.cards) : null;
-		const takenCtx = { fileName, several, canonicalId, sourceKey, sort: roughSort("capture_time"), putBackId: putBack("capture_time"), canFindTime: has("onFindTime"), canTidyScans: has("onGo"), undatedHint, why: WHY("captured_at") };
+		const datedAgeHint = taken.known ? detectDatedPhotoAgeHint(detail, state.cards) : null;
+		const datedHint = datedAgeHint?.kind === "likely_wrong_date" ? datedAgeHint : null;
+		const peopleAgeHint = datedAgeHint?.kind === "person_or_date" ? datedAgeHint : null;
+		const capturedAt = taken.known
+			? (taken.local ?? (taken.roughDate?.year
+				? (taken.roughDate.month ? `${taken.roughDate.year}-${String(taken.roughDate.month).padStart(2, "0")}` : String(taken.roughDate.year))
+				: null))
+			: null;
+		const takenCtx = { fileName, several, canonicalId, sourceKey, sort: roughSort("capture_time"), putBackId: putBack("capture_time"), canFindTime: has("onFindTime"), canTidyScans: has("onGo"), undatedHint, datedHint, why: WHY("captured_at") };
 		const placeCtx = { fileName, several, canonicalId, from: detail.values?.sources?.location?.fileCopyId ?? null, putBackId: putBack("place"), why: WHY("latitude") };
-		const named = (detail.faces?.people ?? []).filter((person) => state.names.has(person.personId)).map((person) => ({ personId: person.personId, name: state.names.get(person.personId) }));
+		const named = (detail.faces?.people ?? [])
+			.filter((person) => state.names.has(person.personId))
+			.map((person) => {
+				const card = state.cards.get(person.personId);
+				const ownerFace = (detail.faces?.faces ?? []).find((entry) => entry.owner?.personId === person.personId)?.owner;
+				return {
+					personId: person.personId,
+					name: state.names.get(person.personId),
+					kind: card?.kind || ownerFace?.kind || "person",
+					born: card?.born || ownerFace?.born || null,
+					died: card?.died || ownerFace?.died || null,
+				};
+			});
 		const stack = detail.stack;
 		const stacked = api.isStackTile() && stack?.state === "stacked";
 		const lines = stacked ? faceLines(detail.faces, stack.mainFaces ?? [], state.names) : [];
@@ -360,7 +381,7 @@ export function createDetails(aside, api) {
 		const historyTotal = state.history?.total ?? 0;
 		// The rows of each section; then the line each shows while closed, worked out only for a closed one.
 		const rows = {
-			people: peopleRows(named, unnamed, { canOpenPerson: has("onPerson"), canName: has("onNameFaces"), faceCount: editableFaceCount }),
+			people: peopleRows(named, unnamed, { canOpenPerson: has("onPerson"), canName: has("onNameFaces"), faceCount: editableFaceCount, capturedAt, ageHint: peopleAgeHint }),
 			when: takenRows(taken, takenCtx, { editing: editing === "taken", candidates: [], form: formTaken })
 				+ placeRows(place, placeCtx, { editing: editing === "place", form: formPlace, canChange: canMap || positions.length > 0, canShowOnMap: has("onShowOnMap"), canFilter: has("onValue"), canSayWhat: has("onWhatPlace") && !detail.place?.atPlaces?.length })
 				+ atRows(detail.place?.atPlaces, { canFilter: has("onValue") })

@@ -366,6 +366,12 @@
 	.viewer dd .pv-acts { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.3rem; }
 	.viewer dd .pv-acts .pv-edit { margin-left: 0; }
 	.viewer dd .pv-people-acts { margin-top: 0.35rem; }
+	.viewer dd .pv-person-age { color: var(--ink-3); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+	.viewer dd .pv-person-age.warn { color: var(--accent-ink); font-weight: 500; }
+	.viewer dd .pv-age-note { margin: 0.3125rem 0 0; color: var(--accent-ink); font-size: 0.78125rem; line-height: 1.4; }
+	.viewer dd .pv-age-warn { margin: 0.375rem 0 0; padding: 0.375rem 0.5625rem; border-radius: 0.4375rem; border: 1px solid var(--accent-bar); background: var(--accent-soft); color: var(--accent-ink); font-size: 0.78125rem; line-height: 1.4; }
+	.viewer dd .pv-age-warn .pv-link { color: var(--accent-ink); font-weight: 600; text-decoration-color: var(--accent-bar); }
+	.viewer dd .pv-age-warn .pv-link:hover { text-decoration-color: var(--accent-ink); }
 	.viewer dd .pv-edit-faces { font-size: 0.75rem; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.1875rem; }
 	.viewer dd .pv-edit-faces:hover { color: var(--ink); text-decoration-color: var(--ink); }
 	.viewer dd .pv-why { width: 1rem; height: 1rem; margin-left: 0.3rem; border-radius: 50%; border: 1px solid var(--line-2); color: var(--ink-3); font: italic 600 0.62rem/1 var(--serif); text-decoration: none; vertical-align: 0.05em; }

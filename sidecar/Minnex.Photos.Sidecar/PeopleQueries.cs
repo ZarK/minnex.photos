@@ -1167,8 +1167,8 @@ internal sealed class PeopleQueries
         var tiles = Tiles(generation, owned)
             .Select(tile => (Tile: tile, Fit: fits[tile[0]]))
             .OrderBy(entry => BandOrder(entry.Fit.Band))
-            .ThenBy(entry => entry.Fit.Band == FaceFitBand.LookAgain && entry.Fit.OtherPerson >= 0 ? 0 : 1)
-            .ThenBy(entry => entry.Fit.Band == FaceFitBand.LookAgain && entry.Fit.OtherPerson >= 0 ? -(entry.Fit.OtherLikeness - entry.Fit.Likeness) : 0f)
+            .ThenBy(entry => LookAgainPriority(entry.Fit))
+            .ThenBy(entry => LookAgainSeverity(entry.Fit))
             .ThenBy(entry => entry.Fit.Likeness)
             .ThenBy(entry => entry.Tile[0])
             .ToList();
@@ -1870,6 +1870,11 @@ internal sealed class PeopleQueries
       json["namedFrom"] = generation.NamedFrom(session.Faces.Item[tile[0]], session.OwnerSource[tile[0]]);
       json["looksLike"] = fit.OtherPerson >= 0 ? new JsonObject { ["personId"] = generation.PersonId(fit.OtherPerson), ["likeness"] = Round(fit.OtherLikeness) } : null;
       json["isPortrait"] = portrait is not null && tile.Any(row => generation.FaceIds[row] == portrait);
+      if (AgeCheckJson(fit.AgeCheck) is { } ageCheck)
+      {
+        json["ageCheck"] = ageCheck;
+      }
+
       page.Add(json);
     }
 
@@ -3056,9 +3061,17 @@ internal sealed class PeopleQueries
         json["owner"] = owner is null ? null : new JsonObject { ["personId"] = owner, ["by"] = by };
         if (owner is not null)
         {
-          if (generation.PersonOrdinal(owner) is var ownerOrd and >= 0 && generation.Person(ownerOrd)?.Born is { } ownerBorn && !string.IsNullOrWhiteSpace(ownerBorn))
+          if (generation.PersonOrdinal(owner) is var ownerOrd and >= 0 && generation.Person(ownerOrd) is { } ownerPerson)
           {
-            json["owner"]!["born"] = ownerBorn;
+            if (ownerPerson.Born is { } ownerBorn && !string.IsNullOrWhiteSpace(ownerBorn))
+            {
+              json["owner"]!["born"] = ownerBorn;
+            }
+
+            if (ownerPerson.Died is { } ownerDied && !string.IsNullOrWhiteSpace(ownerDied))
+            {
+              json["owner"]!["died"] = ownerDied;
+            }
           }
 
           if (generation.RowOfFace.TryGetValue(face.Id, out var ownedRow) && generation.NamedFrom(session.Faces.Item[ownedRow], session.OwnerSource[ownedRow]) is { } namedFrom)
@@ -4263,7 +4276,7 @@ internal sealed class PeopleQueries
   {
     var record = generation.Person(person)!;
     var face = view.Portraits.TryGetValue(person, out var portrait) && !portrait.IsPhoto && portrait.Face >= 0 ? generation.FaceIds[portrait.Face] : null;
-    return new JsonObject
+    var card = new JsonObject
     {
       ["id"] = record.Id,
       ["name"] = record.Name,
@@ -4272,6 +4285,17 @@ internal sealed class PeopleQueries
       ["isMe"] = person == me,
       ["portrait"] = face is null ? null : new JsonObject { ["faceId"] = face },
     };
+    if (!string.IsNullOrWhiteSpace(record.Born))
+    {
+      card["born"] = record.Born;
+    }
+
+    if (!string.IsNullOrWhiteSpace(record.Died))
+    {
+      card["died"] = record.Died;
+    }
+
+    return card;
   }
 
   /// <summary>A workplace with the stints of one person there and all its sites.</summary>
@@ -4293,6 +4317,77 @@ internal sealed class PeopleQueries
     FaceFitBand.NamedForYou => 2,
     _ => 3,
   };
+
+  private static int LookAgainPriority(FaceFit fit)
+  {
+    if (fit.Band != FaceFitBand.LookAgain)
+    {
+      return 0;
+    }
+
+    return fit.AgeCheck.Kind switch
+    {
+      FaceAgeCheckKind.BeforeBirth or FaceAgeCheckKind.AfterDeath => 0,
+      _ when fit.OtherPerson >= 0 => 1,
+      FaceAgeCheckKind.AgeMismatch => 2,
+      _ => 3,
+    };
+  }
+
+  private static double LookAgainSeverity(FaceFit fit)
+  {
+    if (fit.Band != FaceFitBand.LookAgain)
+    {
+      return 0.0;
+    }
+
+    return LookAgainPriority(fit) switch
+    {
+      0 => fit.OtherPerson >= 0 ? -(fit.OtherLikeness - fit.Likeness) : 0.0,
+      1 => -(fit.OtherLikeness - fit.Likeness),
+      2 => fit.AgeCheck is { ExpectedAge: { } expected, EstimatedAge: { } estimated }
+          ? -Math.Abs(expected - estimated)
+          : 0.0,
+      _ => 0.0,
+    };
+  }
+
+  private static JsonObject? AgeCheckJson(FaceAgeCheck check)
+  {
+    var reason = check.Kind switch
+    {
+      FaceAgeCheckKind.BeforeBirth => "before_birth",
+      FaceAgeCheckKind.AfterDeath => "after_death",
+      FaceAgeCheckKind.AgeMismatch => "age_mismatch",
+      _ => null,
+    };
+    if (reason is null)
+    {
+      return null;
+    }
+
+    var json = new JsonObject
+    {
+      ["reason"] = reason,
+    };
+    if (check.ExpectedAge is { } expectedAge && double.IsFinite(expectedAge))
+    {
+      json["expectedAge"] = Math.Round(expectedAge, 1);
+    }
+
+    if (check.EstimatedAge is { } estimatedAge && float.IsFinite(estimatedAge))
+    {
+      json["estimatedAge"] = Math.Round(estimatedAge, 1);
+    }
+
+    if (check.EstimatedSd is { } estimatedSd && float.IsFinite(estimatedSd))
+    {
+      json["estimatedSd"] = Math.Round(estimatedSd, 1);
+    }
+
+    json["reliableTime"] = check.ReliableTime;
+    return json;
+  }
 
   private static string OwnerBy(FaceOwnerSource source) => source switch
   {
