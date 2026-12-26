@@ -157,6 +157,18 @@ export function createPhotosTab(shared) {
 			labelLeft: "Earlier years",
 			labelRight: "Later years",
 		});
+		syncHorizontalScroll(el.querySelector("[data-often-track]"), {
+			surface: "var(--bg)",
+			compact: true,
+			labelLeft: "Previous people",
+			labelRight: "More people",
+		});
+		syncHorizontalScroll(el.querySelector("[data-places-track]"), {
+			surface: "var(--bg)",
+			compact: true,
+			labelLeft: "Previous places",
+			labelRight: "More places",
+		});
 		syncHorizontalScroll(el.querySelector("[data-stages-track]"), {
 			surface: "var(--bg)",
 			compact: true,
@@ -295,8 +307,8 @@ export function createPhotosTab(shared) {
 		const stageStrip = lifeStageStripHtml(person, count);
 		const filtering = hasFilter();
 		patchHtml(el, lifeLine(person)
-			+ `<section class="pp-es"><h3>Often with</h3>${often.length ? `<div class="pp-chips">${often.map((entry) => `<button type="button" class="pp-with big" data-person="${esc(entry.personId)}" data-preview-person="${esc(entry.personId)}">${pictures.avatar(entry.who, 2.75)}<span><b>${esc(entry.who.name)}</b><small>${fmt(entry.count)} together</small></span></button>`).join("")}</div>` : '<p class="pp-note">Nobody else is named in these photos yet.</p>'}</section>`
-			+ `<section class="pp-es"><h3>Places</h3>${places.length ? `<div class="pp-chips" role="group" aria-label="Filter photos by place">${places.map(placeChipHtml).join("")}</div>` : '<p class="pp-note">No places yet.</p>'}</section>`
+			+ `<section class="pp-es pp-often-sec"><h3>Often with</h3>${often.length ? `<div class="hscroll-wrap pp-often-wrap" data-key="pp-often-wrap"><div class="pp-chips pp-often-strip" data-often-track>${often.map((entry) => `<button type="button" class="pp-with big" data-person="${esc(entry.personId)}" data-preview-person="${esc(entry.personId)}">${pictures.avatar(entry.who, 2.75)}<span><b>${esc(entry.who.name)}</b><small>${fmt(entry.count)} together</small></span></button>`).join("")}</div></div>` : '<p class="pp-note">Nobody else is named in these photos yet.</p>'}</section>`
+			+ `<section class="pp-es pp-places-sec"><h3>Places</h3>${places.length ? `<div class="hscroll-wrap pp-places-wrap" data-key="pp-places-wrap"><div class="pp-chips pp-places-strip" data-places-track role="group" aria-label="Filter photos by place">${places.map(placeChipHtml).join("")}</div></div>` : '<p class="pp-note">No places yet.</p>'}</section>`
 			+ `<section class="pp-es pp-grid">${stageStrip || `<p class="pp-count-line">${fmt(count)} ${count === 1 ? "photo" : "photos"}</p>`}`
 			+ `<div class="pp-stage-grid" data-key="pp-stage-grid" data-stage-grid${filtering ? "" : " hidden"}></div>`
 			+ `<div class="pp-yrows" data-key="pp-yrows" data-rows data-keep${filtering ? " hidden" : ""}></div>`

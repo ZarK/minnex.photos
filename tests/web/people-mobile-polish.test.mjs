@@ -528,17 +528,39 @@ test("Person face-per-year strip and Social Circles / Untangle wire enhanceHoriz
 	const body = installTestGlobals({ width: 390, height: 844 });
 	body.classList.add("mobile");
 
-	// A) Person Photos face-per-year strip.
+	// A) Person Photos face-per-year, Often with, and Places horizontal strips.
 	const { createPhotosTab } = await import("../../apps/web/src/people/person-photos.mjs");
 	const years = Array.from({ length: 12 }, (_, idx) => ({ year: 2014 + idx, count: idx + 1, faceId: `f${idx}` }));
-	const person = { id: "p1", name: "Anna Berg", photoCount: 78, statistics: { years, oftenWith: [], places: [] } };
+	const companions = {
+		p2: { id: "p2", name: "Henrik Holm" },
+		p3: { id: "p3", name: "Kari Sol" },
+		p4: { id: "p4", name: "Mads Lind" },
+	};
+	const person = {
+		id: "p1",
+		name: "Anna Berg",
+		photoCount: 78,
+		statistics: {
+			years,
+			oftenWith: [
+				{ personId: "p2", count: 42 },
+				{ personId: "p3", count: 38 },
+				{ personId: "p4", count: 31 },
+			],
+			places: [
+				{ id: "pl1", name: "Oslo, Norway", count: 34 },
+				{ id: "pl2", name: "Bergen, Norway", count: 18 },
+				{ id: "pl3", name: "Lofoten, Norway", count: 14 },
+			],
+		},
+	};
 	const photosTab = createPhotosTab({
 		id: "p1",
 		person,
 		showPhotos() {},
 		env: {
-			index: { ready: async () => {}, get: () => null },
-			pictures: { faceImage: (id) => `<img src="/crop/${id}">`, avatar: () => "" },
+			index: { ready: async () => {}, get: (id) => companions[id] ?? null },
+			pictures: { faceImage: (id) => `<img src="/crop/${id}">`, avatar: () => '<span class="pp-av">A</span>' },
 			context: { engine: { library: { picks: async () => ({ count: 0, tiles: [] }) }, items: { thumbnailUrl: (id) => `/thumb/${id}` } }, openPhoto() {} },
 			go() {},
 		},
@@ -551,6 +573,20 @@ test("Person face-per-year strip and Social Circles / Untangle wire enhanceHoriz
 	assert.equal(lifelineScroller.classList.contains("hscroll-track"), true, "face-per-year strip wired with enhanceHorizontalScroll");
 	assert.equal(lifelineScroller.parentElement.style.getPropertyValue("--hscroll-surface"), "var(--bg)");
 	assert.equal(photosTab.el.querySelectorAll(".pp-wp").length, 12, "all 12 years remain accessible via horizontal pan");
+
+	const oftenTrack = photosTab.el.querySelector("[data-often-track]");
+	assert.ok(oftenTrack, "Often with strip scroller exists");
+	assert.equal(oftenTrack.classList.contains("hscroll-track"), true, "Often with strip wired with enhanceHorizontalScroll");
+	assert.equal(oftenTrack.parentElement.classList.contains("hscroll-compact"), true, "Often with strip uses compact edge cues");
+	assert.equal(oftenTrack.parentElement.style.getPropertyValue("--hscroll-surface"), "var(--bg)");
+	assert.ok(oftenTrack.parentElement.querySelector(".hscroll-edge-r"), "Often with strip mounts right pan chevron");
+
+	const placesTrack = photosTab.el.querySelector("[data-places-track]");
+	assert.ok(placesTrack, "Places strip scroller exists");
+	assert.equal(placesTrack.classList.contains("hscroll-track"), true, "Places strip wired with enhanceHorizontalScroll");
+	assert.equal(placesTrack.parentElement.classList.contains("hscroll-compact"), true, "Places strip uses compact edge cues");
+	assert.equal(placesTrack.parentElement.style.getPropertyValue("--hscroll-surface"), "var(--bg)");
+	assert.ok(placesTrack.parentElement.querySelector(".hscroll-edge-r"), "Places strip mounts right pan chevron");
 	photosTab.destroy();
 
 	// B) Social Circles / Untangle / Seasons panning strips.
@@ -597,9 +633,11 @@ test("Person face-per-year strip and Social Circles / Untangle wire enhanceHoriz
 	assert.equal(host.querySelector(".pw-lanes-scroll").classList.contains("hscroll-track"), true, "Seasons lanes strip wired with enhanceHorizontalScroll");
 	withPage.destroy();
 
-	// C) CSS scrollbar hiding contract.
+	// C) CSS single-row mobile & scrollbar hiding contract.
 	const css = readFileSync(new URL("../../apps/web/src/people/people.css", import.meta.url), "utf8");
 	assert.match(css, /\.pp-way-scroll\s*\{[^}]*scrollbar-width:\s*none/);
 	assert.match(css, /\.pp-secnav\s*\{[^}]*scrollbar-width:\s*none/);
 	assert.match(css, /\.pw-lanes-scroll\s*\{[^}]*scrollbar-width:\s*none/);
+	assert.match(css, /body\.mobile \.pp-photos \.pp-often-strip,\s*body\.mobile \.pp-photos \.pp-places-strip\s*\{[^}]*flex-wrap:\s*nowrap;[^}]*overflow-x:\s*auto;[^}]*scrollbar-width:\s*none/);
+	assert.match(css, /body\.mobile \.pp-photos \.pp-often-strip > \.pp-with\.big \.pp-av\s*\{\s*--pp-size:\s*1\.75rem !important;\s*\}/);
 });

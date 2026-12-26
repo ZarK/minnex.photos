@@ -478,7 +478,10 @@
 	.pp-suggestbar > span:first-child { display: grid; }
 	.pp-suggestbar small { color: var(--ink-3); font-size: 0.75rem; }
 	.pp-suggestgo { margin-left: auto; padding: 0.25rem 0.75rem; border-radius: 62.4375rem; background: var(--accent); color: var(--pp-on-accent); font-size: 0.8125rem; font-weight: 600; }
-	body.mobile .pp-suggestbar { margin: 0.375rem 0 0.5rem; max-width: 100%; }
+	body.mobile .pp-suggestbar { gap: 0.5rem; margin: 0 0 0.4375rem; padding: 0.375rem 0.625rem; border-radius: 0.625rem; max-width: 100%; }
+	body.mobile .pp-suggestbar b { font-size: 0.8125rem; line-height: 1.2; }
+	body.mobile .pp-suggestbar small { font-size: 0.6875rem; line-height: 1.2; }
+	body.mobile .pp-suggestgo { padding: 0.2rem 0.625rem; font-size: 0.75rem; }
 
 	/* Everyone */
 	.pp-merow { display: flex; gap: 1.25rem; flex-wrap: wrap; }
@@ -533,15 +536,16 @@
 	.pp-facts a { color: inherit; text-decoration: none; }
 	.pp-facts a:hover { text-decoration: underline; text-underline-offset: 2px; }
 	.pp-meta { margin: 0; color: var(--ink-2); font-size: 0.8125rem; }
-	body.mobile .pp-phead { flex-wrap: nowrap; align-items: center; gap: 0.875rem; padding: 0.125rem 0 0.625rem; }
-	body.mobile .pp-big { --pp-size: 4.25rem !important; box-shadow: 0 0 0 0.25rem var(--bg), 0 0 0 0.3125rem var(--line); }
+	body.mobile .pp-person { margin-top: -0.375rem; }
+	body.mobile .pp-phead { flex-wrap: nowrap; align-items: center; gap: 0.75rem; padding: 0 0 0.4375rem; }
+	body.mobile .pp-big { --pp-size: 3.75rem !important; box-shadow: 0 0 0 0.2rem var(--bg), 0 0 0 0.2625rem var(--line); }
 	body.mobile .pp-pid { flex: 1 1 0; min-width: 0; }
-	body.mobile .pp-pid h1, body.mobile .pp-pid h2 { font-size: 1.45rem; line-height: 1.12; margin: 0 0 0.2rem; }
-	body.mobile .pp-facts { gap: 0.125rem 0.5rem; margin: 0 0 0.2rem; font-size: 0.875rem; line-height: 1.3; }
+	body.mobile .pp-pid h1, body.mobile .pp-pid h2 { font-size: 1.375rem; line-height: 1.1; margin: 0 0 0.15rem; }
+	body.mobile .pp-facts { gap: 0.0625rem 0.5rem; margin: 0 0 0.15rem; font-size: 0.84375rem; line-height: 1.25; }
 	body.mobile .pp-facts span + span::before { margin-right: 0.5rem; }
 	body.mobile .pp-facts .pp-fact-home, body.mobile .pp-facts .pp-fact-owners { flex-basis: 100%; }
 	body.mobile .pp-facts .pp-fact-home::before, body.mobile .pp-facts .pp-fact-owners::before, body.mobile .pp-facts .pp-fact-home + span::before { content: none; }
-	body.mobile .pp-meta { font-size: 0.75rem; line-height: 1.3; }
+	body.mobile .pp-meta { font-size: 0.75rem; line-height: 1.25; }
 	.pp-hidden { margin: 0.5rem 0 0; color: var(--accent-ink); font-size: 0.8125rem; }
 	.pp-tabs { margin: 0.25rem 0 1.25rem; flex-wrap: wrap; }
 	.pp-tabs button span { color: var(--ink-3); font-size: 0.75rem; }
@@ -1166,9 +1170,9 @@
 	.pp-homechip-toggle:hover { border-color: var(--accent); background: var(--accent-soft); }
 	.pp-homechips-more { display: flex; flex-wrap: wrap; gap: 0.375rem; }
 	.pp-homechips-more[hidden] { display: none; }
-	body.mobile .pp-homechips { margin: 0.375rem 0 0.375rem; overflow: visible; }
-	body.mobile .pp-homechip { padding: 0.3125rem 0.6875rem; }
-	body.mobile .pp-homechip-toggle { min-height: 2.125rem; padding: 0.25rem 0.6875rem; }
+	body.mobile .pp-homechips { gap: 0.25rem; margin: 0 0 0.375rem; overflow: visible; }
+	body.mobile .pp-homechip { padding: 0.25rem 0.625rem; font-size: 0.75rem; line-height: 1.2; }
+	body.mobile .pp-homechip-toggle { min-height: 1.875rem; padding: 0.2rem 0.625rem; font-size: 0.75rem; line-height: 1.2; }
 
 	/* The life line of the Photos tab: horizontally pannable face-per-year strip with shared edge fades & chevrons. */
 	.pp-lifeline { border-top: 0; padding-top: 0; }
@@ -1186,6 +1190,52 @@
 	.pp-with.big { padding: 0.25rem 0.875rem 0.25rem 0.25rem; }
 	.pp-with.big span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
 	.pp-with.big b { font-weight: 500; }
+	.pp-often-wrap, .pp-places-wrap { max-width: 100%; min-width: 0; }
+	body:not(.mobile) .pp-often-wrap > .hscroll-edge,
+	body:not(.mobile) .pp-places-wrap > .hscroll-edge { display: none; }
+	body.mobile .pp-photos .pp-es { padding: 0.375rem 0 0.4375rem; }
+	body.mobile .pp-photos .pp-lifeline { padding: 0 0 0.4375rem; }
+	body.mobile .pp-photos .pp-es > h3 { font-size: 0.875rem; line-height: 1.2; margin: 0 0 0.25rem; }
+	body.mobile .pp-photos .pp-way-scroll { padding: 0.1875rem 0.125rem; }
+	body.mobile .pp-photos .pp-way { gap: 0.625rem; min-height: 0 !important; padding: 0 0.125rem; }
+	body.mobile .pp-photos .pp-wayline { left: 1.75rem; right: 1.75rem; top: 1.5625rem; }
+	body.mobile .pp-photos .pp-wp { width: 4.125rem; gap: 0.0625rem; font-size: 0.6875rem; }
+	body.mobile .pp-photos .pp-wp i { width: 3.125rem; height: 3.125rem; box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--line-2); }
+	body.mobile .pp-photos .pp-wp b { font-size: 0.75rem; line-height: 1.15; margin-top: 0.1875rem; }
+	body.mobile .pp-photos .pp-often-strip,
+	body.mobile .pp-photos .pp-places-strip {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		overflow-y: hidden;
+		scrollbar-width: none;
+		-webkit-overflow-scrolling: touch;
+		gap: 0.375rem;
+	}
+	body.mobile .pp-photos .pp-often-strip::-webkit-scrollbar,
+	body.mobile .pp-photos .pp-places-strip::-webkit-scrollbar { display: none; }
+	body.mobile .pp-photos .pp-often-strip > .pp-with.big {
+		flex: none;
+		min-height: 0;
+		padding: 0.25rem 0.65rem 0.25rem 0.3rem;
+		gap: 0.375rem;
+		white-space: nowrap;
+	}
+	body.mobile .pp-photos .pp-often-strip > .pp-with.big .pp-av { --pp-size: 1.75rem !important; }
+	body.mobile .pp-photos .pp-often-strip > .pp-with.big span { line-height: 1.15; }
+	body.mobile .pp-photos .pp-often-strip > .pp-with.big b { font-size: 0.78125rem; }
+	body.mobile .pp-photos .pp-often-strip > .pp-with.big small { font-size: 0.65625rem; }
+	body.mobile .pp-photos .pp-places-strip > .pp-place {
+		flex: none;
+		white-space: nowrap;
+		min-height: 1.875rem;
+		padding: 0.2rem 0.625rem;
+		font-size: 0.75rem;
+	}
+	body.mobile .pp-photos .pp-grid { padding-top: 0.4375rem; }
+	body.mobile .pp-photos .pp-stages-wrap { margin: 0 0 0.4375rem; }
+	body.mobile .pp-photos .pp-stage-chip { min-height: 1.875rem; padding: 0.2rem 0.625rem; font-size: 0.75rem; }
+	body.mobile .pp-photos .pp-yh { margin-bottom: 0.25rem; font-size: 0.78125rem; }
+	body.mobile .pp-photos .pp-yrows { gap: 0.75rem; }
 	.pp-count-line { margin: 0 0 0.625rem; color: var(--ink-2); font-size: 0.8125rem; }
 
 	.area-people .sc-face { display: inline-flex; margin-right: -0.375rem; padding: 0; border-radius: 50%; }
@@ -1236,9 +1286,9 @@
 	.pp-tabs a { padding: 0.5rem 0.75rem 0.625rem; color: var(--ink-2); font-weight: 500; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 	.pp-tabs a:hover { color: var(--ink); }
 	.pp-tabs a.on { color: var(--ink); border-color: var(--accent); }
-	body.mobile .area-people .seg.pp-tabs { flex-wrap: nowrap; width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; gap: 0.125rem; margin: 0.375rem 0 0.875rem; }
+	body.mobile .area-people .seg.pp-tabs { flex-wrap: nowrap; width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; gap: 0.125rem; margin: 0 0 0.4375rem; }
 	body.mobile .area-people .seg.pp-tabs::-webkit-scrollbar { display: none; }
-	body.mobile .area-people .seg.pp-tabs button { flex: 1 0 auto; min-height: 2.375rem; padding: 0.25rem 0.5625rem; font-size: 0.78125rem; white-space: nowrap; justify-content: center; }
+	body.mobile .area-people .seg.pp-tabs button { flex: 1 0 auto; min-height: 2.125rem; padding: 0.2rem 0.5rem; font-size: 0.78125rem; white-space: nowrap; justify-content: center; }
 	/* "Who you're with": Untangle, Seasons and the networks. */
 	.area-people .pw { margin-top: 1rem; }
 	.area-people .pw-head { display: flex; align-items: center; gap: 0.875rem; flex-wrap: wrap; margin-bottom: 1rem; }
