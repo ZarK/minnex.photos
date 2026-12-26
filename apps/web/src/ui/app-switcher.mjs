@@ -1,5 +1,5 @@
-// Minnex Master M App Switcher: pixel-identical corner trigger and elevated popover across every
-// Minnex app and modality (desktop expanded/collapsed rail, mobile topbar, and first-run setup).
+// Minnex App Switcher: pixel-identical corner trigger (Photos W1.27 framed-mountain mark) and
+// elevated popover (with canonical W1.27 Minnex Master M footer mark) across every modality.
 import { esc } from "./format.mjs";
 
 const FALLBACK_APPS = Object.freeze([
@@ -59,11 +59,20 @@ const SUITE_APP_GLYPH_INNER = Object.freeze({
 		+ '<circle cx="20.1" cy="19.5" r="1.4" fill="#3b6a9a"/>',
 });
 
+/** Canonical W1.27 Minnex Photos framed-mountain app mark for the corner switcher trigger. */
+export function photosAppMarkSvg(size = 24) {
+	return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">`
+		+ '<circle cx="2.5" cy="16.4" r="0.62" fill="currentColor"/>'
+		+ '<path d="M2.5 16.4 L8.6 11.6 C11.4 9.6 11.6 6.6 8.6 6.6 C5.6 6.6 5.8 9.6 8.6 11.6 L12.2 15 L15 12.3 L21.5 16.7 V17.2 Q21.5 19.8 18.9 19.8 H5.1 Q2.5 19.8 2.5 17.2 V6.6 Q2.5 4 5.1 4 H18.9 Q21.5 4 21.5 6.6 V10.9" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>'
+		+ '<circle cx="21.5" cy="13.6" r="1.4" class="msw-photos-dot"/>'
+		+ "</svg>";
+}
+
 /** Canonical W1.27 Master M trail mark — identical across every Minnex app (always terracotta waypoint). */
-export function minnexMasterMarkSvg(size = 24) {
+export function minnexMasterMarkSvg(size = 18, strokeWidth = size <= 18 ? 1.35 : 1.25) {
 	return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">`
 		+ '<circle cx="5" cy="19.5" r="0.62" fill="currentColor"/>'
-		+ '<path d="M5 19.5 V7.2 C5 5.4 6.2 4.6 7.4 6 L13.6 14 C14.6 15.5 14.05 17 12 17 C9.95 17 9.4 15.5 10.4 14 L16.6 6 C17.8 4.6 19 5.4 19 7.2 V16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>'
+		+ `<path d="M5 19.5 V7.2 C5 5.4 6.2 4.6 7.4 6 L13.6 14 C14.6 15.5 14.05 17 12 17 C9.95 17 9.4 15.5 10.4 14 L16.6 6 C17.8 4.6 19 5.4 19 7.2 V16" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/>`
 		+ '<circle cx="19" cy="18.48" r="1.35" class="msw-mark-dot"/>'
 		+ "</svg>";
 }
@@ -87,7 +96,7 @@ export function pigmentOfApp(appId) {
 }
 
 export function switcherTriggerHtml(slot = "rail") {
-	return `<button type="button" class="msw-trigger" data-minnex-switcher="${esc(slot)}" data-testid="minnex-switcher-trigger-${esc(slot)}" aria-label="Minnex apps" aria-haspopup="menu" aria-expanded="false">${minnexMasterMarkSvg(24)}</button>`;
+	return `<button type="button" class="msw-trigger" data-minnex-switcher="${esc(slot)}" data-testid="minnex-switcher-trigger-${esc(slot)}" aria-label="Minnex apps" aria-haspopup="menu" aria-expanded="false">${photosAppMarkSvg(24)}</button>`;
 }
 
 export function subtitleOfApp(app, { viaGateway = false, opening = false } = {}) {
@@ -188,7 +197,7 @@ export function mountAppSwitcher(options = {}) {
 		syncTriggers();
 		if (!open) return;
 
-		const showFooter = !remoteViewer && getArea() !== "setup";
+		const showSharingLink = !remoteViewer && getArea() !== "setup";
 		const rowsHtml = apps.map((app) => {
 			const isCurrent = Boolean(app.current);
 			const isBusy = openingId === app.id;
@@ -210,9 +219,13 @@ export function mountAppSwitcher(options = {}) {
 		const noteHtml = notice
 			? `<p class="msw-note" role="status" data-testid="minnex-switcher-note">${esc(notice)}</p>`
 			: "";
-		const footerHtml = showFooter
-			? '<div class="msw-foot"><button type="button" role="menuitem" class="msw-foot-link" data-switcher-sharing data-testid="minnex-switcher-sharing">Devices &amp; sharing</button></div>'
+		const sharingLinkHtml = showSharingLink
+			? '<button type="button" role="menuitem" class="msw-foot-link" data-switcher-sharing data-testid="minnex-switcher-sharing">Devices &amp; sharing</button>'
 			: "";
+		const footerHtml = '<div class="msw-foot" data-testid="minnex-switcher-footer">'
+			+ `<span class="msw-foot-brand" data-testid="minnex-switcher-brand">${minnexMasterMarkSvg(18, 1.35)}<span class="msw-foot-wordmark">minnex</span></span>`
+			+ sharingLinkHtml
+			+ "</div>";
 
 		menu.innerHTML = '<div class="msw-head">'
 			+ '<span class="msw-title">Minnex apps</span>'

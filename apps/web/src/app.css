@@ -407,6 +407,9 @@
     box-shadow: var(--focus);
     border-radius: 10px;
   }
+  .msw-photos-dot {
+    fill: light-dark(#a9761b, #d8a23d);
+  }
   .msw-mark-dot {
     fill: light-dark(#95421d, #d47a52);
   }
@@ -567,15 +570,42 @@
     color: light-dark(#5c5042, #cbc1b1);
   }
   .msw-foot {
-    padding: 8px 10px 4px;
     margin-top: 4px;
-    border-top: 1px solid light-dark(rgba(42, 33, 24, 0.09), rgba(243, 236, 224, 0.11));
+    padding: 8px 10px 4px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .msw-foot-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: none;
+    color: light-dark(#2a2118, #ece7df);
+    user-select: none;
+  }
+  .msw-foot-brand svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+    flex: none;
+  }
+  .msw-foot-wordmark {
+    font-family: var(--serif);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    color: var(--ink-3);
   }
   .msw-foot-link {
-    width: 100%;
-    padding: 4px 0;
+    flex: none;
+    padding: 2px 0;
     border-radius: 6px;
-    text-align: left;
+    text-align: right;
+    white-space: nowrap;
     font-size: 12.5px;
     line-height: 1.35;
     color: light-dark(#7d7367, #a3988c);

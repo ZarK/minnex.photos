@@ -10,6 +10,7 @@ import { createApps } from "../../apps/web/src/engine/apps.mjs";
 import {
 	minnexMasterMarkSvg,
 	mountAppSwitcher,
+	photosAppMarkSvg,
 	pigmentOfApp,
 	SUITE_APP_PIGMENTS,
 	suiteAppGlyphSvg,
@@ -22,14 +23,27 @@ const { mountShell } = await import("../../apps/web/src/shell/shell.mjs");
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
 
-test("canonical W1.27 Master M mark and all 8 suite app glyphs match design contract", () => {
-	const master = minnexMasterMarkSvg(24);
-	assert.match(master, /viewBox="0 0 24 24"/);
-	assert.match(master, /width="24" height="24"/);
-	assert.match(master, /<circle cx="5" cy="19\.5" r="0\.62" fill="currentColor"\/>/);
-	assert.match(master, /M5 19\.5 V7\.2 C5 5\.4 6\.2 4\.6 7\.4 6 L13\.6 14/);
-	assert.match(master, /<circle cx="19" cy="18\.48" r="1\.35" class="msw-mark-dot"\/>/);
-	assert.doesNotMatch(master, /#a9761b/, "Master M dot stays canonical terracotta, never app amber");
+test("canonical W1.27 Photos trigger mark, Master M footer mark, and all 8 suite app glyphs match design contract", () => {
+	const photosTrigger = photosAppMarkSvg(24);
+	assert.match(photosTrigger, /viewBox="0 0 24 24"/);
+	assert.match(photosTrigger, /width="24" height="24"/);
+	assert.match(photosTrigger, /<circle cx="2\.5" cy="16\.4" r="0\.62" fill="currentColor"\/>/);
+	assert.match(photosTrigger, /M2\.5 16\.4 L8\.6 11\.6 C11\.4 9\.6 11\.6 6\.6 8\.6 6\.6/);
+	assert.match(photosTrigger, /stroke-width="1\.25"/);
+	assert.match(photosTrigger, /<circle cx="21\.5" cy="13\.6" r="1\.4" class="msw-photos-dot"\/>/);
+
+	const triggerHtml = switcherTriggerHtml("rail");
+	assert.ok(triggerHtml.includes(photosTrigger), "switcher trigger renders Photos framed-mountain mark");
+	assert.doesNotMatch(triggerHtml, /M5 19\.5 V7\.2/, "switcher trigger no longer renders Master M mark");
+
+	const masterFooter = minnexMasterMarkSvg(18, 1.35);
+	assert.match(masterFooter, /viewBox="0 0 24 24"/);
+	assert.match(masterFooter, /width="18" height="18"/);
+	assert.match(masterFooter, /stroke-width="1\.35"/);
+	assert.match(masterFooter, /<circle cx="5" cy="19\.5" r="0\.62" fill="currentColor"\/>/);
+	assert.match(masterFooter, /M5 19\.5 V7\.2 C5 5\.4 6\.2 4\.6 7\.4 6 L13\.6 14/);
+	assert.match(masterFooter, /<circle cx="19" cy="18\.48" r="1\.35" class="msw-mark-dot"\/>/);
+	assert.doesNotMatch(masterFooter, /#a9761b/, "Master M dot stays canonical terracotta, never app amber");
 
 	const expected = {
 		photos: "#a9761b",
@@ -144,6 +158,12 @@ test("App Switcher renders local apps, opens running app via 1-time auth URL, sh
 		assert.ok(switcher.menu.querySelector('[data-switcher-app="photos"] .msw-current-dot'), "current row shows pigment dot");
 		assert.equal(switcher.menu.querySelector('[data-switcher-app="study"] .msw-sub')?.textContent, "Running");
 		assert.equal(switcher.menu.querySelector('[data-switcher-app="finance"] .msw-sub')?.textContent, "Installed");
+		assert.ok(switcher.menu.querySelector('[data-testid="minnex-switcher-footer"]'), "drawer footer always renders");
+		const brandHtml = switcher.menu.querySelector('[data-testid="minnex-switcher-brand"]')?.innerHTML ?? "";
+		assert.match(brandHtml, /width="18" height="18"/, "drawer footer renders 18x18 Master M mark");
+		assert.match(brandHtml, /stroke-width="1\.35"/, "drawer footer Master M mark uses stroke-width 1.35");
+		assert.match(brandHtml, /class="msw-mark-dot"/, "drawer footer Master M mark carries terracotta waypoint");
+		assert.equal(switcher.menu.querySelector(".msw-foot-wordmark")?.textContent, "minnex");
 		assert.equal(switcher.menu.querySelector("[data-switcher-sharing]")?.textContent, "Devices & sharing");
 
 		// Clicking a stopped app shows a calm inline note and does not call POST .../open.
@@ -216,13 +236,53 @@ test("App Switcher in gateway SSO mode navigates directly to /<app>/ and hides D
 		await settle();
 
 		assert.equal(switcher.menu.querySelector('[data-switcher-app="study"] .msw-sub')?.textContent, "Switch app");
-		assert.equal(switcher.menu.querySelector("[data-switcher-sharing]"), null, "remote viewer hides Devices & sharing footer");
+		assert.ok(switcher.menu.querySelector('[data-testid="minnex-switcher-footer"]'), "remote viewer still renders drawer footer");
+		const brandHtml = switcher.menu.querySelector('[data-testid="minnex-switcher-brand"]')?.innerHTML ?? "";
+		assert.match(brandHtml, /width="18" height="18"/, "remote viewer footer keeps 18x18 Master M mark");
+		assert.match(brandHtml, /class="msw-mark-dot"/, "remote viewer footer keeps canonical terracotta waypoint");
+		assert.equal(switcher.menu.querySelector(".msw-foot-wordmark")?.textContent, "minnex");
+		assert.equal(switcher.menu.querySelector("[data-switcher-sharing]"), null, "remote viewer hides Devices & sharing link");
 
 		await click(switcher.menu.querySelector('[data-switcher-app="study"]'));
 		await settle();
 		assert.deepEqual(navigated, ["/study/"]);
 		assert.deepEqual(openCalls, []);
 		assert.equal(switcher.isOpen(), false);
+	} finally {
+		switcher.destroy();
+		host.remove();
+	}
+});
+
+test("App Switcher on Setup keeps Master M footer mark while hiding Devices & sharing link", async () => {
+	const host = new Element("div");
+	host.innerHTML = switcherTriggerHtml("setup");
+	body.append(host);
+
+	const switcher = mountAppSwitcher({
+		getArea: () => "setup",
+		appsApi: {
+			list: async () => ({
+				currentApp: "photos",
+				viaGateway: false,
+				remoteViewer: false,
+				apps: [
+					{ id: "photos", name: "Minnex Photos", version: "0.9.0", running: true, current: true, gatewayPath: "/photos/", canOpenLocally: false },
+				],
+			}),
+		},
+	});
+
+	try {
+		await click(host.querySelector('[data-minnex-switcher="setup"]'));
+		await settle();
+		assert.ok(switcher.menu.querySelector('[data-testid="minnex-switcher-footer"]'), "Setup still renders drawer footer");
+		const brandHtml = switcher.menu.querySelector('[data-testid="minnex-switcher-brand"]')?.innerHTML ?? "";
+		assert.match(brandHtml, /width="18" height="18"/, "Setup footer renders 18x18 Master M mark");
+		assert.match(brandHtml, /stroke-width="1\.35"/, "Setup footer Master M mark uses stroke-width 1.35");
+		assert.match(brandHtml, /class="msw-mark-dot"/, "Setup footer Master M mark carries terracotta waypoint");
+		assert.equal(switcher.menu.querySelector(".msw-foot-wordmark")?.textContent, "minnex");
+		assert.equal(switcher.menu.querySelector("[data-switcher-sharing]"), null, "Setup hides Devices & sharing link");
 	} finally {
 		switcher.destroy();
 		host.remove();
@@ -311,17 +371,20 @@ test("Shell mounts mobile & desktop switcher triggers, preserves all 8 bottom ta
 	const indexHtml = fs.readFileSync(path.join(rootDir, "apps/web/src/index.html"), "utf8");
 	const appCss = fs.readFileSync(path.join(rootDir, "apps/web/src/app.css"), "utf8");
 
-	assert.match(indexHtml, /data-minnex-switcher="rail"/, "index.html includes desktop rail M trigger");
-	assert.match(indexHtml, /data-minnex-switcher="setup"/, "index.html includes setup corner M trigger");
+	assert.ok(indexHtml.includes(switcherTriggerHtml("rail")), "index.html desktop rail trigger renders exact Photos framed-mountain mark");
+	assert.ok(indexHtml.includes(switcherTriggerHtml("setup")), "index.html setup corner trigger renders exact Photos framed-mountain mark");
 	assert.doesNotMatch(indexHtml, /(?:href|src)="\//, "index.html stays subpath-safe");
 
 	assert.match(appCss, /\.rail \.brandrow\s*\{[^}]*height:\s*56px;[^}]*padding:\s*0 12px;[^}]*gap:\s*6px;/, "desktop expanded rail header height=56px, left padding=12px, gap=6px");
 	assert.match(appCss, /body\.filters-off:not\(\.mobile\),\s*body\.narrow\s*\{\s*--rail:\s*56px;\s*\}/, "collapsed rail width is exact 56px without breaking mobile zero-rail");
 	assert.match(appCss, /body\.mobile\s*\{\s*--rail:\s*0px;\s*\}/, "mobile keeps zero rail column width");
-	assert.match(appCss, /body\.filters-off \.rail \.brandrow\s*\{[^}]*padding:\s*10px 0 8px;/, "collapsed rail centers 36x36 M button at y=10px");
-	assert.match(appCss, /\.msw-trigger\s*\{[^}]*width:\s*36px;[^}]*height:\s*36px;[^}]*border-radius:\s*10px;/, "M button is exact 36x36 rounded 10px");
-	assert.match(appCss, /\.msw-trigger::after\s*\{[^}]*inset:\s*-4px;/, "M button provides 44x44 touch hit target");
+	assert.match(appCss, /body\.filters-off \.rail \.brandrow\s*\{[^}]*padding:\s*10px 0 8px;/, "collapsed rail centers 36x36 button at y=10px");
+	assert.match(appCss, /\.msw-trigger\s*\{[^}]*width:\s*36px;[^}]*height:\s*36px;[^}]*border-radius:\s*10px;/, "trigger button is exact 36x36 rounded 10px");
+	assert.match(appCss, /\.msw-trigger::after\s*\{[^}]*inset:\s*-4px;/, "trigger button provides 44x44 touch hit target");
+	assert.match(appCss, /\.msw-photos-dot\s*\{\s*fill:\s*light-dark\(#a9761b,\s*#d8a23d\);\s*\}/, "Photos trigger dot uses Photos amber pigment");
 	assert.match(appCss, /\.msw-mark-dot\s*\{\s*fill:\s*light-dark\(#95421d,\s*#d47a52\);\s*\}/, "Master M dot uses canonical terracotta");
+	assert.match(appCss, /\.msw-foot\s*\{[^}]*margin-top:\s*4px;[^}]*padding:\s*8px 10px 4px;[^}]*border-top:\s*1px solid var\(--line\);[^}]*display:\s*flex;[^}]*align-items:\s*center;[^}]*justify-content:\s*space-between;[^}]*gap:\s*8px;/, "drawer footer bar matches exact flex layout and hairline spec");
+	assert.match(appCss, /\.msw-foot-wordmark\s*\{[^}]*font-family:\s*var\(--serif\);[^}]*font-size:\s*12px;[^}]*font-weight:\s*500;[^}]*letter-spacing:\s*-0\.01em;[^}]*color:\s*var\(--ink-3\);/, "drawer footer wordmark matches exact typography spec");
 	assert.match(appCss, /\.msw-menu\s*\{[^}]*position:\s*fixed;[^}]*top:\s*calc\(52px \+ env\(safe-area-inset-top, 0px\)\);[^}]*left:\s*12px;[^}]*width:\s*272px;[^}]*border-radius:\s*14px;[^}]*padding:\s*8px;/, "switcher popover sits at fixed (12px, 52px), width 272px, radius 14px, padding 8px");
 	assert.match(appCss, /\.msw-item\s*\{[^}]*min-height:\s*48px;[^}]*padding:\s*6px 10px;[^}]*border-radius:\s*10px;[^}]*gap:\s*10px;/, "app rows match exact 48px height, 10px radius, 10px gap");
 	assert.match(appCss, /\.msw-tile\s*\{[^}]*width:\s*32px;[^}]*height:\s*32px;[^}]*border-radius:\s*8px;/, "app icon tile matches exact 32x32, radius 8px");
