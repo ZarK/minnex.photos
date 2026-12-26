@@ -1136,9 +1136,9 @@
 	.pp-fv-age-note { margin: 0.375rem 0 0.5rem; font-size: 0.8125rem; color: #b6a98f; font-variant-numeric: tabular-nums; }
 	.pp-fv-age-warn { margin: 0.5rem 0 0.625rem; padding: 0.4375rem 0.625rem; border-radius: 0.4375rem; border: 1px solid rgba(240, 196, 106, 0.42); background: rgba(240, 196, 106, 0.14); color: #f6d58e; font-size: 0.8125rem; line-height: 1.35; font-weight: 500; }
 	.pp-fv-side .btn.pp-fv-looks-btn { border-color: var(--pp-gold); background: rgba(240, 196, 106, 0.16); color: var(--pp-gold); font-weight: 500; }
-	.pp-fv-side .btn.pp-fv-looks-btn:hover:not(:disabled) { background: var(--pp-gold); color: var(--ink); }
+	.pp-fv-side .btn.pp-fv-looks-btn:hover:not(:disabled) { background: var(--pp-gold); color: #211a14; }
 	.pp-fv-side .btn { width: 100%; margin: 0.75rem 0; background: rgba(255, 255, 255, 0.1); color: #fff; border-color: rgba(255, 255, 255, 0.3); }
-	.pp-fv-side .btn.primary { background: var(--pp-gold); color: var(--ink); border-color: var(--pp-gold); }
+	.pp-fv-side .btn.primary { background: var(--pp-gold); color: #211a14; border-color: var(--pp-gold); font-weight: 500; }
 	.pp-fv-acts { display: flex; flex-direction: column; gap: 0.375rem; margin: 0.75rem 0; }
 	.pp-fv-acts .btn { margin: 0; }
 	.pp-fv-acts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.375rem; }
