@@ -13,6 +13,9 @@ internal static class RequestGuard
   /// <summary>Marks requests authenticated solely as a paired remote viewer without host-local credentials.</summary>
   public const string PairedViewerOnlyItem = "minnex.pairedViewerOnly";
 
+  /// <summary>Marks requests forwarded by the loopback Minnex Node gateway under the app's mounted subpath.</summary>
+  public const string GatewayForwardedItem = "minnex.gatewayForwarded";
+
   /// <summary>Trusted external host authority forwarded by the loopback Minnex Node HTTPS gateway.</summary>
   public const string GatewayForwardedHostItem = "minnex.gatewayForwardedHost";
 
@@ -101,6 +104,11 @@ internal static class RequestGuard
       return;
     }
 
+    if (gatewayForwarded)
+    {
+      context.Items[GatewayForwardedItem] = true;
+    }
+
     if ((paired && !localSession && !keyed) || gatewayViewer)
     {
       context.Items[PairedViewerOnlyItem] = true;
@@ -152,6 +160,9 @@ internal static class RequestGuard
   private static bool IsHostAdminPath(string method, PathString path) =>
       path.Equals("/api/app/runtime/shutdown", StringComparison.OrdinalIgnoreCase)
       || path.StartsWithSegments("/api/app/host", StringComparison.OrdinalIgnoreCase)
+      || (path.StartsWithSegments("/api/app/apps", StringComparison.OrdinalIgnoreCase)
+          && ((!HttpMethods.IsGet(method) && !HttpMethods.IsHead(method))
+              || !path.Equals("/api/app/apps", StringComparison.OrdinalIgnoreCase)))
       || (path.StartsWithSegments("/api/app/library-folders", StringComparison.OrdinalIgnoreCase)
           && ((!HttpMethods.IsGet(method) && !HttpMethods.IsHead(method))
               || !path.Equals("/api/app/library-folders", StringComparison.OrdinalIgnoreCase)))

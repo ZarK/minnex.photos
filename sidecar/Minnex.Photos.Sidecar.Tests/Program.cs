@@ -37,8 +37,14 @@ if (Environment.GetEnvironmentVariable("MINNEX_SIDECAR_TEST_FILTER") == "first-r
 if (Environment.GetEnvironmentVariable("MINNEX_SIDECAR_TEST_FILTER") == "network-devices")
 {
   await NetworkDevicesTests.RunAsync();
+  await InstalledAppsTests.RunAsync();
   await InferenceEnginesAndNodeControlTests.RunAsync();
   await NodeControlSafetyTests.RunAsync();
+  return;
+}
+if (Environment.GetEnvironmentVariable("MINNEX_SIDECAR_TEST_FILTER") == "installed-apps")
+{
+  await InstalledAppsTests.RunAsync();
   return;
 }
 if (Environment.GetEnvironmentVariable("MINNEX_SIDECAR_TEST_FILTER") == "inference-engines")
@@ -957,6 +963,7 @@ TestGroups.Run(() => DeviceLossTests.Run());
 TestGroups.Run(() => ComputePoolTests.Run(FindRepoRoot(AppContext.BaseDirectory)));
 await TestGroups.RunAsync(() => FirstRunSetupTests.RunAsync());
 await TestGroups.RunAsync(() => NetworkDevicesTests.RunAsync());
+await TestGroups.RunAsync(() => InstalledAppsTests.RunAsync());
 await TestGroups.RunAsync(() => InferenceEnginesAndNodeControlTests.RunAsync());
 await TestGroups.RunAsync(() => NodeControlSafetyTests.RunAsync());
 await TestGroups.RunAsync(() => AboutCatalogTests.RunAsync());

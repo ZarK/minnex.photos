@@ -729,6 +729,7 @@ app.Use(async (context, next) =>
       && !context.Request.Path.StartsWithSegments("/api/app/health")
       && !context.Request.Path.StartsWithSegments("/api/app/ready")
       && !context.Request.Path.StartsWithSegments("/api/app/runtime")
+      && !context.Request.Path.StartsWithSegments("/api/app/apps")
       && !context.Request.Path.Equals("/api/app/surfaces-openapi.json", StringComparison.OrdinalIgnoreCase))
   {
     await WriteErrorAsync(context, StatusCodes.Status503ServiceUnavailable, "library_not_ready", $"The library database is not ready: {databaseBootstrap.ErrorMessage}");
@@ -1222,6 +1223,9 @@ app.Lifetime.ApplicationStarted.Register(() => _ = Task.Run(() => firstRunSetup.
 var inferenceEngines = composition.InferenceEngines ?? new NodeInferenceEngineManager(nodeLink, composition.UseNode);
 app.MapInferenceEngineEndpoints(inferenceEngines);
 app.MapNetworkDevicesEndpoints(networkDevices);
+app.MapInstalledAppsEndpoints(
+    appsDirProvider: () => libraryHome.Folders.Paths.Apps,
+    computerNameProvider: () => networkDevices.ComputerName);
 app.MapAboutEndpoints(new AboutCatalog(
     modelRegistry: modelRuntime.Registry,
     dataFolderProvider: () => libraryHome.Folders.Data,

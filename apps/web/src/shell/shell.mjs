@@ -16,6 +16,7 @@ import {
 	isFinishingDownloads,
 } from "./pack-downloads.mjs";
 import { createStatusLine } from "./status-line.mjs";
+import { mountAppSwitcher, switcherTriggerHtml } from "../ui/app-switcher.mjs";
 import { THEME_ICONS, THEME_LABELS, THEME_OPTIONS, applyTheme, normalizeTheme, watchSystemTheme } from "../ui/theme.mjs";
 
 const TEXT_STEPS = [0.75, 0.8125, 0.875, 1, 1.125, 1.25, 1.375, 1.5, 1.75, 2];
@@ -189,7 +190,8 @@ export function mountShell(els, library, hooks) {
 
 	function ensureTopbarSlots() {
 		if (!els.topbar.querySelector('[data-slot="search"]')) {
-			els.topbar.innerHTML = '<span class="app-tb" data-slot="left"></span>'
+			els.topbar.innerHTML = `<span class="msw-mob-slot" data-slot="switcher">${switcherTriggerHtml("mobile")}</span>`
+				+ '<span class="app-tb" data-slot="left"></span>'
 				+ '<div class="tb-title" data-slot="title" hidden></div>'
 				+ '<div data-slot="search"></div>'
 				+ '<span class="spacer"></span>'
@@ -197,6 +199,11 @@ export function mountShell(els, library, hooks) {
 				+ '<span class="app-tb" data-slot="mob-search" hidden></span>'
 				+ '<span class="app-tb" data-slot="controls"></span>';
 			renderedActionsHtml = "";
+		} else {
+			const switcherSlot = els.topbar.querySelector?.('[data-slot="switcher"]');
+			if (switcherSlot && !switcherSlot.querySelector?.("[data-minnex-switcher]")) {
+				switcherSlot.innerHTML = switcherTriggerHtml("mobile");
+			}
 		}
 	}
 
@@ -439,6 +446,26 @@ export function mountShell(els, library, hooks) {
 	});
 	applyTextScale();
 
+	// ---------- Minnex M Mark App Switcher ----------
+	for (const slotName of ["rail", "setup"]) {
+		const slotEl = document.querySelector?.(`[data-switcher-slot="${slotName}"]`);
+		if (slotEl && !slotEl.querySelector?.("[data-minnex-switcher]")) {
+			slotEl.innerHTML = switcherTriggerHtml(slotName);
+		}
+	}
+	const appSwitcher = mountAppSwitcher({
+		appsApi: hooks.apps ?? null,
+		onGo: (path) => {
+			if (viewport !== "wide") {
+				document.body.classList.add("filters-off");
+				renderNav();
+				renderTopbar();
+			}
+			hooks.onGo(path);
+		},
+		getArea: () => area,
+	});
+
 	// ---------- Appearance (System / Light / Dark) ----------
 	const themeToggle = document.querySelector("[data-theme-toggle]");
 	const themeMenu = document.querySelector(".theme-menu");
@@ -491,6 +518,7 @@ export function mountShell(els, library, hooks) {
 
 	function openThemeMenu() {
 		if (!themeMenu) return;
+		appSwitcher.close();
 		themeMenuOpen = true;
 		renderThemeControl();
 		positionThemeMenu();
@@ -675,6 +703,7 @@ export function mountShell(els, library, hooks) {
 		setArea(key) {
 			if (key === area) return;
 			area = key;
+			appSwitcher.close();
 			header = { title: defaultAreaLabel(key), back: null, actionsHtml: "", onAction: null };
 			document.body.classList.remove("mob-view-open", "mob-search-open", "mob-hide-tb-title");
 			renderNav();
@@ -693,5 +722,6 @@ export function mountShell(els, library, hooks) {
 				: { title: defaultAreaLabel(area), back: null, actionsHtml: "", onAction: null };
 			renderTopbar();
 		},
+		appSwitcher,
 	});
 }

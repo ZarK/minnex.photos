@@ -5,6 +5,7 @@
   body[data-area="setup"] .main { grid-column: 1 / -1; }
 
   .area-setup { padding: 2rem 1.5rem 4rem; display: flex; justify-content: center; }
+  body.mobile[data-area="setup"] .area-setup { padding-top: calc(3.75rem + env(safe-area-inset-top, 0px)); }
   .area-setup .su-page { width: min(46rem, 100%); }
   .area-setup .su-head { margin-bottom: 1.75rem; }
   .area-setup .su-brand { margin: 0 0 1.25rem; font: 500 1.25rem/1 var(--serif); letter-spacing: -0.01em; color: var(--ink); }

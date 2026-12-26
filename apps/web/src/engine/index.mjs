@@ -1,6 +1,7 @@
 // The engine data adapter (AM20 Part 3): the only module that talks to the engine. Every other module
 // imports `engine` from here.
 import { createAlbums } from "./albums.mjs";
+import { createApps } from "./apps.mjs";
 import { appUrl } from "./base-path.mjs";
 import { createClient } from "./client.mjs";
 import { createDerivatives } from "./derivatives.mjs";
@@ -52,6 +53,7 @@ export function createEngine(options) {
 		/** Names and portraits of persons, many in one request: see person-cards.mjs. */
 		personCards: cards,
 		albums: createAlbums(client),
+		apps: createApps(client),
 		/** Copies of photos written to a folder, and how each export stands: see exports.mjs. */
 		exports: createExports(client),
 		pets: createPets(client),

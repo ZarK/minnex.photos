@@ -139,6 +139,7 @@ const shell = mountShell({ nav: $(".nav"), tabbar: $(".tabbar"), topbar: $(".top
 	},
 	packDownloads,
 	mapOffer,
+	apps: engine.apps,
 });
 shell.render();
 // A change another page or window made to the settings is read, not answered from what was read before it.
