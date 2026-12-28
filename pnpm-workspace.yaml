@@ -1,3 +1,15 @@
 allowBuilds:
   electron: false
   electron-winstaller: false
+
+# Security overrides for transitive dependencies of electron-builder 26.18.1.
+# app-builder-lib 26 pins tar ^7, minimatch ^10 and semver ~7.7.3, and it pulls
+# node-gyp 12 through @electron/rebuild. No stable electron-builder release
+# moves these yet. Remove an override when electron-builder resolves a patched
+# version on its own.
+overrides:
+  tar: 8.0.2
+  app-builder-lib>minimatch: 11.0.10
+  '@electron/universal>minimatch': 11.0.10
+  semver@7: 7.8.6
+  '@isaacs/nonrecursive-glob-match': 1.1.0
