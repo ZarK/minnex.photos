@@ -84,7 +84,7 @@ test("selection bar offers Send to Rough sort and Not a scan actions", async () 
 		body.append(host);
 		const chosen = new Set([1, 2]);
 		const messages = [];
-		let openedTidy = 0;
+		const openedTidy = [];
 		const selection = {
 			choosing: true,
 			ordinals: () => [...chosen],
@@ -95,7 +95,7 @@ test("selection bar offers Send to Rough sort and Not a scan actions", async () 
 			selection,
 			inView: () => 5,
 			allOrdinals: () => [1, 2, 3, 4, 5],
-			onOpenTidyScans() { openedTidy += 1; },
+			onOpenTidyScans(ids) { openedTidy.push(ids); },
 			onDone(msg, undo, options) { messages.push({ msg, hasUndo: typeof undo === "function", options }); },
 		});
 		bar.render(chosen);
@@ -114,9 +114,10 @@ test("selection bar offers Send to Rough sort and Not a scan actions", async () 
 		assert.deepEqual(writes[0].targets, ["minnex_item_1", "minnex_item_2"]);
 		assert.equal(messages[0].msg, "Sent 2 photos to Rough sort.");
 		assert.equal(messages[0].hasUndo, true);
+		assert.ok((messages[0].options?.durationMs ?? 0) >= 10_000, "Send to Rough sort toast uses extended linger duration >= 10000 ms");
 		assert.equal(messages[0].options?.action?.label, "Open in Tidy →");
 		messages[0].options.action.onClick();
-		assert.equal(openedTidy, 1);
+		assert.deepEqual(openedTidy, [["minnex_item_1", "minnex_item_2"]], "Open in Tidy → passes sent photo IDs captured before selection cleared");
 
 		chosen.add(3);
 		bar.render(chosen);

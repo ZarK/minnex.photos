@@ -1057,3 +1057,117 @@ test("Multi-photo Apply honors consensusYear over saved/no-clue first photo, sel
 	room.destroy();
 	host.remove();
 });
+
+test("Opening Rough sort with focusIds surfaces sent photos immediately at the top with Just sent pill and highlight even when buried behind 22+ older sessions", async () => {
+	globalThis.window.innerWidth = 1440;
+	globalThis.window.innerHeight = 900;
+	const host = document.createElement("div");
+	body.append(host);
+	const { app } = makeFixtureApp();
+
+	// Create 24 undated sessions (so session #23 is buried below TWO Show more pages at PAGE=10) plus 1 all-dated session #25.
+	const allSessions = [];
+	for (let i = 1; i <= 24; i += 1) {
+		const isSent = i === 23;
+		allSessions.push({
+			key: `sess_${i}`,
+			scannerKey: isSent ? "Added by you" : `Scanner ${i}`,
+			sourceKind: isSent ? "manual" : "scan",
+			scannedAt: isSent ? "2026-12-28T10:00:00" : `2012-01-${String(Math.min(28, i)).padStart(2, "0")}T10:00:00`,
+			photos: isSent
+				? [
+					{ minnexItemId: "sent_a", displayName: "Sent_A.jpg", aspectRatio: 1.3333, quarterTurns: 0, manualOnly: true, date: null, people: [], unnamedFaces: 0 },
+					{ minnexItemId: "sent_b", displayName: "Sent_B.jpg", aspectRatio: 1.3333, quarterTurns: 0, manualOnly: true, date: null, people: [], unnamedFaces: 0 },
+				]
+				: [
+					{ minnexItemId: `old_${i}`, displayName: `Old_${i}.jpg`, aspectRatio: 1.3333, quarterTurns: 0, date: null, people: [], unnamedFaces: 0 },
+				],
+		});
+	}
+	const datedOnlySession = {
+		key: "sess_dated_25",
+		scannerKey: "Added by you",
+		sourceKind: "manual",
+		scannedAt: "2026-12-28T11:00:00",
+		photos: [
+			{ minnexItemId: "sent_dated_1", displayName: "AlreadyDated.jpg", aspectRatio: 1.3333, quarterTurns: 0, manualOnly: true, date: { kind: "rough", precision: "year", year: 2008 }, people: [], unnamedFaces: 0 },
+		],
+	};
+
+	let simulateStaleMissing = false;
+	app.tidy.scans = async ({ show = "undated", offset = 0, limit = 10 } = {}) => {
+		const baseUndated = simulateStaleMissing ? allSessions.filter((s) => s.key !== "sess_23") : allSessions;
+		const pool = show === "all"
+			? [...baseUndated, datedOnlySession]
+			: show === "dated"
+				? [datedOnlySession]
+				: baseUndated;
+		const slice = pool.slice(offset, offset + limit);
+		return {
+			stale: simulateStaleMissing,
+			counts: {
+				scans: 26,
+				notDated: 25,
+				sessions: 25,
+				undatedSessions: baseUndated.length,
+				waitingSessions: baseUndated.length,
+				waitingScans: 25,
+				datedSessions: 1,
+			},
+			page: { total: pool.length, offset, limit },
+			sessions: structuredClone(slice),
+		};
+	};
+	app.tidy.scanHints = async (key) => ({
+		session: key,
+		sourceKind: key === "sess_23" || key === "sess_dated_25" ? "manual" : "scan",
+		scanYear: 2026,
+		multiEra: false,
+		eraGroups: [],
+		photoClues: [],
+		hints: [],
+	});
+
+	const room = mountScans(host, app);
+	room.show(new URLSearchParams("focus=sent_a,sent_b"), true);
+	await flush(40);
+
+	// 1. Session #23 (sent_a, sent_b) is pinned straight to index 0 at the VERY TOP — ZERO Show more clicks needed!
+	const sections = host.querySelectorAll("section.sc-session");
+	assert.equal(sections.length, 10, "keeps initial page compact at 10 sessions");
+	assert.equal(sections[0].dataset.session, "sess_23", "sent photos' session is pinned to the very top");
+	assert.equal(sections[0].dataset.focusedSession, "1");
+	assert.equal(sections[0].querySelector('[data-testid="just-sent-pill"]')?.textContent, "Just sent");
+	assert.equal(sections[0].querySelector('[data-photo="sent_a"]')?.dataset.focused, "1", "highlights focused photo sent_a");
+	assert.equal(sections[0].querySelector('[data-photo="sent_b"]')?.dataset.focused, "1", "highlights focused photo sent_b");
+	assert.ok(host.querySelector('[data-seg="show"][data-value="undated"].on'), "keeps Undated filter when all sent photos are undated");
+	assert.ok(host.querySelector("[data-more-btn]"), "preserves Show more for remaining older sessions");
+
+	// Clicking Show more reveals older buffered sessions without duplicating sess_23
+	await click(host.querySelector("[data-more-btn]"));
+	await flush(15);
+	const afterMore = host.querySelectorAll("section.sc-session").map((s) => s.dataset.session);
+	assert.equal(afterMore.filter((k) => k === "sess_23").length, 1, "pinned session never duplicates on Show more");
+	assert.equal(afterMore.length, 20);
+
+	// 2. Focusing a dated photo automatically switches filter to All and pins its session straight to the top!
+	room.show(new URLSearchParams("focus=sent_dated_1"), false);
+	await flush(40);
+	const datedSections = host.querySelectorAll("section.sc-session");
+	assert.equal(datedSections[0].dataset.session, "sess_dated_25", "dated focused session pins to the very top");
+	assert.ok(datedSections[0].querySelector('[data-photo="sent_dated_1"][data-focused="1"]'), "dated focused photo is immediately visible and highlighted");
+	assert.ok(host.querySelector('[data-seg="show"][data-value="all"].on'), "switches filter to All when a focused photo is dated");
+
+	// 3. If the initial fetch was stale (newly-sent session still rebuilding), refresh() reloads and pins it to the top!
+	simulateStaleMissing = true;
+	room.show(new URLSearchParams("focus=sent_a"), false);
+	await flush(40);
+	assert.notEqual(host.querySelectorAll("section.sc-session")[0]?.dataset.session, "sess_23");
+	simulateStaleMissing = false;
+	await room.refresh();
+	await flush(40);
+	assert.equal(host.querySelectorAll("section.sc-session")[0]?.dataset.session, "sess_23", "reloads once stale snapshot clears and pins focused session to the top");
+
+	room.destroy();
+	host.remove();
+});

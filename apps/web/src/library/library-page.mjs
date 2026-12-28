@@ -33,6 +33,7 @@ import { emptyDownloadsHtml, emptyHtml, emptyKind, emptyQuickCheckHtml } from ".
 import { countryChoices } from "../events/events-logic.mjs";
 import { exportingText, exportScope, openExportSheet } from "./export-sheet.mjs";
 import { FILE_SORTS, defaultDirectionOf, effectiveDirectionOf, firstSortOf, flipDirection, isFileSort } from "./file-sorts.mjs";
+import { roughSortFocusPath } from "../tidy/room-parts.mjs";
 import { mountSelectionBar } from "./selection-bar.mjs";
 import { createSight } from "./sight.mjs";
 import { levelIndex, levelOf } from "./stack-levels.mjs";
@@ -272,10 +273,10 @@ export function mountLibrary(els, hooks) {
 		// address named, opened before the Library behind it.
 		stackLevel: () => (sequence ? sequence.level : state.stackLevel),
 		revealed: (minnexItemId) => grid.revealed?.(minnexItemId) ?? false,
-		onStatus: (message, undo) => {
+		onStatus: (message, undo, options) => {
 			// What was changed shows in the photos behind the view once it closes.
 			live.poke();
-			hooks.onStatus?.(message, undo);
+			hooks.onStatus?.(message, undo, options);
 		},
 		onPerson: (personId) => hooks.onGo?.(`/people/${encodeURIComponent(personId)}`),
 		onTrip: (tripId) => hooks.onGo?.(`/places/trips/${encodeURIComponent(tripId)}`),
@@ -397,7 +398,7 @@ export function mountLibrary(els, hooks) {
 			} : null, options);
 			refresh();
 		},
-		onOpenTidyScans: () => hooks.onGo?.("/tidy/rough-sort"),
+		onOpenTidyScans: (ids) => hooks.onGo?.(roughSortFocusPath(ids)),
 		actions: () => [
 			...(selection.ordinals().length === 1 ? [{
 				key: "similar",

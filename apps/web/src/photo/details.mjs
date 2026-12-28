@@ -19,7 +19,7 @@ import { filesRows } from "./rows-files.mjs";
 import { cameraLine, cameraRow, captureRow, colorRows, exposureRow, formatRow, lookLine, originRow, videoRow } from "./rows-look.mjs";
 import { exportLine, exportRow, keywordForm, keywordRow, kindRow, qualityRow, sensitiveLine, sensitiveRow, sourceRow, textForm, textFormValue, textRow, titleRows, headerTitle, wordsLine } from "./rows-about.mjs";
 import { faceLines, stackLine, stackRows } from "./rows-stack.mjs";
-import { ageGuideBounds, ageGuideEstimate, ageGuidePeople, ageGuideSelectPerson, ageGuideStep, ageGuideSwitchUnit, createAgeGuideState, heading, otherTimes, shownDay, takenForm, takenOf, takenRows, undatedAgeHint } from "./rows-taken.mjs";
+import { heading, otherTimes, shownDay, takenForm, takenOf, takenRows, undatedAgeHint } from "./rows-taken.mjs";
 import { appleLine, appleRows } from "./rows-apple.mjs";
 import { foodRow } from "./rows-food.mjs";
 import { weatherLine, weatherRows } from "./rows-weather.mjs";
@@ -58,37 +58,11 @@ export function createDetails(aside, api) {
 	let reading = null;
 	let upcoming = null;
 	const aheads = new Map();
-	/** Everyone in the library, read lazily only when the user expands "Guide with age". */
-	let libraryPeople = null;
-	let libraryPeopleRead = null;
 	const layout = () => api.layout?.() ?? { order: [], hidden: [], start: "open" };
 	/** A redraw asked for while a section is being dragged waits for the drop. */
 	let held = false;
 
 	// ---------- reading ----------
-	/** Reads everyone in the library on demand for the inline "Guide with age" person picker. */
-	function loadLibraryPeople() {
-		if (libraryPeople) return Promise.resolve(libraryPeople);
-		if (!libraryPeopleRead) {
-			libraryPeopleRead = (async () => {
-				const found = [];
-				for (let offset = 0; ; offset += 2000) {
-					const page = await engine.client.get(`/people?offset=${offset}&limit=2000`, { surface: "photo-age-guide" });
-					const batch = page?.people ?? [];
-					found.push(...batch);
-					if (found.length >= (page?.page?.total ?? 0) || batch.length === 0) break;
-				}
-				libraryPeople = found;
-				return found;
-			})().catch(() => []).finally(() => {
-				libraryPeopleRead = null;
-			});
-		}
-		return libraryPeopleRead;
-	}
-
-	const currentAgeGuidePeople = () => ageGuidePeople(state.detail, state.cards, libraryPeople ?? []);
-
 	/** The names of the people in the photo, from their cards: one request for those not asked for yet. */
 	async function loadNames(detail) {
 		const list = peopleOf(detail);
@@ -272,17 +246,10 @@ export function createDetails(aside, api) {
 		if (!form) return null;
 		const active = document.activeElement;
 		const inForm = active && form.contains(active);
-		const ageGuideKind = inForm ? active?.dataset?.ageGuide : null;
 		return {
 			name: form.dataset.form,
 			values: Object.fromEntries([...form.elements].filter((el) => el.name).map((el) => [el.name, el.type === "checkbox" ? el.checked : el.value])),
 			focus: inForm && active?.name ? { name: active.name, start: active.selectionStart, end: active.selectionEnd } : null,
-			ageGuideFocus: ageGuideKind ? {
-				kind: ageGuideKind,
-				val: active.dataset.ageVal ?? "",
-				delta: active.dataset.ageDelta ?? "",
-				prec: active.dataset.agePrec ?? "",
-			} : null,
 			suggestions: form.querySelector("[data-sugg]")?.innerHTML ?? "",
 		};
 	}
@@ -306,13 +273,6 @@ export function createDetails(aside, api) {
 			const el = form.elements[snapshot.focus.name];
 			el?.focus({ preventScroll: true });
 			if (snapshot.focus.start != null) el?.setSelectionRange?.(snapshot.focus.start, snapshot.focus.end);
-		} else if (snapshot.ageGuideFocus) {
-			const { kind, val, delta, prec } = snapshot.ageGuideFocus;
-			const target = [...form.querySelectorAll("[data-age-guide]")].find((el) => el.dataset.ageGuide === kind
-				&& (el.dataset.ageVal ?? "") === val
-				&& (el.dataset.ageDelta ?? "") === delta
-				&& (el.dataset.agePrec ?? "") === prec);
-			target?.focus({ preventScroll: true });
 		}
 	}
 
@@ -416,9 +376,6 @@ export function createDetails(aside, api) {
 		const formTaken = editing === "taken" ? takenForm(taken, state.cache.times ?? otherTimes(detail, taken), {
 			shownDate: shownDay(taken),
 			timesError: state.cache.timesError ?? "",
-			ageGuide: state.cache.ageGuide ?? null,
-			ageGuidePeopleData: state.cache.ageGuide?.open ? currentAgeGuidePeople() : null,
-			canOpenPerson: has("onPerson"),
 		}) : "";
 
 		const unnamedList = detail.faces?.unnamed ?? [];
@@ -500,196 +457,6 @@ export function createDetails(aside, api) {
 		return readDetail();
 	}
 
-	// ---------- inline "Guide with age" inside Taken form ----------
-	function syncAgeGuideLive(form) {
-		const guide = state.cache.ageGuide;
-		if (!form || !guide?.open || !state.detail) return;
-		const peopleData = currentAgeGuidePeople();
-		const person = guide.personId ? peopleData.allWithBirth.find((p) => p.id === guide.personId) ?? null : null;
-		const est = person ? ageGuideEstimate(guide, person, { others: peopleData.inPhotoWithBirth }) : null;
-		if (!est) return;
-		const minVal = est.unit === "months" ? est.bounds.minMonths : est.bounds.minYears;
-		const maxVal = est.unit === "months" ? est.bounds.maxMonths : est.bounds.maxYears;
-		const rangeEl = form.querySelector('[data-age-guide="range"]');
-		if (rangeEl && document.activeElement !== rangeEl) rangeEl.value = String(est.value);
-		const numEl = form.querySelector('[data-age-guide="number"]');
-		if (numEl && document.activeElement !== numEl) numEl.value = String(est.value);
-		const unitEl = form.querySelector("[data-age-guide-unit]");
-		if (unitEl) unitEl.textContent = est.unit === "months" ? "mo" : (est.value === 1 ? "yr" : "yrs");
-		const decBtn = form.querySelector('[data-age-guide="step"][data-age-delta="-1"]');
-		if (decBtn) decBtn.disabled = est.value <= minVal;
-		const incBtn = form.querySelector('[data-age-guide="step"][data-age-delta="1"]');
-		if (incBtn) incBtn.disabled = est.value >= maxVal;
-		for (const pill of form.querySelectorAll('[data-age-guide="prec"]')) {
-			const on = est.activePrecision === pill.dataset.agePrec;
-			pill.classList.toggle("on", on);
-			pill.setAttribute("aria-pressed", String(on));
-		}
-		const calcEl = form.querySelector("[data-age-guide-calc]");
-		if (calcEl) calcEl.innerHTML = est.calcHtml;
-		const crossEl = form.querySelector("[data-age-guide-cross]");
-		if (crossEl) {
-			if (est.crossChecks.length > 0) {
-				crossEl.hidden = false;
-				crossEl.innerHTML = `Also: ${est.crossChecks.map((c) => (c.warn ? `<span class="warn">${esc(c.text)}</span>` : esc(c.text))).join(", ")}`;
-			} else {
-				crossEl.hidden = true;
-				crossEl.innerHTML = "";
-			}
-		}
-		const applyBtn = form.querySelector('[data-age-guide="apply"]');
-		if (applyBtn) {
-			applyBtn.disabled = guide.saving || !est.spec;
-			applyBtn.textContent = guide.saving ? "Saving…" : (est.spec ? `Use ${est.label}` : "Date out of range");
-		}
-	}
-
-	async function applyAgeGuide() {
-		const guide = state.cache.ageGuide;
-		if (!guide?.open || guide.saving || !state.detail || !state.id) return;
-		const peopleData = currentAgeGuidePeople();
-		const person = guide.personId ? peopleData.allWithBirth.find((p) => p.id === guide.personId) ?? null : null;
-		const est = person ? ageGuideEstimate(guide, person, { others: peopleData.inPhotoWithBirth }) : null;
-		if (!est?.spec) return;
-		const id = state.id;
-		guide.saving = true;
-		const applyBtn = aside.querySelector('[data-age-guide="apply"]');
-		if (applyBtn) {
-			applyBtn.disabled = true;
-			applyBtn.textContent = "Saving…";
-		}
-		try {
-			const answer = await engine.items.write(est.spec.command, { targets: [id], payload: est.spec.payload });
-			api.wrote?.(answer.changeSetId);
-			hooks.onStatus?.(`Date set to ${est.spec.label}.`, answer.changeSetId ? async () => {
-				await engine.items.undo(answer.changeSetId);
-				await api.changed({});
-			} : null);
-			actions.closePicker();
-			state.editing = "";
-			state.cache = {};
-			render();
-			await api.changed({});
-		} catch (error) {
-			if (state.cache.ageGuide === guide) {
-				guide.saving = false;
-				render();
-			}
-			hooks.onStatus?.(error?.message ?? "Action failed. Please try again.", null);
-		}
-	}
-
-	function handleAgeGuideClick(e) {
-		const el = e.target?.closest?.("[data-age-guide]");
-		const kind = el?.dataset?.ageGuide;
-		if (!kind || !state.detail || state.editing !== "taken") return false;
-		if (kind === "person" || kind === "range" || kind === "number") return false;
-		e.preventDefault();
-		const taken = takenOf(state.detail, state.tile);
-		const peopleData = currentAgeGuidePeople();
-		if (kind === "toggle") {
-			if (!state.cache.ageGuide) {
-				state.cache = { ...state.cache, ageGuide: createAgeGuideState(state.detail, peopleData, taken, { open: true }) };
-			} else {
-				state.cache.ageGuide = { ...state.cache.ageGuide, open: !state.cache.ageGuide.open };
-			}
-			const opened = state.cache.ageGuide.open;
-			if (opened && !libraryPeople) {
-				const itemId = state.id;
-				state.cache.ageGuide.libraryLoading = true;
-				loadLibraryPeople().then(() => {
-					if (state.id !== itemId || state.editing !== "taken" || !state.cache.ageGuide) return;
-					state.cache.ageGuide = { ...state.cache.ageGuide, libraryLoading: false, libraryLoaded: true };
-					if (state.cache.ageGuide.open) render();
-				});
-			}
-			render();
-			return true;
-		}
-		const guide = state.cache.ageGuide;
-		if (!guide?.open) return true;
-		const person = guide.personId ? peopleData.allWithBirth.find((p) => p.id === guide.personId) ?? null : null;
-		if (kind === "unit") {
-			state.cache.ageGuide = ageGuideSwitchUnit(guide, el.dataset.ageVal, person);
-			render();
-			return true;
-		}
-		if (kind === "step") {
-			state.cache.ageGuide = ageGuideStep(guide, Number(el.dataset.ageDelta) || 0, person);
-			render();
-			return true;
-		}
-		if (kind === "prec") {
-			const prec = el.dataset.agePrec;
-			if (prec) {
-				state.cache.ageGuide = guide.unit === "months"
-					? { ...guide, babyPrecision: prec }
-					: { ...guide, yearPrecision: prec };
-				render();
-			}
-			return true;
-		}
-		if (kind === "apply") {
-			void applyAgeGuide();
-			return true;
-		}
-		return false;
-	}
-
-	function handleAgeGuideInput(e) {
-		const kind = e.target?.dataset?.ageGuide;
-		if ((kind !== "range" && kind !== "number") || !state.cache.ageGuide?.open || !state.detail) return false;
-		const guide = state.cache.ageGuide;
-		const peopleData = currentAgeGuidePeople();
-		const person = guide.personId ? peopleData.allWithBirth.find((p) => p.id === guide.personId) ?? null : null;
-		const bounds = ageGuideBounds(person);
-		if (!bounds) return true;
-		const raw = String(e.target.value ?? "").trim();
-		if (raw === "") return true;
-		const parsed = Number(raw);
-		if (!Number.isFinite(parsed)) return true;
-		const min = guide.unit === "months" ? bounds.minMonths : bounds.minYears;
-		const max = guide.unit === "months" ? bounds.maxMonths : bounds.maxYears;
-		const clamped = Math.max(min, Math.min(max, Math.round(parsed)));
-		guide.value = clamped;
-		if (guide.unit === "months") guide.lastMonths = clamped;
-		else guide.lastYears = clamped;
-		syncAgeGuideLive(e.target.closest?.('form[data-form="taken"]'));
-		return true;
-	}
-
-	function handleAgeGuideChange(e) {
-		const kind = e.target?.dataset?.ageGuide;
-		if (!kind || !state.cache.ageGuide?.open || !state.detail) return false;
-		if (kind === "person") {
-			const taken = takenOf(state.detail, state.tile);
-			state.cache.ageGuide = ageGuideSelectPerson(state.cache.ageGuide, e.target.value || null, currentAgeGuidePeople(), taken);
-			render();
-			return true;
-		}
-		if (kind === "number" || kind === "range") {
-			const guide = state.cache.ageGuide;
-			const peopleData = currentAgeGuidePeople();
-			const person = guide.personId ? peopleData.allWithBirth.find((p) => p.id === guide.personId) ?? null : null;
-			const bounds = ageGuideBounds(person);
-			if (bounds) {
-				const min = guide.unit === "months" ? bounds.minMonths : bounds.minYears;
-				const max = guide.unit === "months" ? bounds.maxMonths : bounds.maxYears;
-				const parsed = Number(e.target.value);
-				const clamped = Number.isFinite(parsed) && String(e.target.value).trim() !== ""
-					? Math.max(min, Math.min(max, Math.round(parsed)))
-					: guide.value;
-				guide.value = clamped;
-				if (guide.unit === "months") guide.lastMonths = clamped;
-				else guide.lastYears = clamped;
-				e.target.value = String(clamped);
-				syncAgeGuideLive(e.target.closest?.('form[data-form="taken"]'));
-			}
-			return true;
-		}
-		return false;
-	}
-
 	const surfaces = [api.caption, ...(api.surfaces ?? [])].filter(Boolean);
 	const actions = createActions({
 		aside,
@@ -704,27 +471,11 @@ export function createDetails(aside, api) {
 		toggleSection,
 		retry,
 	});
-	aside.addEventListener("click", (e) => {
-		if (handleAgeGuideClick(e)) return;
-		return actions.click(e);
-	});
+	aside.addEventListener("click", actions.click);
 	for (const el of surfaces) el.addEventListener("click", actions.click);
-	aside.addEventListener("submit", (e) => {
-		if (document.activeElement?.dataset?.ageGuide === "number") {
-			e.preventDefault();
-			void applyAgeGuide();
-			return;
-		}
-		return actions.submit(e);
-	});
-	aside.addEventListener("input", (e) => {
-		if (handleAgeGuideInput(e)) return;
-		return actions.input(e);
-	});
-	aside.addEventListener("change", (e) => {
-		if (handleAgeGuideChange(e)) return;
-		return actions.change(e);
-	});
+	aside.addEventListener("submit", actions.submit);
+	aside.addEventListener("input", actions.input);
+	aside.addEventListener("change", actions.change);
 	// A section moves by its grip, or by its heading once the press has moved; hidden sections keep their places.
 	const reorder = attachReorder(aside, {
 		item: ".pv-sec",
@@ -779,7 +530,6 @@ export function createDetails(aside, api) {
 		 * photos it may concern is read again when they show. A read still on its way may concern any person.
 		 */
 		outdated(change) {
-			if (change === null || change.personIds.length > 0) libraryPeople = null;
 			const concerns = (read) => change === null || change.ids.includes(read.id) || (change.personIds.length > 0 && (!read.answer || peopleOf(read.answer).some((personId) => change.personIds.includes(personId))));
 			for (const read of [reading, upcoming, ...aheads.values()]) if (read && concerns(read)) read.stale = true;
 		},

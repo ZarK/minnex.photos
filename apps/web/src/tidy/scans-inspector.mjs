@@ -33,6 +33,8 @@ export function buildInspectorHtml(
 		modality = "desktop",
 		twoCol = false,
 		showNextBtn = modalKind === "single",
+		standalone = false,
+		showNotScan = true,
 		showSearch = false,
 		hasFaceStrip = false,
 	} = {},
@@ -320,18 +322,22 @@ export function buildInspectorHtml(
 		const activeId = activeEntry?.photo?.minnexItemId ?? "";
 		const activeSessionKey = activeEntry?.card?.session?.key ?? "";
 		const notScanLabel = activeEntry && isManualPhoto(activeEntry.card, activeEntry.photo) ? "Remove" : "Not a scan";
-		const quietNotScan = activeId && activeSessionKey
+		const quietNotScan = showNotScan && activeId && activeSessionKey
 			? `<button type="button" class="btn ghost dm-notscan-btn" data-act="modal-notscan" data-photo="${esc(activeId)}" data-session="${esc(activeSessionKey)}"${ctx.busy ? " disabled" : ""}>${esc(notScanLabel)}</button>`
 			: "";
+		const metaHint = standalone
+			? "R rotate · Z zoom · Esc close"
+			: "← / → navigate · R rotate · Z zoom";
 		footHtml = `<div class="dm-foot">`
 			+ `<div class="dm-foot-row">`
 			+ `<button type="button" class="btn primary dm-save-primary" data-save-targets="${esc(targetIds.join(","))}" data-save-next="${showNextBtn ? "1" : "0"}"${ctaDisabled ? " disabled" : ""}>${esc(primaryTxt)}</button>`
 			+ (showNextBtn && !isMob ? `<button type="button" class="btn" data-save-targets="${esc(targetIds.join(","))}" data-save-next="0"${ctaDisabled ? " disabled" : ""}>Save</button>` : "")
 			+ (showNextBtn ? '<button type="button" class="btn ghost" data-modal-step="1">Skip</button>' : "")
+			+ (!showNextBtn && standalone && !isMob ? '<button type="button" class="btn" data-modal-close>Cancel</button>' : "")
 			+ (isMob ? quietNotScan : "")
 			+ `</div>`
 			+ revertHtml
-			+ `<div class="dm-foot-meta"><span>← / → navigate · R rotate · Z zoom</span>${quietNotScan || "<span>Reversible with Undo</span>"}</div>`
+			+ `<div class="dm-foot-meta"><span>${metaHint}</span>${quietNotScan || "<span>Reversible with Undo</span>"}</div>`
 			+ `</div>`;
 	}
 

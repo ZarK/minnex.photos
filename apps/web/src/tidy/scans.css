@@ -6,7 +6,9 @@
 @layer app {
   .area-tidy .td-room[hidden] { display: none; }
 
-  .area-tidy .td-view-rough-sort {
+  .area-tidy .td-view-rough-sort,
+  .dm-backdrop,
+  .sc-modal-backdrop {
     --td-blank: light-dark(#e9e3d6, #2a241e);
     --sc-ok: light-dark(#2d6a4f, #5bc291);
     --sc-ok-soft: light-dark(rgba(45, 106, 79, 0.11), rgba(91, 194, 145, 0.15));
@@ -30,9 +32,12 @@
   }
 
   .td-view-rough-sort { max-width: 72.5rem; margin: 0 auto; padding-bottom: 4.5rem; }
-  .td-view-rough-sort .btn.sm { padding: 0.28rem 0.68rem; font-size: 0.75rem; }
-  .td-view-rough-sort .btn.ghost { border-color: transparent; background: transparent; color: var(--ink-2); }
-  .td-view-rough-sort .btn.ghost:hover:not(:disabled) { background: var(--bar); color: var(--ink); border-color: transparent; }
+  .td-view-rough-sort .btn.sm,
+  .dm-backdrop .btn.sm { padding: 0.28rem 0.68rem; font-size: 0.75rem; }
+  .td-view-rough-sort .btn.ghost,
+  .dm-backdrop .btn.ghost { border-color: transparent; background: transparent; color: var(--ink-2); }
+  .td-view-rough-sort .btn.ghost:hover:not(:disabled),
+  .dm-backdrop .btn.ghost:hover:not(:disabled) { background: var(--bar); color: var(--ink); border-color: transparent; }
 
   /* ---------- Room Header ---------- */
   .sc-head-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.625rem 0.75rem; padding-bottom: 0.625rem; }
@@ -55,6 +60,8 @@
 
   /* ---------- Session Section ---------- */
   .sc-session { background: var(--card); border: 1px solid var(--line); border-radius: 0.875rem; padding: 1.125rem 1.25rem 1.25rem; box-shadow: var(--sc-shadow-sm); min-width: 0; }
+  .sc-session.is-focused-session { border-color: var(--sc-accent-line); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent), var(--sc-shadow-sm); }
+  .sc-just-sent-pill { display: inline-flex; align-items: center; padding: 0.12rem 0.52rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); border: 1px solid var(--sc-accent-line); font: 600 0.7188rem/1.3 var(--sans); white-space: nowrap; }
   .sc-session-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.625rem 1rem; margin-bottom: 0.75rem; }
   .sc-session-title { min-width: 0; flex: 1 1 17rem; }
   .sc-session-hrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.625rem; }
@@ -110,6 +117,7 @@
   .sc-card-tile { position: relative; display: flex; flex-direction: column; border-radius: 0.625rem; background: var(--bg); border: 1.5px solid var(--line); overflow: hidden; transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease; min-width: 0; text-align: left; padding: 0; }
   .sc-card-tile:hover { border-color: var(--sc-accent-line); box-shadow: 0 8px 22px rgba(42, 33, 24, 0.11); transform: translateY(-2px); }
   .sc-card-tile.selected, .sc-card-tile.sel { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: -2px; box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .sc-card-tile.is-focused:not(.selected):not(.sel) { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 24%, transparent), var(--sc-shadow-sm); }
   .sc-card-tile.selected .sc-open img, .sc-card-tile.sel .sc-open img { filter: brightness(0.94); }
   .sc-card-tile.dated-done { opacity: 0.88; }
 
@@ -189,7 +197,13 @@
 
   /* ---------- Centered Date Modal (Desktop) ---------- */
   .dm-backdrop { position: fixed; inset: 0; z-index: 61; background: var(--sc-scrim); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 1.5rem; }
+  .dm-backdrop.is-standalone { z-index: 68; }
   .dm-dialog { width: min(71.25rem, 100%); height: min(46.75rem, 100%); background: var(--card); border: 1px solid var(--line-2); border-radius: 1rem; box-shadow: var(--sc-shadow-lg); display: flex; flex-direction: column; overflow: hidden; }
+  .dm-dialog.is-stage-zoomed .dm-body { grid-template-columns: minmax(0, 1fr); }
+  .dm-dialog.is-stage-zoomed .dm-setter { display: none; }
+  .dm-backdrop.is-ipad-portrait .dm-dialog.is-stage-zoomed .dm-stage,
+  .dm-backdrop.is-mobile .dm-dialog.is-stage-zoomed .dm-stage { flex: 1 1 auto; }
+  .dm-backdrop.is-mobile .dm-dialog.is-stage-zoomed .dm-canvas { flex: 1 1 auto; height: auto; max-height: none; }
   .dm-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.125rem; border-bottom: 1px solid var(--line); background: var(--card); }
   .dm-head-left { display: flex; align-items: baseline; gap: 0.625rem; min-width: 0; flex-wrap: wrap; }
   .dm-title { margin: 0; font: 500 1.0625rem/1.2 var(--serif); letter-spacing: -0.01em; color: var(--ink); }

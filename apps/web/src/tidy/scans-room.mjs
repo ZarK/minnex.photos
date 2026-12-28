@@ -14,8 +14,11 @@ import {
 } from "./scans-cards.mjs";
 import { createDateModalController } from "./scans-modal-controller.mjs";
 import {
-	FIRST_YEAR, ageMatchesDetected, compactQueueCount, filterSessionPhotos, findPeople,
-	hasSavedUserDate, hintRough, inspectorSaveSpec, plural, roomSub, roughLabel, roughPayload,
+	handleDateModalChange, handleDateModalClick, handleDateModalFieldKeydown, handleDateModalInput,
+} from "./scans-modal-events.mjs";
+import {
+	compactQueueCount, filterSessionPhotos,
+	hasSavedUserDate, hintRough, inspectorSaveSpec, plural, readRoughSortFocus, roomSub, roughLabel, roughPayload,
 	sessionCounts, takeRefresh,
 } from "./scans-logic.mjs";
 import { note, retryLine, roomPath, choice } from "./room-parts.mjs";
@@ -48,6 +51,7 @@ export function mountScans(el, app) {
 	installDayPicker();
 
 	const selected = new Set();
+	const focusIds = new Set();
 	// Visual CSS turn delta applied to already-cached thumbnail <img> URLs after a turn write; cleared on load().
 	const turns = new Map();
 	const persons = new Map();
@@ -56,6 +60,8 @@ export function mountScans(el, app) {
 	const dismissedSimilar = new Set();
 
 	let show = "undated";
+	let focusKey = "";
+	let focusPendingReload = false;
 	let modality = modalityOf(window.innerWidth || 1280, window.innerHeight || 900);
 	let portrait = (window.innerHeight || 900) > (window.innerWidth || 1280);
 	let lastPicked = { sessionKey: null, id: null };
@@ -110,6 +116,7 @@ export function mountScans(el, app) {
 
 	const ctx = {
 		selected,
+		focusedIds: focusIds,
 		turns,
 		statusFilters,
 		clueFilters,
@@ -185,7 +192,8 @@ export function mountScans(el, app) {
 
 	function allVisibleEntries() {
 		const out = [];
-		for (const card of feed?.cards ?? []) {
+		const shownCards = feed ? feed.cards.slice(0, feed.shownCount ?? feed.cards.length) : [];
+		for (const card of shownCards) {
 			for (const photo of visiblePhotosOf(card)) {
 				out.push({ photo, card, clue: card.photoClues?.get(photo.minnexItemId) ?? null });
 			}
@@ -344,11 +352,13 @@ export function mountScans(el, app) {
 
 	function drawAll(from = 0) {
 		if (!feed) return;
-		const added = feed.cards.slice(from);
+		const limit = feed.shownCount ?? feed.cards.length;
+		const added = feed.cards.slice(from, limit);
 		const html = added.map((card) => sessionSectionHtml(card, ctx, { mode: modality })).join("");
 		if (from === 0) listEl.innerHTML = html || note("No photos in this view.");
 		else listEl.insertAdjacentHTML("beforeend", html);
-		moreEl.innerHTML = feed.done ? "" : '<button type="button" class="btn" data-more-btn>Show more</button>';
+		const hasMore = !feed.done || limit < feed.cards.length;
+		moreEl.innerHTML = hasMore ? '<button type="button" class="btn" data-more-btn>Show more</button>' : "";
 		for (const node of listEl.querySelectorAll("section.sc-session:not([data-seen])")) {
 			node.dataset.seen = "1";
 			observer?.observe(node);
@@ -376,14 +386,17 @@ export function mountScans(el, app) {
 
 	// ---------- Data Loading & Hints ----------
 
-	async function fill(run) {
+	async function fill(run, { limit = PAGE } = {}) {
 		const signal = listController?.signal;
-		const answer = await tidy.scans({ show, offset: feed.offset, limit: PAGE, surface: "tidy:scans:list", ...(signal ? { signal } : {}) });
-		if (signal?.aborted || run !== generation) return;
+		const answer = await tidy.scans({ show, offset: feed.offset, limit, surface: "tidy:scans:list", ...(signal ? { signal } : {}) });
+		if (signal?.aborted || run !== generation) return 0;
 		feed.counts = answer.counts;
-		feed.offset += answer.sessions.length;
-		feed.done = answer.sessions.length === 0 || feed.offset >= answer.page.total;
-		for (const session of answer.sessions) {
+		feed.stale = Boolean(answer.stale);
+		const received = answer.sessions ?? [];
+		feed.offset += received.length;
+		let addedCount = 0;
+		for (const session of received) {
+			if (cards.has(session.key)) continue;
 			remember(session.photos);
 			const card = {
 				session: {
@@ -409,17 +422,62 @@ export function mountScans(el, app) {
 			feed.cards.push(card);
 			cards.set(session.key, card);
 			for (const photo of card.photos) cardOf.set(photo.minnexItemId, card);
+			addedCount += 1;
 		}
+		const total = answer.page?.total ?? feed.offset;
+		feed.done = received.length === 0 || addedCount === 0 || feed.offset >= total;
+		return addedCount;
+	}
+
+	function allFocusIdsFound() {
+		for (const id of focusIds) {
+			if (!cardOf.has(id)) return false;
+		}
+		return true;
+	}
+
+	function pinFocusedSessions() {
+		if (focusIds.size === 0 || !feed) return;
+		const focusedCards = [];
+		const otherCards = [];
+		let anyFocusedDated = false;
+		for (const card of feed.cards) {
+			const hasFocus = card.photos.some((p) => focusIds.has(p.minnexItemId));
+			if (hasFocus) {
+				focusedCards.push(card);
+				const cardHasDatedFocus = card.photos.some((p) => focusIds.has(p.minnexItemId) && Boolean(p.date));
+				if (cardHasDatedFocus) anyFocusedDated = true;
+				clueFilters.set(card.session.key, "all");
+				statusFilters.set(card.session.key, cardHasDatedFocus ? "all" : (show === "all" ? "all" : "undated"));
+				if (card.photos.length > 8) {
+					const prioritized = card.photos.filter((p) => focusIds.has(p.minnexItemId));
+					const rest = card.photos.filter((p) => !focusIds.has(p.minnexItemId));
+					card.photos = [...prioritized, ...rest];
+				}
+			} else {
+				otherCards.push(card);
+			}
+		}
+		if (focusedCards.length === 0) return;
+		if (anyFocusedDated && show === "undated") {
+			for (const card of focusedCards) statusFilters.set(card.session.key, "all");
+		}
+		feed.cards = [...focusedCards, ...otherCards];
+		feed.shownCount = Math.min(feed.cards.length, Math.max(PAGE, focusedCards.length));
 	}
 
 	async function load() {
 		const run = ++generation;
 		resetFetchControllers();
 		modalCtrl.resetOnRoomLoad();
-		feed = { cards: [], offset: 0, done: false, counts: null };
-		cards = new Map();
-		cardOf = new Map();
-		queue.length = 0;
+		focusPendingReload = false;
+		const resetFeedState = () => {
+			feed = { cards: [], offset: 0, shownCount: 0, done: false, counts: null, stale: false };
+			cards = new Map();
+			cardOf = new Map();
+			queue.length = 0;
+		};
+		resetFeedState();
 		selected.clear();
 		turns.clear();
 		compareState = null;
@@ -442,8 +500,36 @@ export function mountScans(el, app) {
 		try {
 			await fill(run);
 			if (run !== generation) return;
+			if (focusIds.size > 0) {
+				while (!allFocusIdsFound() && !feed.done) {
+					const added = await fill(run, { limit: 100 });
+					if (run !== generation) return;
+					if (added === 0) break;
+				}
+				if (!allFocusIdsFound() && show !== "all") {
+					show = "all";
+					resetFeedState();
+					await fill(run, { limit: 100 });
+					if (run !== generation) return;
+					while (!allFocusIdsFound() && !feed.done) {
+						const added = await fill(run, { limit: 100 });
+						if (run !== generation) return;
+						if (added === 0) break;
+					}
+				}
+				const anyDatedFocus = [...focusIds].some((id) => Boolean(entryOf(id)?.photo?.date));
+				if (anyDatedFocus && show !== "all") {
+					show = "all";
+				}
+				pinFocusedSessions();
+				if (feed.shownCount === 0) feed.shownCount = Math.min(feed.cards.length, PAGE);
+				focusPendingReload = Boolean(feed.stale && !allFocusIdsFound());
+				el.closest(".area-host")?.scrollTo?.({ top: 0 });
+			} else {
+				feed.shownCount = feed.cards.length;
+			}
 			drawAll(0);
-			for (const card of feed.cards.slice(0, 2)) {
+			for (const card of feed.cards.slice(0, Math.min(feed.shownCount, 2))) {
 				if (card.state === "idle") enqueue(card);
 			}
 		} catch (error) {
@@ -891,6 +977,10 @@ export function mountScans(el, app) {
 
 	async function refresh() {
 		if (!feed || busy > 0) return;
+		if (focusPendingReload && !modalCtrl.state && !compareState) {
+			await load();
+			return;
+		}
 		const run = generation;
 		refreshController?.abort();
 		refreshController = typeof AbortController === "function" ? new AbortController() : null;
@@ -993,270 +1083,58 @@ export function mountScans(el, app) {
 		focusTarget?.focus?.();
 	}
 
-	function handleModalSetterClick(e) {
-		const nameTrigger = e.target.closest("[data-name-face]");
-		if (nameTrigger && modalCtrl.state) {
-			const fid = nameTrigger.dataset.nameFace;
-			modalCtrl.namingFaceId = modalCtrl.namingFaceId === fid ? null : fid;
-			modalCtrl.patchFaces();
-			return true;
-		}
-
-		const faceStripName = e.target.closest("[data-face-strip-name]");
-		if (faceStripName && modalCtrl.state) {
-			const fid = faceStripName.dataset.faceStripName;
-			modalCtrl.namingFaceId = modalCtrl.namingFaceId === fid ? null : fid;
-			modalCtrl.patchFaces();
-			return true;
-		}
-
-		const faceStripPerson = e.target.closest("[data-face-strip-person]");
-		if (faceStripPerson && modalCtrl.state) {
-			const pid = faceStripPerson.dataset.faceStripPerson;
-			const fid = faceStripPerson.dataset.faceId || null;
-			const wasSamePerson = insp.mode === "age" && insp.agePersonId === pid;
-			const activeEntry = entryOf(modalCtrl.state.activeId);
-			const face = modalCtrl.facesForEntry(activeEntry).find((f) => (fid ? f.faceId === fid : f.personId === pid));
+	function dropFromStrip(dropId) {
+		const droppedEntry = entryOf(dropId);
+		const cur = modalCtrl.state;
+		if (!cur) return;
+		const prevIdx = cur.ids.indexOf(dropId);
+		if (prevIdx < 0) return;
+		cur.ids = cur.ids.filter((id) => id !== dropId);
+		selected.delete(dropId);
+		modalCtrl.invalidateConsensus();
+		if (cur.ids.length === 0) {
+			modalCtrl.close();
+		} else {
+			if (cur.activeId === dropId) {
+				cur.activeId = cur.ids[Math.min(prevIdx, cur.ids.length - 1)];
+				modalCtrl.ensureFacesLoaded(entryOf(cur.activeId));
+			}
 			modalCtrl.namingFaceId = null;
-			if (face) modalCtrl.syncFaceToSetter(face, modalCtrl.targets());
-			else {
-				insp.mode = "age";
-				insp.agePersonId = pid;
-				insp.lastYears = null;
-				insp.lastMonths = null;
-				modalCtrl.setTouched(modalCtrl.targetsSignature(modalCtrl.targets()));
-			}
-			if (face?.faceId) {
-				if (wasSamePerson) modalCtrl.toggleFaceZoom(face.faceId);
-				else if (modalCtrl.zoomedFaceId) modalCtrl.focusFaceZoom(face.faceId);
-				else modalCtrl.patchFaces();
-			} else {
-				modalCtrl.zoomedFaceId = null;
-				modalCtrl.patchFaces();
-			}
-			modalCtrl.patchSetter();
-			return true;
+			drawOverlays();
 		}
-
-		const facePick = e.target.closest("[data-face-pick]");
-		if (facePick && modalCtrl.state) {
-			const activeEntry = entryOf(modalCtrl.state.activeId);
-			const face = modalCtrl.facesForEntry(activeEntry).find((f) => f.faceId === facePick.dataset.facePick);
-			if (face?.personId) {
-				const wasSamePerson = insp.mode === "age" && insp.agePersonId === face.personId;
-				modalCtrl.namingFaceId = null;
-				modalCtrl.syncFaceToSetter(face, modalCtrl.targets());
-				if (wasSamePerson || modality === "mobile") {
-					if (wasSamePerson) modalCtrl.toggleFaceZoom(face.faceId);
-					else if (modalCtrl.zoomedFaceId) modalCtrl.focusFaceZoom(face.faceId);
-					else modalCtrl.patchFaces();
-				} else if (modalCtrl.zoomedFaceId) {
-					modalCtrl.focusFaceZoom(face.faceId);
-				} else {
-					modalCtrl.patchFaces();
+		if (droppedEntry) {
+			drawSession(droppedEntry.card);
+			drawDock();
+			const label = droppedEntry.photo.displayName || droppedEntry.photo.fileName || "photo";
+			app.saidWith(`Removed ${label} from selection.`, () => {
+				selected.add(dropId);
+				if (modalCtrl.state && !modalCtrl.state.ids.includes(dropId)) {
+					modalCtrl.state.ids.splice(Math.min(prevIdx, modalCtrl.state.ids.length), 0, dropId);
+					modalCtrl.invalidateConsensus();
 				}
-				modalCtrl.patchSetter();
-			} else if (face) {
-				modalCtrl.namingFaceId = modalCtrl.namingFaceId === face.faceId ? null : face.faceId;
-				modalCtrl.patchFaces();
-			}
-			return true;
-		}
-
-		const dropBtn = e.target.closest("[data-strip-drop]");
-		if (dropBtn && modalCtrl.state) {
-			const dropId = dropBtn.dataset.stripDrop;
-			const droppedEntry = entryOf(dropId);
-			const cur = modalCtrl.state;
-			const prevIdx = cur.ids.indexOf(dropId);
-			if (prevIdx < 0) return true;
-			cur.ids = cur.ids.filter((id) => id !== dropId);
-			selected.delete(dropId);
-			modalCtrl.invalidateConsensus();
-			if (cur.ids.length === 0) {
-				modalCtrl.close();
-			} else {
-				if (cur.activeId === dropId) {
-					cur.activeId = cur.ids[Math.min(prevIdx, cur.ids.length - 1)];
-					modalCtrl.ensureFacesLoaded(entryOf(cur.activeId));
-				}
-				modalCtrl.namingFaceId = null;
-				drawOverlays();
-			}
-			if (droppedEntry) {
 				drawSession(droppedEntry.card);
 				drawDock();
-				const label = droppedEntry.photo.displayName || droppedEntry.photo.fileName || "photo";
-				app.saidWith(`Removed ${label} from selection.`, () => {
-					selected.add(dropId);
-					if (modalCtrl.state && !modalCtrl.state.ids.includes(dropId)) {
-						modalCtrl.state.ids.splice(Math.min(prevIdx, modalCtrl.state.ids.length), 0, dropId);
-						modalCtrl.invalidateConsensus();
-					}
-					drawSession(droppedEntry.card);
-					drawDock();
-					drawOverlays();
-				});
-			}
-			return true;
-		}
-
-		const jumpBtn = e.target.closest("[data-strip-jump]");
-		if (jumpBtn && modalCtrl.state) {
-			const targetId = jumpBtn.dataset.stripJump;
-			if (modalCtrl.state.ids.includes(targetId)) {
-				modalCtrl.state.activeId = targetId;
-				modalCtrl.namingFaceId = null;
-				modalCtrl.ensureFacesLoaded(entryOf(targetId));
 				drawOverlays();
-			}
-			return true;
+			});
 		}
+	}
 
-		const stepBtn = e.target.closest("[data-modal-step]");
-		if (stepBtn && modalCtrl.state) {
-			modalCtrl.step(Number(stepBtn.dataset.modalStep));
-			return true;
-		}
-
-		if (e.target.closest("[data-apply-clue]") && modalCtrl.state) {
-			modalCtrl.applyClue();
-			return true;
-		}
-
-		const modeBtn = e.target.closest("[data-insp-mode]");
-		if (modeBtn) {
-			modalCtrl.switchMode(modeBtn.dataset.inspMode);
-			return true;
-		}
-
-		const agePersonBtn = e.target.closest("[data-age-person]");
-		if (agePersonBtn) {
-			const pid = agePersonBtn.dataset.agePerson;
-			const activeEntry = modalCtrl.state ? entryOf(modalCtrl.state.activeId) : null;
-			const face = modalCtrl.facesForEntry(activeEntry).find((f) => f.personId === pid);
-			if (face) modalCtrl.syncFaceToSetter(face, modalCtrl.targets());
-			else {
-				insp.agePersonId = pid;
-				insp.lastYears = null;
-				insp.lastMonths = null;
-				modalCtrl.setTouched(modalCtrl.targetsSignature(modalCtrl.targets()));
-			}
-			modalCtrl.patchFaces();
-			modalCtrl.patchSetter();
-			return true;
-		}
-
-		const searchPickBtn = e.target.closest("[data-insp-pick-person]");
-		if (searchPickBtn) {
-			insp.agePersonId = searchPickBtn.dataset.inspPickPerson;
-			insp.lastYears = null;
-			insp.lastMonths = null;
-			modalCtrl.showSearch = false;
-			modalCtrl.setTouched(modalCtrl.targetsSignature(modalCtrl.targets()));
-			modalCtrl.patchFaces();
-			modalCtrl.patchSetter();
-			return true;
-		}
-
-		const saveBornBtn = e.target.closest("[data-insp-save-born]");
-		if (saveBornBtn) {
-			const root = saveBornBtn.closest(".dm-setter") ?? el;
-			saveBirthDate(saveBornBtn.dataset.inspSaveBorn, root);
-			return true;
-		}
-
-		const unitBtn = e.target.closest("[data-age-unit]");
-		if (unitBtn) {
-			modalCtrl.handleUnitSwitch(unitBtn.dataset.ageUnit);
-			return true;
-		}
-
-		const ageStepBtn = e.target.closest("[data-age-step]");
-		if (ageStepBtn) {
-			modalCtrl.handleAgeStep(Number(ageStepBtn.dataset.ageStep));
-			return true;
-		}
-
-		const agePrecBtn = e.target.closest("[data-age-prec]");
-		if (agePrecBtn && !agePrecBtn.disabled) {
-			const nextPrec = agePrecBtn.dataset.agePrec;
-			if (insp.ageUnit === "months") insp.ageBabyPrecision = nextPrec;
-			else insp.ageYearRefine = nextPrec;
-			modalCtrl.setTouched(modalCtrl.targetsSignature(modalCtrl.targets()));
-			modalCtrl.patchSetter();
-			return true;
-		}
-
-		const ageSeaBtn = e.target.closest("[data-age-sea]");
-		if (ageSeaBtn) {
-			insp.ageSeason = ageSeaBtn.dataset.ageSea;
-			modalCtrl.setTouched(modalCtrl.targetsSignature(modalCtrl.targets()));
-			modalCtrl.patchSetter();
-			return true;
-		}
-
-		const ageMoBtn = e.target.closest("[data-age-mo]");
-		if (ageMoBtn) {
-			insp.ageChosenMonth = Number(ageMoBtn.dataset.ageMo);
-			modalCtrl.setTouched(modalCtrl.targetsSignature(modalCtrl.targets()));
-			modalCtrl.patchSetter();
-			return true;
-		}
-
-		const spanBtn = e.target.closest("[data-date-span]");
-		if (spanBtn) {
-			const nextSpan = spanBtn.dataset.dateSpan;
-			insp.dateSpan = nextSpan;
-			insp.dateRoughly = nextSpan === "about";
-			modalCtrl.setTouched(modalCtrl.targetsSignature(modalCtrl.targets()));
-			modalCtrl.patchSetter();
-			return true;
-		}
-
-		const yStepBtn = e.target.closest("[data-ystep]");
-		if (yStepBtn) {
-			const [which, deltaText] = yStepBtn.dataset.ystep.split(":");
-			const delta = Number(deltaText);
-			const maxYear = modalCtrl.maxYearFor(modalCtrl.targets());
-			if (which === "to") insp.dateRangeTo = Math.max(FIRST_YEAR, Math.min(maxYear, (insp.dateRangeTo || insp.dateYear) + delta));
-			else insp.dateYear = Math.max(FIRST_YEAR, Math.min(maxYear, (insp.dateYear || thisYear) + delta));
-			modalCtrl.setTouched(modalCtrl.targetsSignature(modalCtrl.targets()));
-			modalCtrl.patchSetter();
-			return true;
-		}
-
-		const pickMoBtn = e.target.closest("[data-pick-mo]");
-		if (pickMoBtn) {
-			insp.dateMonth = Number(pickMoBtn.dataset.pickMo);
-			modalCtrl.setTouched(modalCtrl.targetsSignature(modalCtrl.targets()));
-			modalCtrl.patchSetter();
-			return true;
-		}
-
-		const pickSeaBtn = e.target.closest("[data-pick-sea]");
-		if (pickSeaBtn) {
-			insp.dateSeason = pickSeaBtn.dataset.pickSea;
-			modalCtrl.setTouched(modalCtrl.targetsSignature(modalCtrl.targets()));
-			modalCtrl.patchSetter();
-			return true;
-		}
-
-		const saveBtn = e.target.closest("[data-save-targets]");
-		if (saveBtn && !saveBtn.disabled && busy === 0) {
-			const ids = saveBtn.dataset.saveTargets.split(",").filter(Boolean);
-			saveTargets(ids, { advanceNext: saveBtn.dataset.saveNext === "1" });
-			return true;
-		}
-
-		const revertBtn = e.target.closest("[data-revert-targets]");
-		if (revertBtn && !revertBtn.disabled && busy === 0) {
-			const ids = revertBtn.dataset.revertTargets.split(",").filter(Boolean);
-			revertTargets(ids);
-			return true;
-		}
-
-		return false;
+	function handleModalSetterClick(e) {
+		return handleDateModalClick(e, {
+			modalCtrl,
+			entryOf,
+			index,
+			getModality: () => modality,
+			isBusy: () => busy > 0,
+			thisYear,
+			rootEl: el,
+			overlaysEl,
+			onSaveTargets: saveTargets,
+			onRevertTargets: revertTargets,
+			onSaveBirthDate: saveBirthDate,
+			onDropFromStrip: dropFromStrip,
+			onOverlayUpdated: drawOverlays,
+		});
 	}
 
 	function handleActionClick(actBtn, e) {
@@ -1433,11 +1311,19 @@ export function mountScans(el, app) {
 		}
 
 		if (e.target.closest("[data-more-btn]")) {
-			const from = feed.cards.length;
+			const from = feed.shownCount ?? feed.cards.length;
+			if (from < feed.cards.length) {
+				feed.shownCount = Math.min(feed.cards.length, from + PAGE);
+				drawAll(from);
+				return;
+			}
 			const run = generation;
 			try {
 				await fill(run);
-				if (run === generation) drawAll(from);
+				if (run === generation) {
+					feed.shownCount = feed.cards.length;
+					drawAll(from);
+				}
 			} catch {
 				// Keep button available for retry.
 			}
@@ -1451,89 +1337,15 @@ export function mountScans(el, app) {
 	});
 
 	el.addEventListener("input", async (e) => {
-		const target = e.target;
-		const root = target.closest(".dm-setter");
-		if (target.matches("[data-age-slider]")) {
-			insp.ageVal = Number(target.value);
-			if (insp.ageUnit === "months") insp.lastMonths = insp.ageVal;
-			else insp.lastYears = insp.ageVal;
-			modalCtrl.clueApplied = ageMatchesDetected(insp, modalCtrl.detectedForCurrent());
-			modalCtrl.setTouched(modalCtrl.targetsSignature(modalCtrl.targets()));
-			modalCtrl.syncLive(root);
-			return;
-		}
-		if (target.matches("[data-insp-day]")) {
-			insp.dateDayText = target.value;
-			modalCtrl.setTouched(modalCtrl.targetsSignature(modalCtrl.targets()));
-			modalCtrl.syncLive(root);
-			return;
-		}
-		if (target.matches("[data-yinp]")) {
-			const val = Number(target.value);
-			if (Number.isFinite(val)) {
-				if (target.dataset.yinp === "to") insp.dateRangeTo = Math.round(val);
-				else insp.dateYear = Math.round(val);
-				modalCtrl.setTouched(modalCtrl.targetsSignature(modalCtrl.targets()));
-				modalCtrl.syncLive(root);
-			}
-			return;
-		}
-		if (target.matches("[data-insp-born]")) {
-			target.classList.remove("bad");
-			return;
-		}
-		if (target.matches("[data-insp-name]")) {
-			if (index.all().length === 0) await index.ready();
-			const found = findPeople(index.all(), target.value);
-			const res = target.parentElement?.querySelector("[data-insp-res]");
-			if (res) {
-				res.innerHTML = found.length > 0
-					? found.map((one) => `<button type="button" class="sci-res-btn" data-insp-pick-person="${esc(one.id)}">${esc(one.name)}${one.born ? ` (${esc(String(one.born).slice(0, 4))})` : ""}</button>`).join("")
-					: target.value.trim() ? '<span class="sci-nores">No matching people</span>' : "";
-			}
-		}
+		await handleDateModalInput(e, { modalCtrl, index });
 	});
 
 	el.addEventListener("change", (e) => {
-		const target = e.target;
-		const root = target.closest(".dm-setter");
-		if (target.matches("[data-insp-day]")) {
-			insp.dateDayText = target.value;
-			modalCtrl.setTouched(modalCtrl.targetsSignature(modalCtrl.targets()));
-			modalCtrl.syncLive(root);
-		} else if (target.matches("[data-insp-born]") && e.fromPicker) {
-			saveBirthDate(target.dataset.inspBorn, root ?? el);
-		} else if (target.matches("[data-age-slider]")) {
-			insp.ageVal = Number(target.value);
-			if (insp.ageUnit === "months") insp.lastMonths = insp.ageVal;
-			else insp.lastYears = insp.ageVal;
-			modalCtrl.clueApplied = ageMatchesDetected(insp, modalCtrl.detectedForCurrent());
-			modalCtrl.setTouched(modalCtrl.targetsSignature(modalCtrl.targets()));
-			modalCtrl.patchSetter();
-		} else if (target.matches("[data-yinp]")) {
-			const maxYear = modalCtrl.maxYearFor(modalCtrl.targets());
-			const val = Math.round(Number(target.value));
-			if (Number.isFinite(val)) {
-				const clamped = Math.max(FIRST_YEAR, Math.min(maxYear, val));
-				if (target.dataset.yinp === "to") insp.dateRangeTo = clamped;
-				else insp.dateYear = clamped;
-				modalCtrl.setTouched(modalCtrl.targetsSignature(modalCtrl.targets()));
-				modalCtrl.patchSetter();
-			}
-		}
+		handleDateModalChange(e, { modalCtrl, rootEl: el, onSaveBirthDate: saveBirthDate });
 	});
 
 	el.addEventListener("keydown", (e) => {
-		if (e.key === "Enter") {
-			if (e.target.matches("[data-insp-name]")) {
-				e.preventDefault();
-				e.target.parentElement?.querySelector("[data-insp-res] button")?.click();
-			} else if (e.target.matches("[data-insp-born]")) {
-				e.preventDefault();
-				const root = e.target.closest(".dm-setter") ?? el;
-				saveBirthDate(e.target.dataset.inspBorn, root);
-			}
-		}
+		handleDateModalFieldKeydown(e, { rootEl: el, onSaveBirthDate: saveBirthDate });
 	});
 
 	const viewerOpen = () => Boolean(document.querySelector?.(".viewer, .pv-compare"));
@@ -1618,9 +1430,15 @@ export function mountScans(el, app) {
 		show(params, first) {
 			const raw = choice(params, "show", SHOWS, "undated");
 			const next = raw === "waiting" ? "undated" : raw;
+			const nextFocus = readRoughSortFocus(params);
+			const nextFocusKey = nextFocus.join(",");
+			const focusChanged = nextFocusKey !== focusKey;
+			focusIds.clear();
+			for (const id of nextFocus) focusIds.add(id);
+			focusKey = nextFocusKey;
 			modality = modalityOf(window.innerWidth || 1280, window.innerHeight || 900);
 			portrait = (window.innerHeight || 900) > (window.innerWidth || 1280);
-			if (first || next !== show || !feed) {
+			if (first || next !== show || focusChanged || !feed) {
 				show = next;
 				load();
 			} else {

@@ -34,3 +34,44 @@ export function roomPath(room, values, defaults) {
 	const text = search.toString();
 	return `${room}${text ? `?${text}` : ""}`;
 }
+
+// ---------- Focused Rough sort navigation handoff ----------
+
+const pendingRoughSortFocus = new Map();
+let roughSortFocusSeq = 0;
+
+/**
+ * Builds the `/tidy/rough-sort` route path carrying focused photo IDs so Rough sort pins their
+ * session(s) directly to the very top above any "Show more" fold.
+ */
+export function roughSortFocusPath(ids = [], { show = null } = {}) {
+	const clean = [...new Set((ids ?? []).map((id) => String(id ?? "").trim()).filter(Boolean))];
+	const params = new URLSearchParams();
+	if (show && show !== "undated") params.set("show", show);
+	if (clean.length > 0 && clean.length <= 25) {
+		params.set("focus", clean.join(","));
+	} else if (clean.length > 25) {
+		const token = `f${++roughSortFocusSeq}_${Date.now().toString(36)}`;
+		pendingRoughSortFocus.set(token, clean);
+		if (pendingRoughSortFocus.size > 16) {
+			const oldest = pendingRoughSortFocus.keys().next().value;
+			pendingRoughSortFocus.delete(oldest);
+		}
+		params.set("focusKey", token);
+		params.set("focus", clean.slice(0, 10).join(","));
+	}
+	const qs = params.toString();
+	return qs ? `/tidy/rough-sort?${qs}` : "/tidy/rough-sort";
+}
+
+/** Extracts focused photo IDs from Rough sort route query params (supporting both inline `focus` and large `focusKey` handoffs). */
+export function readRoughSortFocus(params) {
+	if (!params || typeof params.get !== "function") return [];
+	const key = params.get("focusKey");
+	if (key && pendingRoughSortFocus.has(key)) {
+		return [...pendingRoughSortFocus.get(key)];
+	}
+	const raw = params.get("focus");
+	if (!raw) return [];
+	return [...new Set(raw.split(",").map((s) => s.trim()).filter(Boolean))];
+}

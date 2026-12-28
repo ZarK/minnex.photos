@@ -759,7 +759,7 @@ export function mountPhotoView(root, source) {
 	});
 
 	document.addEventListener("keydown", (e) => {
-		if (!viewer || modalOpen()) return;
+		if (!viewer || modalOpen() || document.querySelector?.(".dm-backdrop.is-standalone")) return;
 		if (e.key === "Escape") {
 			// The top layer only: an open form, then the photo view. (A calendar and a sheet close themselves first.)
 			if (!details.cancelForm()) close();

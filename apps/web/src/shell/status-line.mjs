@@ -1,14 +1,16 @@
 // The status line at the top of the app: what just happened, with Undo when it can be undone. An Undo stays its
 // time (12 seconds) whatever is said meanwhile: a plain notice that comes then shows under it, and only another
-// Undo takes its place. Undo is a button as large as a finger needs.
+// Undo takes its place. Hovering or focusing a notice pauses auto-dismiss so action links stay easy to reach.
+// Undo is a button as large as a finger needs.
 import { esc } from "../ui/format.mjs";
 
 const UNDO_MS = 12_000;
 const NOTE_MS = 5000;
+const RESUME_MIN_MS = 2500;
 
 /**
  * @param {HTMLElement} el  the status line, a live region
- * @returns {{ say: (message: string, undo?: (() => Promise<void> | void) | null, options?: { seconds?: number, action?: { label: string, onClick: () => void } }) => void }}
+ * @returns {{ say: (message: string, undo?: (() => Promise<void> | void) | null, options?: { seconds?: number, durationMs?: number, action?: { label: string, onClick: () => void } }) => void }}
  */
 export function createStatusLine(el) {
 	/** The notice with Undo, while it lasts: its row, and the timer that ends it. */
@@ -38,6 +40,39 @@ export function createStatusLine(el) {
 		return line;
 	}
 
+	/** Arms a pausable auto-dismiss timer on a status row: pauses while hovered or focused, resumes on leave/blur. */
+	function armTimer(own, ms, onExpire) {
+		own.remaining = ms;
+		own.startedAt = Date.now();
+		own.paused = false;
+		own.locked = false;
+		own.timer = setTimeout(onExpire, ms);
+
+		const pause = () => {
+			if (own.paused || own.locked) return;
+			own.paused = true;
+			clearTimeout(own.timer);
+			own.timer = 0;
+			const elapsed = Math.max(0, Date.now() - own.startedAt);
+			own.remaining = Math.max(RESUME_MIN_MS, own.remaining - elapsed);
+		};
+		const resume = () => {
+			if (!own.paused || own.locked) return;
+			own.paused = false;
+			own.startedAt = Date.now();
+			own.timer = setTimeout(onExpire, own.remaining);
+		};
+		own.row.addEventListener("mouseenter", pause);
+		own.row.addEventListener("pointerenter", pause);
+		own.row.addEventListener("focusin", pause);
+		own.row.addEventListener("mouseleave", resume);
+		own.row.addEventListener("pointerleave", resume);
+		own.row.addEventListener("focusout", (e) => {
+			if (e?.relatedTarget && own.row.contains(e.relatedTarget)) return;
+			resume();
+		});
+	}
+
 	function endUndo() {
 		clearTimeout(undoing?.timer);
 		undoing = null;
@@ -56,9 +91,9 @@ export function createStatusLine(el) {
 		own.row = row(message, action, () => {
 			if (note === own) endNote();
 		});
-		own.timer = setTimeout(() => {
+		armTimer(own, ms, () => {
 			if (note === own) endNote();
-		}, ms);
+		});
 		note = own;
 		place();
 	}
@@ -71,10 +106,13 @@ export function createStatusLine(el) {
 		});
 		own.row = line;
 		line.insertAdjacentHTML("beforeend", '<button type="button" class="app-status-undo" data-undo>Undo</button>');
-		own.timer = setTimeout(endUndo, ms);
+		armTimer(own, ms, () => {
+			if (undoing === own) endUndo();
+		});
 		undoing = own;
 		line.querySelector("[data-undo]").addEventListener("click", async () => {
 			// The notice says the undo is under way until it is done, and stays while it is.
+			own.locked = true;
 			clearTimeout(own.timer);
 			line.innerHTML = "<span>Undoing…</span>";
 			let after;
@@ -94,10 +132,13 @@ export function createStatusLine(el) {
 	}
 
 	return {
-		/** Says what just happened, with a way to undo it when there is one; `seconds` is how long it stays. */
-		say(message, undo = null, { seconds, action = null } = {}) {
-			if (undo) sayUndo(message, undo, seconds ? seconds * 1000 : UNDO_MS, action);
-			else sayNote(message, seconds ? seconds * 1000 : NOTE_MS, action);
+		/** Says what just happened, with a way to undo it when there is one; `durationMs` or `seconds` is how long it stays. */
+		say(message, undo = null, { seconds, durationMs, action = null } = {}) {
+			const explicitMs = Number.isFinite(durationMs) && durationMs > 0
+				? durationMs
+				: (Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : null);
+			if (undo) sayUndo(message, undo, explicitMs ?? UNDO_MS, action);
+			else sayNote(message, explicitMs ?? NOTE_MS, action);
 		},
 	};
 }

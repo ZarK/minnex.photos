@@ -98,6 +98,7 @@ export function photoCardHtml(card, photo, ctx, { mode = "desktop" } = {}) {
 	const id = photo.minnexItemId;
 	const sessionKey = card.session.key;
 	const isSel = ctx.selected.has(id);
+	const isFocused = Boolean(ctx.focusedIds?.has?.(id));
 	const selecting = ctx.selected.size > 0 || (mode === "ipad" && ctx.ipadSelectMode) || (mode === "mobile" && ctx.mobSelectMode);
 	const turn = ctx.turns.get(id) ?? 0;
 	const manual = isManualPhoto(card, photo);
@@ -116,7 +117,7 @@ export function photoCardHtml(card, photo, ctx, { mode = "desktop" } = {}) {
 			: `<span class="${dateClass}">Undated</span>`;
 
 	if (mode === "mobile") {
-		return `<article class="sc-card-tile sc-mob-tile${isSel ? " selected sel" : ""}${photo.date ? " dated-done" : ""}" data-photo="${esc(id)}" data-session="${esc(sessionKey)}" data-no-preview>`
+		return `<article class="sc-card-tile sc-mob-tile${isSel ? " selected sel" : ""}${isFocused ? " is-focused" : ""}${photo.date ? " dated-done" : ""}" data-photo="${esc(id)}" data-session="${esc(sessionKey)}"${isFocused ? ' data-focused="1"' : ""} data-no-preview>`
 			+ `<div class="sc-pic">`
 			+ `<button type="button" class="sc-open${turnClass(turn)}" data-act="open-date" data-photo="${esc(id)}" data-session="${esc(sessionKey)}" aria-label="${esc(primaryLabel)}">`
 			+ `<img ${photoSrc(ctx.thumbnail(id, "medium"))} alt="" loading="lazy" decoding="async"></button>`
@@ -129,7 +130,7 @@ export function photoCardHtml(card, photo, ctx, { mode = "desktop" } = {}) {
 			+ "</button></article>";
 	}
 
-	return `<article class="sc-card-tile${mode === "ipad" ? " sc-ipad-tile" : ""}${isSel ? " selected sel" : ""}${photo.date ? " dated-done" : ""}" data-photo="${esc(id)}" data-session="${esc(sessionKey)}" data-no-preview>`
+	return `<article class="sc-card-tile${mode === "ipad" ? " sc-ipad-tile" : ""}${isSel ? " selected sel" : ""}${isFocused ? " is-focused" : ""}${photo.date ? " dated-done" : ""}" data-photo="${esc(id)}" data-session="${esc(sessionKey)}"${isFocused ? ' data-focused="1"' : ""} data-no-preview>`
 		+ `<div class="sc-pic">`
 		+ `<button type="button" class="sc-open${turnClass(turn)}" data-act="open-date" data-photo="${esc(id)}" data-session="${esc(sessionKey)}" aria-label="${esc(primaryLabel)}" title="${esc(selecting ? "Click to toggle selection" : "Click to date photo")}">`
 		+ `<img ${photoSrc(ctx.thumbnail(id, "medium"))} alt="" loading="lazy" decoding="async">`
@@ -280,9 +281,15 @@ export function sessionSectionHtml(card, ctx, { mode = "desktop" } = {}) {
 			? `<p class="sc-session-note">${esc(singleEra.summary)} — consistent estimate: <b>${esc(singleEraLabel)}</b>.</p>`
 			: metaPillsHtml(card));
 
-	return `<section class="sc-session${isMob ? " is-mob-session" : ""}" data-session="${esc(sessionKey)}">`
+	const isFocusedSession = Boolean(ctx.focusedIds?.size && card.photos.some((p) => ctx.focusedIds.has(p.minnexItemId)));
+	const focusedPillHtml = isFocusedSession
+		? '<span class="sc-just-sent-pill" data-testid="just-sent-pill">Just sent</span>'
+		: "";
+
+	return `<section class="sc-session${isMob ? " is-mob-session" : ""}${isFocusedSession ? " is-focused-session" : ""}" data-session="${esc(sessionKey)}"${isFocusedSession ? ' data-focused-session="1"' : ""}>`
 		+ `<header class="sc-session-head"><div class="sc-session-title">`
 		+ `<div class="sc-session-hrow"><h2>${esc(sessionTitleText(card.session))}</h2>`
+		+ `${focusedPillHtml}`
 		+ `<span class="sc-session-sub">${countSummary}</span></div>`
 		+ `${sessionMetaHtml}`
 		+ `</div>${rightHead}</header>`

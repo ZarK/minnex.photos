@@ -48,6 +48,12 @@ export function createDateModalController(deps) {
 		rootEl, overlaysEl, people, index, pictures, app, engine, ctx, thisYear,
 		entryOf, allVisibleEntries, person, setPerson,
 		getModality, isPortrait, isBusy, addBusy, drawSession, drawDock, enqueue, onOverlayUpdated,
+		standalone = false,
+		showNotScan = true,
+		getTitle = null,
+		getStageZoomed = () => false,
+		onFacesUpdated = null,
+		onClose = null,
 	} = deps;
 
 	let modal = null; // null | { kind: "single" | "multi", ids: string[], activeId: string }
@@ -56,6 +62,15 @@ export function createDateModalController(deps) {
 	let hideFaces = false;
 	let zoomedFaceId = null;
 	let consensusCache = { key: "", value: null };
+	const modalScrollers = new Map();
+
+	function destroyModalScrollers(onlyDisconnected = false) {
+		for (const [el, ctrl] of [...modalScrollers]) {
+			if (onlyDisconnected && el.isConnected && overlaysEl.contains(el)) continue;
+			ctrl?.destroy?.();
+			modalScrollers.delete(el);
+		}
+	}
 
 	function targets() {
 		return modal ? modal.ids.map(entryOf).filter(Boolean) : [];
@@ -80,7 +95,8 @@ export function createDateModalController(deps) {
 		getModal: () => modal,
 		getTargets: targets,
 		onSyncFace: (face, targetList) => setterCtrl.syncFaceToSetter(face, targetList),
-		onFacesLoaded: () => {
+		onFacesLoaded: (id, list) => {
+			onFacesUpdated?.(id, list);
 			const targetList = targets();
 			if (targetList.length > 0 && !setterCtrl.isTouched()) {
 				setterCtrl.seed(targetList, { force: false });
@@ -142,13 +158,16 @@ export function createDateModalController(deps) {
 	}
 
 	function enhanceModalScrollers() {
-		const faceStrip = overlaysEl.querySelector("[data-hscroll-faces]");
-		if (faceStrip) enhanceHorizontalScroll(faceStrip, { surface: "var(--card)", compact: true });
-		const filmstrip = overlaysEl.querySelector("[data-hscroll-strip]");
-		if (filmstrip) enhanceHorizontalScroll(filmstrip, { surface: "var(--sc-stage-bg)", compact: true });
-		const setterChips = overlaysEl.querySelector(".dm-setter .ds-chips");
-		if (setterChips && getModality() === "mobile") {
-			enhanceHorizontalScroll(setterChips, { surface: "var(--card)", compact: true });
+		destroyModalScrollers(true);
+		const track = (el, opts) => {
+			if (!el) return;
+			const ctrl = enhanceHorizontalScroll(el, opts);
+			if (ctrl) modalScrollers.set(el, ctrl);
+		};
+		track(overlaysEl.querySelector("[data-hscroll-faces]"), { surface: "var(--card)", compact: true });
+		track(overlaysEl.querySelector("[data-hscroll-strip]"), { surface: "var(--sc-stage-bg)", compact: true });
+		if (getModality() === "mobile") {
+			track(overlaysEl.querySelector(".dm-setter .ds-chips"), { surface: "var(--card)", compact: true });
 		}
 	}
 
@@ -215,6 +234,10 @@ export function createDateModalController(deps) {
 				clueApplied: setterCtrl.clueApplied,
 				showSearch: setterCtrl.showSearch,
 				facesError: facesCtrl.errorFor(activeEntry.photo.minnexItemId),
+				standalone,
+				showNotScan: typeof showNotScan === "function" ? showNotScan(activeEntry) : showNotScan,
+				title: getTitle ? getTitle(activeEntry) : null,
+				stageZoomed: Boolean(getStageZoomed()),
 			},
 		});
 	}
@@ -244,7 +267,9 @@ export function createDateModalController(deps) {
 			clueApplied: setterCtrl.clueApplied,
 			modality,
 			twoCol: modality === "ipad" && isPortrait(),
-			showNextBtn: modal.kind !== "multi",
+			showNextBtn: !standalone && modal.kind !== "multi",
+			standalone,
+			showNotScan: typeof showNotScan === "function" ? showNotScan(activeEntry) : showNotScan,
 			showSearch: setterCtrl.showSearch,
 			hasFaceStrip,
 		});
@@ -364,17 +389,22 @@ export function createDateModalController(deps) {
 		else if (focusSel) (stageEl ?? frame).querySelector(focusSel)?.focus?.();
 	}
 
-	function recordOpener() {
+	function recordOpener(explicitOpener = null) {
+		if (explicitOpener && typeof explicitOpener.focus === "function") {
+			modalOpener = explicitOpener;
+			modalOpenerSelector = openerSelectorOf(explicitOpener);
+			return;
+		}
 		if (!modal && !overlaysEl.contains(document.activeElement)) {
 			modalOpener = document.activeElement;
 			modalOpenerSelector = openerSelectorOf(modalOpener);
 		}
 	}
 
-	function openSingle(photoId) {
+	function openSingle(photoId, { opener = null } = {}) {
 		const entry = entryOf(photoId);
 		if (!entry) return;
-		recordOpener();
+		recordOpener(opener);
 		facesCtrl.destroyNamingPicker();
 		invalidateConsensus();
 		modal = { kind: "single", ids: [photoId], activeId: photoId };
@@ -413,6 +443,7 @@ export function createDateModalController(deps) {
 	}
 
 	function close({ restoreFocus = true } = {}) {
+		destroyModalScrollers(false);
 		facesCtrl.destroyNamingPicker();
 		invalidateConsensus();
 		modal = null;
@@ -422,10 +453,11 @@ export function createDateModalController(deps) {
 		drawDock();
 		onOverlayUpdated();
 		if (restoreFocus) restoreOpenerFocus();
+		onClose?.();
 	}
 
 	function step(delta) {
-		if (!modal) return;
+		if (!modal || standalone) return;
 		facesCtrl.namingFaceId = null;
 		zoomedFaceId = null;
 		if (modal.kind === "multi") {
@@ -529,6 +561,7 @@ export function createDateModalController(deps) {
 		invalidateConsensus,
 		trapTab,
 		resetOnRoomLoad() {
+			destroyModalScrollers(false);
 			facesCtrl.resetAll();
 			invalidateConsensus();
 			modal = null;
@@ -538,6 +571,7 @@ export function createDateModalController(deps) {
 			setterCtrl.setTouched(null);
 		},
 		onHideOrDestroy() {
+			destroyModalScrollers(false);
 			facesCtrl.cancelInFlight();
 			invalidateConsensus();
 			modal = null;

@@ -423,92 +423,9 @@
 	.pv-kwform { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; margin-top: 0.35rem; flex-basis: 100%; }
 	.pv-kwform .pv-sugg { grid-column: 1 / -1; grid-row: 2; }
 
-	/* Inline "Guide with age" inside the Taken date editor */
-	.ph-age-guide-bar { display: flex; align-items: center; }
-	.viewer dd .ph-age-guide-toggle {
-		display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0; border: 0; background: none;
-		color: var(--accent-ink); font: 500 0.75rem/1.3 var(--sans); text-decoration: none; cursor: pointer;
-	}
-	.viewer dd .ph-age-guide-toggle:hover { text-decoration: underline; text-underline-offset: 0.1875rem; }
-	.ph-age-guide-chev { display: inline-block; width: 0.7rem; font-size: 0.75rem; line-height: 1; text-align: center; }
-	.ph-age-guide {
-		display: grid; gap: 0.5rem; padding: 0.55rem 0.6rem; border-radius: 0.45rem;
-		background: var(--card); border: 1px solid var(--line); color: var(--ink);
-	}
-	.ph-age-guide-field { display: grid; gap: 0.25rem; min-width: 0; }
-	.ph-age-guide-lbl { font: 600 0.6875rem/1.2 var(--sans); letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink-3); }
-	.ph-age-guide-select {
-		width: 100%; min-width: 0; padding: 0.3rem 0.45rem; border: 1px solid var(--line-2); border-radius: 0.35rem;
-		background: var(--bg); color: var(--ink); font: 500 0.78125rem/1.3 var(--sans);
-	}
-	.ph-age-guide-select:focus-visible { outline: none; box-shadow: var(--focus); border-color: var(--accent); }
-	.ph-age-guide-hint, .ph-age-guide-note { margin: 0; font-size: 0.75rem; line-height: 1.4; color: var(--ink-2); }
-	.ph-age-guide-note { font-size: 0.71875rem; color: var(--ink-3); }
-	.viewer dd .ph-age-guide-plink { color: var(--accent-ink); font: inherit; font-weight: 500; text-decoration: underline; text-decoration-color: var(--accent-bar); text-underline-offset: 0.15rem; }
-	.viewer dd .ph-age-guide-plink:hover { text-decoration-color: var(--accent-ink); }
-	.ph-age-guide-head { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; flex-wrap: wrap; }
-	.ph-age-guide-seg { display: inline-flex; gap: 0.125rem; padding: 0.125rem; border-radius: 0.4rem; background: var(--bg-2); border: 1px solid var(--line); }
-	.viewer dd .ph-age-guide-segbtn {
-		padding: 0.18rem 0.45rem; border: 0; border-radius: 0.28rem; background: transparent;
-		color: var(--ink-2); font: 500 0.71875rem/1.2 var(--sans); text-decoration: none; cursor: pointer;
-	}
-	.viewer dd .ph-age-guide-segbtn.on { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px var(--shadow); }
-	.viewer dd .ph-age-guide-segbtn:disabled { opacity: 0.4; cursor: default; }
-	.ph-age-guide-controls { display: flex; align-items: center; gap: 0.35rem; min-width: 0; }
-	.viewer dd .ph-age-guide-step {
-		flex: none; width: 1.75rem; height: 1.75rem; padding: 0; display: grid; place-items: center;
-		border: 1px solid var(--line-2); border-radius: 0.35rem; background: var(--bg); color: var(--ink);
-		font: 600 0.9rem/1 var(--sans); text-decoration: none; cursor: pointer;
-	}
-	.viewer dd .ph-age-guide-step:hover:not(:disabled) { border-color: var(--ink); background: var(--bg-2); }
-	.viewer dd .ph-age-guide-step:disabled { opacity: 0.4; cursor: default; }
-	.pv-form .ph-age-guide-range {
-		flex: 1 1 3.5rem; min-width: 0; width: auto; padding: 0; border: 0; background: transparent;
-		accent-color: var(--accent); cursor: pointer;
-	}
-	.ph-age-guide-numwrap {
-		flex: none; display: inline-flex; align-items: center; gap: 0.2rem;
-		padding: 0.12rem 0.35rem; border: 1px solid var(--line-2); border-radius: 0.35rem; background: var(--bg);
-	}
-	.ph-age-guide-numwrap:focus-within { border-color: var(--accent); box-shadow: var(--focus); }
-	.pv-form .ph-age-guide-num {
-		width: 2.3rem; padding: 0.1rem 0; border: 0; border-radius: 0; background: transparent; color: var(--ink);
-		text-align: right; font: 600 0.8125rem/1.2 var(--sans); font-variant-numeric: tabular-nums;
-		appearance: textfield; -moz-appearance: textfield;
-	}
-	.pv-form .ph-age-guide-num:focus { outline: none; }
-	.pv-form .ph-age-guide-num::-webkit-outer-spin-button,
-	.pv-form .ph-age-guide-num::-webkit-inner-spin-button { appearance: none; -webkit-appearance: none; margin: 0; }
-	.ph-age-guide-unit { font-size: 0.71875rem; color: var(--ink-3); user-select: none; }
-	.ph-age-guide-prec { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.25rem; }
-	.viewer dd .ph-age-guide-pill {
-		padding: 0.26rem 0.25rem; border: 1px solid var(--line-2); border-radius: 0.35rem; background: var(--bg);
-		color: var(--ink-2); font: 500 0.71875rem/1.2 var(--sans); text-align: center; text-decoration: none; cursor: pointer; white-space: nowrap;
-	}
-	.viewer dd .ph-age-guide-pill:hover { border-color: var(--ink); color: var(--ink); }
-	.viewer dd .ph-age-guide-pill.on { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 600; }
-	.ph-age-guide-readout {
-		display: grid; gap: 0.15rem; padding-top: 0.4rem; border-top: 1px solid var(--line);
-		font-size: 0.78125rem; line-height: 1.35; color: var(--ink-2); font-variant-numeric: tabular-nums;
-	}
-	.ph-age-guide-calc b { color: var(--ink); font-weight: 600; }
-	.ph-age-guide-cross { font-size: 0.71875rem; color: var(--ink-3); }
-	.ph-age-guide-cross .warn { color: var(--warn); font-weight: 600; }
-	.ph-age-guide-actions { display: flex; align-items: center; gap: 0.4rem; }
-	.viewer dd .ph-age-guide-apply { flex: 1; text-align: center; font-weight: 600; text-decoration: none; }
-	.viewer dd .ph-age-guide-apply:disabled { opacity: 0.45; cursor: default; }
-	@media (pointer: coarse), (max-width: 26rem) {
-		.ph-age-guide-controls { flex-wrap: wrap; }
-		.pv-form .ph-age-guide-range { order: 4; flex: 1 0 100%; min-height: 1.75rem; }
-		.ph-age-guide-numwrap { flex: 1 1 auto; justify-content: center; }
-	}
-	@media (pointer: coarse) {
-		.viewer dd .ph-age-guide-step { width: 2.5rem; height: 2.5rem; min-height: 2.5rem; }
-		.ph-age-guide-numwrap { min-height: 2.5rem; }
-		.viewer dd .ph-age-guide-segbtn { min-height: 2.25rem; padding: 0.25rem 0.6rem; }
-		.viewer dd .ph-age-guide-pill { min-height: 2.25rem; }
-		.ph-age-guide-select { min-height: 2.5rem; }
-	}
+	/* Launch Rough sort Date Modal from the Taken date editor */
+	.pv-age-guide-row { display: flex; align-items: center; }
+	.viewer dd .pv-age-guide-btn { margin-left: 0; font-weight: 500; }
 
 	/* ---------- The files a photo is in ---------- */
 	.pv-flist { display: grid; gap: 0.3rem; margin-bottom: 0.2rem; }

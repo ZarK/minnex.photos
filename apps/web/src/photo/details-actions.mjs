@@ -2,6 +2,8 @@
 // in its row, write a change as user intent (each with an undo in the status line), put a change back, and take the
 // user to where a value leads. A change refreshes only the details, in place.
 import { engine } from "../engine/index.mjs";
+import { openPhotoDateModal } from "../tidy/photo-date-modal.mjs";
+import { roughSortFocusPath } from "../tidy/room-parts.mjs";
 import { esc } from "../ui/format.mjs";
 import { createDayPicker, parseDay } from "./daypick.mjs";
 import { openCompare } from "./compare.mjs";
@@ -35,18 +37,25 @@ export function createActions(host) {
 	const { aside, hooks, has, api, state } = host;
 	const picker = createDayPicker();
 	let takenCandidatesAbort = null;
+	let activeDateModal = null;
+	let dateModalSeq = 0;
+	const closeDateModal = ({ restoreFocus = false } = {}) => {
+		dateModalSeq += 1;
+		activeDateModal?.close({ restoreFocus });
+		activeDateModal = null;
+	};
 	const abortTakenCandidates = () => {
 		takenCandidatesAbort?.abort();
 		takenCandidatesAbort = null;
 	};
-	const say = (message, undo = null) => hooks.onStatus?.(message, undo);
+	const say = (message, undo = null, options = undefined) => hooks.onStatus?.(message, undo, options);
 	const fail = (error) => say(error?.message ?? "Action failed. Please try again.");
 	/** Leaving for another page: the photo view goes first, and the hook takes over. */
 	const leave = (name, ...args) => {
 		if (has(name)) api.leave(() => hooks[name](...args));
 	};
 
-	async function run(command, targets, payload, message, { picture = false } = {}) {
+	async function run(command, targets, payload, message, { picture = false, statusOptions = undefined } = {}) {
 		// A change to the photo's picture (a turn) has it read again, and so has its undo, wherever the view is by then.
 		const redraw = picture ? { picture: true, id: targets[0] } : {};
 		try {
@@ -55,7 +64,7 @@ export function createActions(host) {
 			say(message, answer.changeSetId ? async () => {
 				await engine.items.undo(answer.changeSetId);
 				await host.refresh(redraw);
-			} : null);
+			} : null, statusOptions);
 			// The form that took the answer closes at once; the keyword form stays for the next word.
 			if (state.editing !== "kw") {
 				abortTakenCandidates();
@@ -179,12 +188,41 @@ export function createActions(host) {
 		openProvenance(what);
 	}
 
-	async function handle(act, arg) {
+	async function handle(act, arg, triggerEl = null) {
 		const detail = state.detail;
 		const id = state.id;
 		switch (act) {
 			case "retry": return host.retry?.();
 			case "edit": return openForm(arg);
+			case "ageguide": {
+				if (!detail || !id) return undefined;
+				closeDateModal({ restoreFocus: false });
+				const mySeq = ++dateModalSeq;
+				const opened = await openPhotoDateModal({
+					detail,
+					tile: state.tile,
+					cards: state.cards,
+					engine,
+					opener: triggerEl,
+					onStatus: (message, undo, options) => say(message, undo, options),
+					onSaved: async () => {
+						abortTakenCandidates();
+						state.editing = "";
+						state.cache = {};
+						host.render();
+						await host.refresh({});
+					},
+					onChanged: async (what) => {
+						await host.refresh(what ?? {});
+					},
+				});
+				if (mySeq !== dateModalSeq) {
+					opened?.close({ restoreFocus: false });
+					return undefined;
+				}
+				activeDateModal = opened;
+				return opened;
+			}
 			case "cancel": return closeForm();
 			case "putback": {
 				try {
@@ -252,10 +290,22 @@ export function createActions(host) {
 			case "sensitive": return sensitive(arg);
 			case "leaveout": return run("leaveOut", [id], {}, "Excluded from library.");
 			case "keepin": return run("keepIn", [id], {}, "Included in library.");
-			case "markscan": return run("markScan", [id], {}, "Sent to Rough sort.");
+			case "markscan": {
+				const statusOptions = {
+					durationMs: 12_000,
+					seconds: 12,
+					...(has("onGo") ? {
+						action: {
+							label: "Open in Tidy →",
+							onClick: () => leave("onGo", roughSortFocusPath([id])),
+						},
+					} : {}),
+				};
+				return run("markScan", [id], {}, "Sent to Rough sort.", { statusOptions });
+			}
 			case "notscan": return run("markNotScan", [id], {}, "Marked as not a scan.");
 			case "unmarkscan": return run("unmarkScan", [id], {}, detail?.intent?.values?.scan_rejection ? "Reset scan status to automatic." : "Removed from Rough sort.");
-			case "tidyscans": return leave("onGo", "/tidy/rough-sort");
+			case "tidyscans": return leave("onGo", roughSortFocusPath([id]));
 			case "kwremove": return run("removeKeyword", [id], { word: arg }, `Keyword “${arg}” removed.`);
 			case "kwnot": return run("rejectAiKeyword", [id], { label: arg }, `Keyword “${arg}” taken away.`);
 			case "restorekw": return run("restoreAiKeywords", [id], {}, "Keywords reverted.");
@@ -330,7 +380,7 @@ export function createActions(host) {
 			const el = e.target.closest("[data-act]");
 			if (!el || !host.surfaces.some((surface) => surface.contains(el))) return;
 			e.preventDefault();
-			handle(el.dataset.act, el.dataset.arg).catch(fail);
+			handle(el.dataset.act, el.dataset.arg, el).catch(fail);
 		},
 		async submit(e) {
 			const form = e.target.closest("[data-form]");
@@ -376,10 +426,12 @@ export function createActions(host) {
 		formChanged,
 		closePicker: () => {
 			abortTakenCandidates();
+			closeDateModal({ restoreFocus: false });
 			picker.close(false);
 		},
 		destroy: () => {
 			abortTakenCandidates();
+			closeDateModal({ restoreFocus: false });
 			picker.destroy();
 		},
 	};

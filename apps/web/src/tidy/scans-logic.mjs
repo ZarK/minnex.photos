@@ -849,6 +849,183 @@ export function singleClueBanner(photo, clue) {
 }
 
 /**
+ * Builds a single-photo Rough sort `clue` object (consensus `suggestedYear`, optional baby `suggestedMonth`,
+ * `supportingReadings`, `defaultAge`, `clueSummary`, and `faces`) directly from normalized face boxes and
+ * person lifespans so the standalone Date Modal launched from Photo Details renders the exact same
+ * consensus banner ("3 age clues agree on 2008"), under-face age pills, and default age seed as Rough sort.
+ */
+export function buildSinglePhotoClue({
+	minnexItemId = "",
+	faces = [],
+	people = [],
+	personLookup = null,
+	maxYear = new Date().getFullYear(),
+} = {}) {
+	const safeMaxYear = Math.max(FIRST_YEAR, Math.round(Number(maxYear) || new Date().getFullYear()));
+	const faceList = Array.isArray(faces) ? faces : [];
+
+	let notBeforeYear = null;
+	let notAfterYear = safeMaxYear;
+	const applyLifespan = (bornRaw, diedRaw) => {
+		const b = lifeParts(bornRaw);
+		if (b && b.year >= FIRST_YEAR && b.year <= safeMaxYear) {
+			notBeforeYear = notBeforeYear === null ? b.year : Math.max(notBeforeYear, b.year);
+		}
+		const d = lifeParts(diedRaw);
+		if (d && d.year >= FIRST_YEAR) {
+			notAfterYear = Math.min(notAfterYear, d.year);
+		}
+	};
+
+	const seenLifeIds = new Set();
+	for (const p of people ?? []) {
+		if (!p || p.kind === "pet" || p.kind === "animal" || p.hidden) continue;
+		const id = p.personId ?? p.id;
+		if (id) seenLifeIds.add(id);
+		const resolved = id ? personLookup?.(id) : null;
+		applyLifespan(resolved?.born ?? p.born, resolved?.died ?? p.died);
+	}
+	for (const f of faceList) {
+		if (!f?.personId || seenLifeIds.has(f.personId)) continue;
+		seenLifeIds.add(f.personId);
+		const resolved = personLookup?.(f.personId);
+		if (resolved?.hidden) continue;
+		applyLifespan(resolved?.born ?? f.born, resolved?.died ?? f.died);
+	}
+
+	// Best continuous face-age reading per named human person with a known birth date.
+	const readingsByPerson = new Map();
+	for (const f of faceList) {
+		if (!f?.personId) continue;
+		const resolved = personLookup?.(f.personId);
+		if (resolved?.hidden) continue;
+		const bornRaw = resolved?.born ?? f.born;
+		const bornParts = lifeParts(bornRaw);
+		if (!bornParts) continue;
+		const est = finiteNum(f.ageEst);
+		if (!Number.isFinite(est) || est < 0) continue;
+		const rawSd = finiteNum(f.ageSd);
+		const sd = Number.isFinite(rawSd) && rawSd > 0 ? rawSd : (est < 2 ? 0.6 : est < 12 ? 1.5 : 4.0);
+		const bornFrac = bornParts.month ? bornParts.year + (bornParts.month - 0.5) / 12 : bornParts.year + 0.5;
+		const sigma = Math.max(0.75, sd);
+		const weight = 1 / (sigma * sigma);
+		const name = resolved?.name || f.name || "Named";
+		const prev = readingsByPerson.get(f.personId);
+		if (!prev || weight > prev.weight) {
+			readingsByPerson.set(f.personId, {
+				personId: f.personId,
+				name,
+				bornParts,
+				bornFrac,
+				ageEst: est,
+				sd,
+				sigma,
+				weight,
+				face: f,
+			});
+		}
+	}
+
+	const readings = [...readingsByPerson.values()].sort((a, b) => b.weight - a.weight || a.ageEst - b.ageEst);
+	const minY = Math.max(FIRST_YEAR, notBeforeYear ?? FIRST_YEAR);
+	const maxY = Math.max(minY, Math.min(safeMaxYear, notAfterYear));
+
+	let suggestedYear = null;
+	let suggestedMonth = null;
+	let supportingReadings = [];
+	let defaultAge = null;
+	let clueSummary = null;
+
+	if (readings.length > 0) {
+		let bestYear = minY;
+		let bestScore = -Infinity;
+		const weightedMean = readings.reduce((acc, r) => acc + (r.bornFrac + r.ageEst) * r.weight, 0)
+			/ readings.reduce((acc, r) => acc + r.weight, 0);
+
+		for (let y = minY; y <= maxY; y += 1) {
+			let score = 0;
+			for (const r of readings) {
+				const impliedAge = (y + 0.5) - r.bornFrac;
+				const z = (impliedAge - r.ageEst) / r.sigma;
+				score -= 0.5 * z * z;
+			}
+			if (score > bestScore + 1e-9 || (Math.abs(score - bestScore) <= 1e-9 && Math.abs(y - weightedMean) < Math.abs(bestYear - weightedMean))) {
+				bestScore = score;
+				bestYear = y;
+			}
+		}
+
+		suggestedYear = bestYear;
+		const agreeing = readings.filter((r) => {
+			const impliedAge = (bestYear + 0.5) - r.bornFrac;
+			const tol = Math.max(4.0, r.sd * 1.6);
+			return Math.abs(impliedAge - r.ageEst) <= tol;
+		});
+		const kept = agreeing.length > 0 ? agreeing : [readings[0]];
+
+		// Sub-year infant refinement when exact birth month is known (matches TidyScanDating.cs).
+		const babyReading = kept.find((r) => r.bornParts.month && r.ageEst < 2.0);
+		if (babyReading) {
+			const estMonths = Math.max(0, Math.min(23, Math.round(babyReading.ageEst * 12)));
+			const then = monthsAfter(babyReading.bornParts.year, babyReading.bornParts.month, estMonths);
+			if (then.year >= minY && then.year <= maxY && Math.abs(then.year - bestYear) <= 1) {
+				suggestedYear = then.year;
+				suggestedMonth = then.month;
+			}
+		}
+
+		supportingReadings = kept.map((r) => ({
+			personId: r.personId,
+			name: r.name,
+			ageEst: r.ageEst,
+			looks: formatFaceAge({ ageEst: r.ageEst }),
+		}));
+
+		const anchor = babyReading ?? kept[0];
+		const def = faceAgeDefault(anchor.face);
+		if (def) {
+			const maxAnchorYears = Math.max(2, Math.min(100, safeMaxYear - anchor.bornParts.year));
+			defaultAge = {
+				personId: anchor.personId,
+				unit: def.unit,
+				value: def.unit === "months"
+					? Math.max(0, Math.min(23, def.value))
+					: Math.max(2, Math.min(maxAnchorYears, def.value)),
+			};
+		}
+
+		if (supportingReadings.length >= 2) {
+			clueSummary = `${supportingReadings.length} age clues agree on ${suggestedYear}`;
+		} else if (supportingReadings.length === 1) {
+			const only = supportingReadings[0];
+			const ageTxt = formatFaceAge({ ageEst: only.ageEst });
+			clueSummary = `${firstName(only.name)} looks ${ageTxt} (~${suggestedYear})`;
+		}
+	}
+
+	const suggestedLabel = suggestedMonth && suggestedYear
+		? roughLabel({ precision: "month", year: suggestedYear, month: suggestedMonth })
+		: (suggestedYear ? `Roughly ${suggestedYear}` : null);
+
+	return {
+		minnexItemId,
+		notBeforeYear,
+		notAfterYear: notAfterYear < safeMaxYear ? notAfterYear : null,
+		suggestedYear,
+		suggestedMonth,
+		suggestedSeason: null,
+		suggestedLabel,
+		clueSummary,
+		defaultAge,
+		hasLookAlikeConflict: false,
+		supportingReadings,
+		faces: faceList,
+	};
+}
+
+export { readRoughSortFocus, roughSortFocusPath } from "./room-parts.mjs";
+
+/**
  * Analyzes selected photos in multi-photo dating mode to compute batch year consensus and flag
  * age-clue outliers (>= 2 years away from consensus) without ever blocking Save.
  * @param {Array<{ photo: object, card?: object, clue?: object | null }>} targets

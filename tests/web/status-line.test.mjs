@@ -84,3 +84,30 @@ test("status line renders an optional action button alongside Undo and invokes i
 	assert.equal(jumped, 1);
 	assert.equal(el.textContent, "");
 });
+
+test("status line honors durationMs and pauses dismissal while hovered or focused", (t) => {
+	t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
+	const { el, status } = line();
+	status.say("Sent 3 photos to Rough sort.", null, {
+		durationMs: 12_000,
+		action: { label: "Open in Tidy →", onClick: () => {} },
+	});
+	const rowEl = el.querySelector(".app-status-row");
+	assert.ok(rowEl);
+
+	// Still visible at 9s (exceeds default 5s plain note duration)
+	t.mock.timers.tick(9000);
+	assert.ok(el.querySelector("[data-status-action]"), "extended durationMs keeps action toast visible past 5s");
+
+	// Hovering pauses auto-dismiss indefinitely while hovered
+	for (const fn of rowEl.listeners.get("mouseenter") ?? []) fn({ type: "mouseenter", target: rowEl });
+	t.mock.timers.tick(20_000);
+	assert.ok(el.querySelector("[data-status-action]"), "hovering keeps toast open");
+
+	// Leaving resumes with remaining time (3s)
+	for (const fn of rowEl.listeners.get("mouseleave") ?? []) fn({ type: "mouseleave", target: rowEl });
+	t.mock.timers.tick(2000);
+	assert.ok(el.querySelector("[data-status-action]"), "toast stays briefly after pointer leaves");
+	t.mock.timers.tick(1500);
+	assert.equal(el.textContent, "", "toast dismisses once resumed countdown expires");
+});

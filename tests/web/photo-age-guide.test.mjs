@@ -1,18 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { click, installDocument } from "./mini-dom.mjs";
-import {
-	ageGuideBounds,
-	ageGuideEstimate,
-	ageGuideHtml,
-	ageGuidePeople,
-	ageGuideSelectPerson,
-	ageGuideStep,
-	ageGuideSwitchUnit,
-	createAgeGuideState,
-	takenForm,
-	takenOf,
-} from "../../apps/web/src/photo/rows-taken.mjs";
+import { takenForm, takenOf, takenRows, takenSource } from "../../apps/web/src/photo/rows-taken.mjs";
+import { buildSinglePhotoClue, roughSortFocusPath, singleClueBanner } from "../../apps/web/src/tidy/scans-logic.mjs";
+import { installDayPicker } from "../../apps/web/src/ui/day-picker.mjs";
 
 const json = (body, status = 200) => ({
 	ok: status >= 200 && status < 300,
@@ -21,357 +12,206 @@ const json = (body, status = 200) => ({
 	json: async () => body,
 });
 
-const tick = () => new Promise((resolve) => setTimeout(resolve, 20));
+const tick = (ms = 25) => new Promise((resolve) => setTimeout(resolve, ms));
 const plain = (html) => html.replace(/<[^>]+>/g, "");
 
-function dispatch(element, type, extra = {}) {
-	const event = {
-		type,
-		target: element,
-		defaultPrevented: false,
-		preventDefault() { this.defaultPrevented = true; },
-		...extra,
-	};
-	const waits = [];
-	for (let node = element; node; node = node.parentElement) {
-		for (const listener of node.listeners.get(type) ?? []) waits.push(listener(event));
-	}
-	return Promise.all(waits);
-}
-
-// ---------- 1. Person birth-year extraction & auto-selection ----------
-
-test("ageGuidePeople detects photo people with birth years, selects youngest first, skips pets/hidden, and lists library others", () => {
-	const detail = {
-		faces: {
-			people: [{ personId: "p_dad" }, { personId: "p_elise" }, { personId: "p_noborn" }, { personId: "p_dog" }, { personId: "p_hidden" }],
-			faces: [
-				{ faceId: "f1", owner: { personId: "p_elise" }, attributes: { age: { tier2: true, est: 5.2, sd: 0.9 } } },
-				{ faceId: "f2", owner: { personId: "p_dad" }, attributes: { age: { tier2: true, est: 33.0, sd: 3.1 } } },
-			],
+function installTrackedWindow() {
+	const body = installDocument();
+	if (!document.head) document.head = document.createElement("head");
+	const listeners = new Map();
+	globalThis.window = {
+		innerWidth: 1440,
+		innerHeight: 900,
+		matchMedia: () => ({ matches: false }),
+		addEventListener(type, fn) {
+			const set = listeners.get(type) ?? new Set();
+			set.add(fn);
+			listeners.set(type, set);
+		},
+		removeEventListener(type, fn) {
+			listeners.get(type)?.delete(fn);
 		},
 	};
-	const cards = new Map([
-		["p_dad", { id: "p_dad", name: "Martin Aarflot", shortName: "Martin", born: "1978-03-11" }],
-		["p_elise", { id: "p_elise", name: "Elise Aarflot", shortName: "Elise", born: "2006" }],
-		["p_noborn", { id: "p_noborn", name: "Ola Nordmann", shortName: "Ola" }],
-		["p_dog", { id: "p_dog", name: "Buster", kind: "animal", born: "2018" }],
-		["p_hidden", { id: "p_hidden", name: "Hidden Person", hidden: true, born: "2010" }],
+	const sendKey = (key, extra = {}) => {
+		const event = {
+			type: "keydown",
+			key,
+			target: document.activeElement ?? body,
+			defaultPrevented: false,
+			preventDefault() { this.defaultPrevented = true; },
+			stopPropagation() { this.stopped = true; },
+			...extra,
+		};
+		for (const fn of [...(listeners.get("keydown") ?? [])]) fn(event);
+		return event;
+	};
+	const listenerCount = (type) => listeners.get(type)?.size ?? 0;
+	return { body, sendKey, listenerCount };
+}
+
+// ---------- 1. Zero duplicated inline age-guide markup in rows-taken.mjs ----------
+
+test("rows-taken.mjs exposes a crisp Guide with age… launcher with zero duplicated inline dropdown/slider markup and preserves wrong-date hints", () => {
+	const undated = takenOf({ values: { capturedAt: null, capturedAtPrecision: "unknown" } }, {});
+	const ctx = {
+		fileName: () => "",
+		several: false,
+		canonicalId: null,
+		sourceKey: null,
+		putBackId: null,
+		canFindTime: false,
+		canTidyScans: true,
+		undatedHint: { year: 2008, name: "Elise", ageText: "~23 mo" },
+	};
+
+	const viewHtml = takenRows(undated, ctx, { editing: false, form: "" });
+	assert.match(viewHtml, /data-act="ageguide"/, "Taken row exposes Guide with age… directly when viewing");
+	assert.match(viewHtml, /Guide with age…/);
+	assert.match(viewHtml, /data-testid="taken-age-hint"/, "preserves undated age hint");
+	assert.match(viewHtml, /data-act="tidyscans"/, "preserves Date in Rough sort link");
+	assert.doesNotMatch(viewHtml, /ph-age-guide|<select|type="range"/, "zero duplicated inline age dropdown/slider markup");
+
+	const formHtml = takenForm(undated, [], { shownDate: "" });
+	assert.match(formHtml, /data-act="ageguide"/, "Taken edit form exposes Guide with age… launcher");
+	assert.match(formHtml, /Guide with age…/);
+	assert.doesNotMatch(formHtml, /ph-age-guide|<select|type="range"/, "Taken form has zero duplicated inline age dropdown/slider markup");
+
+	// Preserves 7fbc29c wrong-date mismatch banner
+	const dated = takenOf({ values: { effective: { capturedAt: { local: "2026-12-20T14:00:00", precision: "datetime", source: "file_date" } } } }, {});
+	const mismatchHtml = takenSource(dated, {
+		...ctx,
+		datedHint: { kind: "likely_wrong_date", impliedYear: 2008, text: "Date may be off — looks like ~2008 (Elise ~23 mo, Ådne ~17 mo)" },
+	});
+	assert.match(mismatchHtml, /data-testid="taken-date-mismatch"/);
+	assert.match(mismatchHtml, /data-act="edit" data-arg="taken"/);
+});
+
+// ---------- 2. Single-photo clue builder produces exact Rough sort consensus ----------
+
+test("buildSinglePhotoClue computes multi-face age consensus (3 age clues agree on 2008), baby month refinement, and lifespan bounds", () => {
+	const people = new Map([
+		["p_elise", { id: "p_elise", name: "Elise Aarflot", born: "2006-07-01" }],
+		["p_adne", { id: "p_adne", name: "Ådne Aarflot", born: "2007-01-15" }],
+		["p_ingeborg", { id: "p_ingeborg", name: "Ingeborg Holm", born: "2002-05-10" }],
 	]);
-	const library = [
-		{ id: "p_dad", name: "Martin Aarflot", born: "1978-03-11", photoCount: 120 },
-		{ id: "p_elise", name: "Elise Aarflot", born: "2006", photoCount: 95 },
-		{ id: "p_grandma", name: "Astrid Berg", born: "1949-09-02", photoCount: 80 },
-		{ id: "p_cousin", name: "Sander Holm", born: "2003", photoCount: 40 },
-		{ id: "p_other_noborn", name: "Kari Lie", photoCount: 200 },
-		{ id: "p_removed", name: "Removed", state: "removed", born: "1990", photoCount: 500 },
-		{ id: "p_cat", name: "Milo", kind: "pet", born: "2019", photoCount: 50 },
+	const faces = [
+		{ faceId: "f_elise", copies: ["f_elise"], box: [0.28, 0.45, 0.14, 0.2], personId: "p_elise", name: "Elise Aarflot", born: "2006-07-01", ageEst: 1.92, ageSd: 0.5, ageTier2: true },
+		{ faceId: "f_adne", copies: ["f_adne"], box: [0.52, 0.48, 0.13, 0.19], personId: "p_adne", name: "Ådne Aarflot", born: "2007-01-15", ageEst: 1.42, ageSd: 0.45, ageTier2: true },
+		{ faceId: "f_ingeborg", copies: ["f_ingeborg"], box: [0.74, 0.42, 0.14, 0.2], personId: "p_ingeborg", name: "Ingeborg Holm", born: "2002-05-10", ageEst: 6.1, ageSd: 1.0, ageTier2: true },
 	];
-
-	const data = ageGuidePeople(detail, cards, library);
-	assert.deepEqual(data.inPhotoWithBirth.map((p) => p.id), ["p_elise", "p_dad"], "youngest person in photo comes first");
-	assert.deepEqual(data.inPhotoWithoutBirth.map((p) => p.id), ["p_noborn"]);
-	assert.deepEqual(data.otherWithBirth.map((p) => p.id), ["p_grandma", "p_cousin"], "other library people with birth years are sorted by photoCount and exclude pets/removed/photo people");
-	assert.deepEqual(data.inPhotoWithBirth[0].faceAge, { unit: "years", value: 5 });
-
-	const undated = takenOf({ values: { capturedAt: null, capturedAtPrecision: "unknown" } }, {});
-	const state = createAgeGuideState(detail, data, undated, { thisYear: 2026, open: true });
-	assert.equal(state.personId, "p_elise", "auto-selects youngest person in photo with a birth year");
-	assert.equal(state.unit, "years");
-	assert.equal(state.value, 5, "seeds age from Tier 2 face-age reading when present");
-	assert.equal(state.yearPrecision, "about");
-});
-
-// ---------- 2. Live age -> Around YYYY math, infant < 1, 0-110, precision & save payloads ----------
-
-test("ageGuideEstimate computes exact Rough Sort math and Around YYYY labels for years, year/range precision, and 0-110", () => {
-	const elise = { id: "p_elise", name: "Elise Aarflot", shortName: "Elise", born: "2006", died: null };
-	const martin = { id: "p_dad", name: "Martin Aarflot", shortName: "Martin", born: "1978", died: null };
-
-	// Standard: Born 2006 + age 5 -> Around 2011 (canonical age command payload)
-	const est5 = ageGuideEstimate(
-		{ open: true, personId: "p_elise", unit: "years", value: 5, yearPrecision: "about", babyPrecision: "month" },
-		elise,
-		{ others: [elise, martin], maxYear: 2026 },
-	);
-	assert.equal(est5.valid, true);
-	assert.equal(est5.label, "Around 2011");
-	assert.equal(est5.calcLine, "Born 2006 + age 5 → Around 2011");
-	assert.deepEqual(est5.rough, { precision: "about", year: 2011 });
-	assert.deepEqual(est5.spec, {
-		command: "setRoughDate",
-		kind: "age",
-		personId: "p_elise",
-		months: 60,
-		payload: { why: "age", age: { personId: "p_elise", months: 60 } },
-		rough: { precision: "about", year: 2011 },
-		label: "Around 2011",
-	});
-	assert.deepEqual(est5.crossChecks, [{ name: "Martin", text: "Martin ~33", warn: false }]);
-
-	// Exact year precision -> 2011 (rough payload)
-	const estYear = ageGuideEstimate(
-		{ open: true, personId: "p_elise", unit: "years", value: 5, yearPrecision: "year" },
-		elise,
-		{ maxYear: 2026 },
-	);
-	assert.equal(estYear.label, "2011");
-	assert.equal(estYear.calcLine, "Born 2006 + age 5 → 2011");
-	assert.deepEqual(estYear.spec, {
-		command: "setRoughDate",
-		kind: "rough",
-		payload: { precision: "year", year: 2011 },
-		rough: { precision: "year", year: 2011 },
-		label: "2011",
+	const clue = buildSinglePhotoClue({
+		minnexItemId: "m_kids",
+		faces,
+		people: [...people.values()],
+		personLookup: (id) => people.get(id),
+		maxYear: 2026,
 	});
 
-	// Range precision -> 2010–2012 (rough payload)
-	const estRange = ageGuideEstimate(
-		{ open: true, personId: "p_elise", unit: "years", value: 5, yearPrecision: "range" },
-		elise,
-		{ maxYear: 2026 },
-	);
-	assert.equal(estRange.label, "2010–2012");
-	assert.equal(estRange.calcLine, "Born 2006 + age 5 → 2010–2012");
-	assert.deepEqual(estRange.spec.payload, { precision: "range", fromYear: 2010, toYear: 2012 });
+	assert.equal(clue.suggestedYear, 2008);
+	assert.equal(clue.suggestedMonth, 6);
+	assert.equal(clue.supportingReadings.length, 3);
+	assert.equal(clue.defaultAge?.personId, "p_adne", "picks sharpest sub-2yr baby face as default age anchor");
+	assert.equal(clue.defaultAge?.unit, "months");
+	assert.equal(clue.defaultAge?.value, 17);
 
-	// Age 0 & 1 supported in years mode
-	const est0 = ageGuideEstimate(
-		{ open: true, personId: "p_elise", unit: "years", value: 0, yearPrecision: "about" },
-		elise,
-		{ maxYear: 2026 },
-	);
-	assert.equal(est0.valid, true);
-	assert.equal(est0.label, "Around 2006");
-	assert.equal(est0.calcLine, "Born 2006 + age 0 → Around 2006");
-	assert.deepEqual(est0.spec.payload, { precision: "about", year: 2006 });
-
-	const est0Exact = ageGuideEstimate(
-		{ open: true, personId: "p_elise", unit: "years", value: 0, yearPrecision: "year" },
-		elise,
-		{ maxYear: 2026 },
-	);
-	assert.equal(est0Exact.label, "2006");
-	assert.deepEqual(est0Exact.spec.payload, { why: "age", age: { personId: "p_elise", months: 0 } });
-
-	const est1 = ageGuideEstimate(
-		{ open: true, personId: "p_elise", unit: "years", value: 1, yearPrecision: "about" },
-		elise,
-		{ maxYear: 2026 },
-	);
-	assert.equal(est1.label, "Around 2007");
-	assert.equal(est1.calcLine, "Born 2006 + age 1 → Around 2007");
-
-	// Age 110 supported (upper bound)
-	const ancestor = { id: "p_old", name: "Olav", born: "1910", died: null };
-	const est110 = ageGuideEstimate(
-		{ open: true, personId: "p_old", unit: "years", value: 110, yearPrecision: "about" },
-		ancestor,
-		{ maxYear: 2026 },
-	);
-	assert.equal(est110.valid, true);
-	assert.equal(est110.label, "Around 2020");
-	assert.deepEqual(est110.spec.payload, { why: "age", age: { personId: "p_old", months: 1320 } });
+	const banner = singleClueBanner({ minnexItemId: "m_kids" }, clue);
+	assert.equal(banner?.main, "3 age clues agree on 2008");
+	assert.match(banner?.sub ?? "", /Ådne ~17 mo/);
+	assert.match(banner?.sub ?? "", /Elise ~23 mo/);
+	assert.match(banner?.sub ?? "", /Ingeborg ~6 yrs/);
 });
 
-test("ageGuideEstimate handles infant/toddler 0–23 mo for both full birth dates and year-only birth dates", () => {
-	const fullBorn = { id: "p_baby", name: "Nora Berg", shortName: "Nora", born: "2006-05-14" };
-	const yearOnly = { id: "p_yr", name: "Liam Berg", shortName: "Liam", born: "2006" };
+// ---------- 3. Clicking Guide with age… in Photo Details opens the REAL Rough sort .dm-dialog ----------
 
-	// Full birth date + 6 months -> November 2006 (canonical age payload)
-	const mo6 = ageGuideEstimate(
-		{ open: true, personId: "p_baby", unit: "months", value: 6, babyPrecision: "month" },
-		fullBorn,
-		{ maxYear: 2026 },
-	);
-	assert.equal(mo6.valid, true);
-	assert.equal(mo6.label, "November 2006");
-	assert.equal(mo6.calcLine, "Born May 2006 + 6 mo → November 2006");
-	assert.deepEqual(mo6.spec.payload, { why: "age", age: { personId: "p_baby", months: 6 } });
-
-	// Full birth date + newborn (0 mo) -> May 2006
-	const mo0 = ageGuideEstimate(
-		{ open: true, personId: "p_baby", unit: "months", value: 0, babyPrecision: "month" },
-		fullBorn,
-		{ maxYear: 2026 },
-	);
-	assert.equal(mo0.label, "May 2006");
-	assert.equal(mo0.calcLine, "Born May 2006 + newborn → May 2006");
-	assert.deepEqual(mo0.spec.payload, { why: "age", age: { personId: "p_baby", months: 0 } });
-
-	// Year-only birth + 6 months -> 2006–2007 (never fabricates a month, matches Rough Sort)
-	const yrMo6 = ageGuideEstimate(
-		{ open: true, personId: "p_yr", unit: "months", value: 6, babyPrecision: "month" },
-		yearOnly,
-		{ maxYear: 2026 },
-	);
-	assert.equal(yrMo6.label, "2006–2007");
-	assert.equal(yrMo6.calcLine, "Born 2006 + 6 mo → 2006–2007");
-	assert.deepEqual(yrMo6.spec.payload, { why: "age", age: { personId: "p_yr", months: 6 } });
-
-	// Year-only birth + 0 months -> 2006
-	const yrMo0 = ageGuideEstimate(
-		{ open: true, personId: "p_yr", unit: "months", value: 0, babyPrecision: "month" },
-		yearOnly,
-		{ maxYear: 2026 },
-	);
-	assert.equal(yrMo0.label, "2006");
-	assert.deepEqual(yrMo0.spec.payload, { why: "age", age: { personId: "p_yr", months: 0 } });
-});
-
-test("ageGuideBounds, stepping, unit switching, and person selection respect birth/death/future limits", () => {
-	const deceased = { id: "p_gm", name: "Signe", born: "1925", died: "2010" };
-	const bounds = ageGuideBounds(deceased, { maxYear: 2026 });
-	assert.equal(bounds.minYears, 0);
-	assert.equal(bounds.maxYears, 85, "caps max years at death year");
-
-	const newborn2026 = { id: "p_new", name: "Baby", born: "2026-08-01" };
-	const b2026 = ageGuideBounds(newborn2026, { maxYear: 2026 });
-	assert.equal(b2026.maxYears, 0);
-	assert.equal(b2026.maxMonths, 4, "caps months so estimate stays within 2026");
-
-	// Switching years <-> months remembers prior value
-	const elise = { id: "p_elise", name: "Elise", born: "2006-05-14" };
-	const s0 = { open: true, personId: "p_elise", unit: "years", value: 5, yearPrecision: "about", babyPrecision: "month", lastYears: null, lastMonths: null };
-	const stepped = ageGuideStep(s0, 1, elise, { maxYear: 2026 });
-	assert.equal(stepped.value, 6);
-	const inMo = ageGuideSwitchUnit(stepped, "months", elise, { maxYear: 2026 });
-	assert.equal(inMo.unit, "months");
-	assert.equal(inMo.lastYears, 6);
-	const backYr = ageGuideSwitchUnit({ ...inMo, value: 9 }, "years", elise, { maxYear: 2026 });
-	assert.equal(backYr.unit, "years");
-	assert.equal(backYr.value, 6, "restores prior years value cleanly when toggling back");
-	assert.equal(backYr.lastMonths, 9);
-
-	// Selecting another person without faceAge preserves the current implied year
-	const dad = { id: "p_dad", name: "Martin", born: "1978" };
-	const peopleData = { inPhotoWithBirth: [elise, dad], inPhotoWithoutBirth: [], otherWithBirth: [], allWithBirth: [elise, dad] };
-	const undated = takenOf({ values: { capturedAt: null, capturedAtPrecision: "unknown" } }, {});
-	const switched = ageGuideSelectPerson(s0, "p_dad", peopleData, undated, { maxYear: 2026 });
-	assert.equal(switched.personId, "p_dad");
-	assert.equal(switched.unit, "years");
-	assert.equal(switched.value, 33, "2011 - 1978 = 33 preserves implied year when switching person");
-});
-
-// ---------- 3. Fallback & missing birth-year hints ----------
-
-test("ageGuideHtml shows calm hints when photo people or library lack birth years, and keeps closed state compact", () => {
-	const undated = takenOf({ values: { capturedAt: null, capturedAtPrecision: "unknown" } }, {});
-
-	// Closed state: only the understated toggle, no guide panel
-	const closedHtml = takenForm(undated, [], { shownDate: "" });
-	assert.match(closedHtml, /data-testid="age-guide-toggle"/);
-	assert.match(closedHtml, /aria-expanded="false"/);
-	assert.doesNotMatch(closedHtml, /data-testid="age-guide-panel"/);
-
-	// Photo has named person without birth year, and library has no one with birth year
-	const missingOnly = {
-		inPhotoWithBirth: [],
-		inPhotoWithoutBirth: [{ id: "p_ola", name: "Ola Nordmann", shortName: "Ola", born: null }],
-		otherWithBirth: [],
-		allWithBirth: [],
-	};
-	const hintHtml = ageGuideHtml({ open: true, personId: null }, missingOnly, { canOpenPerson: true, maxYear: 2026 });
-	assert.match(plain(hintHtml), /Ola doesn’t have a birth year yet\. Add a birth year on their People page to date by their age\./);
-	assert.match(hintHtml, /data-act="person" data-arg="p_ola"/, "links photo person to their People page when allowed");
-	assert.doesNotMatch(hintHtml, /data-testid="age-guide-apply"/);
-
-	// Photo has named person without birth year, but library has someone else with a birth year
-	const withLibraryFallback = {
-		inPhotoWithBirth: [],
-		inPhotoWithoutBirth: [{ id: "p_ola", name: "Ola Nordmann", shortName: "Ola", born: null }],
-		otherWithBirth: [{ id: "p_sara", name: "Sara Berg", shortName: "Sara", born: "1995", bornYear: 1995 }],
-		allWithBirth: [{ id: "p_sara", name: "Sara Berg", shortName: "Sara", born: "1995", bornYear: 1995 }],
-	};
-	const fallbackHtml = ageGuideHtml({ open: true, personId: null }, withLibraryFallback, { canOpenPerson: false, maxYear: 2026 });
-	assert.match(plain(fallbackHtml), /Add a birth year on their People page to date by their age/);
-	assert.match(fallbackHtml, /Choose someone with a birth year/);
-	assert.match(fallbackHtml, /Sara Berg \(b\. 1995\)/);
-
-	// No named people in photo and nobody in library has a birth year
-	const emptyHtml = ageGuideHtml({ open: true, personId: null }, { inPhotoWithBirth: [], inPhotoWithoutBirth: [], otherWithBirth: [], allWithBirth: [] }, { maxYear: 2026 });
-	assert.match(plain(emptyHtml), /No one has a birth year yet\. Add a birth year on their People page to date by their age\./);
-});
-
-// ---------- 4. End-to-end Details integration: expand, calculate, save, undo, header & row update, error recovery ----------
-
-test("end-to-end details.mjs: Guide with age opens inline, loads library people lazily, saves Around YYYY with Undo, and updates header & Details", async () => {
-	const body = installDocument();
+test("Photo Details Guide with age… opens the real Rough sort .dm-dialog with face boxes, detected age badges, consensus banner, saves & updates Details, and restores focus cleanly", async () => {
+	const { body, sendKey, listenerCount } = installTrackedWindow();
 	const { createDetails } = await import("../../apps/web/src/photo/details.mjs");
 
 	let currentCapturedAt = null;
-	let failNextWrite = false;
-	const requests = [];
 	const writes = [];
 	const undos = [];
 	const statuses = [];
-	const wroteIds = [];
+	const navigated = [];
 
 	globalThis.fetch = async (url, options = {}) => {
 		const path = String(url).replace("/api/app", "");
 		const method = options.method ?? "GET";
 		if (path.startsWith("/events")) return new Promise(() => {});
-		requests.push(`${method} ${path}`);
 
 		if (method === "POST" && path === "/people/cards") {
 			return json({
 				people: [
-					{ id: "p_dad", name: "Martin Aarflot", shortName: "Martin", born: "1978" },
-					{ id: "p_elise", name: "Elise Aarflot", shortName: "Elise", born: "2006" },
+					{ id: "p_elise", name: "Elise Aarflot", shortName: "Elise", born: "2006-07-01" },
+					{ id: "p_adne", name: "Ådne Aarflot", shortName: "Ådne", born: "2007-01-15" },
+					{ id: "p_ingeborg", name: "Ingeborg Holm", shortName: "Ingeborg", born: "2002-05-10" },
 				],
 			});
 		}
-		if (method === "GET" && path.startsWith("/people?")) {
+		if (method === "GET" && path.startsWith("/people")) {
 			return json({
-				page: { total: 3 },
+				page: { total: 4 },
 				people: [
-					{ id: "p_dad", name: "Martin Aarflot", shortName: "Martin", born: "1978", photoCount: 100 },
-					{ id: "p_elise", name: "Elise Aarflot", shortName: "Elise", born: "2006", photoCount: 90 },
-					{ id: "p_grandma", name: "Astrid Berg", shortName: "Astrid", born: "1949", photoCount: 60 },
+					{ id: "p_elise", name: "Elise Aarflot", born: "2006-07-01", photoCount: 95 },
+					{ id: "p_adne", name: "Ådne Aarflot", born: "2007-01-15", photoCount: 88 },
+					{ id: "p_ingeborg", name: "Ingeborg Holm", born: "2002-05-10", photoCount: 70 },
+					{ id: "p_grandma", name: "Astrid Berg", born: "1949-09-02", photoCount: 60 },
 				],
 			});
 		}
-		if (method === "GET" && path.startsWith("/minnex-items/m_old?")) {
+		if (method === "GET" && path.startsWith("/minnex-items/m_family")) {
 			return json({
 				minnexItem: {
 					state: "active",
-					listing: { minnexItemId: "m_old" },
+					listing: { minnexItemId: "m_family" },
+					capture: { pixels: [4000, 3000] },
 					values: currentCapturedAt
 						? { effective: { capturedAt: currentCapturedAt } }
 						: { capturedAt: null, capturedAtPrecision: "unknown" },
 					faces: {
-						people: [{ personId: "p_dad" }, { personId: "p_elise" }],
+						people: [{ personId: "p_elise" }, { personId: "p_adne" }, { personId: "p_ingeborg" }],
 						faces: [
-							{ faceId: "f1", owner: { personId: "p_elise" }, attributes: { age: { tier2: true, est: 4.1, sd: 0.9 } } },
-							{ faceId: "f2", owner: { personId: "p_dad" } },
+							{ faceId: "f_elise", copies: ["f_elise"], box: [0.25, 0.46, 0.14, 0.2], owner: { personId: "p_elise", name: "Elise Aarflot", born: "2006-07-01" }, attributes: { age: { tier2: true, est: 1.92, sd: 0.5 } } },
+							{ faceId: "f_adne", copies: ["f_adne"], box: [0.5, 0.48, 0.13, 0.19], owner: { personId: "p_adne", name: "Ådne Aarflot", born: "2007-01-15" }, attributes: { age: { tier2: true, est: 1.42, sd: 0.45 } } },
+							{ faceId: "f_ingeborg", copies: ["f_ingeborg"], box: [0.74, 0.44, 0.14, 0.2], owner: { personId: "p_ingeborg", name: "Ingeborg Holm", born: "2002-05-10" }, attributes: { age: { tier2: true, est: 6.1, sd: 1.0 } } },
+							{ faceId: "f_unk", copies: ["f_unk"], box: [0.88, 0.35, 0.1, 0.16], owner: null, attributes: { age: { tier2: true, est: 34.0, sd: 2.5 } } },
 						],
-						unnamed: [],
+						unnamed: ["f_unk"],
 					},
 					history: [],
 					historyTotal: 0,
-					fileCopies: [],
+					fileCopies: [{ fileCopyId: "fc_1", fileName: "IMG_2008_kids.jpg" }],
+					canonicalFileCopyId: "fc_1",
 					intent: { values: {} },
 				},
 			});
 		}
 		if (method === "POST" && path === "/intent/setRoughDate") {
-			if (failNextWrite) {
-				failNextWrite = false;
-				return json({ error: { code: "write_failed", message: "Could not save right now." } }, 500);
-			}
 			const reqBody = JSON.parse(options.body);
-			writes.push(reqBody);
-			// Simulate backend RoughDateFromAge result updating effective capturedAt.
-			if (reqBody.payload?.why === "age" && reqBody.payload.age?.personId === "p_elise") {
-				const yr = 2006 + Math.round(reqBody.payload.age.months / 12);
+			writes.push({ op: "setRoughDate", ...reqBody });
+			if (reqBody.payload?.why === "age" && reqBody.payload.age?.personId === "p_adne") {
+				const total = 2007 * 12 + 0 + reqBody.payload.age.months;
+				const yr = Math.floor(total / 12);
+				const mo = (total % 12) + 1;
 				currentCapturedAt = {
-					local: `${yr}-07-01T12:00:00`,
-					precision: "about",
+					local: `${yr}-${String(mo).padStart(2, "0")}-15T12:00:00`,
+					precision: "month",
 					source: "user",
-					roughDate: { precision: "about", year: yr },
+					roughDate: { precision: "month", year: yr, month: mo },
+				};
+			} else if (reqBody.payload?.precision) {
+				currentCapturedAt = {
+					local: `${reqBody.payload.year}-07-01T12:00:00`,
+					precision: reqBody.payload.precision,
+					source: "user",
+					roughDate: reqBody.payload,
 				};
 			}
 			return json({ changeSetId: `cs_${writes.length}` });
+		}
+		if (method === "POST" && path === "/intent/markScan") {
+			const reqBody = JSON.parse(options.body);
+			writes.push({ op: "markScan", ...reqBody });
+			return json({ changeSetId: "cs_scan" });
 		}
 		if (method === "POST" && path === "/intent/undo") {
 			const reqBody = JSON.parse(options.body);
@@ -391,172 +231,180 @@ test("end-to-end details.mjs: Guide with age opens inline, loads library people 
 		caption,
 		hooks: {
 			onPerson() {},
-			onStatus: (message, undo) => statuses.push({ message, undo }),
+			onGo: (path) => navigated.push(path),
+			onStatus: (message, undo, options) => statuses.push({ message, undo, options }),
 		},
 		veiled: () => false,
 		close() {},
+		leave: (action) => action(),
 		follow() {},
 		changed: () => details.refresh(),
 		detailChanged() {},
-		wrote: (csId) => wroteIds.push(csId),
 		isStackTile: () => false,
 		stackCount: () => 0,
 		layout: () => ({ order: [], hidden: [], start: "open" }),
 	});
 
-	await details.show("m_old", {});
+	await details.show("m_family", {});
 	assert.match(aside.innerHTML, /<h2>No date<\/h2>/);
-	assert.ok(!requests.some((r) => r.startsWith("GET /people?")), "does not fetch library people before Guide with age is opened");
 
-	// Open Taken date editor
-	const editBtn = aside.querySelector('[data-act="edit"][data-arg="taken"]');
-	assert.ok(editBtn);
-	await click(editBtn);
-	assert.ok(aside.querySelector('form[data-form="taken"]'));
-	assert.ok(aside.querySelector('[data-testid="age-guide-toggle"]'));
-	assert.equal(aside.querySelector('[data-testid="age-guide-panel"]'), null, "Guide with age starts collapsed");
-	assert.ok(!requests.some((r) => r.startsWith("GET /people?")), "still does not fetch library people while Guide with age is collapsed");
+	// Prime the app-wide singleton day-picker listeners once so modal open/close leak assertions are exact.
+	installDayPicker();
+	const keyListenersBefore = listenerCount("keydown");
+	const resizeListenersBefore = listenerCount("resize");
 
-	// Expand Guide with age -> auto-selects Elise (born 2006, youngest in photo, face age ~4)
-	await click(aside.querySelector('[data-testid="age-guide-toggle"]'));
+	// Click "Guide with age…" directly from Photo Details -> Taken row
+	const guideBtn = aside.querySelector('[data-act="ageguide"]');
+	assert.ok(guideBtn, "Taken row has Guide with age… trigger");
+	guideBtn.focus();
+	await click(guideBtn);
 	await tick();
-	assert.ok(aside.querySelector('[data-testid="age-guide-panel"]'));
-	assert.ok(requests.some((r) => r.startsWith("GET /people?")), "lazily loads library people when expanded");
-	assert.match(aside.querySelector('[data-testid="age-guide-person"]').innerHTML, /Astrid Berg \(b\. 1949\)/, "dropdown includes other library people with birth years");
-	assert.equal(aside.querySelector('[data-testid="age-guide-calc"]').textContent, "Born 2006 + age 4 → Around 2010");
-	assert.equal(aside.querySelector('[data-testid="age-guide-apply"]').textContent, "Use Around 2010");
 
-	// Click + button to step from age 4 -> age 5 (Born 2006 + age 5 -> Around 2011)
-	await click(aside.querySelector('[data-age-guide="step"][data-age-delta="1"]'));
-	assert.equal(aside.querySelector('[data-testid="age-guide-calc"]').textContent, "Born 2006 + age 5 → Around 2011");
-	assert.equal(aside.querySelector('[data-testid="age-guide-apply"]').textContent, "Use Around 2011");
-	assert.match(aside.querySelector("[data-age-guide-cross]").textContent, /Martin ~33/);
+	// 1. Real Rough sort centered Date Modal mounted cleanly with standalone class + scans.css
+	const backdrop = body.querySelector(".dm-backdrop.is-standalone");
+	const dialog = body.querySelector(".dm-dialog");
+	assert.ok(backdrop, "Real Rough sort .dm-backdrop.is-standalone opens");
+	assert.ok(dialog, "Real Rough sort .dm-dialog opens");
+	assert.ok(
+		document.head.querySelectorAll("link").some((l) => String(l.getAttribute("href") ?? l.href ?? "").includes("scans.css")),
+		"loads scans.css stylesheet",
+	);
 
-	// Live numeric input updates in place without rebuilding the form
-	const numInput = aside.querySelector('[data-age-guide="number"]');
-	numInput.value = "7";
-	await dispatch(numInput, "input");
-	assert.equal(aside.querySelector('[data-testid="age-guide-calc"]').textContent, "Born 2006 + age 7 → Around 2013");
-	assert.equal(aside.querySelector('[data-testid="age-guide-apply"]').textContent, "Use Around 2013");
+	// 2. Clean single-photo adaptations: no Prev/Next queue buttons, no Photo 1 of 1 noise, no Not a scan/Remove footer
+	assert.equal(dialog.querySelector("[data-modal-step]"), null, "standalone modal omits Prev/Next queue buttons");
+	assert.equal(dialog.querySelector(".dm-crumb"), null, "standalone modal omits Photo 1 of 1 breadcrumb");
+	assert.equal(dialog.querySelector('[data-act="modal-notscan"]'), null, "non-Rough-sort photo omits Remove / Not a scan footer button");
+	assert.match(dialog.querySelector(".dm-file")?.textContent ?? "", /IMG_2008_kids\.jpg/);
 
-	// Live slider input back to 5
-	const slider = aside.querySelector('[data-age-guide="range"]');
-	slider.value = "5";
-	await dispatch(slider, "input");
-	assert.equal(aside.querySelector('[data-testid="age-guide-calc"]').textContent, "Born 2006 + age 5 → Around 2011");
+	// 3. Real Rough sort features all present verbatim: face boxes + detected age pills, consensus banner, By person's age, Baby | Years, 5-pill Precision, Zoom face, + Name, bottom face strip
+	const faceBoxes = dialog.querySelectorAll(".dm-face-box");
+	assert.equal(faceBoxes.length, 4, "renders all 3 named faces + 1 unnamed face box on the photo");
+	const facesText = plain(dialog.querySelector("[data-dm-faces]").innerHTML);
+	assert.match(facesText, /Elise.*~23 mo/);
+	assert.match(facesText, /Ådne.*~17 mo/);
+	assert.match(facesText, /Ingeborg.*~6 yrs/);
+	assert.match(facesText, /Unknown.*~34 yrs.*\+ Name/);
 
-	// Verify write failure keeps panel open and shows error feedback
-	failNextWrite = true;
-	await click(aside.querySelector('[data-testid="age-guide-apply"]'));
+	const clueBanner = dialog.querySelector(".ds-clue");
+	assert.ok(clueBanner, "renders multi-face consensus banner");
+	assert.match(clueBanner.textContent, /3 age clues agree on 2008/);
+
+	assert.ok(dialog.querySelector('[data-insp-mode="age"].on'), "opens in By person's age mode");
+	assert.ok(dialog.querySelector('[data-insp-mode="date"]'), "includes By date mode tab");
+	assert.ok(dialog.querySelector('[data-age-unit="months"].on'), "auto-selects Baby (0–23 mo) for infant face");
+	assert.ok(dialog.querySelector('[data-age-unit="years"]'), "includes Years (2+) toggle");
+	assert.equal(dialog.querySelectorAll("[data-age-prec]").length, 5, "renders all 5 Precision pills");
+	assert.match(dialog.querySelector("[data-age-source]")?.textContent ?? "", /Detected ~17 mo/);
+	assert.ok(dialog.querySelector('[data-act="toggle-face-zoom"]'), "includes Zoom face toolbar button");
+	assert.ok(dialog.querySelector('[data-act="toggle-faces"]'), "includes Hide faces toolbar button");
+	assert.ok(dialog.querySelector("[data-dm-face-strip]"), "renders bottom clickable face strip");
+	assert.ok(dialog.querySelector('[data-act="toggle-person-search"]'), "includes + Someone else… button");
+
+	// 4. Escape closes modal cleanly, restores focus to Guide with age… button, and leaks ZERO window listeners
+	sendKey("Escape");
+	await tick(10);
+	assert.equal(body.querySelector(".dm-dialog"), null, "Esc closes and removes standalone modal");
+	assert.equal(body.querySelector(".dm-standalone-host"), null, "tears down overlay container cleanly");
+	assert.equal(document.activeElement, guideBtn, "restores focus cleanly to Guide with age… opener button");
+	assert.equal(listenerCount("keydown"), keyListenersBefore, "zero leaked keydown listeners after close");
+	assert.equal(listenerCount("resize"), resizeListenersBefore, "zero leaked resize listeners after close");
+
+	// 5. Re-open from inside Taken edit form, click Save June 2008 -> persists via engine, closes modal, updates Photo Details & caption, Undo reverts!
+	await click(aside.querySelector('[data-act="edit"][data-arg="taken"]'));
+	const formGuideBtn = aside.querySelector('form[data-form="taken"] [data-act="ageguide"]');
+	assert.ok(formGuideBtn, "Taken edit form also exposes Guide with age…");
+	await click(formGuideBtn);
 	await tick();
-	assert.ok(aside.querySelector('[data-testid="age-guide-panel"]'), "panel stays open on save failure");
-	assert.equal(aside.querySelector('[data-testid="age-guide-apply"]').disabled, false, "save button re-enables after error");
-	assert.equal(statuses.at(-1).message, "Could not save right now.");
 
-	// Save Around 2011 -> writes setRoughDate with canonical age payload, closes form, updates header & Details!
-	await click(aside.querySelector('[data-testid="age-guide-apply"]'));
-	await tick();
+	const saveBtn = body.querySelector(".dm-save-primary");
+	assert.ok(saveBtn);
+	assert.equal(saveBtn.textContent, "Save June 2008");
+	assert.equal(saveBtn.dataset.saveNext, "0");
+
+	await click(saveBtn);
+	await tick(30);
+
+	assert.equal(body.querySelector(".dm-dialog"), null, "modal closes after saving");
 	assert.equal(writes.length, 1);
-	assert.deepEqual(writes[0], {
-		targets: ["m_old"],
-		payload: { why: "age", age: { personId: "p_elise", months: 60 } },
-		surface: "photo_view",
-	});
-	assert.deepEqual(wroteIds, ["cs_1"]);
-	assert.equal(aside.querySelector('form[data-form="taken"]'), null, "Taken form closes after saving");
-	assert.match(aside.innerHTML, /<h2>Around 2011<\/h2>/, "photo Details header updates to Around 2011");
-	assert.match(caption.innerHTML, /Around 2011/, "photo caption updates to Around 2011");
-	assert.equal(statuses.at(-1).message, "Date set to Around 2011.");
-	assert.equal(typeof statuses.at(-1).undo, "function", "provides undo handler");
+	assert.equal(writes[0].op, "setRoughDate");
+	assert.deepEqual(writes[0].targets, ["m_family"]);
+	assert.deepEqual(writes[0].payload, { why: "age", age: { personId: "p_adne", months: 17 } });
+	assert.equal(aside.querySelector('form[data-form="taken"]'), null, "Taken edit form closes after saving");
+	assert.match(aside.innerHTML, /<h2>June 2008<\/h2>/, "Photo Details heading updates immediately");
+	assert.match(caption.innerHTML, /June 2008/, "Photo caption updates immediately");
+	assert.equal(statuses.at(-1).message, "Date set to June 2008.");
+	assert.equal(typeof statuses.at(-1).undo, "function");
 
-	// Exercise Undo callback -> calls /intent/undo and restores No date cleanly
+	// Undo reverts date and refreshes Details
 	await statuses.at(-1).undo();
-	await tick();
-	assert.deepEqual(undos, [{ payload: { changeSetId: "cs_1" }, surface: "photo_view" }]);
-	assert.match(aside.innerHTML, /<h2>No date<\/h2>/, "undo restores undated header");
+	await tick(30);
+	assert.equal(undos.length, 1);
+	assert.match(aside.innerHTML, /<h2>No date<\/h2>/);
 
+	// 6. Single-photo Send to Rough sort offers extended-linger Open in Tidy → toast passing [id], and Date in Rough sort passes [id]
+	const sendBtn = aside.querySelector('[data-act="markscan"]');
+	assert.ok(sendBtn, "Source row has Send to Rough sort button");
+	await click(sendBtn);
+	await tick(20);
+	const markToast = statuses.at(-1);
+	assert.equal(markToast.message, "Sent to Rough sort.");
+	assert.ok((markToast.options?.durationMs ?? 0) >= 10_000, "markscan toast lingers at least 10000 ms");
+	assert.equal(markToast.options?.action?.label, "Open in Tidy →");
+	markToast.options.action.onClick();
+	assert.equal(navigated.at(-1), roughSortFocusPath(["m_family"]));
+
+	const tidyLink = aside.querySelector('[data-act="tidyscans"]');
+	assert.ok(tidyLink);
+	await click(tidyLink);
+	assert.equal(navigated.at(-1), "/tidy/rough-sort?focus=m_family");
+
+	assert.equal(listenerCount("keydown"), keyListenersBefore, "zero leaked keydown listeners at end");
+	assert.equal(listenerCount("resize"), resizeListenersBefore, "zero leaked resize listeners at end");
 	details.destroy();
 });
 
-test("end-to-end details.mjs: choosing a library person from the dropdown and switching to exact Year saves rough year payload", async () => {
-	const body = installDocument();
-	const { createDetails } = await import("../../apps/web/src/photo/details.mjs");
+test("openPhotoDateModal shows Remove / Not a scan footer ONLY when the photo is actually in Rough sort, and backdrop click closes cleanly", async () => {
+	const { body, listenerCount } = installTrackedWindow();
+	const { openPhotoDateModal } = await import("../../apps/web/src/tidy/photo-date-modal.mjs");
+	const opener = document.createElement("button");
+	opener.textContent = "Guide with age…";
+	body.append(opener);
+	opener.focus();
 
-	const writes = [];
-	globalThis.fetch = async (url, options = {}) => {
-		const path = String(url).replace("/api/app", "");
-		const method = options.method ?? "GET";
-		if (path.startsWith("/events")) return new Promise(() => {});
-		if (method === "POST" && path === "/people/cards") return json({ people: [] });
-		if (method === "GET" && path.startsWith("/people?")) {
-			return json({
-				page: { total: 1 },
-				people: [{ id: "p_sara", name: "Sara Berg", shortName: "Sara", born: "1990", photoCount: 42 }],
-			});
-		}
-		if (method === "GET" && path.startsWith("/minnex-items/m_empty?")) {
-			return json({
-				minnexItem: {
-					state: "active",
-					listing: { minnexItemId: "m_empty" },
-					values: { capturedAt: null, capturedAtPrecision: "unknown" },
-					faces: { people: [], faces: [], unnamed: [] },
-					history: [],
-					historyTotal: 0,
-					fileCopies: [],
-					intent: { values: {} },
-				},
-			});
-		}
-		if (method === "POST" && path === "/intent/setRoughDate") {
-			writes.push(JSON.parse(options.body));
-			return json({ changeSetId: "cs_yr" });
-		}
-		return json({});
+	const mockEngine = {
+		client: {
+			get: async () => ({ people: [] }),
+			post: async () => ({ changeSetId: "cs_1" }),
+		},
+		items: {
+			thumbnailUrl: (id, size) => `/thumb/${id}/${size}`,
+		},
 	};
 
-	const aside = document.createElement("aside");
-	const caption = document.createElement("div");
-	body.replaceChildren(aside, caption);
+	const baseDetail = {
+		listing: { minnexItemId: "m_scan" },
+		values: { capturedAt: null, capturedAtPrecision: "unknown" },
+		faces: { people: [], faces: [], unnamed: [] },
+		fileCopies: [{ fileCopyId: "fc_1", fileName: "Scan_99.jpg" }],
+		canonicalFileCopyId: "fc_1",
+		intent: { values: { scan: { value: true } } },
+	};
 
-	const details = createDetails(aside, {
-		caption,
-		hooks: { onStatus() {} },
-		veiled: () => false,
-		close() {},
-		follow() {},
-		changed() {},
-		detailChanged() {},
-		isStackTile: () => false,
-		stackCount: () => 0,
-		layout: () => ({ order: [], hidden: [], start: "open" }),
+	const beforeKey = listenerCount("keydown");
+	const handle = await openPhotoDateModal({
+		detail: baseDetail,
+		engine: mockEngine,
+		opener,
 	});
+	assert.ok(handle);
+	const notScanBtn = body.querySelector('[data-act="modal-notscan"]');
+	assert.ok(notScanBtn, "photo in Rough sort shows Remove footer button");
+	assert.equal(notScanBtn.textContent, "Remove");
 
-	await details.show("m_empty", {});
-	await click(aside.querySelector('[data-act="edit"][data-arg="taken"]'));
-	await click(aside.querySelector('[data-testid="age-guide-toggle"]'));
-	await tick();
-
-	// Select Sara from the dropdown
-	const select = aside.querySelector('[data-testid="age-guide-person"]');
-	assert.ok(select);
-	select.value = "p_sara";
-	await dispatch(select, "change");
-
-	assert.equal(aside.querySelector('[data-testid="age-guide-calc"]').textContent, "Born 1990 + age 5 → Around 1995");
-
-	// Switch precision pill to Year -> 1995
-	await click(aside.querySelector('[data-age-guide="prec"][data-age-prec="year"]'));
-	assert.equal(aside.querySelector('[data-testid="age-guide-calc"]').textContent, "Born 1990 + age 5 → 1995");
-	assert.equal(aside.querySelector('[data-testid="age-guide-apply"]').textContent, "Use 1995");
-
-	await click(aside.querySelector('[data-testid="age-guide-apply"]'));
-	await tick();
-	assert.deepEqual(writes[0], {
-		targets: ["m_empty"],
-		payload: { precision: "year", year: 1995 },
-		surface: "photo_view",
-	});
-
-	details.destroy();
+	// Clicking backdrop closes cleanly and restores focus to opener
+	await click(body.querySelector('[data-modal="date"]'));
+	await tick(10);
+	assert.equal(body.querySelector(".dm-dialog"), null);
+	assert.equal(document.activeElement, opener);
+	assert.equal(listenerCount("keydown"), beforeKey);
 });

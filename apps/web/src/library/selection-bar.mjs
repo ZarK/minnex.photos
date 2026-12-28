@@ -117,8 +117,9 @@ export function mountSelectionBar(el, hooks) {
 			const targets = await idsOf(ordinals);
 			const answer = await engine.intent.write(command, { targets, payload, surface: SURFACE });
 			const changeSetId = answer?.changeSetId;
+			const resolvedOptions = typeof options === "function" ? options(targets) : options;
 			hooks.selection.clear();
-			hooks.onDone(done(targets.length), changeSetId ? () => engine.intent.undo(changeSetId, SURFACE) : null, options);
+			hooks.onDone(done(targets.length), changeSetId ? () => engine.intent.undo(changeSetId, SURFACE) : null, resolvedOptions);
 		} catch (error) {
 			hooks.onDone(error.message, null);
 		} finally {
@@ -175,8 +176,11 @@ export function mountSelectionBar(el, hooks) {
 		else if ("selfav" in data) run("favorite", {}, (n) => `${photos(n)} added to Favourites.`);
 		else if ("selunfav" in data) run("unfavorite", {}, (n) => `${photos(n)} removed from Favourites.`);
 		else if (data.selscan === "mark") {
-			const toastOptions = hooks.onOpenTidyScans ? { action: { label: "Open in Tidy →", onClick: () => hooks.onOpenTidyScans() } } : undefined;
-			run("markScan", {}, (n) => `Sent ${photos(n)} to Rough sort.`, toastOptions);
+			run("markScan", {}, (n) => `Sent ${photos(n)} to Rough sort.`, (targets) => ({
+				durationMs: 12_000,
+				seconds: 12,
+				...(hooks.onOpenTidyScans ? { action: { label: "Open in Tidy →", onClick: () => hooks.onOpenTidyScans(targets) } } : {}),
+			}));
 		}
 		else if (data.selscan === "not") run("markNotScan", {}, (n) => `${photos(n)} marked as not ${n === 1 ? "a scan" : "scans"}.`);
 		else if ("selout" in data) run("leaveOut", {}, (n) => `${photos(n)} excluded from library.`);

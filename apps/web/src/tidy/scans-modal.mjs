@@ -10,7 +10,7 @@ import { boxStyle, turnBox } from "../people/photo-frame.mjs";
 import { ICON_FACES, ICON_ROT_L, ICON_ROT_R, ICON_ZOOM } from "./scans-cards.mjs";
 import { buildInspectorHtml } from "./scans-inspector.mjs";
 import {
-	FILMSTRIP_WINDOW, analyzeBatchConsensus, computeFaceZoomTransform, filmstripWindow, firstName,
+	FILMSTRIP_WINDOW, analyzeBatchConsensus, computeFaceZoomTransform, dateText, filmstripWindow, firstName,
 	formatFaceAge, layoutFacePills, lifeParts, photoClueBadge, photoFaceCount, plural,
 	recognizedPeopleForTargets, sessionTitleText,
 } from "./scans-logic.mjs";
@@ -194,7 +194,11 @@ export function dateModalHtml({ modal, targets, activeEntry, visibleList, active
 	const { totalTurns, displayAr } = modalPhotoGeometry(photo);
 
 	const fileName = photo.displayName || photo.fileName || "";
-	const groupTitle = sessionTitleText(card.session);
+	const standalone = Boolean(ui.standalone);
+	const showNotScan = ui.showNotScan !== false;
+	const groupTitle = standalone
+		? (ui.title || (photo.date ? dateText(photo.date) : "Date by age"))
+		: sessionTitleText(card.session);
 	const visIdx = Math.max(0, visibleList.findIndex((e) => e.photo.minnexItemId === activeId));
 	const multiIdx = Math.max(0, targets.findIndex((t) => t.photo.minnexItemId === activeId));
 	const consensus = isMulti ? (cachedConsensus ?? analyzeBatchConsensus(targets)) : null;
@@ -207,32 +211,53 @@ export function dateModalHtml({ modal, targets, activeEntry, visibleList, active
 		? `Inspecting ${multiIdx + 1} of ${targets.length}`
 		: `Photo ${visIdx + 1} of ${Math.max(1, visibleList.length)}`;
 
-	const headHtml = isMob
-		? `<header class="dm-head">`
-			+ `<div class="dm-head-left">`
-			+ `<button type="button" class="linkbtn dm-mob-back" data-modal-close>‹ Rough sort</button>`
-			+ `<span class="dm-head-sep" aria-hidden="true">·</span>`
-			+ `<span class="dm-title">${isMulti ? `${multiIdx + 1}/${targets.length}` : `${visIdx + 1}/${Math.max(1, visibleList.length)}`}</span>`
-			+ (fileName ? `<span class="dm-file dm-mob-file" title="${esc(fileName)}">${esc(fileName)}</span>` : "")
-			+ (isMulti ? `<span class="mob-sel-chip">${fmt(targets.length)}</span>` : "")
-			+ `</div>`
-			+ `<div class="dm-head-right">`
-			+ `<button type="button" class="dm-nav-btn dm-nav-icon" data-modal-step="-1" aria-label="Previous photo">‹</button>`
-			+ `<button type="button" class="dm-nav-btn dm-nav-icon" data-modal-step="1" aria-label="Next photo">›</button>`
-			+ `<button type="button" class="dm-close dm-mob-close" data-modal-close aria-label="Close modal" title="Close">✕</button>`
-			+ `</div></header>`
-		: `<header class="dm-head">`
-			+ `<div class="dm-head-left">`
-			+ (isIpad ? '<button type="button" class="btn sm" data-modal-close>← Rough sort</button>' : "")
-			+ `<h2 class="dm-title">${esc(isMulti ? `Dating ${plural(targets.length, "selected photo")}` : groupTitle)}</h2>`
-			+ `<span class="dm-crumb">${esc(isMulti ? `${multiSource} · ${posLabel}` : posLabel)}</span>`
-			+ (fileName ? `<span class="dm-file" title="${esc(fileName)}">${esc(fileName)}</span>` : "")
-			+ `</div>`
-			+ `<div class="dm-head-right">`
-			+ `<button type="button" class="dm-nav-btn" data-modal-step="-1" aria-label="Previous photo">← Prev</button>`
-			+ `<button type="button" class="dm-nav-btn" data-modal-step="1" aria-label="Next photo">Next →</button>`
-			+ (isIpad ? "" : '<button type="button" class="dm-close" data-modal-close aria-label="Close modal" title="Close (Esc)">×</button>')
-			+ `</div></header>`;
+	const headHtml = standalone
+		? (isMob
+			? `<header class="dm-head">`
+				+ `<div class="dm-head-left">`
+				+ `<button type="button" class="linkbtn dm-mob-back" data-modal-close>‹ Back</button>`
+				+ `<span class="dm-head-sep" aria-hidden="true">·</span>`
+				+ `<span class="dm-title">${esc(groupTitle)}</span>`
+				+ (fileName ? `<span class="dm-file dm-mob-file" title="${esc(fileName)}">${esc(fileName)}</span>` : "")
+				+ `</div>`
+				+ `<div class="dm-head-right">`
+				+ `<button type="button" class="dm-close dm-mob-close" data-modal-close aria-label="Close modal" title="Close">✕</button>`
+				+ `</div></header>`
+			: `<header class="dm-head">`
+				+ `<div class="dm-head-left">`
+				+ (isIpad ? '<button type="button" class="btn sm" data-modal-close>← Back</button>' : "")
+				+ `<h2 class="dm-title">${esc(groupTitle)}</h2>`
+				+ (fileName ? `<span class="dm-file" title="${esc(fileName)}">${esc(fileName)}</span>` : "")
+				+ `</div>`
+				+ `<div class="dm-head-right">`
+				+ '<button type="button" class="dm-close" data-modal-close aria-label="Close modal" title="Close (Esc)">×</button>'
+				+ `</div></header>`)
+		: (isMob
+			? `<header class="dm-head">`
+				+ `<div class="dm-head-left">`
+				+ `<button type="button" class="linkbtn dm-mob-back" data-modal-close>‹ Rough sort</button>`
+				+ `<span class="dm-head-sep" aria-hidden="true">·</span>`
+				+ `<span class="dm-title">${isMulti ? `${multiIdx + 1}/${targets.length}` : `${visIdx + 1}/${Math.max(1, visibleList.length)}`}</span>`
+				+ (fileName ? `<span class="dm-file dm-mob-file" title="${esc(fileName)}">${esc(fileName)}</span>` : "")
+				+ (isMulti ? `<span class="mob-sel-chip">${fmt(targets.length)}</span>` : "")
+				+ `</div>`
+				+ `<div class="dm-head-right">`
+				+ `<button type="button" class="dm-nav-btn dm-nav-icon" data-modal-step="-1" aria-label="Previous photo">‹</button>`
+				+ `<button type="button" class="dm-nav-btn dm-nav-icon" data-modal-step="1" aria-label="Next photo">›</button>`
+				+ `<button type="button" class="dm-close dm-mob-close" data-modal-close aria-label="Close modal" title="Close">✕</button>`
+				+ `</div></header>`
+			: `<header class="dm-head">`
+				+ `<div class="dm-head-left">`
+				+ (isIpad ? '<button type="button" class="btn sm" data-modal-close>← Rough sort</button>' : "")
+				+ `<h2 class="dm-title">${esc(isMulti ? `Dating ${plural(targets.length, "selected photo")}` : groupTitle)}</h2>`
+				+ `<span class="dm-crumb">${esc(isMulti ? `${multiSource} · ${posLabel}` : posLabel)}</span>`
+				+ (fileName ? `<span class="dm-file" title="${esc(fileName)}">${esc(fileName)}</span>` : "")
+				+ `</div>`
+				+ `<div class="dm-head-right">`
+				+ `<button type="button" class="dm-nav-btn" data-modal-step="-1" aria-label="Previous photo">← Prev</button>`
+				+ `<button type="button" class="dm-nav-btn" data-modal-step="1" aria-label="Next photo">Next →</button>`
+				+ (isIpad ? "" : '<button type="button" class="dm-close" data-modal-close aria-label="Close modal" title="Close (Esc)">×</button>')
+				+ `</div></header>`);
 
 	let stripHtml = "";
 	if (isMulti) {
@@ -309,7 +334,9 @@ export function dateModalHtml({ modal, targets, activeEntry, visibleList, active
 		clueApplied: ui.clueApplied,
 		modality: ui.modality,
 		twoCol: isIpadPortrait,
-		showNextBtn: !isMulti,
+		showNextBtn: !standalone && !isMulti,
+		standalone,
+		showNotScan,
 		showSearch: ui.showSearch,
 		hasFaceStrip: Boolean(faceStripHtml),
 	});
@@ -321,9 +348,12 @@ export function dateModalHtml({ modal, targets, activeEntry, visibleList, active
 		: "";
 	const faceToggleLabel = ui.hideFaces ? "Show faces" : (isMob ? "Faces" : "Hide faces");
 	const modalityCls = isMob ? " is-mobile" : isIpadPortrait ? " is-ipad-portrait" : isIpad ? " is-ipad-landscape" : " is-desktop";
+	const standaloneCls = standalone ? " is-standalone" : "";
+	const stageZoomCls = ui.stageZoomed ? " is-stage-zoomed" : "";
+	const zoomBtnActive = Boolean(ui.stageZoomed);
 
-	return `<div class="dm-backdrop${modalityCls}" data-modal="date">`
-		+ `<div class="dm-dialog" role="dialog" aria-modal="true" tabindex="-1" aria-label="${esc(isMulti ? `Date ${plural(targets.length, "selected photo")}` : `Date ${fileName || "photo"}`)}" data-no-preview>`
+	return `<div class="dm-backdrop${modalityCls}${standaloneCls}" data-modal="date">`
+		+ `<div class="dm-dialog${stageZoomCls}" role="dialog" aria-modal="true" tabindex="-1" aria-label="${esc(isMulti ? `Date ${plural(targets.length, "selected photo")}` : `Date ${fileName || "photo"}`)}" data-no-preview>`
 		+ headHtml
 		+ `<div class="dm-body">`
 		+ `<div class="dm-stage${isMulti ? " has-strip" : ""}${faceStripHtml ? " has-face-strip" : ""}">`
@@ -340,7 +370,7 @@ export function dateModalHtml({ modal, targets, activeEntry, visibleList, active
 		+ `<button type="button" class="dm-tool-btn" data-act="modal-rot-r" data-photo="${esc(activeId)}" data-session="${esc(card.session.key)}" aria-label="Rotate right" title="Rotate right (R)">${ICON_ROT_R}</button>`
 		+ faceZoomBtn
 		+ `<span class="dm-tool-sep" aria-hidden="true"></span>`
-		+ `<button type="button" class="dm-tool-btn" data-act="zoom" data-photo="${esc(activeId)}" data-session="${esc(card.session.key)}" aria-label="View full photo" title="View full photo (Z)">${ICON_ZOOM}${isMob ? "" : " Zoom"}</button>`
+		+ `<button type="button" class="dm-tool-btn${zoomBtnActive ? " on" : ""}" data-act="zoom" data-photo="${esc(activeId)}" data-session="${esc(card.session.key)}" aria-label="${zoomBtnActive ? "Show date controls" : "View full photo"}" aria-pressed="${zoomBtnActive}" title="${zoomBtnActive ? "Show date controls (Z)" : "View full photo (Z)"}">${ICON_ZOOM}${isMob ? "" : (zoomBtnActive ? " Controls" : " Zoom")}</button>`
 		+ `<span class="dm-tool-sep" aria-hidden="true"></span>`
 		+ `<button type="button" class="dm-tool-btn${ui.hideFaces ? " on" : ""}" data-act="toggle-faces" aria-pressed="${ui.hideFaces}" title="Toggle face overlays">${ICON_FACES} ${esc(faceToggleLabel)}</button>`
 		+ `</div></div>`
