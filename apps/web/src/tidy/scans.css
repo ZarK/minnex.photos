@@ -198,12 +198,12 @@
   /* ---------- Centered Date Modal (Desktop) ---------- */
   .dm-backdrop { position: fixed; inset: 0; z-index: 61; background: var(--sc-scrim); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 1.5rem; }
   .dm-backdrop.is-standalone { z-index: 68; }
-  .dm-dialog { width: min(71.25rem, 100%); height: min(46.75rem, 100%); background: var(--card); border: 1px solid var(--line-2); border-radius: 1rem; box-shadow: var(--sc-shadow-lg); display: flex; flex-direction: column; overflow: hidden; }
+  .dm-dialog { width: min(92rem, 94vw, 100%); height: min(62rem, 92vh, 100%); background: var(--card); border: 1px solid var(--line-2); border-radius: 1rem; box-shadow: var(--sc-shadow-lg); display: flex; flex-direction: column; overflow: hidden; }
   .dm-dialog.is-stage-zoomed .dm-body { grid-template-columns: minmax(0, 1fr); }
   .dm-dialog.is-stage-zoomed .dm-setter { display: none; }
   .dm-backdrop.is-ipad-portrait .dm-dialog.is-stage-zoomed .dm-stage,
-  .dm-backdrop.is-mobile .dm-dialog.is-stage-zoomed .dm-stage { flex: 1 1 auto; }
-  .dm-backdrop.is-mobile .dm-dialog.is-stage-zoomed .dm-canvas { flex: 1 1 auto; height: auto; max-height: none; }
+  .dm-backdrop.is-mobile .dm-dialog.is-stage-zoomed .dm-stage { flex: 1 1 auto; min-height: 0; }
+  .dm-backdrop.is-mobile .dm-dialog.is-stage-zoomed .dm-canvas { flex: 1 1 auto; height: auto; max-height: none; min-height: 0; }
   .dm-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1.125rem; border-bottom: 1px solid var(--line); background: var(--card); }
   .dm-head-left { display: flex; align-items: baseline; gap: 0.625rem; min-width: 0; flex-wrap: wrap; }
   .dm-title { margin: 0; font: 500 1.0625rem/1.2 var(--serif); letter-spacing: -0.01em; color: var(--ink); }
@@ -215,19 +215,20 @@
   .dm-close { width: 1.875rem; height: 1.875rem; border-radius: 50%; margin-left: 0.25rem; display: grid; place-items: center; font-size: 1.125rem; line-height: 1; color: var(--ink-2); background: transparent; }
   .dm-close:hover { background: var(--bar); color: var(--ink); }
 
-  .dm-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.56fr) 26rem; }
+  .dm-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 26rem; grid-template-rows: minmax(0, 1fr); }
 
   /* Left Photo Stage */
   .dm-stage { position: relative; background: var(--sc-stage-bg); display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
-  .dm-canvas { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 1.25rem 1.5rem 3.875rem; overflow: hidden; }
+  .dm-canvas { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); place-items: stretch; padding: 1.25rem 1.5rem 3.875rem; overflow: hidden; }
   .dm-stage.has-strip .dm-canvas { padding-bottom: 3.375rem; }
+  .dm-frame-stage { position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0; container-type: size; display: grid; place-items: center; overflow: visible; }
 
-  .dm-photo-frame { position: relative; max-width: 100%; max-height: 100%; height: 100%; width: auto; aspect-ratio: var(--ar, 1.3333); border-radius: 0.375rem; overflow: visible; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.48); }
+  .dm-photo-frame { position: relative; width: min(100cqw, calc(100cqh * var(--ar, 1.3333))); height: min(100cqh, calc(100cqw / var(--ar, 1.3333))); border-radius: 0.375rem; overflow: visible; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.48); }
   .dm-photo-frame.is-face-zoomed { overflow: hidden; }
   .dm-stage-zoom { position: relative; width: 100%; height: 100%; transform-origin: 50% 50%; transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
   @media (prefers-reduced-motion: reduce) { .dm-stage-zoom { transition: none; } }
   .dm-photo-imgwrap { position: relative; width: 100%; height: 100%; border-radius: 0.375rem; overflow: hidden; container-type: size; background: #16120e; }
-  .dm-photo-imgwrap img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+  .dm-photo-imgwrap img { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; }
   .dm-photo-imgwrap.q1 img, .dm-photo-imgwrap.q2 img, .dm-photo-imgwrap.q3 img { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
   .dm-photo-imgwrap.q1 img, .dm-photo-imgwrap.q3 img { width: 100cqh; height: 100cqw; }
   .dm-photo-imgwrap.q1 img { rotate: 90deg; }
@@ -481,7 +482,7 @@
   /* ---------- Responsive Modality: iPad Landscape ---------- */
   .dm-backdrop.is-ipad-landscape { padding: 0; background: var(--bg); backdrop-filter: none; }
   .dm-backdrop.is-ipad-landscape .dm-dialog { width: 100%; height: 100%; border-radius: 0; border: 0; box-shadow: none; }
-  .dm-backdrop.is-ipad-landscape .dm-body { grid-template-columns: minmax(0, 1.4fr) 23.5rem; }
+  .dm-backdrop.is-ipad-landscape .dm-body { grid-template-columns: minmax(0, 1fr) 23.5rem; grid-template-rows: minmax(0, 1fr); }
 
   /* ---------- Responsive Modality: Mobile (hero photo + zoom-to-face + face strip + tactile age setter) ---------- */
   .dm-backdrop.is-mobile { padding: 0; background: var(--sc-stage-bg); backdrop-filter: none; display: block; }
@@ -498,7 +499,6 @@
   .dm-backdrop.is-mobile .dm-body { display: flex; flex-direction: column; min-height: 0; width: 100%; }
   .dm-backdrop.is-mobile .dm-stage { flex: 0 0 auto; background: var(--sc-stage-bg); width: 100%; }
   .dm-backdrop.is-mobile .dm-canvas { height: 34vh; min-height: 11rem; max-height: 34vh; padding: 0.35rem 0.5rem 2.2rem; flex: none; }
-  .dm-backdrop.is-mobile .dm-photo-frame { height: 100%; max-width: 100%; }
   .dm-backdrop.is-mobile .dm-face-box { border-width: 1.5px; border-radius: 0.375rem; }
   .dm-backdrop.is-mobile .dm-face-box.active { border-width: 2px; }
   .dm-backdrop.is-mobile .dm-face-pill { padding: 0.125rem 0.4rem; font-size: 0.625rem; gap: 0.1875rem; top: calc(100% + 3px); }

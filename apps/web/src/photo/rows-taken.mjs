@@ -4,6 +4,17 @@ import { esc } from "../ui/format.mjs";
 import { dayText, headingDay, isStandInTime, joinDot, link, note, roughLabel, row, splitLocal, whenText } from "./words.mjs";
 
 const ROUGH = new Set(["month", "season", "year", "range", "about"]);
+const ICON_SPARK = '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 1.5 9.6 6.4 14.5 8 9.6 9.6 8 14.5 6.4 9.6 1.5 8 6.4 6.4Z"/></svg>';
+
+function ageGuideButton(label, { cls = "" } = {}) {
+	const classes = ["btn", "pv-age-guide-btn", cls].filter(Boolean).join(" ");
+	return `<button type="button" class="${classes}" data-act="ageguide" data-testid="taken-age-guide">${ICON_SPARK}<span>${esc(label)}</span></button>`;
+}
+
+function hasAgeCallout(taken, ctx) {
+	if (!taken?.known) return Boolean(ctx?.undatedHint);
+	return ctx?.datedHint?.kind === "likely_wrong_date" && Boolean(ctx.datedHint.text);
+}
 
 /**
  * The capture time of a photo as the details show it.
@@ -116,14 +127,19 @@ export function takenSource(taken, ctx) {
 		const hint = ctx?.undatedHint;
 		if (!hint) return "";
 		const tidyLink = ctx.canTidyScans ? link("tidyscans", "Date in Rough sort") : "";
-		const parts = [`Looks like ~${esc(String(hint.year))} (${esc(hint.name)} ${esc(hint.ageText)})`, tidyLink].filter(Boolean);
-		return `<p class="vnote pv-age-hint" data-testid="taken-age-hint">${joinDot(parts)}</p>`;
+		return `<div class="vnote pv-age-hint" data-testid="taken-age-hint">`
+			+ `<p class="pv-age-callout-text">Looks like ~${esc(String(hint.year))} (${esc(hint.name)} ${esc(hint.ageText)})</p>`
+			+ `<div class="pv-age-callout-acts">${ageGuideButton("Guide with age", { cls: "pv-age-callout-btn" })}${tidyLink}</div>`
+			+ `</div>`;
 	}
 	const line = takenLine(taken, ctx);
 	const sourceHtml = line ? note(`${line}${ctx.why ?? ""}`) : "";
 	const datedHint = ctx?.datedHint;
 	const datedHtml = datedHint?.kind === "likely_wrong_date" && datedHint.text
-		? `<p class="vnote pv-age-warn" data-testid="taken-date-mismatch">${joinDot([esc(datedHint.text), link("edit", "Change date", { arg: "taken", cls: "pv-age-warn-act" })])}</p>`
+		? `<div class="vnote pv-age-warn" data-testid="taken-date-mismatch">`
+			+ `<p class="pv-age-callout-text">${esc(datedHint.text)}</p>`
+			+ `<div class="pv-age-callout-acts">${ageGuideButton("Guide with age", { cls: "pv-age-callout-btn" })}</div>`
+			+ `</div>`
 		: "";
 	return `${sourceHtml}${datedHtml}`;
 }
@@ -156,6 +172,36 @@ function timeDedupeKey(precision, local, year, month) {
 	if (precision === "date" && local) return `date:${local.slice(0, 10)}`;
 	if (local) return `datetime:${local.slice(0, 16)}`;
 	return null;
+}
+
+/**
+ * Keys for the currently shown capture time plus every coarser period that agrees with it,
+ * so redundant same-day/same-month/same-year file candidates are never offered as "Other times".
+ */
+function shownPeriodKeys(taken) {
+	const keys = [];
+	if (!taken?.known) return keys;
+	const parts = taken.rough ? (taken.roughDate ?? splitLocal(taken.local)) : splitLocal(taken.local);
+	const year = parts?.year;
+	const month = parts?.month;
+	const prec = taken.rough ? taken.precision : (taken.dateOnly ? "date" : "datetime");
+	const push = (key) => { if (key) keys.push(key); };
+	if (prec === "datetime") {
+		push(timeDedupeKey("datetime", taken.local));
+		push(timeDedupeKey("date", taken.local));
+		push(timeDedupeKey("month", taken.local, year, month));
+		push(timeDedupeKey("year", taken.local, year));
+	} else if (prec === "date") {
+		push(timeDedupeKey("date", taken.local));
+		push(timeDedupeKey("month", taken.local, year, month));
+		push(timeDedupeKey("year", taken.local, year));
+	} else if (prec === "month") {
+		push(timeDedupeKey("month", taken.local, year, month));
+		push(timeDedupeKey("year", taken.local, year));
+	} else if (prec === "season" || prec === "year") {
+		push(timeDedupeKey("year", taken.local, year));
+	}
+	return keys;
 }
 
 function takenLine(taken, ctx) {
@@ -194,27 +240,25 @@ function takenLine(taken, ctx) {
  * @returns {{ key: string, fileCopyId: string, local: string, precision: string, dateOnly: boolean, year?: number, month?: number, how: string, fileName: string }[]}
  */
 export function otherTimes(detail, taken) {
-	const seen = new Set();
-	const shownParts = taken?.roughDate ?? splitLocal(taken.local);
-	const shownKey = taken.rough
-		? timeDedupeKey(taken.precision, taken.local, shownParts?.year, shownParts?.month)
-		: timeDedupeKey(taken.dateOnly ? "date" : "datetime", taken.local);
-	if (shownKey) seen.add(shownKey);
+	const seen = new Set(shownPeriodKeys(taken));
 	const out = [];
 	for (const copy of detail?.fileCopies ?? []) {
 		const own = copy.capturedAt;
 		if (!own?.local || copy.setAside) continue;
-		const dateOnly = own.standIn === true || own.precision !== "datetime" || isStandInTime(own.local);
-		const precision = dateOnly ? "date" : "datetime";
-		const key = timeDedupeKey(precision, own.local);
+		const parts = splitLocal(own.local);
+		const isRough = own.precision === "month" || own.precision === "year";
+		const dateOnly = !isRough && (own.standIn === true || own.precision !== "datetime" || isStandInTime(own.local));
+		const precision = isRough ? own.precision : (dateOnly ? "date" : "datetime");
+		const key = timeDedupeKey(precision, own.local, parts?.year, parts?.month);
 		if (!key || seen.has(key)) continue;
 		seen.add(key);
 		out.push({
 			key: copy.fileCopyId,
 			fileCopyId: copy.fileCopyId,
-			local: own.local.slice(0, dateOnly ? 10 : 19),
+			local: isRough ? own.local : own.local.slice(0, dateOnly ? 10 : 19),
 			precision,
 			dateOnly,
+			...(parts ? { year: parts.year, month: parts.month } : {}),
 			how: dateOnly ? "only the date" : ({
 				camera: "recorded by the camera",
 				sidecar: sidecarLabel(own.sourceKey, true),
@@ -230,19 +274,22 @@ export function otherTimes(detail, taken) {
 
 /**
  * Merges distinct valid non-filesystem candidates from provenance into `otherTimes()`, deduplicated by minute and
- * precision so single-copy items also offer one-click picks directly inside the Taken form.
+ * precision while dropping candidates that agree with (are equal to or coarser than) the currently shown date.
  */
 export function mergeCandidateTimes(baseTimes, provenanceCandidates, taken) {
-	const out = [...(baseTimes ?? [])];
-	const seen = new Set();
-	const shownParts = taken?.roughDate ?? splitLocal(taken?.local);
-	const shownKey = taken?.rough
-		? timeDedupeKey(taken.precision, taken.local, shownParts?.year, shownParts?.month)
-		: timeDedupeKey(taken?.dateOnly ? "date" : "datetime", taken?.local);
-	if (shownKey) seen.add(shownKey);
-	for (const entry of out) {
-		const key = timeDedupeKey(entry.precision ?? (entry.dateOnly ? "date" : "datetime"), entry.local, entry.year, entry.month);
-		if (key) seen.add(key);
+	const out = [];
+	const seen = new Set(shownPeriodKeys(taken));
+	for (const entry of baseTimes ?? []) {
+		const parts = splitLocal(entry.local);
+		const key = timeDedupeKey(
+			entry.precision ?? (entry.dateOnly ? "date" : "datetime"),
+			entry.local,
+			entry.year ?? parts?.year,
+			entry.month ?? parts?.month,
+		);
+		if (!key || seen.has(key)) continue;
+		seen.add(key);
+		out.push(entry);
 	}
 	for (const cand of provenanceCandidates ?? []) {
 		if (!cand?.valid || cand.sourceCategory === "filesystem") continue;
@@ -287,7 +334,12 @@ export function mergeCandidateTimes(baseTimes, provenanceCandidates, taken) {
 /** The Taken row, or the form that changes it. `editing` is whether the form is open. */
 export function takenRows(taken, ctx, { editing, form }) {
 	if (editing) return row("Taken", form);
-	return row("Taken", `${esc(takenValue(taken))} ${link("edit", "Change", { arg: "taken", cls: "pv-edit" })} ${link("ageguide", "Guide with age…", { cls: "pv-edit", extra: ' data-testid="taken-age-guide"' })}${takenSource(taken, ctx)}`);
+	const head = `<div class="pv-taken-head"><span>${esc(takenValue(taken))}</span>${link("edit", "Change", { arg: "taken", cls: "pv-edit" })}</div>`;
+	const source = takenSource(taken, ctx);
+	const actions = hasAgeCallout(taken, ctx)
+		? ""
+		: `<div class="pv-taken-actions">${ageGuideButton("Guide with age", { cls: "pv-age-guide-subtle" })}</div>`;
+	return row("Taken", `${head}${source}${actions}`);
 }
 
 function candidatePickLabel(c) {
@@ -301,7 +353,7 @@ export function takenForm(taken, candidates, { shownDate = "", timesError = "" }
 	const time = taken.hasTime ? splitLocal(taken.local)?.time ?? "" : "";
 	const seconds = taken.hasTime ? `${time}:${splitLocal(taken.local)?.seconds ?? "00"}` : "";
 	const errorNote = timesError ? `<p class="pv-cands-err" role="status" data-testid="taken-times-error">${esc(timesError)}</p>` : "";
-	return `<form class="pv-form" data-form="taken" autocomplete="off"><div class="pv-frow"><span class="dp-field"><input name="d" class="pv-date" placeholder="12 May 1978" value="${esc(shownDate)}" aria-label="Date" data-pvdate><button type="button" class="dp-open" data-pvdpopen aria-label="Choose from a calendar" data-tip="Choose from a calendar"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg></button></span><input type="time" step="1" name="h" class="pv-time" aria-label="Time" value="${esc(seconds)}"${taken.hasTime ? "" : " disabled"}><label class="pv-check"><input type="checkbox" name="only"${taken.hasTime ? "" : " checked"}> Date only</label></div><div class="pv-age-guide-row"><button type="button" class="linkbtn pv-link pv-edit pv-age-guide-btn" data-act="ageguide" data-testid="taken-age-guide">Guide with age…</button></div>${candidates.length ? `<div class="pv-cands" data-testid="taken-other-times"><span>Other times in its files</span>${candidates.map((c) => `<button type="button" data-act="usetime" data-arg="${esc(c.key ?? c.fileCopyId)}">${esc(candidatePickLabel(c))}<i>${esc([c.how, c.fileName].filter(Boolean).join(", "))}</i></button>`).join("")}</div>` : ""}${errorNote}<div class="pv-frow"><button type="submit" class="btn primary" disabled>Save</button><button type="button" class="linkbtn" data-act="cancel">Cancel</button></div></form>`;
+	return `<form class="pv-form" data-form="taken" autocomplete="off"><div class="pv-frow"><span class="dp-field"><input name="d" class="pv-date" placeholder="12 May 1978" value="${esc(shownDate)}" aria-label="Date" data-pvdate><button type="button" class="dp-open" data-pvdpopen aria-label="Choose from a calendar" data-tip="Choose from a calendar"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg></button></span><input type="time" step="1" name="h" class="pv-time" aria-label="Time" value="${esc(seconds)}"${taken.hasTime ? "" : " disabled"}><label class="pv-check"><input type="checkbox" name="only"${taken.hasTime ? "" : " checked"}> Date only</label></div><div class="pv-age-guide-row">${ageGuideButton("Guide with age…", { cls: "pv-age-guide-form-btn" })}</div>${candidates.length ? `<div class="pv-cands" data-testid="taken-other-times"><span>Other times in its files</span>${candidates.map((c) => `<button type="button" data-act="usetime" data-arg="${esc(c.key ?? c.fileCopyId)}">${esc(candidatePickLabel(c))}<i>${esc([c.how, c.fileName].filter(Boolean).join(", "))}</i></button>`).join("")}</div>` : ""}${errorNote}<div class="pv-frow"><button type="submit" class="btn primary" disabled>Save</button><button type="button" class="linkbtn" data-act="cancel">Cancel</button></div></form>`;
 }
 
 /** The date a form starts with: the day shown now as people write it, or nothing for a rough date or no date. */

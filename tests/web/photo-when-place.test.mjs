@@ -76,12 +76,13 @@ test("no date says so and has no source line", () => {
 	assert.equal(takenSource(taken, ctx), "");
 });
 
-test("other times in its files: one per distinct minute, not the one shown, a stand-in as a date only", () => {
+test("other times in its files: one per distinct minute, drops coarser/equal same-day stand-in, keeps stand-in on another day", () => {
 	const detail = {
 		fileCopies: [
 			{ fileCopyId: "a", fileName: "IMG_1.JPG", capturedAt: { local: "2014-07-12T14:32:00", precision: "datetime", source: "camera", standIn: false } },
 			{ fileCopyId: "b", fileName: "IMG_1-x.JPG", capturedAt: { local: "2014-07-12T14:32:41", precision: "datetime", source: "file_date", standIn: false } },
 			{ fileCopyId: "c", fileName: "IMG_1-y.JPG", capturedAt: { local: "2014-07-12T16:00:00", precision: "datetime", source: "camera", standIn: true } },
+			{ fileCopyId: "c2", fileName: "IMG_1-otherday.JPG", capturedAt: { local: "2014-07-11T16:00:00", precision: "datetime", source: "camera", standIn: true } },
 			{ fileCopyId: "d", fileName: "IMG_1-z.JPG", capturedAt: { local: "2014-07-12T15:10:09", precision: "datetime", source: "file_name", standIn: false } },
 			{ fileCopyId: "e", fileName: "IMG_1-w.JPG", setAside: true, capturedAt: { local: "2014-07-13T09:00:00", precision: "datetime", source: "camera", standIn: false } },
 		],
@@ -89,7 +90,7 @@ test("other times in its files: one per distinct minute, not the one shown, a st
 	const taken = takenOf(detailWith(effective(), detail), {});
 	const others = otherTimes(detail, taken);
 	assert.deepEqual(others.map((o) => [o.fileCopyId, o.local, o.dateOnly, o.how]), [
-		["c", "2014-07-12", true, "only the date"],
+		["c2", "2014-07-11", true, "only the date"],
 		["d", "2014-07-12T15:10:09", false, "from the file name"],
 	]);
 });
@@ -346,4 +347,69 @@ test("mergeCandidateTimes merges valid non-filesystem provenance candidates, ded
 	assert.match(html, /June 2019/);
 	assert.match(html, /2018/);
 	assert.doesNotMatch(html, /2025/);
+});
+
+test("mergeCandidateTimes and otherTimes filter out coarser/equal same-day, same-month, and same-year candidates while keeping genuinely different dates", () => {
+	const cands = [
+		{ fieldId: "f:month-same", value: "2026-12-01T00:00:00", precision: "month", source: "folder:year_month", sourceCategory: "folder", sourceFile: "IMG_6462.JPG", valid: true, fileCopyId: "c1" },
+		{ fieldId: "f:year-same", value: "2026-01-01T00:00:00", precision: "year", source: "folder:year", sourceCategory: "folder", sourceFile: "IMG_6462.JPG", valid: true, fileCopyId: "c1" },
+		{ fieldId: "f:date-same", value: "2026-12-20T00:00:00", precision: "date", source: "IPTC:DateCreated", sourceCategory: "iptc", sourceFile: "IMG_6462.JPG", valid: true, fileCopyId: "c1" },
+		{ fieldId: "f:month-diff", value: "2009-05-01T00:00:00", precision: "month", source: "folder:year_month", sourceCategory: "folder", sourceFile: "IMG_6462.JPG", valid: true, fileCopyId: "c1" },
+		{ fieldId: "f:year-diff", value: "2008-01-01T00:00:00", precision: "year", source: "folder:year", sourceCategory: "folder", sourceFile: "IMG_6462.JPG", valid: true, fileCopyId: "c1" },
+		{ fieldId: "f:date-diff", value: "2026-11-15T00:00:00", precision: "date", source: "filename:ymd", sourceCategory: "filename", sourceFile: "IMG_6462.JPG", valid: true, fileCopyId: "c1" },
+	];
+
+	// 1. Current date is datetime 2026-12-20T00:25:53 -> drops 2026-12 (month), 2026 (year), 2026-12-20 (date); keeps May 2009, 2008, 2026-11-15.
+	const dtTaken = takenOf(detailWith(effective({ local: "2026-12-20T00:25:53", precision: "datetime" })), {});
+	const dtMerged = mergeCandidateTimes([], cands, dtTaken);
+	assert.deepEqual(dtMerged.map((c) => [c.precision, c.local]), [
+		["month", "2009-05-01T00:00:00"],
+		["year", "2008-01-01T00:00:00"],
+		["date", "2026-11-15"],
+	]);
+
+	// Also verify otherTimes drops a month-precision file copy agreeing with 2026-12-20.
+	const copyDetail = {
+		fileCopies: [
+			{ fileCopyId: "c1", fileName: "IMG_6462.JPG", capturedAt: { local: "2026-12-01T00:00:00", precision: "month", source: "folder", standIn: false } },
+			{ fileCopyId: "c2", fileName: "IMG_6462_copy.JPG", capturedAt: { local: "2009-05-01T00:00:00", precision: "month", source: "folder", standIn: false } },
+		],
+	};
+	assert.deepEqual(otherTimes(copyDetail, dtTaken).map((c) => [c.fileCopyId, c.precision, c.year, c.month]), [
+		["c2", "month", 2009, 5],
+	]);
+
+	// 2. Current date is date-only 2026-12-20 -> drops 2026-12-20, 2026-12, 2026; keeps more-specific datetime on same day + different dates.
+	const dateTaken = takenOf(detailWith(effective({ local: "2026-12-20", precision: "date" })), {});
+	const dateMerged = mergeCandidateTimes([], [
+		...cands,
+		{ fieldId: "f:dt-more-spec", value: "2026-12-20T09:15:00", precision: "datetime", source: "EXIF:DateTimeOriginal", sourceCategory: "exif", sourceFile: "IMG_6462.JPG", valid: true, fileCopyId: "c1" },
+	], dateTaken);
+	assert.deepEqual(dateMerged.map((c) => [c.precision, c.local]), [
+		["month", "2009-05-01T00:00:00"],
+		["year", "2008-01-01T00:00:00"],
+		["date", "2026-11-15"],
+		["datetime", "2026-12-20T09:15:00"],
+	]);
+
+	// 3. Current date is month December 2026 -> drops 2026-12 and 2026, keeps 2026-12-20 (more specific) and different dates.
+	const monthTaken = takenOf(detailWith(effective({ local: "2026-12-01T12:00:00", precision: "month", roughDate: { precision: "month", year: 2026, month: 12 } })), {});
+	const monthMerged = mergeCandidateTimes([], cands, monthTaken);
+	assert.deepEqual(monthMerged.map((c) => [c.precision, c.local]), [
+		["date", "2026-12-20"],
+		["month", "2009-05-01T00:00:00"],
+		["year", "2008-01-01T00:00:00"],
+		["date", "2026-11-15"],
+	]);
+
+	// 4. Current date is year 2026 -> drops 2026, keeps 2026-12 (more specific), 2026-12-20, and different dates.
+	const yearTaken = takenOf(detailWith(effective({ local: "2026-07-01T12:00:00", precision: "year", roughDate: { precision: "year", year: 2026 } })), {});
+	const yearMerged = mergeCandidateTimes([], cands, yearTaken);
+	assert.deepEqual(yearMerged.map((c) => [c.precision, c.local]), [
+		["month", "2026-12-01T00:00:00"],
+		["date", "2026-12-20"],
+		["month", "2009-05-01T00:00:00"],
+		["year", "2008-01-01T00:00:00"],
+		["date", "2026-11-15"],
+	]);
 });

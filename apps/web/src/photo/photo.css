@@ -368,8 +368,14 @@
 	.viewer dd .pv-people-acts { margin-top: 0.35rem; }
 	.viewer dd .pv-person-age { color: var(--ink-3); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
 	.viewer dd .pv-person-age.warn { color: var(--accent-ink); font-weight: 500; }
+	.pv-taken-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.125rem 0.4rem; }
+	.viewer dd .pv-taken-head .pv-edit { margin-left: 0; }
+	.pv-taken-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.375rem; }
 	.viewer dd .pv-age-note { margin: 0.3125rem 0 0; color: var(--accent-ink); font-size: 0.78125rem; line-height: 1.4; }
-	.viewer dd .pv-age-warn { margin: 0.375rem 0 0; padding: 0.375rem 0.5625rem; border-radius: 0.4375rem; border: 1px solid var(--accent-bar); background: var(--accent-soft); color: var(--accent-ink); font-size: 0.78125rem; line-height: 1.4; }
+	.viewer dd .pv-age-hint { margin: 0.375rem 0 0; padding: 0.5rem 0.625rem; border-radius: 0.5rem; border: 1px solid var(--line); background: var(--bg-2); color: var(--ink-2); font-size: 0.78125rem; line-height: 1.4; }
+	.viewer dd .pv-age-warn { margin: 0.4375rem 0 0; padding: 0.5625rem 0.6875rem; border-radius: 0.5rem; border: 1px solid var(--accent-bar); background: var(--accent-soft); color: var(--accent-ink); font-size: 0.78125rem; line-height: 1.42; }
+	.pv-age-callout-text { margin: 0; }
+	.pv-age-callout-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6875rem; margin-top: 0.45rem; }
 	.viewer dd .pv-age-warn .pv-link { color: var(--accent-ink); font-weight: 600; text-decoration-color: var(--accent-bar); }
 	.viewer dd .pv-age-warn .pv-link:hover { text-decoration-color: var(--accent-ink); }
 	.viewer dd .pv-edit-faces { font-size: 0.75rem; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.1875rem; }
@@ -423,9 +429,24 @@
 	.pv-kwform { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; margin-top: 0.35rem; flex-basis: 100%; }
 	.pv-kwform .pv-sugg { grid-column: 1 / -1; grid-row: 2; }
 
-	/* Launch Rough sort Date Modal from the Taken date editor */
-	.pv-age-guide-row { display: flex; align-items: center; }
-	.viewer dd .pv-age-guide-btn { margin-left: 0; font-weight: 500; }
+	/* Launch Rough sort Date Modal from the Taken row and date editor */
+	.viewer dd .pv-age-guide-btn {
+		display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+		padding: 0.3125rem 0.75rem; border-radius: 999px;
+		border: 1px solid var(--accent-bar); background: var(--card); color: var(--accent-ink);
+		font-size: 0.75rem; font-weight: 600; line-height: 1.25; text-decoration: none;
+		transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+	}
+	.viewer dd .pv-age-guide-btn svg { flex: none; color: var(--accent); }
+	.viewer dd .pv-age-guide-btn:hover { background: var(--accent-bg); border-color: var(--accent); color: var(--accent-ink); }
+	.viewer dd .pv-age-guide-btn.pv-age-guide-subtle {
+		padding: 0.25rem 0.65rem; border-color: var(--line-2); background: var(--bg); color: var(--ink-2); font-weight: 500;
+	}
+	.viewer dd .pv-age-guide-btn.pv-age-guide-subtle:hover {
+		border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink);
+	}
+	.pv-age-guide-row { display: flex; align-items: center; margin: 0.1rem 0; }
+	.viewer dd .pv-age-guide-form-btn { width: 100%; padding: 0.42rem 0.75rem; border-radius: 0.45rem; font-size: 0.78125rem; }
 
 	/* ---------- The files a photo is in ---------- */
 	.pv-flist { display: grid; gap: 0.3rem; margin-bottom: 0.2rem; }

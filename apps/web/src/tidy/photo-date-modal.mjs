@@ -83,13 +83,9 @@ function isInRoughSort(detail, photo) {
 function isManualScan(detail, photo) {
 	if (typeof photo?.manualOnly === "boolean") return photo.manualOnly;
 	const scanRecord = detail?.intent?.values?.scan ?? null;
-	const rejectRecord = detail?.intent?.values?.scan_rejection ?? null;
-	const isAutoScan = !rejectRecord && Boolean(
-		detail?.values?.effective?.isScan
-		?? detail?.values?.isScan
-		?? (detail?.capture?.originKind === "scan" || detail?.capture?.sourceKind === "scan"),
-	);
-	return Boolean(scanRecord) && !isAutoScan;
+	if (!scanRecord) return false;
+	const isAutoScan = detail?.capture?.originKind === "scan" || detail?.capture?.sourceKind === "scan";
+	return !isAutoScan;
 }
 
 /**

@@ -147,11 +147,24 @@ export function createDateModalController(deps) {
 		if (!img || !frame || !modal) return;
 		const activeId = modal.activeId;
 		const applyNatural = () => {
+			if (!modal || modal.activeId !== activeId) return;
 			if (!img.naturalWidth || !img.naturalHeight) return;
 			const visualTurn = ctx.turns.get(activeId) ?? 0;
 			const rawAr = img.naturalWidth / img.naturalHeight;
 			const ar = visualTurn % 2 === 1 ? (1 / rawAr) : rawAr;
+			const prevAr = Number.parseFloat(frame.style.getPropertyValue("--ar"));
 			frame.style.setProperty("--ar", ar.toFixed(4));
+			const entry = entryOf(activeId);
+			if (entry?.photo) {
+				const totalTurns = (((entry.photo.quarterTurns ?? 0) % 4) + 4) % 4;
+				const nextBaseAr = totalTurns % 2 === 1 ? (1 / ar) : ar;
+				if (!Number.isFinite(entry.photo.aspectRatio) || Math.abs(entry.photo.aspectRatio - nextBaseAr) > 0.01) {
+					entry.photo.aspectRatio = nextBaseAr;
+					if (Number.isFinite(prevAr) && Math.abs(prevAr - ar) > 0.02 && facesCtrl.facesForEntry(entry).length > 0) {
+						patchFaces();
+					}
+				}
+			}
 		};
 		if (img.complete && img.naturalWidth > 0) applyNatural();
 		else img.addEventListener?.("load", applyNatural, { once: true });

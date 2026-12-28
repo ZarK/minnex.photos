@@ -413,7 +413,7 @@ test("face-view renders ages under In this photo, age on reassign button, active
 	h3.close();
 });
 
-test("Photo Details renders ages beside names, dated multi-person wrong-date hint with Change date action, and single-person note while preserving undated hint", async () => {
+test("Photo Details renders ages beside names, dated multi-person wrong-date hint with Guide with age action, and single-person note while preserving undated hint", async () => {
 	// 1. Direct row rendering tests
 	const pplHtml = peopleRows(
 		[
@@ -449,8 +449,9 @@ test("Photo Details renders ages beside names, dated multi-person wrong-date hin
 		},
 	});
 	assert.match(srcHtml, /data-testid="taken-date-mismatch"/);
-	assert.match(srcHtml, /data-act="edit" data-arg="taken"/);
-	assert.match(plain(srcHtml), /Date may be off — looks like ~2009 \(Elise, Ådne & Ingeborg ~2 yrs\) · Change date/);
+	assert.match(srcHtml, /data-act="ageguide"/);
+	assert.match(srcHtml, /data-testid="taken-age-guide"/);
+	assert.match(plain(srcHtml), /Date may be off — looks like ~2009 \(Elise, Ådne & Ingeborg ~2 yrs\)Guide with age/);
 
 	// Undated hint stays unchanged
 	const undated = takenOf({ values: { capturedAt: null, capturedAtPrecision: "unknown" } }, {});
@@ -526,11 +527,14 @@ test("Photo Details renders ages beside names, dated multi-person wrong-date hin
 	assert.equal(aside.querySelector('[data-testid="people-age-hint"]'), null, "multi-person wrong-date hint does not duplicate in People row");
 	assert.match(aside.innerHTML, /Elise Aarflot<\/button> <span class="pv-person-age">\(19\)<\/span>/);
 
-	// Clicking Change date opens the existing Taken edit form!
-	const changeBtn = aside.querySelector('[data-testid="taken-date-mismatch"] [data-act="edit"]');
+	// Warning banner points directly to Guide with age (no duplicate above it), while Change in header opens Taken edit form!
+	const warnGuideBtn = aside.querySelector('[data-testid="taken-date-mismatch"] [data-act="ageguide"]');
+	assert.ok(warnGuideBtn, "wrong-date warning banner includes Guide with age button");
+	assert.equal(aside.querySelectorAll('[data-testid="taken-age-guide"]').length, 1, "no duplicate Guide with age button when warning banner is shown");
+	const changeBtn = aside.querySelector('.pv-taken-head [data-act="edit"][data-arg="taken"]');
 	assert.ok(changeBtn);
 	await click(changeBtn);
-	assert.ok(aside.querySelector('form[data-form="taken"]'), "clicking Change date opens the existing Taken edit form");
+	assert.ok(aside.querySelector('form[data-form="taken"]'), "clicking Change in Taken header opens the existing Taken edit form");
 	details.destroy();
 });
 

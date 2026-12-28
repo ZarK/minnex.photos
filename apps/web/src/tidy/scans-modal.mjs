@@ -358,10 +358,12 @@ export function dateModalHtml({ modal, targets, activeEntry, visibleList, active
 		+ `<div class="dm-body">`
 		+ `<div class="dm-stage${isMulti ? " has-strip" : ""}${faceStripHtml ? " has-face-strip" : ""}">`
 		+ `<div class="dm-canvas">`
+		+ `<div class="dm-frame-stage">`
 		+ `<div class="dm-photo-frame${zoomTransform ? " is-face-zoomed" : ""}" data-dm-frame style="--ar:${displayAr.toFixed(4)};">`
 		+ `<div class="dm-stage-zoom" data-dm-zoom${zoomTransform ? ` style="transform:${zoomTransform.css}"` : ""}>`
 		+ `<div class="dm-photo-imgwrap${visualTurn ? ` q${visualTurn}` : ""}"><img ${photoSrc(ctx.thumbnail(activeId, "large"))} data-dm-img alt="${esc(fileName)}" decoding="async"></div>`
 		+ facesHtml
+		+ `</div>`
 		+ `</div>`
 		+ `</div>`
 		+ facesErrHtml
