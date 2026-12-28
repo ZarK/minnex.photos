@@ -34,6 +34,7 @@ internal static class PeopleFaceLearningTests
     NameCandidatesLeaveOutPeopleInThePhotosAndOutsideTheirLives();
     NameCandidatesInACollageOfferWhoIsAlreadyInIt();
     AStrongMatchNamedInSomeOfThesePhotosIsOfferedFirstLoweredWithTheReason();
+    MajorityCoOccurringSiblingsAreExcludedUnlessExtraordinarilyAlikeAndPenalizedBehindBetterMatches();
     UnknownGroupListingLeadsWithOneFacePerDay();
     AGroupsLikelyPersonCanBeNamedInSomeOfItsPhotos();
     TwinsNeedTheSameMomentAndCloseFaces();
@@ -892,6 +893,91 @@ internal static class PeopleFaceLearningTests
     Require(candidates[0].Score < candidates[0].Likeness && candidates[0].Likeness - candidates[0].Score <= NameCandidates.TogetherCap + 1e-6f, "The score is lowered, by at most the cap.");
     Require(candidates.All(candidate => candidate.Person != ann), "Someone named in those photos who does not look alike is left out.");
     Require(NameCandidates.For(session, [selfies[0]], context).All(candidate => candidate.Person != me), "In one photo, a person named on another face of it is someone else.");
+  }
+
+  /// <summary>
+  /// An unnamed 5th sibling standing next to four already-named siblings in group photos: siblings already confirmed
+  /// on other faces in a majority of the photos (at least two) with ordinary sibling resemblance (0.45–0.55) are
+  /// excluded completely rather than flooding suggestions. When a co-occurring person has extraordinarily high likeness
+  /// (0.65+), they stay with the Together reason but are penalized strongly enough that a better non-present match
+  /// outranks them. A single mislabel in a two-photo batch (1 of 2) is still preserved.
+  /// </summary>
+  private static void MajorityCoOccurringSiblingsAreExcludedUnlessExtraordinarilyAlikeAndPenalizedBehindBetterMatches()
+  {
+    var library = new PeopleTestLibrary();
+    var targetAxis = library.NewAxis();
+    var sibling1 = library.AddPerson();
+    var sibling2 = library.AddPerson();
+    var sibling3 = library.AddPerson();
+    var twinLike = library.AddPerson();
+    var absentMatch = library.AddPerson();
+    var minoritySibling = library.AddPerson();
+    var me = library.AddPerson();
+
+    int[] RefsWithLikeness(double cos)
+    {
+      var ortho = library.NewAxis();
+      var vec = PeopleTestLibrary.Mix((targetAxis, cos), (ortho, Math.Sqrt(1.0 - (cos * cos))));
+      return [.. Enumerable.Range(0, 6).Select(_ => library.AddFace(library.AddItem(new DateTime(2023, 5, 1)), vec))];
+    }
+
+    var sib1Refs = RefsWithLikeness(0.45);
+    var sib2Refs = RefsWithLikeness(0.50);
+    var sib3Refs = RefsWithLikeness(0.55);
+    var twinRefs = RefsWithLikeness(0.65);
+    var absentRefs = RefsWithLikeness(0.50);
+    var minSibRefs = RefsWithLikeness(0.48);
+
+    // 4 group photos of the unnamed 5th child standing next to siblings 1..3 and twinLike in 3–4 of the 4 photos,
+    // plus minoritySibling in only 1 of 4 photos.
+    var groupItems = Enumerable.Range(0, 4).Select(i => library.AddItem(new DateTime(2024, 6, i + 1))).ToArray();
+    var unnamed = groupItems.Select(item => library.AddFace(item, PeopleTestLibrary.Mix((targetAxis, 1.0)))).ToArray();
+    var sib1Here = groupItems.Select(item => library.AddFace(item, PeopleTestLibrary.Mix((library.NewAxis(), 1.0)))).ToArray();
+    var sib2Here = groupItems.Take(3).Select(item => library.AddFace(item, PeopleTestLibrary.Mix((library.NewAxis(), 1.0)))).ToArray();
+    var sib3Here = groupItems.Take(2).Select(item => library.AddFace(item, PeopleTestLibrary.Mix((library.NewAxis(), 1.0)))).ToArray();
+    var twinHere = groupItems.Select(item => library.AddFace(item, PeopleTestLibrary.Mix((library.NewAxis(), 1.0)))).ToArray();
+    var minSibHere = new[] { library.AddFace(groupItems[0], PeopleTestLibrary.Mix((library.NewAxis(), 1.0))) };
+
+    var session = library.Build(intents =>
+    {
+      foreach (var f in sib1Refs.Concat(sib1Here)) intents.SetAnswer(f, FaceAnswer.Person, sibling1);
+      foreach (var f in sib2Refs.Concat(sib2Here)) intents.SetAnswer(f, FaceAnswer.Person, sibling2);
+      foreach (var f in sib3Refs.Concat(sib3Here)) intents.SetAnswer(f, FaceAnswer.Person, sibling3);
+      foreach (var f in twinRefs.Concat(twinHere)) intents.SetAnswer(f, FaceAnswer.Person, twinLike);
+      foreach (var f in absentRefs) intents.SetAnswer(f, FaceAnswer.Person, absentMatch);
+      foreach (var f in minSibRefs.Concat(minSibHere)) intents.SetAnswer(f, FaceAnswer.Person, minoritySibling);
+    });
+
+    // Give siblings family + around bonuses to verify Together penalty + majority exclusion still beats them.
+    var graph = new RelationshipGraph([
+      new PersonLink(sibling1, me, RelationshipKind.Child),
+      new PersonLink(sibling2, me, RelationshipKind.Child),
+      new PersonLink(sibling3, me, RelationshipKind.Child),
+      new PersonLink(twinLike, me, RelationshipKind.Child),
+      new PersonLink(minoritySibling, me, RelationshipKind.Child),
+    ]);
+    var context = new NameCandidateContext(graph, new PeopleTimeIndex(session.Items), Me: me);
+    var candidates = NameCandidates.For(session, unnamed, context);
+    var ids = candidates.Select(c => c.Person).ToArray();
+
+    Require(!ids.Contains(sibling1), $"Sibling confirmed in 4/4 photos at ~0.45 likeness must be excluded; got [{string.Join(", ", ids)}].");
+    Require(!ids.Contains(sibling2), $"Sibling confirmed in 3/4 photos at ~0.50 likeness must be excluded; got [{string.Join(", ", ids)}].");
+    Require(!ids.Contains(sibling3), $"Sibling confirmed in 2/4 photos at ~0.55 likeness must be excluded; got [{string.Join(", ", ids)}].");
+    Require(ids.Contains(twinLike), $"Extraordinarily high likeness (~0.65) candidate in 4/4 photos stays with Together reason; got [{string.Join(", ", ids)}].");
+    var twinCand = candidates.Single(c => c.Person == twinLike);
+    Require(twinCand.Reasons.Any(r => r.Kind == NameCandidateReasonKind.Together && r.ItemCount == 4 && r.TaggedCount == 4),
+            "Kept majority-together candidate carries Together reason with exact counts.");
+    Require(candidates[0].Person == absentMatch,
+            $"Non-present match (~0.50) must outrank heavily penalized co-occurring candidate (~0.65 - 0.25) and minority sibling; got order [{string.Join(", ", candidates.Select(c => $"{c.Person}:{c.Score:F3}"))}].");
+
+    // Single-mislabel edge case in a 2-photo batch (1 of 2, facedCount == 1): preserved when likeness >= 0.40,
+    // and strong likeness still ranks first when no non-present match beats it.
+    var twoItems = groupItems.Take(2).ToArray();
+    var twoUnnamed = unnamed.Take(2).ToArray();
+    var singleContext = context with { Excluded = new HashSet<int> { absentMatch, twinLike } };
+    var twoCandidates = NameCandidates.For(session, twoUnnamed, singleContext);
+    Require(twoCandidates.Any(c => c.Person == minoritySibling && c.Reasons.Any(r => r.Kind == NameCandidateReasonKind.Together && r.ItemCount == 1 && r.TaggedCount == 2)),
+            $"Single mislabel in 1 of 2 photos (facedCount=1) is preserved with Together reason; got [{string.Join(", ", twoCandidates.Select(c => c.Person))}].");
   }
 
   private static void NameCandidatesInACollageOfferWhoIsAlreadyInIt()

@@ -109,41 +109,92 @@ function renderNodePackSyncMeta(node, hintOverride) {
 	return { pillHtml, hintHtml };
 }
 
-function sortLanFirst(options) {
-	return [...options].sort((a, b) => (a.isTailscale ? 1 : 0) - (b.isTailscale ? 1 : 0));
+const MDNS_HOST_RE = /\.local$/i;
+const IPV4_HOST_RE = /^\d{1,3}(?:\.\d{1,3}){3}$/;
+
+function isMdnsOption(item) {
+	const kind = String(item?.kind ?? "").trim().toLowerCase();
+	const addr = String(item?.address ?? "").trim();
+	return kind === "mdns" || MDNS_HOST_RE.test(addr);
 }
 
-function buildPairingAddressOptions(data, pairing) {
+function isIpv4Option(item) {
+	return IPV4_HOST_RE.test(String(item?.address ?? "").trim());
+}
+
+/** Orders direct LAN IPv4 addresses ahead of `.local` mDNS names and Tailscale so phone pairing defaults cleanly. */
+function sortLanFirst(options) {
+	const rank = (opt) => {
+		if (opt.isTailscale) return 2;
+		if (opt.isMdns ?? isMdnsOption(opt)) return 1;
+		return 0;
+	};
+	return [...options].sort((a, b) => rank(a) - rank(b));
+}
+
+export function buildPairingAddressOptions(data, pairing) {
 	if (!pairing) return [];
 	if (Array.isArray(pairing.addresses) && pairing.addresses.length > 0) {
-		const mapped = sortLanFirst(pairing.addresses.map((item) => {
+		const normalized = pairing.addresses.map((item) => {
+			const address = String(item.address ?? "").trim();
 			const isTailscale = item.isTailscale === true
 				|| item.kind === "tailscale"
 				|| item.kind === "vpn"
-				|| String(item.address ?? "").toLowerCase().endsWith(".ts.net");
+				|| address.toLowerCase().endsWith(".ts.net");
+			const isMdns = !isTailscale && isMdnsOption({ kind: item.kind, address });
+			const isIpv4 = !isTailscale && !isMdns && isIpv4Option({ address });
 			const rawLabel = typeof item.label === "string" ? item.label.trim() : "";
 			return {
-				address: String(item.address ?? ""),
-				label: rawLabel || (isTailscale ? "Tailscale" : "Home network"),
+				address,
+				rawLabel,
 				isTailscale,
+				isMdns,
+				isIpv4,
 				pairUrl: String(item.pairUrl ?? item.pairingUrl ?? pairing.pairingUrl ?? ""),
 				gatewayUrl: String(item.gatewayUrl ?? pairing.gatewayUrl ?? ""),
 				qrSvg: String(item.qrSvg ?? pairing.qrSvg ?? ""),
 			};
-		}));
+		});
+		const hasMdns = normalized.some((opt) => opt.isMdns);
+		const hasDirectIpv4 = normalized.some((opt) => opt.isIpv4);
+		const mapped = sortLanFirst(normalized).map((opt) => {
+			let label = opt.rawLabel;
+			if (!label) {
+				if (opt.isTailscale) label = "Tailscale";
+				else if (opt.isMdns && hasDirectIpv4) label = "Local name";
+				else if (opt.isIpv4 && hasMdns) label = "Wi-Fi IP";
+				else label = "Home network";
+			}
+			return {
+				address: opt.address,
+				label,
+				isTailscale: opt.isTailscale,
+				isMdns: opt.isMdns,
+				pairUrl: opt.pairUrl,
+				gatewayUrl: opt.gatewayUrl,
+				qrSvg: opt.qrSvg,
+			};
+		});
 		const counts = new Map();
 		for (const opt of mapped) {
 			counts.set(opt.label, (counts.get(opt.label) ?? 0) + 1);
 		}
-		return mapped.map((opt) => ((counts.get(opt.label) ?? 0) > 1 && opt.address
-			? { ...opt, label: `${opt.label} (${opt.address})` }
-			: opt));
+		return mapped.map((opt) => {
+			if ((counts.get(opt.label) ?? 0) > 1 && opt.address) {
+				return { ...opt, label: `${opt.label} (${opt.address})` };
+			}
+			if (hasMdns && hasDirectIpv4 && !opt.isTailscale && opt.address && !opt.label.includes(opt.address)) {
+				return { ...opt, label: `${opt.label} (${opt.address})` };
+			}
+			return opt;
+		});
 	}
 	const fallbackAddr = resolveNodeAddressLabel(data, pairing);
 	return [{
 		address: fallbackAddr,
 		label: "Home network",
 		isTailscale: false,
+		isMdns: false,
 		pairUrl: String(pairing.pairingUrl ?? ""),
 		gatewayUrl: String(pairing.gatewayUrl ?? ""),
 		qrSvg: String(pairing.qrSvg ?? ""),
@@ -171,7 +222,8 @@ function renderAddressSwitcher(options, activeOption, attrName, testIdPrefix, ar
 	if (options.length <= 1) return "";
 	return `<div class="net-addr-pills" role="group" aria-label="${esc(ariaLabel)}" data-testid="${esc(testIdPrefix)}-address-switcher">${options.map((opt) => {
 		const isSelected = activeOption && opt.address === activeOption.address;
-		return `<button type="button" class="ev-chip${isSelected ? " on" : ""}" ${attrName}="${esc(opt.address)}" data-testid="${esc(testIdPrefix)}-addr-${esc(opt.isTailscale ? "tailscale" : "lan")}" aria-pressed="${isSelected ? "true" : "false"}">${esc(opt.label)}</button>`;
+		const kindKey = opt.isTailscale ? "tailscale" : opt.isMdns ? "mdns" : "lan";
+		return `<button type="button" class="ev-chip${isSelected ? " on" : ""}" ${attrName}="${esc(opt.address)}" data-testid="${esc(testIdPrefix)}-addr-${esc(kindKey)}" aria-pressed="${isSelected ? "true" : "false"}">${esc(opt.label)}</button>`;
 	}).join("")}</div>`;
 }
 
@@ -450,6 +502,7 @@ export function renderLibrarySharingSection(data, uiState) {
 				+ "</div></div>";
 
 		pairingCardHtml = `<div class="st-card" data-testid="network-pair-card">${qrBlock}`
+			+ '<div class="net-cli-hint net-pair-hint" data-testid="network-pair-firewall-hint">If Windows or macOS asks for firewall or network permission, choose <b>Allow</b>. Can’t connect? Try the <b>Wi-Fi IP</b> tab or see the <a class="ab-link" href="https://minnex.app/guides/#pairing" target="_blank" rel="noopener noreferrer">pairing &amp; firewall guide</a>.</div>'
 			+ '<div class="net-cli-hint">On a headless computer over SSH, run <code>minnex-photos pair</code> to print an ASCII QR code and viewer code.</div>'
 			+ "</div>";
 	}

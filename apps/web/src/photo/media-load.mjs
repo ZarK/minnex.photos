@@ -178,3 +178,61 @@ export function dropClip(clip) {
 		clip.load?.();
 	}
 }
+
+/** Whether an engine error indicates the drive holding the original file is not connected. */
+export function isNotConnectedError(error) {
+	return error?.code === "source_folder_not_connected";
+}
+
+/** The source folder or drive name of the shown file copy from a photo detail, when known. */
+export function shownFolderName(detail) {
+	const copies = detail?.fileCopies;
+	if (!Array.isArray(copies) || copies.length === 0) return "";
+	const shown = copies.find((copy) => copy?.isShown) ?? copies[0];
+	return String(shown?.sourceFolderName ?? "").trim();
+}
+
+/**
+ * Calm plain-language notice when an action needs a photo or video whose drive is not connected.
+ * @param {string} action  verb phrase, e.g. "edit it", "use Studio tools on it"
+ * @param {string} [folderName]
+ * @param {{ kind?: "photo" | "video" }} [options]
+ */
+export function offlineActionMessage(action, folderName = "", { kind = "photo" } = {}) {
+	const name = String(folderName ?? "").trim();
+	return name
+		? `Connect the drive holding this ${kind} (${name}) to ${action}.`
+		: `Connect the drive holding this ${kind} to ${action}.`;
+}
+
+/**
+ * Calm inline notice inside the video player when a video's original is on a disconnected drive.
+ * @param {string} [folderName]
+ */
+export function offlineVideoMessage(folderName = "") {
+	const name = String(folderName ?? "").trim();
+	return name ? `Connect the drive (${name}) to play this video` : "Connect the drive to play this video";
+}
+
+/**
+ * Probes why a media URL failed to load using a 1-byte Range request so an existing file never downloads its body,
+ * while a structured JSON error (such as 404 source_folder_not_connected) exposes its error code.
+ * @param {string} url
+ * @param {{ fetchImpl?: typeof fetch }} [options]
+ * @returns {Promise<{ status: number, code: string, message: string }>}
+ */
+export async function probeMediaError(url, { fetchImpl = (...args) => globalThis.fetch(...args) } = {}) {
+	try {
+		const response = await fetchImpl(url, { headers: { Range: "bytes=0-0" }, cache: "no-store" });
+		const type = response.headers?.get?.("content-type") ?? "";
+		if (!response.ok && type.includes("application/json")) {
+			const body = await response.json().catch(() => null);
+			const err = body?.error ?? null;
+			return { status: response.status, code: String(err?.code ?? ""), message: String(err?.message ?? "") };
+		}
+		await response.body?.cancel?.();
+		return { status: response.status, code: "", message: "" };
+	} catch {
+		return { status: 0, code: "", message: "" };
+	}
+}

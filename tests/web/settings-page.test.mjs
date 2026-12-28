@@ -1484,3 +1484,28 @@ test("Viewing & Privacy surfaces remembrance toggles with defaults (birthday on,
 		/login|sign-in|users|nsfw|nudity|put back|—/,
 	);
 });
+
+test("Library & storage lists imported photo folders and shows a calm Not connected pill for disconnected drives", async () => {
+	const engine = makeEngine({
+		folders: {
+			list: async () => [
+				{ sourceFolderId: "sf-local", name: "Pictures", rootPath: "/home/anna/Pictures", connection: "connected", photos: 420 },
+				{ sourceFolderId: "sf-usb", name: "Passport HD", rootPath: "/Volumes/Passport/Photos", connection: "root-missing", photos: 1850 },
+			],
+		},
+	});
+	const host = new Element("div");
+	const page = mount(host, { engine, status: () => {} });
+	page.show({});
+	await settle();
+
+	const card = host.querySelector('[data-testid="settings-source-folders-card"]');
+	assert.ok(card, "Photo folders card renders when source folders are listed");
+	assert.equal(card.querySelector('[data-testid="settings-folder-status-sf-local"]'), null, "connected folder shows no Not connected pill");
+	const usbPill = card.querySelector('[data-testid="settings-folder-status-sf-usb"]');
+	assert.ok(usbPill, "disconnected folder renders a calm Not connected status pill");
+	assert.equal(usbPill.textContent, "Not connected");
+	assert.match(card.querySelector('[data-testid="settings-source-folder-sf-usb"]').textContent, /Passport HD/);
+	assert.match(card.querySelector('[data-testid="settings-source-folder-sf-usb"]').textContent, /Connect this drive to export originals, play videos, or scan for new photos\./);
+	assert.doesNotMatch(card.outerHTML.toLowerCase(), /login|sign-in|users|nsfw|nudity|put back|—/);
+});

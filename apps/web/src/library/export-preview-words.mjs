@@ -262,7 +262,7 @@ function pathHtml(path) {
 /** Expandable inline details of one file: "From ..." source path mapping, kind, size, + .xmp, and pair. */
 export function detailHtml(file, level = 0) {
 	const sourceLine = file.libraryProblem === "not_connected"
-		? "Source folder is disconnected."
+		? "Drive not connected. Connect the drive to export this original file."
 		: file.libraryProblem === "missing"
 			? "The original file is missing."
 			: `From ${pathHtml(file.libraryPath ?? "")}`;

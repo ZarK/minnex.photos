@@ -11,6 +11,7 @@
 import { engine } from "../engine/index.mjs";
 import { esc } from "../ui/format.mjs";
 import { openModal } from "../ui/modal.mjs";
+import { isNotConnectedError, offlineActionMessage } from "./media-load.mjs";
 import {
 	boxSize, buildRequest, evenMargins, expandBox, FULL_SIZE_NOTE, GENERATED_LABEL, initialValues, jobLine, jobPercent, jobPhase, jobsToList, jobSummary, keepLabel, MOST_EDGE, NOT_CHECKED_NOTE, SIDES, toolInfo, TOOLS,
 } from "./studio-model.mjs";
@@ -225,9 +226,13 @@ export function openStudio({ minnexItemId, photo = null, version = null, watch, 
 				sent.hidden = false;
 			}
 		} catch (error) {
-			const hint = error?.details?.hint;
-			say(`${error?.message ?? "Could not start job."}${hint ? ` ${hint}` : ""}`);
-			if (error?.status === 503) check(true);
+			if (isNotConnectedError(error)) {
+				say(offlineActionMessage("use Studio tools on it"));
+			} else {
+				const hint = error?.details?.hint;
+				say(`${error?.message ?? "Could not start job."}${hint ? ` ${hint}` : ""}`);
+				if (error?.status === 503) check(true);
+			}
 		} finally {
 			starting = false;
 			syncRun();

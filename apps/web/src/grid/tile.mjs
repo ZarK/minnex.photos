@@ -79,10 +79,11 @@ export function tierUrl(url, pixels) {
 	return url.replace(/([?&]size=)(small|medium|large)/, `$1${tier}`);
 }
 
-const FILE_STATES = { original_missing: "File missing", not_connected: "Not connected", in_the_cloud: "In the cloud" };
+// Disconnected external drives (`not_connected`) browse cleanly from cached previews without a tile badge;
+// offline status is shown calmly in Details and only when an action needs the original file.
+const FILE_STATES = { original_missing: "File missing", in_the_cloud: "In the cloud" };
 const FILE_STATE_TIPS = {
 	original_missing: "Original file missing",
-	not_connected: "The drive with this photo is not connected",
 	in_the_cloud: "This photo is in the cloud, not on this computer",
 };
 

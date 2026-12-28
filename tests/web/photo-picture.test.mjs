@@ -128,3 +128,89 @@ test("a blurred photo whose new thumbnail cannot be read keeps its picture and f
 	assert.equal(pic.querySelector(".pvphoto > img").src, thumb("v2"));
 	assert.equal(picture.stale, false);
 });
+
+test("viewing a still photo on a disconnected drive shows the cached thumbnail with zero overlay", async (t) => {
+	answers.clear();
+	holds.clear();
+	answers.set(thumb("v1"), [1536, 1024]);
+	const prevFetch = globalThis.fetch;
+	t.after(() => { globalThis.fetch = prevFetch; });
+	globalThis.fetch = async () => ({
+		ok: false,
+		status: 404,
+		headers: new Headers({ "content-type": "application/json" }),
+		json: async () => ({ error: { code: "source_folder_not_connected", message: "The source folder of this file is not connected." } }),
+		body: { cancel: async () => {} },
+	});
+	const pic = new Element("div");
+	body.append(pic);
+	const picture = createPicture(pic, { onShape() {} });
+	picture.show({ id: "m1", aspect: 1.5, version: "v1", video: false, motion: false, color: null, notConnected: true }, { veiled: false, autoplay: false });
+	await settled();
+	assert.equal(pic.querySelector(".pvphoto > img").src, thumb("v1"), "cached large thumbnail stays shown");
+	const note = pic.querySelector(".pv-picnote");
+	assert.equal(note.hidden, true, "still photo shows zero offline overlay");
+	assert.equal(note.textContent, "");
+	picture.destroy();
+	pic.remove();
+});
+
+test("playing a video on a disconnected drive shows a calm inline notice naming the drive instead of a format error", async (t) => {
+	const prevFetch = globalThis.fetch;
+	t.after(() => { globalThis.fetch = prevFetch; });
+	const pic = new Element("div");
+	body.append(pic);
+	const picture = createPicture(pic, { onShape() {} });
+
+	// Case 1: tile already reports notConnected when opening the video.
+	picture.show({ id: "v1", aspect: 16 / 9, version: "v1", video: true, motion: false, color: null, notConnected: true }, { veiled: false, autoplay: true });
+	const video = pic.querySelector("video.vmain");
+	assert.equal(video.getAttribute("src"), null, "does not attempt to stream disconnected video");
+	assert.equal(video.controls, undefined, "no broken player controls");
+	const note = pic.querySelector(".pv-picnote");
+	assert.equal(note.hidden, false);
+	assert.equal(note.textContent, "Connect the drive to play this video");
+
+	// Once detail arrives with the source folder name, the inline notice names it cleanly.
+	picture.update({ fileCopies: [{ isShown: true, sourceFolderName: "Passport HD" }] }, { veiled: false });
+	assert.equal(note.textContent, "Connect the drive (Passport HD) to play this video");
+
+	// Case 2: drive unplugged after grid load -> video fires error -> probes /content -> calm offline notice.
+	globalThis.fetch = async () => ({
+		ok: false,
+		status: 404,
+		headers: new Headers({ "content-type": "application/json" }),
+		json: async () => ({ error: { code: "source_folder_not_connected", message: "The source folder of this file is not connected." } }),
+	});
+	picture.show({ id: "v2", aspect: 16 / 9, version: "v1", video: true, motion: false, color: null, notConnected: false }, { veiled: false, autoplay: false });
+	picture.update({ fileCopies: [{ isShown: true, sourceFolderName: "Backup Drive" }] }, { veiled: false });
+	const liveVideo = pic.querySelector("video.vmain");
+	for (const listener of liveVideo.listeners.get("error") ?? []) await listener({});
+	await settled();
+	assert.equal(pic.querySelector(".pv-picnote").hidden, false);
+	assert.equal(pic.querySelector(".pv-picnote").textContent, "Connect the drive (Backup Drive) to play this video");
+
+	// Case 3: genuine unsupported format error keeps the format notice.
+	globalThis.fetch = async () => ({
+		ok: false,
+		status: 415,
+		headers: new Headers({ "content-type": "application/json" }),
+		json: async () => ({ error: { code: "preview_not_supported", message: "Unsupported format" } }),
+	});
+	picture.show({ id: "v3", aspect: 16 / 9, version: "v1", video: true, motion: false, color: null, notConnected: false }, { veiled: false, autoplay: false });
+	const badVideo = pic.querySelector("video.vmain");
+	for (const listener of badVideo.listeners.get("error") ?? []) await listener({});
+	await settled();
+	assert.equal(pic.querySelector(".pv-picnote").textContent, "This video format cannot be played here");
+
+	// Case 4: veiled disconnected video stays silent until revealed, then shows calm offline notice.
+	picture.show({ id: "v4", aspect: 16 / 9, version: "v1", video: true, motion: false, color: null, notConnected: true }, { veiled: true, autoplay: true });
+	assert.equal(pic.querySelector(".pv-picnote").hidden, true, "veiled video shows nothing before reveal");
+	picture.update({ fileCopies: [{ isShown: true, sourceFolderName: "Archive HD" }] }, { veiled: true });
+	picture.reveal({ fileCopies: [{ isShown: true, sourceFolderName: "Archive HD" }] });
+	assert.equal(pic.querySelector(".pv-picnote").hidden, false);
+	assert.equal(pic.querySelector(".pv-picnote").textContent, "Connect the drive (Archive HD) to play this video");
+
+	picture.destroy();
+	pic.remove();
+});

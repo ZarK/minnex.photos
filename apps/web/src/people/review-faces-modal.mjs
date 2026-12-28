@@ -313,26 +313,24 @@ export function openReviewFacesModal({ env, personId = null, personName = null, 
 		const names = index.firstNames?.() ?? new Map();
 		const allCandidates = batch.candidates ?? [];
 		const candidates = allCandidates.slice(0, 3);
-		togetherEntries = allCandidates.flatMap((candidate) =>
-			(candidate.reasons ?? [])
-				.filter((reason) => reason.kind === "together" && reason.minnexItemIds?.length)
-				.map((reason) => ({
-					personId: candidate.personId,
-					name: index.get(candidate.personId)?.shortName || index.get(candidate.personId)?.name || candidate.name,
-					reason,
-				})),
-		);
-		const conflictsHtml = togetherEntries.length
-			? `<div class="pp-rv-conflicts">${togetherEntries.map((entry) => `<p class="pp-named-too"><b>${esc(entry.name)}</b> is named in ${fmt(entry.reason.itemCount)} of these photos too. A name there may be on the wrong face. <button type="button" class="linkbtn" data-rv-together="${esc(entry.personId)}">Check those faces</button></p>`).join("")}</div>`
-			: "";
+		togetherEntries = [];
 		const candHtml = candidates.map((candidate) => {
-			const reason = reasonsText(candidate, names);
-			return `<button type="button" class="pp-cand pp-rv-cand" data-rv-cand="${esc(candidate.personId)}">${pictures.avatar(index.get(candidate.personId) ?? { name: candidate.name }, 1.5)}<span><b>${esc(candidate.name ?? "")}</b>${reason ? `<small>${esc(reason)}</small>` : ""}</span></button>`;
+			const togetherReason = (candidate.reasons ?? []).find((reason) => reason.kind === "together");
+			const otherReasons = (candidate.reasons ?? []).filter((reason) => reason.kind !== "together");
+			const otherText = reasonsText({ ...candidate, reasons: otherReasons }, names);
+			const togetherText = togetherReason ? `Already in ${fmt(togetherReason.itemCount)} of these photos` : "";
+			const meta = [otherText, togetherText].filter(Boolean).join(" · ");
+			const btnHtml = `<button type="button" class="pp-cand pp-rv-cand" data-rv-cand="${esc(candidate.personId)}">${pictures.avatar(index.get(candidate.personId) ?? { name: candidate.name }, 1.5)}<span><b>${esc(candidate.name ?? "")}</b>${meta ? `<small>${esc(meta)}</small>` : ""}</span></button>`;
+			if (!togetherReason?.minnexItemIds?.length) return btnHtml;
+			const shortName = index.get(candidate.personId)?.shortName || index.get(candidate.personId)?.name || candidate.name || "";
+			togetherEntries.push({ personId: candidate.personId, name: shortName, reason: togetherReason });
+			const note = `${shortName} is already named in ${fmt(togetherReason.itemCount)} of these photos`;
+			return `<span class="pp-named-too">${btnHtml}<button type="button" class="linkbtn" data-rv-together="${esc(candidate.personId)}" title="${esc(note)}" aria-label="${esc(`${note}. Check those faces`)}">Check those faces</button></span>`;
 		}).join("");
 		const candRowHtml = candHtml ? `<span class="pp-rv-clabel">One-click suggestions:</span><div class="pp-rv-cands">${candHtml}</div>` : "";
 		const tilesHtml = tiles.map((tile, i) => tileHtml(tile, i + 1)).join("");
 
-		modal.body.innerHTML = `<div class="pp-rv-wrap"><div class="pp-rv-prompt"><div class="pp-rv-ptext"><h3>${animal ? "Which pet is this?" : "Who is this?"}</h3><p class="pp-note">${esc(unnamedSummaryText(group, tiles.length))}</p></div></div>${conflictsHtml}<div class="pp-faces pp-rv-grid" data-rv-grid>${tilesHtml}</div><div class="pp-rv-namebar">${candRowHtml}<div class="pp-rv-picker" data-rv-picker></div><button type="button" class="btn primary" data-rv-namebtn></button></div></div>`;
+		modal.body.innerHTML = `<div class="pp-rv-wrap"><div class="pp-rv-prompt"><div class="pp-rv-ptext"><h3>${animal ? "Which pet is this?" : "Who is this?"}</h3><p class="pp-note">${esc(unnamedSummaryText(group, tiles.length))}</p></div></div><div class="pp-faces pp-rv-grid" data-rv-grid>${tilesHtml}</div><div class="pp-rv-namebar">${candRowHtml}<div class="pp-rv-picker" data-rv-picker></div><button type="button" class="btn primary" data-rv-namebtn></button></div></div>`;
 
 		const skipOrClose = groupId
 			? '<button type="button" class="btn" data-modal-close>Close</button>'

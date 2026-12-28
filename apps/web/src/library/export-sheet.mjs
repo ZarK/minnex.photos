@@ -295,6 +295,34 @@ function parentOfPath(path) {
 }
 
 /**
+ * Calm notice when some or all photos in an export live on a disconnected drive.
+ * @param {{ offlineCount: number, totalCount?: number | null, folders?: string[] }} info
+ */
+export function offlineExportNotice({ offlineCount, totalCount = null, folders = [] }) {
+	const offline = Number(offlineCount ?? 0);
+	if (!(offline > 0)) return "";
+	const names = [...new Set((folders ?? []).map((name) => String(name ?? "").trim()).filter(Boolean))];
+	const driveWord = names.length > 1 ? "drives" : "drive";
+	const drivePhrase = names.length > 1 ? "disconnected drives" : "a disconnected drive";
+	let suffix = "";
+	if (names.length === 1) suffix = ` (${names[0]})`;
+	else if (names.length === 2) suffix = ` (${names[0]} and ${names[1]})`;
+	else if (names.length > 2) suffix = ` (${names[0]}, ${names[1]}, and ${fmt(names.length - 2)} more)`;
+
+	const total = totalCount == null ? null : Number(totalCount);
+	if (total === 1) {
+		return `This photo is on ${drivePhrase}${suffix}. Connect the ${driveWord} to export its original file.`;
+	}
+	if (total != null && total > 1 && offline >= total) {
+		return `All ${fmt(offline)} photos are on ${drivePhrase}${suffix}. Connect the ${driveWord} to export original files.`;
+	}
+	if (total != null && total > 1) {
+		return `${fmt(offline)} of ${fmt(total)} photos are on ${drivePhrase}${suffix}. Connect the ${driveWord} to export those original files.`;
+	}
+	return `${fmt(offline)} ${offline === 1 ? "photo is" : "photos are"} on ${drivePhrase}${suffix}. Connect the ${driveWord} to export original files.`;
+}
+
+/**
  * What an export of the Library's view holds: the open album, as the album, when nothing narrows it; else the view.
  * @param {{ album: { id: string } | null, filtered: boolean, search: object | null | undefined, view: object }} view
  */
@@ -491,6 +519,7 @@ export function openExportSheet({ scope, count, onStarted, onClose, sensitivity:
 		+ `<button type="button" class="exp-opt-toggle" data-options-toggle aria-expanded="false"><span class="exp-sec-label">Options</span><span class="exp-opt-summary" data-options-summary></span><span class="exp-opt-action" data-options-action>Show</span><span class="exp-opt-chev" aria-hidden="true">▾</span></button>`
 		+ `<div class="exp-opt-panel" data-options-panel hidden><p class="exp-xmp-note">Every exported file automatically gets an <code>.xmp</code> sidecar with your titles, dates, people, and keywords.</p><div class="exp-opt-cols${includeOptions.length === 0 ? " is-single" : ""}">${fileOptionsHtml}${includeHtml}</div></div>`
 		+ `</section>`
+		+ `<p class="exp-tpl-hint" data-offline-notice role="status" hidden></p>`
 		+ `<p class="exp-error" role="alert" hidden></p>`
 		+ `</form>`;
 
@@ -519,6 +548,7 @@ export function openExportSheet({ scope, count, onStarted, onClose, sensitivity:
 	const optionsPanel = modal.body.querySelector("[data-options-panel]");
 	const optionsSummaryEl = modal.body.querySelector("[data-options-summary]");
 	const optionsActionEl = modal.body.querySelector("[data-options-action]");
+	const offlineNoticeEl = modal.body.querySelector("[data-offline-notice]");
 	const errorEl = modal.body.querySelector(".exp-error");
 	const footNoteEl = modal.foot.querySelector("[data-foot-note]");
 	const go = modal.foot.querySelector("[data-export-start]");
@@ -906,6 +936,73 @@ export function openExportSheet({ scope, count, onStarted, onClose, sensitivity:
 		update();
 	}, () => {});
 
+	// Check whether any photos in this export scope live on a disconnected drive, and note it calmly.
+	async function checkDisconnectedOriginals() {
+		if (typeof given.folders?.list !== "function") return;
+		let listed;
+		try {
+			listed = await given.folders.list();
+		} catch {
+			return;
+		}
+		if (closed || !modal.el.isConnected || !Array.isArray(listed)) return;
+		const disconnected = listed.filter((entry) => entry && entry.connection && entry.connection !== "connected");
+		if (disconnected.length === 0) return;
+
+		let offlineCount = 0;
+		let totalCount = count;
+		let affectedNames = disconnected.map((entry) => entry.name).filter(Boolean);
+
+		if (Array.isArray(scope.photos) && scope.photos.length > 0 && typeof given.items?.tiles === "function") {
+			totalCount = scope.photos.length;
+			const ids = scope.photos.slice(0, 2000);
+			const tiles = [];
+			try {
+				for (let at = 0; at < ids.length; at += 500) {
+					const chunk = await given.items.tiles(ids.slice(at, at + 500));
+					if (closed || !modal.el.isConnected) return;
+					if (Array.isArray(chunk)) tiles.push(...chunk);
+				}
+			} catch {
+				return;
+			}
+			offlineCount = tiles.filter((tile) => tile?.fileState === "not_connected").length;
+			if (offlineCount === 0) return;
+		} else if (typeof given.library?.counts === "function" && (scope.view || (Array.isArray(scope.albums) && scope.albums.length > 0))) {
+			const nodes = disconnected.map((entry) => `folder:${entry.sourceFolderId}`);
+			const views = scope.view
+				? [scope.view]
+				: scope.albums.map((albumId) => ({ scope: { albumId } }));
+			const hitNames = new Set();
+			try {
+				for (const view of views) {
+					const answer = await given.library.counts(view, [{ dimension: "folder", nodes }], "export-offline");
+					if (closed || !modal.el.isConnected) return;
+					const nodeCounts = answer?.counts?.folder?.nodes ?? {};
+					for (const entry of disconnected) {
+						const found = Number(nodeCounts[`folder:${entry.sourceFolderId}`] ?? 0);
+						if (found > 0) {
+							offlineCount += found;
+							if (entry.name) hitNames.add(entry.name);
+						}
+					}
+				}
+			} catch {
+				return;
+			}
+			if (offlineCount === 0) return;
+			if (hitNames.size > 0) affectedNames = [...hitNames];
+		} else {
+			return;
+		}
+
+		const message = offlineExportNotice({ offlineCount, totalCount, folders: affectedNames });
+		if (!message || closed || !modal.el.isConnected) return;
+		offlineNoticeEl.textContent = message;
+		offlineNoticeEl.hidden = false;
+	}
+	void checkDisconnectedOriginals();
+
 	// ---------- Events ----------
 
 	pick.addEventListener("click", async () => {
@@ -1181,6 +1278,8 @@ export function openExportSheet({ scope, count, onStarted, onClose, sensitivity:
 			if (isFolderBackendError(problem)) {
 				serverPathError = friendlyFolderError(problem.message, target, host);
 				showPathError(serverPathError);
+			} else if (problem?.code === "source_folder_not_connected") {
+				say("Connect the drive holding these photos to export original files.");
 			} else {
 				say(problem.message);
 			}

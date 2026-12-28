@@ -377,3 +377,15 @@ test("when a step of a job takes the button that had the focus, the focus goes t
 	assert.equal(globalThis.document.activeElement, el.querySelector('[data-job="f5"]'), "and keeps it when Cancel gives way to Keep this version");
 	modal.close();
 });
+
+test("when Studio cannot read a photo on a disconnected drive, the sheet shows a calm plain-language notice", async () => {
+	status = allReady();
+	startAnswer = () => answerJson({ error: { code: "source_folder_not_connected", message: "The folder of this photo is not connected." } }, 422);
+	const { el, modal } = await open();
+	await click(el.querySelector('[data-tool="edit"]'));
+	type(el, '[data-field="prompt"]', "brighten the sky");
+	await click(el.querySelector('[data-run="final"]'));
+	await settled();
+	assert.equal(el.querySelector(".st-note").textContent, "Connect the drive holding this photo to use Studio tools on it.");
+	modal.close();
+});

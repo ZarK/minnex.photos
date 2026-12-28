@@ -221,6 +221,7 @@ test("one file is File; several are Files with a note and a compare button", () 
 	assert.match(many, /Compare files/);
 	assert.match(filesRows({ fileCopies: [copy(), copy({ fileCopyId: "b" })], values: { sources: { canonical: { chosenBy: "user" } } } }, ctx), /You chose the file that shows it\./);
 	assert.match(filesRows({ fileCopies: [copy()] }, { ...ctx, blurred: true }), /class="pv-fthumb veiled"/);
+	assert.match(plain(filesRows({ fileCopies: [copy()] }, { ...ctx, notConnected: true })), /Shown · from the camera · Not connected/, "Details keeps a calm Not connected tag on the shown file row");
 	assert.equal(filesRows({ fileCopies: [] }, ctx), "");
 });
 

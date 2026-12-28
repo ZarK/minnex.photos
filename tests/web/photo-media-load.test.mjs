@@ -1,7 +1,22 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { armClip, createDisplayAhead, createDisplayLoad, createStepWait, DISPLAY_SETTLE_MS, dropClip, readyPicture, STEP_WAIT_MS, wakeClip } from "../../apps/web/src/photo/media-load.mjs";
+import {
+	armClip,
+	createDisplayAhead,
+	createDisplayLoad,
+	createStepWait,
+	DISPLAY_SETTLE_MS,
+	dropClip,
+	isNotConnectedError,
+	offlineActionMessage,
+	offlineVideoMessage,
+	probeMediaError,
+	readyPicture,
+	shownFolderName,
+	STEP_WAIT_MS,
+	wakeClip,
+} from "../../apps/web/src/photo/media-load.mjs";
 
 function imageFactory() {
 	const made = [];
@@ -260,4 +275,42 @@ test("a display picture fetched ahead stops when its photo is neither the one sh
 	assert.equal(made[1].src, "/display/c");
 	ahead.clear();
 	assert.equal(made[1].src, "");
+});
+
+test("offline media helpers format calm messages and probe structured content errors with Range bytes=0-0", async () => {
+	assert.equal(isNotConnectedError({ code: "source_folder_not_connected" }), true);
+	assert.equal(isNotConnectedError({ code: "original_missing" }), false);
+	assert.equal(shownFolderName({ fileCopies: [{ isShown: false, sourceFolderName: "Other" }, { isShown: true, sourceFolderName: "Passport HD" }] }), "Passport HD");
+	assert.equal(shownFolderName(null), "");
+	assert.equal(offlineVideoMessage("Passport HD"), "Connect the drive (Passport HD) to play this video");
+	assert.equal(offlineVideoMessage(""), "Connect the drive to play this video");
+	assert.equal(offlineActionMessage("edit it", "Passport HD"), "Connect the drive holding this photo (Passport HD) to edit it.");
+	assert.equal(offlineActionMessage("edit it", "", { kind: "video" }), "Connect the drive holding this video to edit it.");
+
+	const seenHeaders = [];
+	const offlineResult = await probeMediaError("/api/app/minnex-items/m1/content", {
+		fetchImpl: async (_url, opts) => {
+			seenHeaders.push(opts.headers);
+			return {
+				ok: false,
+				status: 404,
+				headers: new Headers({ "content-type": "application/json" }),
+				json: async () => ({ error: { code: "source_folder_not_connected", message: "The source folder of this file is not connected." } }),
+			};
+		},
+	});
+	assert.deepEqual(seenHeaders, [{ Range: "bytes=0-0" }]);
+	assert.deepEqual(offlineResult, { status: 404, code: "source_folder_not_connected", message: "The source folder of this file is not connected." });
+
+	let cancelled = false;
+	const okResult = await probeMediaError("/api/app/minnex-items/m1/content", {
+		fetchImpl: async () => ({
+			ok: true,
+			status: 206,
+			headers: new Headers({ "content-type": "video/mp4" }),
+			body: { cancel: async () => { cancelled = true; } },
+		}),
+	});
+	assert.equal(cancelled, true);
+	assert.deepEqual(okResult, { status: 206, code: "", message: "" });
 });

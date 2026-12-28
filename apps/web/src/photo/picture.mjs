@@ -9,7 +9,7 @@ import { GLYPHS } from "../ui/glyphs.mjs";
 import { clipBox } from "./arrange.mjs";
 import { videoEditStyle } from "./edit-model.mjs";
 import { LIVE_MODES, liveStep } from "./live.mjs";
-import { armClip, createDisplayLoad, DISPLAY_SETTLE_MS, dropClip, readyPicture, wakeClip } from "./media-load.mjs";
+import { armClip, createDisplayLoad, DISPLAY_SETTLE_MS, dropClip, offlineVideoMessage, probeMediaError, readyPicture, shownFolderName, wakeClip } from "./media-load.mjs";
 
 /** How long a finger rests on a Live Photo before its motion plays. */
 const HOLD_MS = 350;
@@ -247,6 +247,11 @@ export function createPicture(pic, { onShape }) {
 		});
 	}
 
+	function offlineLiveMessage(folderName = "") {
+		const name = String(folderName ?? "").trim();
+		return name ? `Connect the drive (${name}) to play this Live Photo` : "Connect the drive to play this Live Photo";
+	}
+
 	function prepareVideo(video, item) {
 		const my = generation;
 		video.addEventListener("loadedmetadata", () => {
@@ -255,16 +260,41 @@ export function createPicture(pic, { onShape }) {
 			shape(sideways ? video.videoHeight : video.videoWidth, sideways ? video.videoWidth : video.videoHeight);
 			placeVideo();
 		});
-		video.addEventListener("error", () => {
+		video.addEventListener("error", async () => {
 			if (my !== generation) return;
-			// The player cannot play it: the poster stays, and says so.
+			const failedSrc = video.getAttribute("src") || video.src || "";
+			// The player cannot play it: the poster stays, and says why.
 			video.removeAttribute("controls");
 			video.removeAttribute("src");
 			video.load?.();
+			const playingOriginal = !version?.url || version.liveRecipe;
+			if (playingOriginal && state?.notConnected) {
+				note(offlineVideoMessage(state.folderName));
+				return;
+			}
+			if (playingOriginal && failedSrc) {
+				const probed = await probeMediaError(failedSrc);
+				if (my !== generation) return;
+				if (probed.code === "source_folder_not_connected") {
+					if (state) state.notConnected = true;
+					note(offlineVideoMessage(state?.folderName));
+					return;
+				}
+				if (probed.code === "original_missing") {
+					note("Original video file is missing");
+					return;
+				}
+			}
 			note(NOTE_VIDEO);
 		});
 		if (!box.classList.contains("veiled")) {
-			video.src = version?.url && !version.liveRecipe ? version.url : engine.items.contentUrl(item.id);
+			const playingOriginal = !version?.url || version.liveRecipe;
+			if (playingOriginal && state?.notConnected) {
+				placeVideo();
+				note(offlineVideoMessage(state.folderName));
+				return;
+			}
+			video.src = playingOriginal ? engine.items.contentUrl(item.id) : version.url;
 			video.controls = true;
 			placeVideo();
 			if (item.autoplay) playVideo(video);
@@ -319,8 +349,14 @@ export function createPicture(pic, { onShape }) {
 		placeClip();
 		let hold = 0;
 		let holdAt = null;
+		let clickedLive = false;
 		const happen = (event) => {
 			if (!live || live.clip !== clip || box.classList.contains("veiled")) return;
+			if (event === "click") clickedLive = true;
+			if (state?.notConnected) {
+				if (event === "click") note(offlineLiveMessage(state.folderName));
+				return;
+			}
 			const next = liveStep(live.mode, event);
 			live.mode = next.mode;
 			if (event === "enter" || event === "click") wakeClip(clip);
@@ -333,8 +369,20 @@ export function createPicture(pic, { onShape }) {
 			happen("leave");
 		};
 		clip.addEventListener("ended", () => happen("ended"));
-		clip.addEventListener("error", () => {
+		clip.addEventListener("error", async () => {
+			const my = generation;
+			const failedUrl = clip.dataset.src || "";
 			clip.classList.remove("on");
+			if (clickedLive && failedUrl) {
+				const probed = await probeMediaError(failedUrl);
+				if (my !== generation) return;
+				if (probed.code === "source_folder_not_connected") {
+					if (state) state.notConnected = true;
+					if (live) stopLoop(live);
+					note(offlineLiveMessage(state?.folderName));
+					return;
+				}
+			}
 			button.remove();
 			live = null;
 		});
@@ -381,7 +429,7 @@ export function createPicture(pic, { onShape }) {
 			generation++;
 			displayLoad.cancel();
 			stale = false;
-			state = { id: item.id, version: item.version, video: item.video, motion: item.motion, quarterTurns: item.quarterTurns ?? 0, autoplay };
+			state = { id: item.id, version: item.version, video: item.video, motion: item.motion, quarterTurns: item.quarterTurns ?? 0, autoplay, notConnected: item.notConnected === true, folderName: item.folderName ?? "" };
 			version = null;
 			leaveLive();
 			live = null;
@@ -400,6 +448,13 @@ export function createPicture(pic, { onShape }) {
 			const format = String(detail?.capture?.format ?? detail?.listing?.fileFormat ?? "").toUpperCase();
 			const placeholder = box.querySelector(".pv-placeholder");
 			if (placeholder) placeholder.textContent = format;
+			const folderName = shownFolderName(detail);
+			if (state && folderName) {
+				state.folderName = folderName;
+				if (state.video && state.notConnected && !veiled && (!version?.url || version.liveRecipe)) {
+					note(offlineVideoMessage(folderName));
+				}
+			}
 			if (state?.motion && !state.video && !veiled) setupLive(liveClipUrl(detail));
 		},
 		/** An edited version takes the photo's or video's place (`{ url, width, height, recipe? }`), or the original comes back (null). */
@@ -423,8 +478,15 @@ export function createPicture(pic, { onShape }) {
 				} else if (before) {
 					dropVersion();
 					if (video && !box.classList.contains("veiled") && !before.liveRecipe) {
-						video.src = engine.items.contentUrl(state.id);
-						video.controls = true;
+						if (state.notConnected) {
+							video.removeAttribute("controls");
+							video.removeAttribute("src");
+							video.load?.();
+							note(offlineVideoMessage(state.folderName));
+						} else {
+							video.src = engine.items.contentUrl(state.id);
+							video.controls = true;
+						}
 					}
 					placeVideo();
 					onShape();
@@ -447,7 +509,9 @@ export function createPicture(pic, { onShape }) {
 			box.querySelector(".veil-show")?.remove();
 			if (state?.video) {
 				const video = box.querySelector("video.vmain");
-				if (video && !video.getAttribute("src")) {
+				if (state.notConnected && (!version?.url || version.liveRecipe)) {
+					note(offlineVideoMessage(state.folderName));
+				} else if (video && !video.getAttribute("src")) {
 					video.src = engine.items.contentUrl(state.id);
 					video.controls = true;
 					if (state.autoplay) playVideo(video);
@@ -463,7 +527,7 @@ export function createPicture(pic, { onShape }) {
 		veil() {
 			if (box.classList.contains("veiled")) return;
 			box.classList.add("veiled");
-			box.querySelector("video.vmain")?.pause();
+			box.querySelector("video.vmain")?.pause?.();
 			displayLoad.cancel();
 			if (live) {
 				stopLoop(live);
@@ -530,7 +594,7 @@ export function createPicture(pic, { onShape }) {
 			generation++;
 			displayLoad.cancel();
 			leaveLive();
-			box.querySelector("video")?.pause();
+			box.querySelector("video")?.pause?.();
 			box.remove();
 		},
 	};

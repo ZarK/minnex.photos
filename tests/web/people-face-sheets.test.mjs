@@ -122,7 +122,7 @@ test("“People you don’t know” reads every face set aside, in pages of the 
 	assert.equal(marked[0].length, 2_305);
 });
 
-test("“Who is this?” for faces whose likeness is named in some of the photos too opens every one of those photos", async () => {
+test("“Who is this?” shows calm inline metadata and a Check those faces link on top-3 together suggestions instead of stacked warning banners", async () => {
 	body.replaceChildren();
 	const tiles = [tile("f0"), tile("f1")];
 	const photos = Array.from({ length: 14 }, (_, at) => `m${at}`);
@@ -135,7 +135,12 @@ test("“Who is this?” for faces whose likeness is named in some of the photos
 			remainingBatches: 1,
 			remainingFaces: 2,
 			group: { groupId, kind: "person", species: null, tileCount: 2, itemCount: 2, dayCount: 2, oftenWith: [], tagged: [], clearlyPerson: { personId: "p-sam", likeness: 0.7 }, following: null },
-			candidates: [{ personId: "p-sam", name: "Sam Test", score: 0.65, likeness: 0.7, reasons: [{ kind: "looks_alike" }, { kind: "together", itemCount: 14, taggedCount: 14, minnexItemIds: photos }] }],
+			candidates: [
+				{ personId: "p-sam", name: "Sam Test", score: 0.65, likeness: 0.7, reasons: [{ kind: "looks_alike" }, { kind: "together", itemCount: 14, taggedCount: 14, minnexItemIds: photos }] },
+				{ personId: "p-a", name: "Ådne", score: 0.45, likeness: 0.5, reasons: [{ kind: "looks_alike" }] },
+				{ personId: "p-b", name: "Sigve", score: 0.42, likeness: 0.48, reasons: [{ kind: "looks_alike" }] },
+				{ personId: "p-elise", name: "Elise", score: 0.35, likeness: 0.5, reasons: [{ kind: "looks_alike" }, { kind: "together", itemCount: 4, taggedCount: 4, minnexItemIds: ["m0", "m1", "m2", "m3"] }] },
+			],
 			tiles,
 		}),
 	};
@@ -144,10 +149,17 @@ test("“Who is this?” for faces whose likeness is named in some of the photos
 	openReviewFacesModal({ groupId: "f0", env: { people, index: named, pictures, say() {}, context: { openPhoto: (id, options) => opened.push([id, options.sequence]) } }, onClosed() {} });
 	await settle();
 	const sheet = body.querySelector(".pp-review-modal");
-	const line = sheet.querySelector(".pp-named-too");
-	assert.ok(line, "the line has a class of its own");
-	assert.equal(line.textContent, "Sam is named in 14 of these photos too. A name there may be on the wrong face. Check those faces");
-	await click(line.querySelector("button.linkbtn[data-rv-together]"));
+	assert.equal(sheet.querySelector(".pp-rv-conflicts"), null, "no stacked warning banner container renders above the face grid");
+	assert.doesNotMatch(sheet.textContent, /wrong face/i, "no accusatory 'wrong face' warning copy renders upfront");
+	const candBtn = sheet.querySelector('[data-rv-cand="p-sam"]');
+	assert.ok(candBtn, "top-3 together candidate still renders");
+	assert.match(candBtn.textContent, /Already in 14 of these photos/, "top-3 together candidate carries calm muted metadata");
+	assert.equal(sheet.querySelector('[data-rv-together="p-elise"]'), null, "candidates outside the top 3 never emit together links");
+	const inlineGroup = sheet.querySelector(".pp-rv-cands .pp-named-too");
+	assert.ok(inlineGroup, "together affordance stays calm and inline beside the top-3 candidate in the suggestion bar");
+	const checkBtn = inlineGroup.querySelector('button.linkbtn[data-rv-together="p-sam"]');
+	assert.equal(checkBtn?.textContent, "Check those faces");
+	await click(checkBtn);
 	assert.deepEqual(opened, [["m0", photos]], "Check those faces falls back to openPhoto with the full sequence when engine is unavailable");
 });
 

@@ -1034,3 +1034,97 @@ test("Settings -> Library Sharing supports inline paired-device rename with Ente
 	page.hide?.();
 	host.remove();
 });
+
+test("Library Sharing shows a calm firewall & pairing hint and defaults direct LAN IPv4 ahead of .local mDNS", async () => {
+	const wifiIp = "192.168.1.50";
+	const mdnsHost = "studio-pc.local";
+	const tsHost = "studio-pc.tailnet.ts.net";
+	const networkState = makeNetworkStatus({
+		allowNetworkAccess: true,
+		activePairing: {
+			...makeNetworkStatus().activePairing,
+			id: "pair-mdns-1",
+			code: "WIFI2345",
+			formattedCode: "WIFI-2345",
+			pairingUrl: `https://${mdnsHost}:34500/pair?app=photos&code=WIFI-2345`,
+			gatewayUrl: `https://${mdnsHost}:34500`,
+			expiresAt: new Date(Date.now() + 300_000).toISOString(),
+			remainingSeconds: 300,
+			qrSvg: "<svg data-qr-mdns></svg>",
+			addresses: [
+				{
+					address: mdnsHost,
+					kind: "mdns",
+					label: "",
+					isTailscale: false,
+					gatewayUrl: `https://${mdnsHost}:34500`,
+					pairUrl: `https://${mdnsHost}:34500/pair?app=photos&code=WIFI-2345`,
+					qrSvg: "<svg data-qr-mdns></svg>",
+				},
+				{
+					address: wifiIp,
+					kind: "lan",
+					label: `Wi-Fi (${wifiIp})`,
+					isTailscale: false,
+					gatewayUrl: `https://${wifiIp}:34500`,
+					pairUrl: `https://${wifiIp}:34500/pair?app=photos&code=WIFI-2345`,
+					qrSvg: "<svg data-qr-wifi></svg>",
+				},
+				{
+					address: tsHost,
+					kind: "tailscale",
+					label: "Tailscale",
+					isTailscale: true,
+					gatewayUrl: `https://${tsHost}:34500`,
+					pairUrl: `https://${tsHost}:34500/pair?app=photos&code=WIFI-2345`,
+					qrSvg: "<svg data-qr-ts></svg>",
+				},
+			],
+		},
+	});
+
+	const host = new Element("div");
+	body.append(host);
+	const page = mountSettings(host, {
+		engine: {
+			libraryFolders: async () => null,
+			setup: { onboarding: async () => ({ features: [] }) },
+			geodata: { detail: { status: async () => ({}) } },
+			library: { dimensions: async () => ({ dimensions: [] }) },
+			intent: { settings: async () => ({ library: {}, viewer: {} }) },
+			personCards: { get: async () => null },
+			network: { status: async () => structuredClone(networkState) },
+		},
+		prefs: { load: async () => {}, get: () => [], set: () => {} },
+		status: () => {},
+	});
+	page.show({ params: new URLSearchParams() });
+	await settle();
+
+	const sharing = host.querySelector('[data-testid="settings-network"]');
+	const pills = [...sharing.querySelectorAll('[data-testid="network-pair-address-switcher"] button')];
+	assert.deepEqual(
+		pills.map((b) => b.textContent.trim()),
+		[`Wi-Fi (${wifiIp})`, `Local name (${mdnsHost})`, "Tailscale"],
+		"direct Wi-Fi IPv4 tab must be ordered first ahead of .local mDNS and Tailscale",
+	);
+	assert.equal(pills[0].getAttribute("aria-pressed"), "true", "direct Wi-Fi IPv4 tab is selected by default");
+	assert.ok(sharing.querySelector('[data-testid="network-pair-url"]').textContent.includes(`${wifiIp}:34500`));
+
+	// Clicking the .local tab switches to the mDNS URL cleanly.
+	click(sharing.querySelector('[data-testid="network-pair-addr-mdns"]'));
+	await settle();
+	assert.ok(sharing.querySelector('[data-testid="network-pair-url"]').textContent.includes(`${mdnsHost}:34500`));
+
+	// Calm 1-line firewall & pairing hint renders under the QR pairing block with link to minnex.app/guides/#pairing.
+	const hint = sharing.querySelector('[data-testid="network-pair-firewall-hint"]');
+	assert.ok(hint, "pairing firewall hint renders inside pairing card");
+	assert.match(hint.textContent, /firewall or network permission, choose Allow/i);
+	assert.match(hint.textContent, /Wi-Fi IP/i);
+	assert.match(hint.innerHTML, /href="https:\/\/minnex\.app\/guides\/#pairing"/);
+	assert.equal(BANNED_UI_WORDS.test(sharing.textContent), false, "Library Sharing must stay free of banned words and em-dashes");
+	assert.equal(sharing.textContent.includes(" · "), false, "Library Sharing must contain zero middots");
+
+	page.hide?.();
+	host.remove();
+});

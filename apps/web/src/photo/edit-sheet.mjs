@@ -11,6 +11,7 @@ import {
 	ASPECTS, buildRecipe, dragBox, EXPOSURE_STEP, fitRatio, frameSize, HANDLES, initialState, isChanged, isFull, MAX_EXPOSURE, MAX_STRAIGHTEN,
 	nextAspect, nudgeBox, previewRecipe, ratioOf, recipeKey, resultSize, sameEdit, signed, stateFromRecipe, STRAIGHTEN_STEP, stepValue, turn,
 } from "./edit-model.mjs";
+import { isNotConnectedError, offlineActionMessage } from "./media-load.mjs";
 
 /** How long the sliders rest before the engine is asked for a new preview. */
 const PREVIEW_REST_MS = 180;
@@ -251,9 +252,10 @@ export function openEditor({ minnexItemId, original = null, aspect, version = nu
 			draw();
 		} catch (error) {
 			if (error?.name === "AbortError" || gone) return;
+			const offline = isNotConnectedError(error);
 			wait.hidden = !image.hidden;
-			wait.textContent = "Could not render image";
-			say(error?.message ?? "Could not render image.");
+			wait.textContent = offline ? "Drive not connected" : "Could not render image";
+			say(offline ? offlineActionMessage("edit it") : (error?.message ?? "Could not render image."));
 			frame.setAttribute("aria-busy", "false");
 		} finally {
 			// A picture that is not shown lets its bytes go.
@@ -404,7 +406,7 @@ export function openEditor({ minnexItemId, original = null, aspect, version = nu
 			onSaved?.({ derivativeId, changeSetId, replaced: replace });
 		} catch (error) {
 			saving = false;
-			say(error?.message ?? "Could not save changes.");
+			say(isNotConnectedError(error) ? offlineActionMessage("save your edits") : (error?.message ?? "Could not save changes."));
 			draw();
 		}
 	}

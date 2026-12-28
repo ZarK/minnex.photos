@@ -614,3 +614,25 @@ test("Preview surfaces calm naming notices for fallback names, fallback folders,
 	assert.equal(cleanSheet.querySelector("[data-preview-notices]"), null);
 	close(cleanSheet);
 });
+
+test("Preview file detail shows a calm disconnected-drive notice when libraryProblem is not_connected", async () => {
+	const { engine } = fakeEngine(coast, {
+		details: {
+			"minnex_item_2041:0": {
+				name: "IMG_2041.CR3",
+				folder: "Camera/2019/06 Coast path",
+				kind: "RAW",
+				bytes: 27e6,
+				libraryPath: null,
+				libraryProblem: "not_connected",
+				exportPath: "D:\\Export\\IMG_2041.CR3",
+				pair: null,
+			},
+		},
+	});
+	const sheet = await settled(await openPreview(engine));
+	await click(sheet.querySelector('[data-file="minnex_item_2041:0"]'));
+	await settled(sheet);
+	assert.match(sheet.querySelector(".xp-detail").textContent, /Drive not connected\. Connect the drive to export this original file\./);
+	close(sheet);
+});

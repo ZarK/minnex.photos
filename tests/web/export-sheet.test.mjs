@@ -11,7 +11,7 @@ const body = installDocument();
 body.classList = { add() {}, remove() {}, contains: () => false, toggle() {} };
 
 const { createExports } = await import("../../apps/web/src/engine/exports.mjs");
-const { exportScope, openExportSheet, renderTemplateExample, templateNamingHint, TOKEN_GROUPS, validateDestinationPath } = await import("../../apps/web/src/library/export-sheet.mjs");
+const { exportScope, offlineExportNotice, openExportSheet, renderTemplateExample, templateNamingHint, TOKEN_GROUPS, validateDestinationPath } = await import("../../apps/web/src/library/export-sheet.mjs");
 const { mountSelectionBar } = await import("../../apps/web/src/library/selection-bar.mjs");
 
 /** Lets the sheet's reads answer. */
@@ -1210,4 +1210,78 @@ test("Exclude and Include in the selection bar send empty payloads without reaso
 		if (clock) Object.defineProperty(performance, "now", clock);
 		el.remove();
 	}
+});
+
+test("offlineExportNotice formats calm plain-language counts for disconnected drives", () => {
+	assert.equal(offlineExportNotice({ offlineCount: 0, totalCount: 5, folders: ["Passport HD"] }), "");
+	assert.equal(
+		offlineExportNotice({ offlineCount: 1, totalCount: 1, folders: ["Passport HD"] }),
+		"This photo is on a disconnected drive (Passport HD). Connect the drive to export its original file.",
+	);
+	assert.equal(
+		offlineExportNotice({ offlineCount: 4, totalCount: 4, folders: ["Passport HD"] }),
+		"All 4 photos are on a disconnected drive (Passport HD). Connect the drive to export original files.",
+	);
+	assert.equal(
+		offlineExportNotice({ offlineCount: 3, totalCount: 10, folders: ["Passport HD"] }),
+		"3 of 10 photos are on a disconnected drive (Passport HD). Connect the drive to export those original files.",
+	);
+	assert.equal(
+		offlineExportNotice({ offlineCount: 6, totalCount: 10, folders: ["Drive A", "Drive B"] }),
+		"6 of 10 photos are on disconnected drives (Drive A and Drive B). Connect the drives to export those original files.",
+	);
+});
+
+test("Export sheet shows a calm disconnected-drive notice only when exported photos live on a disconnected drive", async () => {
+	// 1. Selected photos where 2 of 3 are on a disconnected drive -> notice names count and drive.
+	const partial = fakeEngine();
+	partial.engine.folders = {
+		list: async () => [
+			{ sourceFolderId: "sf-local", name: "Pictures", connection: "connected", photos: 100 },
+			{ sourceFolderId: "sf-usb", name: "Passport HD", connection: "root-missing", photos: 500 },
+		],
+	};
+	partial.engine.items = {
+		tiles: async () => [
+			{ minnexItemId: "m1", fileState: "not_connected" },
+			{ minnexItemId: "m2", fileState: "not_connected" },
+			{ minnexItemId: "m3", fileState: null },
+		],
+	};
+	const mPartial = openExportSheet({ scope: { photos: ["m1", "m2", "m3"] }, count: 3, engine: partial.engine });
+	await settle();
+	const partialNotice = mPartial.el.querySelector("[data-offline-notice]");
+	assert.equal(partialNotice.hidden, false);
+	assert.equal(
+		partialNotice.textContent,
+		"2 of 3 photos are on a disconnected drive (Passport HD). Connect the drive to export those original files.",
+	);
+	mPartial.close();
+
+	// 2. Disconnected drive exists in library, but NONE of the selected photos are on it -> zero false alarm.
+	const connectedOnly = fakeEngine();
+	connectedOnly.engine.folders = partial.engine.folders;
+	connectedOnly.engine.items = {
+		tiles: async () => [{ minnexItemId: "m3", fileState: null }],
+	};
+	const mClean = openExportSheet({ scope: { photos: ["m3"] }, count: 1, engine: connectedOnly.engine });
+	await settle();
+	assert.equal(mClean.el.querySelector("[data-offline-notice]").hidden, true);
+	mClean.close();
+
+	// 3. View/album export checks folder facet counts for disconnected folders.
+	const viewEngine = fakeEngine();
+	viewEngine.engine.folders = partial.engine.folders;
+	viewEngine.engine.library = {
+		counts: async () => ({ counts: { folder: { nodes: { "folder:sf-usb": 12 } } } }),
+	};
+	const mView = openExportSheet({ scope: { view: {} }, count: 12, engine: viewEngine.engine });
+	await settle();
+	const viewNotice = mView.el.querySelector("[data-offline-notice]");
+	assert.equal(viewNotice.hidden, false);
+	assert.equal(
+		viewNotice.textContent,
+		"All 12 photos are on a disconnected drive (Passport HD). Connect the drive to export original files.",
+	);
+	mView.close();
 });

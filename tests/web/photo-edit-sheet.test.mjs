@@ -314,3 +314,41 @@ test("a recipe that keeps its whole turned frame is kept that way when it is edi
 	const create = requests.find((call) => String(call.url).endsWith("/intent/derivatives.create"));
 	assert.deepEqual(create.body.payload.recipe.ops[0], { op: "rotate", quarterTurns: 0, degrees: 5, inscribed: false });
 });
+
+test("when the drive disconnects during editing, preview and save show calm plain-language offline notices", async (t) => {
+	const prevFetch = globalThis.fetch;
+	t.after(() => { globalThis.fetch = prevFetch; });
+
+	globalThis.fetch = async () => ({
+		ok: false,
+		status: 404,
+		headers: new Map([["content-type", "application/json"]]),
+		json: async () => ({ error: { code: "source_folder_not_connected", message: "The folder of this photo is not connected." } }),
+	});
+	const { el, modal } = open();
+	await settled();
+	assert.equal(el.querySelector(".pe-wait").textContent, "Drive not connected");
+	assert.equal(el.querySelector(".pe-note").textContent, "Connect the drive holding this photo to edit it.");
+	modal.close();
+
+	// Preview succeeds, then drive disconnects before Save.
+	globalThis.fetch = async (url) => {
+		if (String(url).endsWith("/edit-preview")) {
+			return { ok: true, status: 200, headers: new Map([["content-type", "image/jpeg"]]), arrayBuffer: async () => new ArrayBuffer(4) };
+		}
+		return {
+			ok: false,
+			status: 422,
+			headers: new Map([["content-type", "application/json"]]),
+			json: async () => ({ error: { code: "source_folder_not_connected", message: "The folder of this photo is not connected." } }),
+		};
+	};
+	const second = open();
+	await settled();
+	slide(second.el, "ev", 1);
+	await click(second.el.querySelector('[data-save="new"]'));
+	await settled(30);
+	assert.equal(second.el.querySelector(".pe-note").textContent, "Connect the drive holding this photo to save your edits.");
+	second.modal.close();
+	await click(second.el.querySelector("[data-discard]"));
+});

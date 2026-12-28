@@ -60,9 +60,11 @@ public sealed record NameCandidateContext(
 /// minnex items without a face get +min(0.3, 0.6 × t / n). A person with no reference faces scores 0.2 (0.12 while
 /// likeness is not available). Persons merged or removed, excluded by the sheet, not alive at any of the capture
 /// times (screens, prints and collages excepted), or with their own face in one photo of a single face, are left out.
-/// With their own face in more than 10% of several minnex items, a person who looks alike (0.40 or more) stays, lowered
-/// by min(0.05, 0.1 × share) and with the reason "together" and the count, since a name in those photos may be wrong;
-/// one who does not look alike is left out. In a collage one person can be on many faces: when every face is in one
+/// With their own face in more than 10% of several minnex items, a person who is already named in at least half of the
+/// items (and at least two) is left out unless likeness is extraordinarily high (0.58 or more for persons, sure for
+/// animals); otherwise a person who looks alike (0.40 or more) stays, lowered by min(0.25, 0.30 × share) and with the
+/// reason "together" and the count, since a name in those photos may be wrong. One who does not look alike is left out.
+/// In a collage one person can be on many faces: when every face is in one
 /// collage, a person named on other faces of it is kept and gets +0.5, with the reason "in this collage" and the count.
 /// A person is listed only with a reason or a likeness; the top 5 by score.
 /// </summary>
@@ -80,9 +82,11 @@ public static class NameCandidates
   public const float TaggedShareWeight = 0.6f;
   public const float TaggedCap = 0.3f;
   public const double FacedShareLimit = 0.1;
+  public const double TogetherMajorityShare = 0.5;
+  public const float TogetherMajorityLikeness = 0.58f;
   public const float InCollageBonus = 0.5f;
-  public const float TogetherWeight = 0.1f;
-  public const float TogetherCap = 0.05f;
+  public const float TogetherWeight = 0.30f;
+  public const float TogetherCap = 0.25f;
   public const float SpeciesBonus = 0.3f;
   public const float AgeMatchBonus = 0.03f;
   public const float AgeMismatchPenalty = 0.08f;
@@ -103,6 +107,7 @@ public static class NameCandidates
     // for a person's. A looks-alike reason for an animal's faces starts where the faces' set suggests from.
     var set = session.SetOf(faces.First());
     var looksAlike = set.IsPerson ? LooksAlikeLikeness : set.SuggestFrom;
+    var majorityLooksAlike = set.IsPerson ? TogetherMajorityLikeness : Math.Max(looksAlike, set.SureFrom);
     var likeness = new Dictionary<int, float>();
     var averages = session.Averages;
     if (context.LikenessAvailable)
@@ -174,11 +179,15 @@ public static class NameCandidates
         continue;
       }
 
-      // Named by face in these photos: in one photo that is someone else; across several photos a strong likeness
-      // stays, lowered, as a name in those photos may be on the wrong face.
+      // Named by face in these photos: in one photo that is someone else; across several photos, already being named
+      // on another face is strong evidence this face is a different person (e.g. a sibling). When already confirmed in
+      // at least half of the photos (and at least two), exclude unless likeness is extraordinarily high; otherwise keep
+      // only when looking alike, lowered strongly by co-occurrence share.
       var facedCount = faced.GetValueOrDefault(person);
       var together = facedCount > Math.Max(0, items.Length * FacedShareLimit) && !inCollage.ContainsKey(person);
-      if (together && (items.Length == 1 || !(likeness.TryGetValue(person, out var strong) && strong >= looksAlike)))
+      var majorityTogether = together && facedCount >= 2 && (double)facedCount / items.Length >= TogetherMajorityShare;
+      var requiredLikeness = majorityTogether ? majorityLooksAlike : looksAlike;
+      if (together && (items.Length == 1 || !(likeness.TryGetValue(person, out var strong) && strong >= requiredLikeness)))
       {
         continue;
       }

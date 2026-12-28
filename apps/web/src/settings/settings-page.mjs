@@ -216,6 +216,7 @@ export function mount(host, context) {
 		error: null,
 		dims: null,
 		folders: null,
+		sourceFolders: null,
 		aiModels: null,
 		aiBackends: null,
 		aiHardware: null,
@@ -348,6 +349,11 @@ export function mount(host, context) {
 	async function load() {
 		// Where the library, its cache and its previews are: the engine says which folders it opened.
 		engine.libraryFolders().then((answer) => { state.folders = answer; drawLibrary(); drawDevelopers(); }, () => { state.folders = null; drawLibrary(); drawDevelopers(); });
+		if (typeof engine.folders?.list === "function") {
+			engine.folders.list().then((answer) => { state.sourceFolders = Array.isArray(answer) ? answer : []; drawLibrary(); }, () => { state.sourceFolders = null; });
+		} else {
+			state.sourceFolders = null;
+		}
 		// Local AI models, offline maps, and Model storage location from Minnex.Node.
 		if (typeof engine.setup?.onboarding === "function") {
 			lastAiModelsRefreshAt = Date.now();
@@ -860,6 +866,29 @@ export function mount(host, context) {
 		const canOpen = folders.canOpenFolder !== false && typeof engine.openLibraryFolder === "function";
 		const busy = state.busyAction !== null;
 		const warnings = (folders.warnings ?? []).map((warning) => `<p class="st-warn" role="note" data-testid="settings-library-warning">${esc(warning.text)}</p>`).join("");
+		const sourceFolders = Array.isArray(state.sourceFolders) ? state.sourceFolders : [];
+		const sourceFoldersHtml = sourceFolders.length > 0
+			? '<h3>Photo folders</h3>'
+				+ `<div class="st-card" data-testid="settings-source-folders-card">${sourceFolders.map((folder) => {
+					const disconnected = Boolean(folder.connection && folder.connection !== "connected");
+					const emptyRoot = folder.connection === "root-empty" || folder.connection === "rootEmpty";
+					const count = Number(folder.photos ?? 0);
+					const photosLabel = `${fmt(count)} ${count === 1 ? "photo" : "photos"}`;
+					const offlineNote = disconnected
+						? `<p class="st-card-sub">${emptyRoot ? "This folder is empty right now, and its drive may be disconnected." : "Connect this drive to export originals, play videos, or scan for new photos."}</p>`
+						: "";
+					return `<div class="st-card-row" data-testid="settings-source-folder-${esc(folder.sourceFolderId)}">`
+						+ '<div class="st-card-info">'
+						+ '<div class="st-card-title">'
+						+ `<b>${esc(folder.name)}</b>`
+						+ (disconnected ? `<span class="st-pill net-pill-muted" data-testid="settings-folder-status-${esc(folder.sourceFolderId)}">Not connected</span>` : "")
+						+ `<span class="st-size">${esc(photosLabel)}</span>`
+						+ "</div>"
+						+ (folder.rootPath ? `<div class="st-path">${esc(folder.rootPath)}</div>` : "")
+						+ offlineNote
+						+ "</div></div>";
+				}).join("")}</div>`
+			: "";
 
 		part("library").innerHTML = [
 			'<div class="st-card" data-testid="settings-storage-card">',
@@ -880,6 +909,7 @@ export function mount(host, context) {
 			`<div class="st-card-actions">${canOpen ? `<button type="button" class="btn" data-openfolder="previews"${busy ? " disabled" : ""}>Open folder</button>` : ""}</div>`,
 			"</div>",
 			"</div>",
+			sourceFoldersHtml,
 			warnings,
 			toggle("previewsinlibrary", inLibrary, "Store thumbnails inside the library folder", "For photos on a NAS, where rebuilding thumbnails takes longer. Thumbnails are then backed up with the library. Otherwise they live in this computer's cache folder. On this computer."),
 			pending ? `<p class="st-note" data-testid="settings-library-pending">The previews move ${inLibrary ? "into the library folder" : "to the cache folder"} the next time Photos starts.</p>` : "",

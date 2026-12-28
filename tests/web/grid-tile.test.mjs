@@ -49,3 +49,16 @@ test("a stack tile carries its cover color on frame 1 before thumbnail data arri
 	assert.match(css, /\.tile\.stack\.sens > img \{[^}]*background:\s*var\(--placeholder\);/);
 	assert.match(css, /\.tile\.stack > \.stk,\s*\.tile\.stack > \.faces,\s*\.tile\.stack > \.tile-wait \{[^}]*z-index:\s*2;/);
 });
+
+test("disconnected-drive tiles browse cleanly with no Not connected badge while File missing and In the cloud remain", () => {
+	const offlineHtml = tileHtml({ ...tile(0), mark: "Dec 2026" }, { thumbnailUrl: "/t.jpg", fileState: "not_connected" }, false);
+	assert.doesNotMatch(offlineHtml, /Not connected/, "disconnected drive must not stamp a Not connected badge on every tile");
+	assert.doesNotMatch(offlineHtml, /stk filestate/, "disconnected drive renders no filestate overlay");
+	assert.match(offlineHtml, /<span class="stk daymark">Dec 2026<\/span>/, "date badge stays unobstructed");
+
+	const missingHtml = tileHtml(tile(0), { thumbnailUrl: "/t.jpg", fileState: "original_missing" }, false);
+	assert.match(missingHtml, /<span class="stk filestate" data-tip="Original file missing">File missing<\/span>/);
+
+	const cloudHtml = tileHtml(tile(0), { thumbnailUrl: "/t.jpg", fileState: "in_the_cloud" }, false);
+	assert.match(cloudHtml, /<span class="stk filestate" data-tip="This photo is in the cloud, not on this computer">In the cloud<\/span>/);
+});

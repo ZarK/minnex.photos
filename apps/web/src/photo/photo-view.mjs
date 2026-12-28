@@ -14,7 +14,7 @@ import { mountHoverCard } from "../ui/hovercard.mjs";
 import { createChangedTiles } from "./changed-tiles.mjs";
 import { createDetails } from "./details.mjs";
 import { openEditor } from "./edit-sheet.mjs";
-import { createDisplayAhead, createStepWait } from "./media-load.mjs";
+import { createDisplayAhead, createStepWait, isNotConnectedError, offlineActionMessage, shownFolderName } from "./media-load.mjs";
 import { createPicture } from "./picture.mjs";
 import { createPhotoRefresh } from "./refresh.mjs";
 import { blurredBy } from "./rows-about.mjs";
@@ -273,7 +273,7 @@ export function mountPhotoView(root, source) {
 		currentId = id;
 		currentTile = tile;
 		veiledNow = computeVeiled(id, tile, null);
-		picture.show({ id, aspect: tile.aspect, quarterTurns: tile.quarterTurns ?? 0, video: tile.video === true, motion: tile.motion === true && tile.video !== true, color: tile.tileColor ?? null, version: tile.thumbnailVersion, displayUrl: ahead.urlOf(id), settle: stepping }, { veiled: veiledNow, autoplay: source.videoAutoplay?.() !== false }, ready?.picture ?? null);
+		picture.show({ id, aspect: tile.aspect, quarterTurns: tile.quarterTurns ?? 0, video: tile.video === true, motion: tile.motion === true && tile.video !== true, color: tile.tileColor ?? null, version: tile.thumbnailVersion, displayUrl: ahead.urlOf(id), settle: stepping, notConnected: tile?.fileState === "not_connected" }, { veiled: veiledNow, autoplay: source.videoAutoplay?.() !== false }, ready?.picture ?? null);
 		zoom.reset();
 		// The wall takes a little of the photo's colour.
 		viewer.style.setProperty("--wall-tile", tile.tileColor ?? "transparent");
@@ -318,6 +318,10 @@ export function mountPhotoView(root, source) {
 		const pixels = details.detail?.capture?.pixels;
 		const sideways = (currentTile?.quarterTurns ?? 0) % 2 === 1;
 		const shown = versions.current;
+		if (!shown && currentTile?.fileState === "not_connected") {
+			source.onStatus?.(offlineActionMessage("use Studio tools on it", shownFolderName(details?.detail)), null);
+			return;
+		}
 		studioSheet = openStudio({
 			minnexItemId: currentId,
 			photo: shown ? { width: shown.width, height: shown.height } : pixels ? { width: sideways ? pixels[1] : pixels[0], height: sideways ? pixels[0] : pixels[1] } : null,
@@ -341,6 +345,11 @@ export function mountPhotoView(root, source) {
 	 */
 	function openEdit(version = versions.current) {
 		if (!currentId || veiledNow || versions.editable === false) return;
+		if (currentTile?.fileState === "not_connected") {
+			const kind = currentTile?.video === true ? "video" : "photo";
+			source.onStatus?.(offlineActionMessage("edit it", shownFolderName(details?.detail), { kind }), null);
+			return;
+		}
 		const pixels = details.detail?.capture?.pixels;
 		const turnsNow = currentTile?.quarterTurns ?? 0;
 		const turns = version?.source?.quarterTurns ?? turnsNow;
@@ -410,7 +419,12 @@ export function mountPhotoView(root, source) {
 			);
 		} catch (error) {
 			applyLocal(was);
-			source.onStatus?.(error?.message ?? "Could not update favourite.", null);
+			source.onStatus?.(
+				isNotConnectedError(error)
+					? offlineActionMessage("update favourites", shownFolderName(details?.detail))
+					: (error?.message ?? "Could not update favourite."),
+				null,
+			);
 		} finally {
 			favBusy = false;
 		}
