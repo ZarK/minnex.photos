@@ -33,9 +33,15 @@ const MAX_LOADED_THUMBS = 5000;
 export function mountGrid(scroller, host, hooks = {}) {
 	const worker = new Worker(new URL("./layout-worker.mjs", import.meta.url), { type: "module" });
 	let requestId = 0;
+	let cachedColumns = null;
+	let cachedSections = null;
+	let cachedSectionLevel = null;
+	let currentDatasetId = 0;
+	let ackedDatasetId = 0;
 	const pending = new Map();
 	worker.onmessage = (event) => {
-		const { id, layout, error } = event.data;
+		const { id, layout, error, cachedDatasetId } = event.data;
+		if (cachedDatasetId != null) ackedDatasetId = cachedDatasetId;
 		const waiting = pending.get(id);
 		pending.delete(id);
 		if (error) waiting?.reject(new Error(error));
@@ -174,6 +180,12 @@ export function mountGrid(scroller, host, hooks = {}) {
 	let settle = 0;
 	let chosen = new Set();
 	let cardFill = null;
+	let cachedMetricsKey = "";
+	let cachedMetrics = null;
+	let morphRaf = 0;
+	let morphTimer = 0;
+	let morphCleanup = null;
+	let zoomingPreview = false;
 	// A Live Photo plays its clip while the pointer rests on its tile.
 	const live = createLiveHover({
 		host: body,
@@ -183,7 +195,205 @@ export function mountGrid(scroller, host, hooks = {}) {
 		},
 	});
 
+	function cancelActiveMorph() {
+		if (morphRaf) {
+			cancelAnimationFrame(morphRaf);
+			morphRaf = 0;
+		}
+		if (morphTimer) {
+			clearTimeout(morphTimer);
+			morphTimer = 0;
+		}
+		if (morphCleanup) {
+			const fn = morphCleanup;
+			morphCleanup = null;
+			fn();
+		}
+	}
+
+	/** Applies or clears a live GPU-composited pinch scale preview on the grid body with zero re-layout. */
+	function setZoomPreview(preview) {
+		if (!preview) {
+			if (!zoomingPreview) return;
+			zoomingPreview = false;
+			body.classList.remove("vg-zooming");
+			body.style.transformOrigin = "";
+			body.style.transform = "";
+			body.style.opacity = "";
+			return;
+		}
+		cancelActiveMorph();
+		zoomingPreview = true;
+		const scale = Math.min(2.4, Math.max(0.45, Number(preview.scale) || 1));
+		const ox = Number.isFinite(preview.originX) ? preview.originX : (body.clientWidth || host.clientWidth) / 2;
+		const oy = Number.isFinite(preview.originY) ? preview.originY : Math.max(0, scroller.scrollTop - originOf() + scroller.clientHeight / 2);
+		body.classList.add("vg-zooming");
+		body.style.transformOrigin = `${ox.toFixed(1)}px ${oy.toFixed(1)}px`;
+		body.style.transform = `scale(${scale.toFixed(4)})`;
+		body.style.opacity = preview.opacity != null ? String(Math.min(1, Math.max(0.2, Number(preview.opacity)))) : "";
+	}
+
+	/** Snapshots screen-space rects of currently mounted tiles keyed by cover ordinal (including any active GPU transform). */
+	function captureTileRects() {
+		const rects = new Map();
+		if (!layout || layout.cards) return rects;
+		for (const rowEl of rows.values()) {
+			for (const btn of rowEl.querySelectorAll?.(".vg-tile[data-t]") ?? []) {
+				const ord = tileOrdinals.get(btn) ?? (result ? coverOrdinal(Number(btn.dataset.t)) : undefined);
+				if (ord === undefined) continue;
+				const rect = btn.getBoundingClientRect?.();
+				if (rect && rect.width > 0 && rect.height > 0) {
+					rects.set(ord, { left: rect.left, top: rect.top, width: rect.width, height: rect.height });
+				}
+			}
+		}
+		return rects;
+	}
+
+	/**
+	 * Runs a GPU FLIP morph from `beforeRects` (for photo tiles) or a crisp container crossmorph
+	 * (`fallbackScale` around `(originX, originY)`) for card/boundary transitions.
+	 */
+	function morphFromRects(beforeRects, { fallbackScale, originX, originY } = {}) {
+		cancelActiveMorph();
+		if (still()) return false;
+
+		if (!layout?.cards && beforeRects instanceof Map && beforeRects.size > 0) {
+			const matched = [];
+			const entered = [];
+			for (const rowEl of rows.values()) {
+				for (const btn of rowEl.querySelectorAll?.(".vg-tile[data-t]") ?? []) {
+					const ord = tileOrdinals.get(btn) ?? (result ? coverOrdinal(Number(btn.dataset.t)) : undefined);
+					if (ord === undefined) continue;
+					const after = btn.getBoundingClientRect?.();
+					if (!after || after.width <= 0 || after.height <= 0) continue;
+					const before = beforeRects.get(ord);
+					if (before && before.width > 0 && before.height > 0) {
+						const dx = before.left - after.left;
+						const dy = before.top - after.top;
+						const sx = before.width / after.width;
+						const sy = before.height / after.height;
+						if (Math.abs(dx) >= 0.5 || Math.abs(dy) >= 0.5 || Math.abs(sx - 1) >= 0.01 || Math.abs(sy - 1) >= 0.01) {
+							matched.push({ btn, dx, dy, sx, sy, entered: false });
+						}
+					} else {
+						entered.push({ btn, entered: true });
+					}
+				}
+			}
+			if (matched.length > 0) {
+				const targets = [...matched, ...entered];
+				for (const item of targets) {
+					const { btn } = item;
+					btn.classList.remove("vg-morph");
+					if (item.entered) {
+						btn.style.opacity = "0";
+					} else {
+						btn.style.transformOrigin = "0 0";
+						btn.style.transform = `translate3d(${item.dx.toFixed(1)}px, ${item.dy.toFixed(1)}px, 0) scale(${item.sx.toFixed(4)}, ${item.sy.toFixed(4)})`;
+					}
+				}
+				void body.offsetWidth;
+				const remaining = new Set();
+				const listeners = new Map();
+				const cleanTile = (btn) => {
+					btn.classList.remove("vg-morph");
+					btn.style.transformOrigin = "";
+					btn.style.transform = "";
+					btn.style.opacity = "";
+					const onEnd = listeners.get(btn);
+					if (onEnd) {
+						btn.removeEventListener?.("transitionend", onEnd);
+						listeners.delete(btn);
+					}
+					remaining.delete(btn);
+					if (remaining.size === 0 && morphTimer) {
+						clearTimeout(morphTimer);
+						morphTimer = 0;
+						morphCleanup = null;
+					}
+				};
+				for (const { btn } of targets) {
+					btn.classList.add("vg-morph");
+					remaining.add(btn);
+					const onEnd = (e) => {
+						if (e && e.target !== btn) return;
+						if (e?.propertyName && e.propertyName !== "transform" && e.propertyName !== "opacity") return;
+						cleanTile(btn);
+					};
+					listeners.set(btn, onEnd);
+					btn.addEventListener?.("transitionend", onEnd);
+				}
+				morphCleanup = () => {
+					for (const btn of [...remaining]) cleanTile(btn);
+				};
+				morphRaf = requestAnimationFrame(() => {
+					morphRaf = 0;
+					for (const { btn } of targets) {
+						btn.style.transform = "none";
+						btn.style.opacity = "1";
+					}
+				});
+				morphTimer = setTimeout(() => {
+					morphTimer = 0;
+					const fn = morphCleanup;
+					morphCleanup = null;
+					fn?.();
+				}, 300);
+				return true;
+			}
+		}
+
+		if (fallbackScale != null && Math.abs(Number(fallbackScale) - 1) > 0.005) {
+			const scale = Math.min(1.6, Math.max(0.6, Number(fallbackScale) || 1));
+			const ox = Number.isFinite(originX) ? originX : (body.clientWidth || host.clientWidth) / 2;
+			const oy = Number.isFinite(originY) ? originY : Math.max(0, scroller.scrollTop - originOf() + scroller.clientHeight / 2);
+			body.classList.remove("vg-crossmorph");
+			body.style.transformOrigin = `${ox.toFixed(1)}px ${oy.toFixed(1)}px`;
+			body.style.transform = `scale(${scale.toFixed(4)})`;
+			body.style.opacity = "0.72";
+			void body.offsetWidth;
+			body.classList.add("vg-crossmorph");
+			const onEnd = (e) => {
+				if (e && e.target !== body) return;
+				if (e?.propertyName && e.propertyName !== "transform" && e.propertyName !== "opacity") return;
+				cancelActiveMorph();
+			};
+			body.addEventListener?.("transitionend", onEnd);
+			morphCleanup = () => {
+				body.removeEventListener?.("transitionend", onEnd);
+				body.classList.remove("vg-crossmorph");
+				body.style.transformOrigin = "";
+				body.style.transform = "";
+				body.style.opacity = "";
+			};
+			morphRaf = requestAnimationFrame(() => {
+				morphRaf = 0;
+				body.style.transform = "scale(1)";
+				body.style.opacity = "1";
+			});
+			morphTimer = setTimeout(() => {
+				morphTimer = 0;
+				const fn = morphCleanup;
+				morphCleanup = null;
+				fn?.();
+			}, 280);
+			return true;
+		}
+		return false;
+	}
+
+	function applyShowMorph(morph) {
+		if (!morph) return;
+		if (morph instanceof Map) morphFromRects(morph);
+		else if (typeof morph === "object") morphFromRects(morph.beforeRects ?? null, morph);
+	}
+
 	function metrics() {
+		const fontSize = getComputedStyle(document.documentElement)?.fontSize ?? "";
+		const rem = Number.parseFloat(fontSize) || 16;
+		const key = `${rem}|${fontSize}|${document.documentElement?.style?.fontSize ?? ""}`;
+		if (cachedMetrics && cachedMetricsKey === key) return cachedMetrics;
 		const probe = document.createElement("div");
 		probe.className = "vg-probe";
 		probe.innerHTML = '<div class="vg-month"><h2>May 2024<small>1 photo</small></h2></div><div class="vg-day"><h3><span class="d">Monday 1</span></h3></div>';
@@ -191,34 +401,37 @@ export function mountGrid(scroller, host, hooks = {}) {
 		const month = probe.querySelector(".vg-month");
 		const day = probe.querySelector(".vg-day");
 		const px = (value) => Number.parseFloat(value) || 0;
-		const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-		const result = {
+		const monthHead = month.getBoundingClientRect().height;
+		const dayHead = day.getBoundingClientRect().height + px(getComputedStyle(day.querySelector("h3")).marginBottom);
+		const computed = {
 			gap: 0.375 * rem,
 			monthTop: 1.625 * rem,
-			monthHead: month.getBoundingClientRect().height,
+			monthHead,
 			dayTop: 0.625 * rem,
-			dayHead: day.getBoundingClientRect().height + px(getComputedStyle(day.querySelector("h3")).marginBottom),
+			dayHead,
 			dayBottom: 1.125 * rem - 0.375 * rem,
 			scanExtra: 10,
 			gridTop: 0.6 * rem,
 			// A chapter's opener: its title line, and a second line when it names who was there.
-			chapterHead: month.getBoundingClientRect().height,
-			chapterTall: month.getBoundingClientRect().height + 2.25 * rem,
+			chapterHead: monthHead,
+			chapterTall: monthHead + 2.25 * rem,
 			moreHead: 2.5 * rem,
 			legHead: 4 * rem,
 		};
 		probe.remove();
-		return result;
+		cachedMetricsKey = key;
+		cachedMetrics = computed;
+		return computed;
 	}
 
 	/**
 	 * Shows a result: the grid index of a view query.
 	 * @param {{ header: object, columns: object }} next
-	 * @param {{ layout: "days" | "grid" | "chapters" | "months" | "years", target: number, view: object, anchor?: { tile?: number, key?: string, chapter?: string, offset?: number }, chapters?: object[], openChapters?: string[], legs?: { before: Map<string, object>, after: object | null } | null }} options
+	 * @param {{ layout: "days" | "grid" | "chapters" | "months" | "years", target: number, view: object, anchor?: { tile?: number, key?: string, chapter?: string, offset?: number }, chapters?: object[], openChapters?: string[], legs?: { before: Map<string, object>, after: object | null } | null, morph?: Map<number, object> | { beforeRects?: Map<number, object> | null, fallbackScale?: number, originX?: number, originY?: number } | null }} options
 	 *   chapters: the chapters of the result (the engine's list), for the Chapters layout; legs: a trip's legs
 	 *   (trip-legs.mjs), drawn before the days they lead to and, for the way home, after the last day
 	 */
-	async function show(next, { layout: name, target, view, anchor = null, chapters = null, openChapters = [], legs = null }) {
+	async function show(next, { layout: name, target, view, anchor = null, chapters = null, openChapters = [], legs = null, morph = null }) {
 		result = next;
 		stackLevel = view?.stacks ?? "bursts";
 		if (legs !== tripLegs) drawn.clear();
@@ -230,7 +443,7 @@ export function mountGrid(scroller, host, hooks = {}) {
 		// Stickers and faces grow and shrink with the photos.
 		host.style.setProperty("--fs", `${Math.round(Math.min(40, Math.max(16, target * 0.12))) / 16}rem`);
 		host.style.setProperty("--k", String(Math.min(1.5, Math.max(0.8, target / 176))));
-		if (name === "years" || name === "months") return showCards(name, target, view, anchor);
+		if (name === "years" || name === "months") return showCards(name, target, view, anchor, morph);
 		body.classList.remove("vg-cards");
 		const width = body.clientWidth || host.clientWidth;
 		// A grid that is out of sight has no width to lay out in: it is laid out when it comes back and has one.
@@ -238,6 +451,7 @@ export function mountGrid(scroller, host, hooks = {}) {
 			layout = null;
 			captions = null;
 			requestId++;
+			setZoomPreview(null);
 			// The rows of the result before this one are not clickable for the photos of this one.
 			clear();
 			body.replaceChildren();
@@ -247,37 +461,64 @@ export function mountGrid(scroller, host, hooks = {}) {
 		chapterList = name === "chapters" && next.header.sectionLevel === "months" ? chapters : null;
 		const id = ++requestId;
 		const laidOut = new Promise((resolve, reject) => pending.set(id, { resolve, reject }));
-		const { aspect, flags, roughLabel } = next.columns;
-		worker.postMessage({
-			id,
-			input: {
-				layout: name,
-				width,
-				target,
-				metrics: metrics(),
-				aspect: Uint16Array.from(aspect),
-				flags: Uint32Array.from(flags),
-				roughLabel: roughLabel ? Uint16Array.from(roughLabel) : new Uint16Array(aspect.length),
-				sizes: Uint32Array.from(next.columns.tileSize),
-				sections: next.header.sections,
-				sectionLevel: next.header.sectionLevel,
-				chapters: chapterList?.map((chapter) => ({
-					id: chapter.id,
-					kind: chapter.kind,
-					month: chapter.firstDay ? chapter.firstDay.slice(0, 7) : "none",
-					tileCount: chapter.stacks,
-					itemCount: chapter.photos + (chapter.videos ?? 0),
-					tall: (chapter.people?.length ?? 0) > 0,
-				})),
-				openChapters,
-				legsBefore: legs ? [...legs.before.keys()] : null,
-				legAfter: Boolean(legs?.after),
-				pick: next.columns.pick ? Uint8Array.from(next.columns.pick) : null,
-			},
-		});
+		const sameDataset = next.columns === cachedColumns
+			&& next.header.sections === cachedSections
+			&& next.header.sectionLevel === cachedSectionLevel;
+		if (!sameDataset) {
+			cachedColumns = next.columns;
+			cachedSections = next.header.sections;
+			cachedSectionLevel = next.header.sectionLevel;
+			currentDatasetId += 1;
+		}
+		const datasetId = currentDatasetId;
+		const useCached = ackedDatasetId === datasetId;
+		const commonInput = {
+			layout: name,
+			width,
+			target,
+			metrics: metrics(),
+			chapters: chapterList?.map((chapter) => ({
+				id: chapter.id,
+				kind: chapter.kind,
+				month: chapter.firstDay ? chapter.firstDay.slice(0, 7) : "none",
+				tileCount: chapter.stacks,
+				itemCount: chapter.photos + (chapter.videos ?? 0),
+				tall: (chapter.people?.length ?? 0) > 0,
+			})),
+			openChapters,
+			legsBefore: legs ? [...legs.before.keys()] : null,
+			legAfter: Boolean(legs?.after),
+		};
+		if (useCached) {
+			worker.postMessage({ id, datasetId, input: commonInput });
+		} else {
+			const { aspect, flags, roughLabel } = next.columns;
+			const aspectCopy = Uint16Array.from(aspect);
+			const flagsCopy = Uint32Array.from(flags);
+			const roughCopy = roughLabel ? Uint16Array.from(roughLabel) : new Uint16Array(aspect.length);
+			const sizesCopy = Uint32Array.from(next.columns.tileSize);
+			const pickCopy = next.columns.pick ? Uint8Array.from(next.columns.pick) : null;
+			const transfers = [aspectCopy.buffer, flagsCopy.buffer, roughCopy.buffer, sizesCopy.buffer];
+			if (pickCopy) transfers.push(pickCopy.buffer);
+			worker.postMessage({
+				id,
+				datasetId,
+				input: {
+					...commonInput,
+					aspect: aspectCopy,
+					flags: flagsCopy,
+					roughLabel: roughCopy,
+					sizes: sizesCopy,
+					sections: next.header.sections,
+					sectionLevel: next.header.sectionLevel,
+					pick: pickCopy,
+				},
+			}, transfers);
+		}
 		const fresh = await laidOut;
 		if (id !== requestId) return null;
 		const harvested = harvestLiveTiles();
+		setZoomPreview(null);
 		layout = fresh;
 		layoutWidth = width;
 		clear();
@@ -296,13 +537,15 @@ export function mountGrid(scroller, host, hooks = {}) {
 		} finally {
 			activeHarvest = null;
 		}
+		applyShowMorph(morph);
 		return layout;
 	}
 
 	/** The Years and Months layouts: one card per period or group, in the page's own flow. */
-	function showCards(level, target, view, anchor) {
+	function showCards(level, target, view, anchor, morph = null) {
 		requestId++;
 		captions = null;
+		setZoomPreview(null);
 		clear();
 		const nextViewKey = JSON.stringify(view ?? null);
 		if (nextViewKey !== cardViewKey) {
@@ -359,6 +602,7 @@ export function mountGrid(scroller, host, hooks = {}) {
 		if (anchor?.key != null) scrollToKey(anchor.key, anchor.offset ?? 0);
 		else if (anchor?.tile != null) scrollToKey(keyOfTile(anchor.tile), anchor.offset ?? 0);
 		draw();
+		applyShowMorph(morph);
 		return layout;
 	}
 
@@ -539,8 +783,13 @@ export function mountGrid(scroller, host, hooks = {}) {
 
 	/** Updates a preserved tile button in place without detaching its live <img> or resetting img.src. */
 	function updateLiveTile(btn, img, t, desc) {
+		const morphing = btn.classList?.contains?.("vg-morph") ?? false;
+		const prevOrigin = morphing ? btn.style?.transformOrigin : "";
+		const prevTransform = morphing ? btn.style?.transform : "";
+		const prevOpacity = morphing ? btn.style?.opacity : "";
 		btn.dataset.t = String(t);
 		const classes = [...desc.classes];
+		if (morphing) classes.push("vg-morph");
 		let style = desc.style;
 		if (t === found) {
 			classes.push("found");
@@ -552,6 +801,11 @@ export function mountGrid(scroller, host, hooks = {}) {
 		}
 		btn.className = classes.join(" ");
 		btn.setAttribute?.("style", style);
+		if (morphing) {
+			if (prevOrigin) btn.style.transformOrigin = prevOrigin;
+			if (prevTransform) btn.style.transform = prevTransform;
+			if (prevOpacity) btn.style.opacity = prevOpacity;
+		}
 		btn.setAttribute?.("aria-label", desc.label);
 		if (tileOverlays.get(btn) !== desc.overlaysHtml) {
 			for (const child of [...btn.childNodes]) {
@@ -1009,6 +1263,9 @@ export function mountGrid(scroller, host, hooks = {}) {
 		markFound,
 		show,
 		renew,
+		setZoomPreview,
+		captureTileRects,
+		morphFromRects,
 		retryFailed: recovery.retryFailed,
 		/** Holds the captions of the days while the grid is behind something; let go, the ones in view are asked for. */
 		holdCaptions(on) {
@@ -1050,6 +1307,8 @@ export function mountGrid(scroller, host, hooks = {}) {
 			}
 		},
 		destroy() {
+			cancelActiveMorph();
+			setZoomPreview(null);
 			clear();
 			recovery.destroy();
 			cancelAnimationFrame(frame);

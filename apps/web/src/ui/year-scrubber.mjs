@@ -142,11 +142,64 @@ export function collectYearAnchors(root, selector = "[data-year-anchor]") {
 }
 
 /**
+ * Collects up to `limit` already-rendered thumbnail `<img>` URLs from a year anchor container (e.g. `.pp-yrow`)
+ * or from its following sibling card grid(s) up to the next `[data-year-anchor]`, skipping small face portraits.
+ * @param {{ el?: HTMLElement } | HTMLElement | null | undefined} anchor
+ * @param {number} [limit=4]
+ * @returns {string[]}
+ */
+export function extractDomPreviewThumbs(anchor, limit = 4) {
+	const el = anchor?.el ?? anchor;
+	const max = Math.max(0, Math.floor(Number(limit) || 0));
+	if (!el || max === 0) return [];
+	const urls = [];
+	const seen = new Set();
+	const pushImg = (img) => {
+		if (urls.length >= max || !img) return;
+		if (img.closest?.(".ev-face, .pl-pf, .pp-av")) return;
+		const src = String(img.getAttribute?.("src") ?? img.src ?? "").trim();
+		if (!src || seen.has(src)) return;
+		seen.add(src);
+		urls.push(src);
+	};
+	const scan = (node) => {
+		if (!node || urls.length >= max) return;
+		if (node.localName === "img" || node.tagName === "IMG") pushImg(node);
+		if (typeof node.querySelectorAll === "function") {
+			for (const img of node.querySelectorAll("img")) {
+				pushImg(img);
+				if (urls.length >= max) break;
+			}
+		}
+	};
+	scan(el);
+	for (let sib = el.nextElementSibling; sib && urls.length < max; sib = sib.nextElementSibling) {
+		if (sib.hasAttribute?.("data-year-anchor") || sib.dataset?.yearAnchor) break;
+		if (typeof sib.querySelector === "function" && sib.querySelector("[data-year-anchor]")) break;
+		scan(sib);
+	}
+	return urls;
+}
+
+const PREVIEW_DEBOUNCE_MS = 50;
+const SWEEP_WINDOW_MS = 80;
+
+function normalizePreview(raw) {
+	if (!raw || typeof raw !== "object") return null;
+	const title = raw.title != null && String(raw.title).trim() !== "" ? String(raw.title) : "";
+	const subtitle = raw.subtitle != null && String(raw.subtitle).trim() !== "" ? String(raw.subtitle) : "";
+	const thumbs = Array.isArray(raw.thumbs)
+		? [...new Set(raw.thumbs.map((u) => String(u ?? "").trim()).filter(Boolean))].slice(0, 4)
+		: [];
+	return { title, subtitle, thumbs };
+}
+
+/**
  * Creates a reusable right-edge vertical year scrubber element and controller.
  * Automatically hides when fewer than 2 distinct years are present.
- * @param {{ getScroller?: () => HTMLElement | null, label?: string, onActiveChange?: (anchor: { year: string, group: string, el: HTMLElement }) => void }} [options]
+ * @param {{ getScroller?: () => HTMLElement | null, label?: string, onActiveChange?: (anchor: { year: string, group: string, el: HTMLElement }) => void, getPreview?: (anchor: { year: string, group: string, el: HTMLElement }) => (object | Promise<object | null> | null) }} [options]
  */
-export function createYearScrubber({ getScroller, label = "Jump to year", onActiveChange } = {}) {
+export function createYearScrubber({ getScroller, label = "Jump to year", onActiveChange, getPreview } = {}) {
 	const el = document.createElement("aside");
 	el.className = "ys-rail";
 	el.hidden = true;
@@ -182,9 +235,33 @@ export function createYearScrubber({ getScroller, label = "Jump to year", onActi
 	let settleTimers = [];
 	let lockUntil = 0;
 
+	const previewCache = new Map();
+	let cacheEpoch = 0;
+	let previewToken = 0;
+	let previewTimer = 0;
+	let activePreviewKey = null;
+	let lastSweepAt = 0;
+	let anchorSignature = "";
+	let pillRatio = 0;
+
+	const previewKey = (anchor) => `${anchor.year}\0${anchor.group || ""}`;
+
 	function clearSettle() {
 		for (const id of settleTimers) clearTimeout(id);
 		settleTimers = [];
+	}
+
+	function cancelPendingPreview() {
+		previewToken += 1;
+		clearTimeout(previewTimer);
+		previewTimer = 0;
+		activePreviewKey = null;
+	}
+
+	function clearPreviewCache() {
+		previewCache.clear();
+		cacheEpoch += 1;
+		cancelPendingPreview();
 	}
 
 	const resolveScroller = () => getScroller?.() ?? el.closest?.(".area-host") ?? globalThis.document?.scrollingElement ?? null;
@@ -217,14 +294,155 @@ export function createYearScrubber({ getScroller, label = "Jump to year", onActi
 		}
 	}
 
-	function setPillContent(anchor) {
-		if (!anchor) return;
-		pill.innerHTML = multiGroup && anchor.group
-			? `<b>${esc(anchor.year)}</b><span class="ys-pill-grp">${esc(anchor.group)}</span>`
-			: `<b>${esc(anchor.year)}</b>`;
+	function positionPill(ratio) {
+		const r = clamp(ratio, 0, 1);
+		pillRatio = r;
+		const trackHeight = inner.clientHeight || inner.getBoundingClientRect?.().height || 0;
+		if (trackHeight > 0) {
+			const pillHeight = pill.offsetHeight || pill.getBoundingClientRect?.().height || 0;
+			const halfH = pillHeight > 0 ? pillHeight / 2 : 0;
+			const minY = halfH + 6;
+			const maxY = Math.max(minY, trackHeight - halfH - 6);
+			const px = clamp(r * trackHeight, minY, maxY);
+			pill.style.top = `${px.toFixed(1)}px`;
+		} else {
+			pill.style.top = `${(r * 100).toFixed(2)}%`;
+		}
 	}
 
-	function paintActive(index, ratioOverride = null) {
+	function renderPill(anchor, preview = null) {
+		if (!anchor) return;
+		const title = preview?.title || anchor.year;
+		const group = multiGroup && anchor.group ? anchor.group : "";
+		const subtitle = preview?.subtitle || "";
+		const thumbs = Array.isArray(preview?.thumbs) ? preview.thumbs.slice(0, 4) : [];
+		const hasCard = Boolean(subtitle || thumbs.length > 0);
+		pill.classList.toggle("ys-pill--card", hasCard);
+		pill.classList.toggle("has-thumbs", thumbs.length > 0);
+		pill.innerHTML = `<div class="ys-pill-head"><b>${esc(title)}</b>`
+			+ (group ? `<span class="ys-pill-grp">${esc(group)}</span>` : "")
+			+ (subtitle ? `<span class="ys-pill-meta">${esc(subtitle)}</span>` : "")
+			+ "</div>"
+			+ (thumbs.length > 0
+				? `<div class="ys-pill-thumbs">${thumbs.map((src) => `<img src="${esc(src)}" alt="" decoding="async">`).join("")}</div>`
+				: "");
+	}
+
+	function mergePreview(anchor, raw, domThumbs) {
+		const norm = normalizePreview(raw);
+		const thumbs = (norm?.thumbs?.length ? norm.thumbs : domThumbs).slice(0, 4);
+		return {
+			title: norm?.title || anchor.year,
+			subtitle: norm?.subtitle || "",
+			thumbs,
+		};
+	}
+
+	function requestPreview(anchor, ratio, { immediate = false } = {}) {
+		if (!anchor) return;
+		const clampedRatio = clamp(ratio, 0, 1);
+		const key = previewKey(anchor);
+
+		if (key === activePreviewKey && !(immediate && previewTimer)) {
+			positionPill(clampedRatio);
+			return;
+		}
+
+		activePreviewKey = key;
+		const token = ++previewToken;
+		const epoch = cacheEpoch;
+		clearTimeout(previewTimer);
+		previewTimer = 0;
+
+		const domThumbs = extractDomPreviewThumbs(anchor, 4);
+		const cached = previewCache.get(key);
+		if (cached) {
+			const upgraded = cached.thumbs.length === 0 && domThumbs.length > 0
+				? { ...cached, thumbs: domThumbs }
+				: cached;
+			if (upgraded !== cached) previewCache.set(key, upgraded);
+			renderPill(anchor, upgraded);
+			positionPill(clampedRatio);
+			return;
+		}
+
+		renderPill(anchor, { title: anchor.year, subtitle: "", thumbs: domThumbs });
+		positionPill(clampedRatio);
+
+		if (typeof getPreview !== "function") {
+			if (domThumbs.length > 0) {
+				previewCache.set(key, { title: anchor.year, subtitle: "", thumbs: domThumbs });
+			}
+			return;
+		}
+
+		const applyResolved = (raw) => {
+			if (epoch !== cacheEpoch) return;
+			if (raw == null) {
+				if (domThumbs.length > 0) {
+					previewCache.set(key, { title: anchor.year, subtitle: "", thumbs: domThumbs });
+				}
+				return;
+			}
+			const resolved = mergePreview(anchor, raw, extractDomPreviewThumbs(anchor, 4));
+			previewCache.set(key, resolved);
+			if (token !== previewToken || activePreviewKey !== key || el.hidden) return;
+			renderPill(anchor, resolved);
+			positionPill(pillRatio);
+		};
+
+		const invoke = () => {
+			previewTimer = 0;
+			if (token !== previewToken || activePreviewKey !== key || el.hidden) return;
+			let result;
+			try {
+				result = getPreview(anchor);
+			} catch {
+				return;
+			}
+			if (result && typeof result.then === "function") {
+				Promise.resolve(result).then(applyResolved, () => {});
+				return;
+			}
+			if (result && typeof result === "object") {
+				const immediatePreview = mergePreview(anchor, result, domThumbs);
+				renderPill(anchor, immediatePreview);
+				positionPill(pillRatio);
+				if (typeof result.load === "function" && immediatePreview.thumbs.length === 0) {
+					Promise.resolve()
+						.then(() => result.load())
+						.then((extra) => {
+							if (epoch !== cacheEpoch) return;
+							const extraThumbs = Array.isArray(extra)
+								? extra
+								: Array.isArray(extra?.thumbs) ? extra.thumbs : [];
+							const merged = mergePreview(anchor, {
+								title: extra?.title ?? immediatePreview.title,
+								subtitle: extra?.subtitle ?? immediatePreview.subtitle,
+								thumbs: extraThumbs.length ? extraThumbs : immediatePreview.thumbs,
+							}, extractDomPreviewThumbs(anchor, 4));
+							previewCache.set(key, merged);
+							if (token !== previewToken || activePreviewKey !== key || el.hidden) return;
+							renderPill(anchor, merged);
+							positionPill(pillRatio);
+						}, () => {});
+					return;
+				}
+				previewCache.set(key, immediatePreview);
+			}
+		};
+
+		const now = Date.now();
+		const rapidSweep = !immediate && lastSweepAt > 0 && (now - lastSweepAt) <= SWEEP_WINDOW_MS;
+		lastSweepAt = now;
+		if (rapidSweep) {
+			previewTimer = setTimeout(invoke, PREVIEW_DEBOUNCE_MS);
+		} else {
+			invoke();
+		}
+	}
+
+	function paintActive(index, ratioOverride = null, { updatePill = true } = {}) {
 		if (anchors.length === 0) return;
 		const clamped = clamp(index, 0, anchors.length - 1);
 		const changed = clamped !== activeIndex;
@@ -233,8 +451,11 @@ export function createYearScrubber({ getScroller, label = "Jump to year", onActi
 		const ratio = ratioOverride !== null ? clamp(ratioOverride, 0, 1) : yearIndexToRatio(clamped, anchors.length);
 		const pct = `${(ratio * 100).toFixed(2)}%`;
 		thumb.style.top = pct;
-		pill.style.top = pct;
-		setPillContent(anchor);
+		if (updatePill) {
+			activePreviewKey = null;
+			renderPill(anchor, previewCache.get(previewKey(anchor)) ?? null);
+			positionPill(ratio);
+		}
 		el.setAttribute("aria-valuemin", "1");
 		el.setAttribute("aria-valuemax", String(anchors.length));
 		el.setAttribute("aria-valuenow", String(clamped + 1));
@@ -298,8 +519,10 @@ export function createYearScrubber({ getScroller, label = "Jump to year", onActi
 	function jumpTo(index, behavior = "smooth") {
 		if (anchors.length === 0) return;
 		const clamped = clamp(index, 0, anchors.length - 1);
+		const ratio = yearIndexToRatio(clamped, anchors.length);
 		lockUntil = Date.now() + (behavior === "smooth" ? 520 : 160);
-		paintActive(clamped);
+		paintActive(clamped, ratio, { updatePill: false });
+		requestPreview(anchors[clamped], ratio, { immediate: true });
 		scrollToAnchor(anchors[clamped], behavior);
 		peekPill();
 	}
@@ -410,6 +633,7 @@ export function createYearScrubber({ getScroller, label = "Jump to year", onActi
 			scheduleSync();
 		} else {
 			clearSettle();
+			cancelPendingPreview();
 			disconnectObservers();
 		}
 	}
@@ -423,16 +647,21 @@ export function createYearScrubber({ getScroller, label = "Jump to year", onActi
 		if (el.hidden || anchors.length < 2) return;
 		if (typeof event.button === "number" && event.button !== 0) return;
 		clearSettle();
+		clearTimeout(peekTimer);
+		el.classList.remove("is-peeking");
 		event.preventDefault?.();
 		dragging = true;
 		dragMoved = false;
 		dragStartY = event.clientY ?? 0;
 		suppressClick = true;
-		el.setPointerCapture?.(event.pointerId);
+		try { el.setPointerCapture?.(event.pointerId); } catch {}
+		if (event.pointerType === "touch") el.classList.remove("is-hover");
 		el.classList.add("is-dragging");
 		const ratio = ratioFromEvent(event);
 		const idx = ratioToYearIndex(ratio, anchors.length);
-		paintActive(idx, ratio);
+		lockUntil = Date.now() + 240;
+		paintActive(idx, ratio, { updatePill: false });
+		requestPreview(anchors[idx], ratio, { immediate: true });
 	};
 
 	const onPointerMove = (event) => {
@@ -440,18 +669,18 @@ export function createYearScrubber({ getScroller, label = "Jump to year", onActi
 		const ratio = ratioFromEvent(event);
 		const idx = ratioToYearIndex(ratio, anchors.length);
 		if (!dragging) {
+			if (event.pointerType === "touch") return;
 			el.classList.add("is-hover");
 			const hovered = anchors[idx];
-			if (hovered) {
-				pill.style.top = `${(ratio * 100).toFixed(2)}%`;
-				setPillContent(hovered);
-			}
+			if (hovered) requestPreview(hovered, ratio);
 			return;
 		}
 		if (Math.abs((event.clientY ?? 0) - dragStartY) > 4) dragMoved = true;
 		const prev = activeIndex;
-		paintActive(idx, ratio);
+		paintActive(idx, ratio, { updatePill: false });
+		requestPreview(anchors[idx], ratio);
 		if (idx !== prev || dragMoved) {
+			if (idx !== prev) dragMoved = true;
 			lockUntil = Date.now() + 140;
 			scrollToAnchor(anchors[idx], "auto");
 		}
@@ -461,10 +690,15 @@ export function createYearScrubber({ getScroller, label = "Jump to year", onActi
 		if (!dragging) return;
 		dragging = false;
 		el.classList.remove("is-dragging");
+		if (event?.pointerType === "touch") {
+			el.classList.remove("is-hover");
+		}
 		if (!cancelled && anchors.length > 0) {
 			const ratio = event && typeof event.clientY === "number" ? ratioFromEvent(event) : yearIndexToRatio(activeIndex, anchors.length);
 			const idx = ratioToYearIndex(ratio, anchors.length);
 			jumpTo(idx, dragMoved ? "auto" : "smooth");
+		} else if (cancelled) {
+			cancelPendingPreview();
 		}
 		dragMoved = false;
 		setTimeout(() => { suppressClick = false; }, 0);
@@ -474,9 +708,13 @@ export function createYearScrubber({ getScroller, label = "Jump to year", onActi
 	const onPointerCancel = (event) => finishDrag(event, true);
 	const onPointerLeave = () => {
 		el.classList.remove("is-hover");
-		if (!dragging && anchors[activeIndex]) {
-			pill.style.top = `${(yearIndexToRatio(activeIndex, anchors.length) * 100).toFixed(2)}%`;
-			setPillContent(anchors[activeIndex]);
+		if (!dragging) {
+			cancelPendingPreview();
+			if (anchors[activeIndex]) {
+				const ratio = yearIndexToRatio(activeIndex, anchors.length);
+				renderPill(anchors[activeIndex], previewCache.get(previewKey(anchors[activeIndex])) ?? null);
+				positionPill(ratio);
+			}
 		}
 	};
 
@@ -525,7 +763,13 @@ export function createYearScrubber({ getScroller, label = "Jump to year", onActi
 		el,
 		/** Updates the scrubber with the latest ordered year anchors. */
 		update(nextAnchors) {
-			anchors = Array.isArray(nextAnchors) ? nextAnchors.filter((a) => a && a.year && a.el) : [];
+			const nextList = Array.isArray(nextAnchors) ? nextAnchors.filter((a) => a && a.year && a.el) : [];
+			const nextSig = nextList.map((a) => `${a.year}\0${a.group || ""}`).join("\n");
+			if (nextSig !== anchorSignature) {
+				anchorSignature = nextSig;
+				clearPreviewCache();
+			}
+			anchors = nextList;
 			multiGroup = new Set(anchors.map((a) => a.group).filter(Boolean)).size > 1;
 			if (activeIndex >= anchors.length) activeIndex = 0;
 			applyVisibility();
@@ -534,6 +778,8 @@ export function createYearScrubber({ getScroller, label = "Jump to year", onActi
 		refresh() {
 			applyVisibility();
 		},
+		/** Clears cached quick-hover previews (e.g. when counts or underlying items change). */
+		clearPreviewCache,
 		/** Hides or restores the scrubber when its parent tab or section hides/shows. */
 		setVisible(on) {
 			visible = Boolean(on);
@@ -547,6 +793,7 @@ export function createYearScrubber({ getScroller, label = "Jump to year", onActi
 			if (scrollRaf && typeof globalThis.cancelAnimationFrame === "function") globalThis.cancelAnimationFrame(scrollRaf);
 			clearTimeout(peekTimer);
 			clearSettle();
+			clearPreviewCache();
 			disconnectObservers();
 			ro?.disconnect();
 			scroller?.removeEventListener?.("scroll", scheduleSync);

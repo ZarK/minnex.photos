@@ -11,7 +11,7 @@ import { pagePath } from "./model.mjs";
 import { newestFirst, photosView, placeShort, yearView } from "./person-facts.mjs";
 import { usePreviews } from "./previews.mjs";
 import { photoSrc } from "../ui/veil.mjs";
-import { collectYearAnchors, createYearScrubber } from "../ui/year-scrubber.mjs";
+import { collectYearAnchors, createYearScrubber, extractDomPreviewThumbs } from "../ui/year-scrubber.mjs";
 
 /** How many of a year's best photos its row shows. */
 const YEAR_PHOTOS = 6;
@@ -46,7 +46,32 @@ export function createPhotosTab(shared) {
 	el.className = "pp-tab pp-photos";
 	el.innerHTML = '<div class="ys-layout pp-photos-layout" data-photos-layout><div class="ys-main pp-photos-main" data-photos-main></div></div>';
 	const main = el.querySelector("[data-photos-main]") ?? el;
-	const scrubber = createYearScrubber({ label: "Jump to year in photos" });
+	function previewForYear(anchor) {
+		const yearNum = Number(anchor.year);
+		const entry = (shared.person?.statistics?.years ?? []).find((y) => Number(y.year) === yearNum);
+		const count = entry?.count ?? 0;
+		const subtitle = count > 0 ? `${fmt(count)} ${count === 1 ? "photo" : "photos"}` : "";
+		const thumbs = extractDomPreviewThumbs(anchor, 4);
+		if (thumbs.length > 0 || !Number.isFinite(yearNum) || typeof context?.engine?.library?.picks !== "function") {
+			return { title: anchor.year, subtitle, thumbs };
+		}
+		const view = yearView(shared.id, yearNum, kind());
+		const existing = rows?.picks?.get(JSON.stringify([view, YEAR_PHOTOS]));
+		return {
+			title: anchor.year,
+			subtitle,
+			thumbs: [],
+			load: async () => {
+				const answer = await (existing ?? picksOf({ view, n: 4 }));
+				return (answer?.tiles ?? [])
+					.map((tile) => tile?.thumbnailUrl || (tile?.minnexItemId ? context.engine.items?.thumbnailUrl?.(tile.minnexItemId, "small") : ""))
+					.filter(Boolean)
+					.slice(0, 4);
+			},
+		};
+	}
+
+	const scrubber = createYearScrubber({ label: "Jump to year in photos", getPreview: previewForYear });
 	el.querySelector("[data-photos-layout]")?.append?.(scrubber.el);
 	/**
 	 * The rows of the years as last drawn, kept with their photos while the person's years stay the same, and the best
@@ -215,6 +240,8 @@ export function createPhotosTab(shared) {
 				if (rows.counts.get(yearKey) !== year.count) {
 					rows.counts.set(yearKey, year.count);
 					rows.picks.delete(JSON.stringify([view, YEAR_PHOTOS]));
+					rows.picks.delete(JSON.stringify([view, 4]));
+					scrubber.clearPreviewCache();
 					const pics = prev.querySelector(".pp-ypics");
 					if (pics) delete pics.dataset.asked;
 				}
@@ -304,6 +331,7 @@ export function createPhotosTab(shared) {
 			activePlace = null;
 			filteredTiles = null;
 			filterError = false;
+			scrubber.clearPreviewCache();
 		}
 		usePreviews(env, { id: shared.id, name: person.name, kind: kind() });
 		const stats = person.statistics ?? {};

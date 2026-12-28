@@ -3,7 +3,7 @@
 import { esc, fmt } from "../ui/format.mjs";
 import { importShimHtml } from "../ui/import-shim.mjs";
 import { enhanceHorizontalScroll } from "../ui/scroll-affordance.mjs";
-import { collectYearAnchors, createYearScrubber } from "../ui/year-scrubber.mjs";
+import { collectYearAnchors, createYearScrubber, extractDomPreviewThumbs } from "../ui/year-scrubber.mjs";
 import { PLACES_CHANGES } from "./changes.mjs";
 import { addSame, forgetDrawn, keepSame } from "./keep-same.mjs";
 import { kmText, noWorkoutsText, readWorkouts, sportLabel, WORKOUTS_PAGE, yearBars } from "./places-logic.mjs";
@@ -28,13 +28,23 @@ export function createWorkoutsView({ places, covers, context, follow, setMeta, s
 	const top = el.querySelector("[data-top]");
 	const list = el.querySelector("[data-list]");
 	const rest = el.querySelector("[data-rest]");
-	const scrubber = typeof el.setAttribute === "function"
-		? createYearScrubber({ label: "Jump to year in Workouts" })
-		: { el: null, update() {}, refresh() {}, setVisible() {}, jumpToYear: () => false, destroy() {} };
-	if (scrubber.el) layout?.append?.(scrubber.el);
-	const view = { el };
 	// `whole`: the list on screen has every workout that matches; false while the rest is on its way or could not be read.
 	const state = { sport: null, withPhotos: true, totals: null, workouts: [], whole: false, token: 0, decided: false };
+
+	function previewForYear(anchor) {
+		const yearList = state.workouts.filter((w) => String(w?.localDate ?? "").startsWith(anchor.year));
+		const totalMetres = yearList.reduce((sum, w) => sum + (Number(w.distanceMetres) || 0), 0);
+		const countPart = yearList.length > 0 ? `${fmt(yearList.length)} ${yearList.length === 1 ? "workout" : "workouts"}` : "";
+		const subtitle = countPart ? (totalMetres > 0 ? `${countPart} · ${kmText(totalMetres)}` : countPart) : "";
+		const thumbs = extractDomPreviewThumbs(anchor, 4);
+		return { title: anchor.year, subtitle, thumbs };
+	}
+
+	const scrubber = typeof el.setAttribute === "function"
+		? createYearScrubber({ label: "Jump to year in Workouts", getPreview: previewForYear })
+		: { el: null, update() {}, refresh() {}, setVisible() {}, clearPreviewCache() {}, jumpToYear: () => false, destroy() {} };
+	if (scrubber.el) layout?.append?.(scrubber.el);
+	const view = { el };
 	let drawnTop = null;
 	let chipsScroll = null;
 	let pendingJumpYear = null;
@@ -124,6 +134,7 @@ export function createWorkoutsView({ places, covers, context, follow, setMeta, s
 			addSame(list, workoutsByYear(added, before?.localDate.slice(0, 4)), ".pl-w");
 			covers.scan(list);
 		} else if (keepSame(list, workoutsByYear(state.workouts), ".pl-w")) covers.scan(list);
+		scrubber.clearPreviewCache?.();
 		scrubber.update(collectYearAnchors(list));
 		if (pendingJumpYear && scrubber.jumpToYear?.(pendingJumpYear)) pendingJumpYear = null;
 	}
@@ -279,6 +290,7 @@ export function createWorkoutsView({ places, covers, context, follow, setMeta, s
 			if (!state.totals) load();
 			else {
 				drawTop();
+				scrubber.clearPreviewCache?.();
 				scrubber.update(collectYearAnchors(list));
 			}
 			live.show();

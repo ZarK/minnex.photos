@@ -34,6 +34,7 @@ import { countryChoices } from "../events/events-logic.mjs";
 import { exportingText, exportScope, openExportSheet } from "./export-sheet.mjs";
 import { FILE_SORTS, defaultDirectionOf, effectiveDirectionOf, firstSortOf, flipDirection, isFileSort } from "./file-sorts.mjs";
 import { roughSortFocusPath } from "../tidy/room-parts.mjs";
+import { buildScrubberSegments } from "./scrubber-segments.mjs";
 import { mountSelectionBar } from "./selection-bar.mjs";
 import { createSight } from "./sight.mjs";
 import { levelIndex, levelOf } from "./stack-levels.mjs";
@@ -132,6 +133,7 @@ export function mountLibrary(els, hooks) {
 	/** The trip that chose how the photos are shown, while it is the one trip chosen. */
 	let tripShown = null;
 	let result = null;
+	let activeSegments = [];
 	let lastScroll = Number.NEGATIVE_INFINITY;
 	let userScrollingUntil = Number.NEGATIVE_INFINITY;
 	let stationaryAnchor = null;
@@ -202,7 +204,10 @@ export function mountLibrary(els, hooks) {
 			if (state.layout === "years") setLayout("months", { key, offset: 24 });
 			else enterPhotoLayout(state.photoLayout, { key, offset: 24 });
 		},
-		onLayout: (layout) => scrubber.update(layout.segments, scrubberHeading(), scrubberKind(layout.segments)),
+		onLayout: (layout) => {
+			activeSegments = buildScrubberSegments(layout, result);
+			scrubber.update(activeSegments, scrubberHeading(), scrubberKind(activeSegments));
+		},
 		onScroll: () => {
 			if (!grid.isProgrammaticScroll()) lastScroll = performance.now();
 			facets?.scrolled();
@@ -722,7 +727,7 @@ export function mountLibrary(els, hooks) {
 	const effectiveLayout = () => effectivePhotoLayout(state.layout, state.groupBy, Boolean(state.search));
 
 	/** Draws the result in the layout in front. The Chapters layout waits for the engine's chapters first. */
-	async function showGrid(anchor, { follow = false } = {}) {
+	async function showGrid(anchor, { follow = false, morph = null } = {}) {
 		let shown = result;
 		const activeLayout = effectiveLayout();
 		if (activeLayout === "chapters" && !chapters) {
@@ -766,7 +771,7 @@ export function mountLibrary(els, hooks) {
 		const told = activeLayout === "chapters" && chapters?.length ? chapters : null;
 		const legs = await legsOfTrip();
 		if (shown !== result) return;
-		await grid.show(result, { layout: activeLayout, target: state.target, view: viewQuery(), anchor, chapters: told, openChapters: [...openChapters], legs });
+		await grid.show(result, { layout: activeLayout, target: state.target, view: viewQuery(), anchor, chapters: told, openChapters: [...openChapters], legs, morph });
 	}
 
 	// ---------- A photo found in the timeline ----------
@@ -841,7 +846,7 @@ export function mountLibrary(els, hooks) {
 	 * Asks for the result of the view and shows it. `follow`: a change of the engine's is being followed; when the
 	 * engine finds the very photos the grid shows, they keep their layout.
 	 */
-	async function refresh({ keepPlace = true, follow = false, anchor = null, onDistanceUnavailable = null } = {}) {
+	async function refresh({ keepPlace = true, follow = false, anchor = null, onDistanceUnavailable = null, morph = null } = {}) {
 		if (!follow) activeUserRefreshes += 1;
 		try {
 			followTrip();
@@ -902,7 +907,7 @@ export function mountLibrary(els, hooks) {
 						: anchorTarget?.key != null
 							? { key: anchorTarget.key, offset: anchorTarget.offset }
 							: null;
-				await showGrid(kept, { follow });
+				await showGrid(kept, { follow, morph });
 				width = els.grid.clientWidth;
 				if (follow && stationaryAnchor?.ordinal != null && grid.tileOfOrdinal(stationaryAnchor.ordinal) < 0 && result.header.tileCount > 0) {
 					// The anchored photo merged away and the grid fell back to its day or period: lock the settled spot.
@@ -1209,7 +1214,7 @@ export function mountLibrary(els, hooks) {
 		if (
 			state.groupBy === "none"
 			&& (state.sort === "fileDate" || state.sort === "dateAdded")
-			&& segments.some((s) => /^\d{4}-\d{2}$/.test(s.key))
+			&& segments.some((s) => /^\d{4}-\d{2}(?:-\d{2})?(?:#\d+)?$/.test(s.key))
 		) {
 			return "date";
 		}
@@ -1218,9 +1223,14 @@ export function mountLibrary(els, hooks) {
 
 	/** Up to 60 cover ordinals spread evenly over a segment's tiles, for its previews. */
 	function samplesOf(segment) {
-		const layout = grid.layout;
-		const index = layout.segments.indexOf(layout.segments.find((s) => s.firstTile === segment.firstTile) ?? segment);
-		const end = layout.segments[index + 1]?.firstTile ?? result.header.tileCount;
+		if (!result) return [];
+		const list = activeSegments.length ? activeSegments : (grid.layout?.segments ?? []);
+		let end = segment.endTile;
+		if (end == null) {
+			const index = list.findIndex((s) => s.key === segment.key && s.firstTile === segment.firstTile);
+			const fallbackIndex = index >= 0 ? index : list.findIndex((s) => s.firstTile === segment.firstTile);
+			end = (fallbackIndex >= 0 ? list[fallbackIndex + 1]?.firstTile : null) ?? result.header.tileCount;
+		}
 		const count = Math.max(0, end - segment.firstTile);
 		const step = Math.max(1, Math.floor(count / 60));
 		const out = [];
@@ -1528,21 +1538,104 @@ export function mountLibrary(els, hooks) {
 	document.addEventListener("visibilitychange", () => sight.set("page", document.visibilityState !== "hidden"));
 
 	// ---------- Photo size and the zoom ladder ----------
+	// Floating glass zoom HUD pill inside .stage showing the live target step during pinch/zoom gestures.
+	const zoomHud = document.createElement("div");
+	zoomHud.className = "zoom-hud";
+	zoomHud.hidden = true;
+	zoomHud.setAttribute("aria-hidden", "true");
+	(els.scroll.closest?.(".stage") ?? els.scroll.parentElement)?.append?.(zoomHud);
+	let zoomHudFadeTimer = 0;
+	let zoomHudHideTimer = 0;
+
+	function showZoomHud(text) {
+		if (!text) return;
+		clearTimeout(zoomHudFadeTimer);
+		clearTimeout(zoomHudHideTimer);
+		zoomHudFadeTimer = 0;
+		zoomHudHideTimer = 0;
+		zoomHud.textContent = text;
+		zoomHud.hidden = false;
+		zoomHud.classList.add("on");
+	}
+
+	function hideZoomHud(delayMs = 420) {
+		clearTimeout(zoomHudFadeTimer);
+		clearTimeout(zoomHudHideTimer);
+		if (delayMs <= 0) {
+			zoomHud.classList.remove("on");
+			zoomHud.hidden = true;
+			return;
+		}
+		zoomHudFadeTimer = setTimeout(() => {
+			zoomHudFadeTimer = 0;
+			zoomHud.classList.remove("on");
+			zoomHudHideTimer = setTimeout(() => {
+				zoomHudHideTimer = 0;
+				zoomHud.hidden = true;
+			}, 180);
+		}, delayMs);
+	}
+
+	/** Computes .vg-body local transform-origin coordinates from a pointer or viewport center. */
+	function gridOriginAt(pointer) {
+		const gridRect = els.grid.getBoundingClientRect?.() ?? { left: 0, width: els.grid.clientWidth || 0 };
+		const scrollRect = els.scroll.getBoundingClientRect?.() ?? { top: 0, height: els.scroll.clientHeight || 0 };
+		const bodyW = els.grid.clientWidth || gridRect.width || 390;
+		const bodyH = grid.layout?.height || els.scroll.clientHeight || 600;
+		const rawX = pointer?.clientX != null ? pointer.clientX - gridRect.left : bodyW / 2;
+		const viewY = pointer?.clientY != null ? pointer.clientY - scrollRect.top : (els.scroll.clientHeight || 600) / 2;
+		const rawY = viewY + els.scroll.scrollTop - grid.origin();
+		return {
+			originX: Math.min(bodyW, Math.max(0, rawX)),
+			originY: Math.min(Math.max(0, bodyH), Math.max(0, rawY)),
+		};
+	}
+
+	function columnsLabel(targetSize) {
+		const w = els.grid.clientWidth || width || 390;
+		const gap = 6;
+		const cols = effectiveLayout() === "grid"
+			? Math.max(2, Math.round((w + gap) / (targetSize + gap)))
+			: Math.max(1, Math.round((w + gap) / (targetSize * 1.12 + gap)));
+		return cols === 1 ? "1 column" : `${cols} columns`;
+	}
+
+	function zoomActionLabel(action, { release = false } = {}) {
+		if (!action || action.kind === "none") return "";
+		let label = "";
+		if (action.kind === "layout") {
+			label = { years: "Years", months: "Months", days: "Days", grid: "Grid", chapters: "Chapters" }[action.layout] ?? action.layout;
+		} else if (action.kind === "stack") {
+			label = action.stackLevel === "photos" ? "All photos" : levelOf(action.stackLevel).label;
+		}
+		if (!label) return "";
+		return release ? `Release for ${label}` : label;
+	}
+
+	/** Applies subtle rubber-band damping for elastic GPU preview feedback. */
+	function elasticScale(factor, minScale = 0.72, maxScale = 1.35) {
+		const damped = 1 + (factor - 1) * 0.36;
+		return Math.min(maxScale, Math.max(minScale, damped));
+	}
+
 	/** The anchor under a pointer (an event's clientX and clientY), or at the top edge without one. */
 	const anchorAt = (pointer) => (pointer ? grid.anchor(pointer.clientY - els.scroll.getBoundingClientRect().top, pointer.clientX) : grid.anchor());
 
-	function setSize(next, pointer = null) {
+	function setSize(next, pointer = null, { morph = null, anchor = null } = {}) {
 		const size = clampSize(next);
-		if (size === state.target || !result) return;
+		if (size === state.target || !result) {
+			if (morph) grid.setZoomPreview(null);
+			return;
+		}
 		resetStationaryAnchor();
-		const anchor = anchorAt(pointer);
+		const keptAnchor = anchor ?? anchorAt(pointer);
 		state.target = size;
 		viewPrefs.set("ui.photoSize", size);
-		showGrid(anchor);
+		showGrid(keptAnchor, { morph });
 		hooks.onChange();
 	}
 
-	function setLayout(layout, anchor = grid.anchor()) {
+	function setLayout(layout, anchor = grid.anchor(), { morph = null } = {}) {
 		if (state.groupBy === "none" && !PHOTO_LAYOUTS.includes(layout)) return;
 		resetStationaryAnchor();
 		if (PHOTO_LAYOUTS.includes(layout)) {
@@ -1550,12 +1643,12 @@ export function mountLibrary(els, hooks) {
 			viewPrefs.set("ui.photoLayout", layout);
 		}
 		state.layout = layout;
-		if (result) showGrid(anchor);
+		if (result) showGrid(anchor, { morph });
 		hooks.onChange();
 	}
 
 	/** Enters an item layout from Months at the configured Default Stack Level. */
-	function enterPhotoLayout(layout, anchor = grid.anchor()) {
+	function enterPhotoLayout(layout, anchor = grid.anchor(), { morph = null } = {}) {
 		resetStationaryAnchor();
 		const nextDefault = defaultStackLevel();
 		observedDefaultStackLevel = nextDefault;
@@ -1565,10 +1658,10 @@ export function mountLibrary(els, hooks) {
 			state.stackLevel = nextDefault;
 			viewPrefs.set("ui.photoLayout", layout);
 			hooks.onChange();
-			if (result) refresh({ anchor: anchor?.key != null ? { key: anchor.key, offset: anchor.offset } : null });
+			if (result) refresh({ anchor: anchor?.key != null ? { key: anchor.key, offset: anchor.offset } : null, morph });
 			return;
 		}
-		setLayout(layout, anchor);
+		setLayout(layout, anchor, { morph });
 	}
 
 	function zoomContext() {
@@ -1582,40 +1675,91 @@ export function mountLibrary(els, hooks) {
 		};
 	}
 
-	function applyZoomAction(action, pointer = null) {
+	function applyZoomAction(action, pointer = null, { morph = null, anchor = null } = {}) {
 		if (action.kind === "none") return;
 		if (action.kind === "size") {
-			setSize(action.size, pointer);
+			setSize(action.size, pointer, { morph, anchor });
 			return;
 		}
-		const anchor = anchorAt(pointer);
+		const keptAnchor = anchor ?? anchorAt(pointer);
 		if (action.kind === "layout") {
-			if (action.stackLevel && PHOTO_LAYOUTS.includes(action.layout)) enterPhotoLayout(action.layout, anchor);
-			else setLayout(action.layout, anchor);
+			if (action.stackLevel && PHOTO_LAYOUTS.includes(action.layout)) enterPhotoLayout(action.layout, keptAnchor, { morph });
+			else setLayout(action.layout, keptAnchor, { morph });
 			return;
 		}
 		if (action.kind === "stack") {
 			resetStationaryAnchor();
 			state.stackLevel = action.stackLevel;
 			hooks.onChange();
-			refresh({ anchor: anchor ? { ordinal: anchor.ordinal, dayKey: anchor.dayKey ?? null, dayOffset: anchor.dayOffset, key: anchor.key, offset: anchor.offset } : null });
+			refresh({ anchor: keptAnchor ? { ordinal: keptAnchor.ordinal, dayKey: keptAnchor.dayKey ?? null, dayOffset: keptAnchor.dayOffset, key: keptAnchor.key, offset: keptAnchor.offset } : null, morph });
 		}
 	}
 
 	/** Steps one unit along the continuous zoom scale (cards, tile size, and stack expansion down to Photos). */
 	function zoom(dir, pointer = null) {
-		applyZoomAction(nextZoomAction(zoomContext(), dir), pointer);
+		const action = nextZoomAction(zoomContext(), dir);
+		if (action.kind === "none") return;
+		if (action.kind === "size") {
+			const beforeRects = grid.captureTileRects();
+			applyZoomAction(action, pointer, { morph: beforeRects });
+			return;
+		}
+		const { originX, originY } = gridOriginAt(pointer);
+		applyZoomAction(action, pointer, { morph: { fallbackScale: dir > 0 ? 0.92 : 1.08, originX, originY } });
 	}
 
 	/** Boundary zoom transition across layouts or stack levels. */
-	function zoomStep(dir, pointer = null) {
-		applyZoomAction(nextZoomBoundary(zoomContext(), dir), pointer);
+	function zoomStep(dir, pointer = null, { morph = null, anchor = null } = {}) {
+		const action = nextZoomBoundary(zoomContext(), dir);
+		if (action.kind === "none") return;
+		const resolvedMorph = morph ?? (() => {
+			const { originX, originY } = gridOriginAt(pointer);
+			return { fallbackScale: dir > 0 ? 0.92 : 1.08, originX, originY };
+		})();
+		applyZoomAction(action, pointer, { morph: resolvedMorph, anchor });
 	}
 
 	// Pinch on a trackpad arrives as Ctrl+wheel; so does Ctrl+scroll with a mouse.
-	let pinchFrame = 0;
+	// Preview smoothly via GPU transform during rapid wheel ticks and commit ONE FLIP-morphed layout after settling.
+	const WHEEL_SETTLE_MS = 110;
+	let wheelPinch = null;
+	let wheelPinchRaf = 0;
 	let zoomAcc = 0;
 	let zoomCool = 0;
+
+	function cancelWheelPinch(clearPreview = true) {
+		if (!wheelPinch) return;
+		clearTimeout(wheelPinch.timer);
+		wheelPinch = null;
+		if (wheelPinchRaf) {
+			cancelAnimationFrame(wheelPinchRaf);
+			wheelPinchRaf = 0;
+		}
+		if (clearPreview) grid.setZoomPreview(null);
+	}
+
+	function commitWheelPinch() {
+		if (!wheelPinch) return;
+		const active = wheelPinch;
+		wheelPinch = null;
+		clearTimeout(active.timer);
+		if (wheelPinchRaf) {
+			cancelAnimationFrame(wheelPinchRaf);
+			wheelPinchRaf = 0;
+			if (active.visualScale !== 1) {
+				grid.setZoomPreview({ scale: active.visualScale, originX: active.originX, originY: active.originY });
+			}
+		}
+		if (PHOTO_LAYOUTS.includes(state.layout) && active.targetSize !== state.target) {
+			const beforeRects = grid.captureTileRects();
+			hideZoomHud(380);
+			setSize(active.targetSize, active.pointer, { anchor: active.anchor, morph: beforeRects });
+		} else {
+			grid.setZoomPreview(null);
+			hideZoomHud(150);
+		}
+	}
+
 	els.scroll.addEventListener("wheel", (e) => {
 		if (!e.ctrlKey) return;
 		e.preventDefault();
@@ -1629,38 +1773,79 @@ export function mountLibrary(els, hooks) {
 				// Stacks are expanded finer than Default Stack Level: collapse them before shrinking tiles.
 				zoomAcc += e.deltaY;
 				if (zoomAcc > 140) {
+					cancelWheelPinch();
 					zoomAcc = 0;
 					zoomCool = now + 450;
+					const action = nextZoomBoundary(zoomContext(), -1);
+					showZoomHud(zoomActionLabel(action));
+					hideZoomHud(500);
 					zoomStep(-1, e);
 				}
 				return;
 			}
-			const next = clampSize(Math.round(state.target * Math.exp(-e.deltaY * 0.004)));
-			if (next === state.target && e.deltaY > 0) {
+			const baseSize = wheelPinch ? wheelPinch.targetSize : state.target;
+			const nextPreview = clampSize(Math.round(baseSize * Math.exp(-e.deltaY * 0.004)));
+			if (nextPreview === MIN_SIZE && baseSize === MIN_SIZE && e.deltaY > 0) {
 				// Already as small as tiles go: keep pinching to step out to months.
 				zoomAcc += e.deltaY;
 				if (zoomAcc > 140) {
+					cancelWheelPinch();
 					zoomAcc = 0;
 					zoomCool = now + 450;
+					const action = nextZoomBoundary(zoomContext(), -1);
+					showZoomHud(zoomActionLabel(action));
+					hideZoomHud(500);
 					zoomStep(-1, e);
 				}
 				return;
 			}
-			if (next === state.target && e.deltaY < 0) {
+			if (nextPreview === MAX_SIZE && baseSize === MAX_SIZE && e.deltaY < 0) {
 				// Already at maximum tile size: keep zooming in to expand stacks down to Photos.
 				if (curIdx > 0) {
 					zoomAcc += e.deltaY;
 					if (zoomAcc < -140) {
+						cancelWheelPinch();
 						zoomAcc = 0;
 						zoomCool = now + 450;
+						const action = nextZoomBoundary(zoomContext(), 1);
+						showZoomHud(zoomActionLabel(action));
+						hideZoomHud(500);
 						zoomStep(1, e);
 					}
 				}
 				return;
 			}
 			zoomAcc = 0;
-			cancelAnimationFrame(pinchFrame);
-			pinchFrame = requestAnimationFrame(() => setSize(next, e));
+			if (!wheelPinch) {
+				const { originX, originY } = gridOriginAt(e);
+				wheelPinch = {
+					startSize: state.target,
+					factor: 1,
+					targetSize: state.target,
+					visualScale: 1,
+					pointer: e,
+					anchor: anchorAt(e),
+					originX,
+					originY,
+					timer: 0,
+				};
+			}
+			wheelPinch.pointer = e;
+			wheelPinch.factor *= Math.exp(-e.deltaY * 0.004);
+			const rawSize = wheelPinch.startSize * wheelPinch.factor;
+			const targetSize = clampSize(Math.round(rawSize));
+			wheelPinch.targetSize = targetSize;
+			wheelPinch.visualScale = Math.min(2.2, Math.max(0.48, targetSize / wheelPinch.startSize));
+			showZoomHud(columnsLabel(targetSize));
+			cancelAnimationFrame(wheelPinchRaf);
+			wheelPinchRaf = requestAnimationFrame(() => {
+				wheelPinchRaf = 0;
+				if (wheelPinch) {
+					grid.setZoomPreview({ scale: wheelPinch.visualScale, originX: wheelPinch.originX, originY: wheelPinch.originY });
+				}
+			});
+			clearTimeout(wheelPinch.timer);
+			wheelPinch.timer = setTimeout(commitWheelPinch, WHEEL_SETTLE_MS);
 			return;
 		}
 		zoomAcc += e.deltaY;
@@ -1668,73 +1853,232 @@ export function mountLibrary(els, hooks) {
 			const dir = zoomAcc > 0 ? -1 : 1;
 			zoomAcc = 0;
 			zoomCool = now + 450;
+			const action = nextZoomBoundary(zoomContext(), dir);
+			showZoomHud(zoomActionLabel(action));
+			hideZoomHud(500);
 			zoomStep(dir, e);
 		}
 	}, { passive: false });
-	// Two fingers on a touch screen: the same continuous zoom.
+
+	// Two fingers on a touch screen (plus iOS Safari gesture* events): live 60/120fps GPU scale preview
+	// during the active pinch, committing ONE FLIP-morphed layout cleanly on finger lift.
 	const touches = new Map();
 	let pinch = null;
-	els.scroll.addEventListener("pointerdown", (e) => {
-		if (e.pointerType !== "touch") return;
-		touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-		if (touches.size === 2) pinch = { distance: spread(), size: state.target };
-	});
+	let pinchRaf = 0;
+	let gestureActive = false;
+
 	function touchCenter() {
 		const [a, b] = [...touches.values()];
 		return a && b ? { clientX: (a.x + b.x) / 2, clientY: (a.y + b.y) / 2 } : null;
 	}
+
+	function spread() {
+		const [a, b] = [...touches.values()];
+		return a && b ? Math.hypot(a.x - b.x, a.y - b.y) || 1 : 1;
+	}
+
+	function beginPinch(distance, center) {
+		cancelWheelPinch(false);
+		const { originX, originY } = gridOriginAt(center);
+		pinch = {
+			distance: distance || 1,
+			startSize: state.target,
+			anchor: anchorAt(center),
+			center,
+			originX,
+			originY,
+			factor: 1,
+			visualScale: 1,
+			targetSize: state.target,
+			boundaryDir: 0,
+		};
+	}
+
+	function schedulePinchPreview(scale, originX, originY) {
+		cancelAnimationFrame(pinchRaf);
+		pinchRaf = requestAnimationFrame(() => {
+			pinchRaf = 0;
+			if (pinch) grid.setZoomPreview({ scale, originX, originY });
+		});
+	}
+
+	function updatePinch(factor, center, { allowMidPinchStackStep = true } = {}) {
+		if (!pinch) return;
+		const now = performance.now();
+		if (now < zoomCool) return;
+		pinch.factor = factor;
+		pinch.center = center;
+
+		if (!PHOTO_LAYOUTS.includes(state.layout)) {
+			const visualScale = elasticScale(factor, 0.72, 1.35);
+			pinch.visualScale = visualScale;
+			const candidateDir = factor < 0.68 ? -1 : factor > 1.38 ? 1 : 0;
+			const action = candidateDir ? nextZoomBoundary(zoomContext(), candidateDir) : { kind: "none" };
+			pinch.boundaryDir = action.kind !== "none" ? candidateDir : 0;
+			showZoomHud(pinch.boundaryDir ? zoomActionLabel(action, { release: true }) : (state.layout === "years" ? "Years" : "Months"));
+			schedulePinchPreview(visualScale, pinch.originX, pinch.originY);
+			return;
+		}
+
+		const curIdx = levelIndex(state.stackLevel);
+		const defIdx = levelIndex(defaultStackLevel());
+
+		// Collapsing stacks that were expanded finer than Default Stack Level.
+		if (factor < 1 && curIdx < defIdx) {
+			const visualScale = elasticScale(factor, 0.74, 1);
+			pinch.visualScale = visualScale;
+			const action = nextZoomBoundary(zoomContext(), -1);
+			if (allowMidPinchStackStep && factor <= 0.68 && action.kind !== "none") {
+				zoomCool = now + 450;
+				cancelAnimationFrame(pinchRaf);
+				pinchRaf = 0;
+				grid.setZoomPreview(null);
+				showZoomHud(zoomActionLabel(action));
+				hideZoomHud(550);
+				zoomStep(-1, center, { anchor: pinch.anchor, morph: { fallbackScale: 1.08, originX: pinch.originX, originY: pinch.originY } });
+				beginPinch(touches.size >= 2 ? spread() : 1, center);
+				return;
+			}
+			pinch.boundaryDir = factor < 0.75 && action.kind !== "none" ? -1 : 0;
+			showZoomHud(pinch.boundaryDir ? zoomActionLabel(action, { release: true }) : levelOf(state.stackLevel).label);
+			schedulePinchPreview(visualScale, pinch.originX, pinch.originY);
+			return;
+		}
+
+		// Expanding stacks past MAX_SIZE.
+		if (factor > 1 && pinch.startSize >= MAX_SIZE && curIdx > 0) {
+			const visualScale = elasticScale(factor, 1, 1.35);
+			pinch.visualScale = visualScale;
+			const action = nextZoomBoundary(zoomContext(), 1);
+			if (allowMidPinchStackStep && factor >= 1.38 && action.kind !== "none") {
+				zoomCool = now + 450;
+				cancelAnimationFrame(pinchRaf);
+				pinchRaf = 0;
+				grid.setZoomPreview(null);
+				showZoomHud(zoomActionLabel(action));
+				hideZoomHud(550);
+				zoomStep(1, center, { anchor: pinch.anchor, morph: { fallbackScale: 0.92, originX: pinch.originX, originY: pinch.originY } });
+				beginPinch(touches.size >= 2 ? spread() : 1, center);
+				return;
+			}
+			pinch.boundaryDir = factor > 1.25 && action.kind !== "none" ? 1 : 0;
+			showZoomHud(pinch.boundaryDir ? zoomActionLabel(action, { release: true }) : levelOf(state.stackLevel).label);
+			schedulePinchPreview(visualScale, pinch.originX, pinch.originY);
+			return;
+		}
+
+		// Standard continuous photo tile-size pinch: pure GPU scale, zero re-layout during active pinch.
+		const rawSize = pinch.startSize * factor;
+		const targetSize = clampSize(Math.round(rawSize));
+		pinch.targetSize = targetSize;
+
+		let boundaryDir = 0;
+		let boundaryAction = { kind: "none" };
+		if (rawSize < MIN_SIZE * 0.68 || (pinch.startSize <= MIN_SIZE && factor < 0.68)) {
+			boundaryAction = nextZoomBoundary(zoomContext(), -1);
+			if (boundaryAction.kind !== "none") boundaryDir = -1;
+		} else if (curIdx > 0 && rawSize > MAX_SIZE * 1.38) {
+			boundaryAction = nextZoomBoundary(zoomContext(), 1);
+			if (boundaryAction.kind !== "none") boundaryDir = 1;
+		}
+		pinch.boundaryDir = boundaryDir;
+
+		let visualScale;
+		if (rawSize < MIN_SIZE) {
+			const minRatio = MIN_SIZE / pinch.startSize;
+			visualScale = minRatio * (1 - (1 - rawSize / MIN_SIZE) * 0.35);
+		} else if (rawSize > MAX_SIZE) {
+			const maxRatio = MAX_SIZE / pinch.startSize;
+			visualScale = maxRatio * (1 + (rawSize / MAX_SIZE - 1) * 0.35);
+		} else {
+			visualScale = rawSize / pinch.startSize;
+		}
+		visualScale = Math.min(2.2, Math.max(0.48, visualScale));
+		pinch.visualScale = visualScale;
+
+		showZoomHud(boundaryDir ? zoomActionLabel(boundaryAction, { release: true }) : columnsLabel(targetSize));
+		schedulePinchPreview(visualScale, pinch.originX, pinch.originY);
+	}
+
+	function commitPinch() {
+		if (!pinch) return;
+		const active = pinch;
+		pinch = null;
+		if (pinchRaf) {
+			cancelAnimationFrame(pinchRaf);
+			pinchRaf = 0;
+			if (active.visualScale !== 1) {
+				grid.setZoomPreview({ scale: active.visualScale, originX: active.originX, originY: active.originY });
+			}
+		}
+		if (active.boundaryDir !== 0) {
+			const action = nextZoomBoundary(zoomContext(), active.boundaryDir);
+			grid.setZoomPreview(null);
+			if (action.kind !== "none") {
+				showZoomHud(zoomActionLabel(action));
+				hideZoomHud(500);
+				zoomStep(active.boundaryDir, active.center, {
+					anchor: active.anchor,
+					morph: { fallbackScale: active.boundaryDir > 0 ? 0.92 : 1.08, originX: active.originX, originY: active.originY },
+				});
+			} else {
+				hideZoomHud(150);
+			}
+			return;
+		}
+		if (PHOTO_LAYOUTS.includes(state.layout) && active.targetSize !== state.target) {
+			const beforeRects = grid.captureTileRects();
+			hideZoomHud(420);
+			setSize(active.targetSize, active.center, { anchor: active.anchor, morph: beforeRects });
+			return;
+		}
+		grid.setZoomPreview(null);
+		hideZoomHud(150);
+	}
+
+	els.scroll.addEventListener("pointerdown", (e) => {
+		if (e.pointerType !== "touch") return;
+		touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+		if (touches.size === 2) {
+			gestureActive = false;
+			beginPinch(spread(), touchCenter() ?? e);
+		}
+	});
 	els.scroll.addEventListener("pointermove", (e) => {
 		if (!touches.has(e.pointerId)) return;
 		touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
 		if (pinch && touches.size === 2) {
-			const factor = spread() / pinch.distance;
-			const now = performance.now();
-			if (now < zoomCool) return;
-			const center = touchCenter() ?? e;
-			if (!PHOTO_LAYOUTS.includes(state.layout)) {
-				if (factor < 0.7 || factor > 1.4) {
-					zoomCool = now + 450;
-					zoomStep(factor < 1 ? -1 : 1, center);
-					pinch = { distance: spread(), size: state.target };
-				}
-				return;
-			}
-			const curIdx = levelIndex(state.stackLevel);
-			const defIdx = levelIndex(defaultStackLevel());
-			if (factor < 1 && curIdx < defIdx) {
-				if (factor < 0.75) {
-					zoomCool = now + 450;
-					zoomStep(-1, center);
-					pinch = { distance: spread(), size: state.target };
-				}
-				return;
-			}
-			if (factor < 1 && pinch.size * factor < MIN_SIZE * 0.75) {
-				zoomCool = now + 450;
-				zoomStep(-1, center);
-				pinch = { distance: spread(), size: state.target };
-				return;
-			}
-			if (factor > 1 && state.target >= MAX_SIZE && curIdx > 0 && pinch.size * factor > MAX_SIZE * 1.25) {
-				zoomCool = now + 450;
-				zoomStep(1, center);
-				pinch = { distance: spread(), size: state.target };
-				return;
-			}
-			cancelAnimationFrame(pinchFrame);
-			pinchFrame = requestAnimationFrame(() => setSize(Math.round(pinch.size * factor), center));
+			updatePinch(spread() / pinch.distance, touchCenter() ?? e);
 		}
 	});
 	const lift = (e) => {
 		touches.delete(e.pointerId);
-		if (touches.size < 2) pinch = null;
+		if (touches.size < 2 && pinch) commitPinch();
 	};
 	els.scroll.addEventListener("pointerup", lift);
 	els.scroll.addEventListener("pointercancel", lift);
-	function spread() {
-		const [a, b] = [...touches.values()];
-		return Math.hypot(a.x - b.x, a.y - b.y) || 1;
-	}
+
+	// Prevent iOS Safari native viewport zoom while pinching the photo grid, and drive preview if pointer events are absent.
+	els.scroll.addEventListener("gesturestart", (e) => {
+		e.preventDefault();
+		if (touches.size < 2) {
+			gestureActive = true;
+			beginPinch(1, e);
+		}
+	}, { passive: false });
+	els.scroll.addEventListener("gesturechange", (e) => {
+		e.preventDefault();
+		if (gestureActive && touches.size < 2 && pinch && Number.isFinite(e.scale) && e.scale > 0) {
+			updatePinch(e.scale, e);
+		}
+	}, { passive: false });
+	els.scroll.addEventListener("gestureend", (e) => {
+		e.preventDefault();
+		if (gestureActive) {
+			gestureActive = false;
+			commitPinch();
+		}
+	}, { passive: false });
 	document.addEventListener("keydown", (e) => {
 		// Only while the photos are what is in front.
 		if (photo.isOpen || modalOpen() || els.grid.offsetParent === null || e.target.matches?.("input, select, textarea") || e.ctrlKey || e.metaKey || e.altKey) return;

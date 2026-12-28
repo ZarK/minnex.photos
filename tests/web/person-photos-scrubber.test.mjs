@@ -392,3 +392,98 @@ test("people.css keeps year-scrubber styles deduplicated and prevents horizontal
 	assert.match(css, /\.pp-stages-wrap\s*\{[^}]*min-width:\s*0/, ".pp-stages-wrap sets min-width: 0");
 	assert.match(css, /\.pp-yrow\s*\{[^}]*scroll-margin-top:/, ".pp-yrow sets scroll-margin-top");
 });
+
+test("Person Photos scrubber quick-hover shows year photo count and fetches picks thumbnails for off-screen years", async () => {
+	const { area } = makeArea();
+	const picksCalls = [];
+	const person = {
+		id: "p-hover",
+		name: "Nora Vik",
+		photoCount: 25,
+		statistics: {
+			years: [
+				{ year: 2025, count: 11 },
+				{ year: 2022, count: 1 },
+				{ year: 2018, count: 13 },
+			],
+			oftenWith: [],
+			places: [],
+		},
+	};
+	const library = {
+		picks: async (req) => {
+			picksCalls.push(req);
+			const dateTag = req?.view?.selections?.date?.selected?.[0] ?? "date:unknown";
+			const yr = dateTag.replace(/^date:/, "");
+			return {
+				count: 4,
+				tiles: [
+					{ minnexItemId: `${yr}-1`, thumbnailUrl: `/thumb/${yr}-1` },
+					{ minnexItemId: `${yr}-2`, thumbnailUrl: `/thumb/${yr}-2` },
+					{ minnexItemId: `${yr}-3`, thumbnailUrl: `/thumb/${yr}-3` },
+					{ minnexItemId: `${yr}-4`, thumbnailUrl: `/thumb/${yr}-4` },
+				],
+			};
+		},
+	};
+	const context = {
+		engine: { library, items: { thumbnailUrl: (id) => `/thumb/${id}` } },
+		openPhoto() {},
+	};
+	const env = {
+		context,
+		index: { ready: () => new Promise(() => {}), get: () => null },
+		pictures: { faceImage: (id) => `<img src="/crop/${id}">`, avatar: () => '<span class="pp-av">N</span>' },
+		go() {},
+	};
+	const tab = createPhotosTab({
+		env,
+		get id() { return person.id; },
+		get person() { return person; },
+		showPhotos() {},
+	});
+	area.append(tab.el);
+	tab.render();
+
+	// Initial render should not have loaded off-screen 2018 covers (IntersectionObserver never fired).
+	const row2018 = tab.el.querySelector('.pp-yrow[data-year="2018"]');
+	assert.equal(row2018.querySelectorAll("img").length, 0, "off-screen 2018 row has no DOM thumbnails yet");
+	assert.equal(picksCalls.length, 0, "initial render does not fetch off-screen scrubber previews");
+
+	const rail = tab.el.querySelector(".ys-rail");
+	const inner = rail.querySelector("[data-ys-inner]");
+	const pill = rail.querySelector("[data-ys-pill]");
+	inner.clientHeight = 300;
+	inner.getBoundingClientRect = () => ({ top: 100, bottom: 400, height: 300, left: 340, right: 390, width: 50 });
+
+	const dispatch = (type, payload) => {
+		for (const fn of rail.listeners.get(type) ?? []) fn(payload);
+	};
+
+	// Hover bottom year (2018): immediately renders year + photo count, then populates picks thumbnails.
+	dispatch("pointermove", { pointerType: "mouse", clientY: 400 });
+	assert.equal(pill.querySelector("b").textContent, "2018");
+	assert.equal(pill.querySelector(".ys-pill-meta").textContent, "13 photos");
+	await settle();
+	assert.equal(picksCalls.length, 1, "fetched picks once for off-screen 2018");
+	assert.equal(picksCalls[0].n, 4);
+	assert.deepEqual(
+		pill.querySelectorAll(".ys-pill-thumbs img").map((img) => img.getAttribute("src")),
+		["/thumb/2018-1", "/thumb/2018-2", "/thumb/2018-3", "/thumb/2018-4"],
+	);
+
+	// Pre-populate DOM covers on 2022 -> hovering 2022 uses DOM thumbs immediately with zero extra picks call.
+	const row2022Pics = tab.el.querySelector('.pp-yrow[data-year="2022"] .pp-ypics');
+	row2022Pics.innerHTML = '<button type="button"><img src="/dom/2022-only"></button>';
+	await new Promise((resolve) => setTimeout(resolve, 90));
+	dispatch("pointermove", { pointerType: "mouse", clientY: 250 });
+	assert.equal(pill.querySelector("b").textContent, "2022");
+	assert.equal(pill.querySelector(".ys-pill-meta").textContent, "1 photo");
+	assert.deepEqual(
+		pill.querySelectorAll(".ys-pill-thumbs img").map((img) => img.getAttribute("src")),
+		["/dom/2022-only"],
+	);
+	assert.equal(picksCalls.length, 1, "on-screen year with DOM covers avoids extra picks fetch");
+
+	tab.destroy();
+});

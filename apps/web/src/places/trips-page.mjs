@@ -1,6 +1,6 @@
 // The trips found in the photos, by year. Every card opens the trip's own page.
 import { faceCropUrl } from "../engine/places.mjs";
-import { collectYearAnchors, createYearScrubber } from "../ui/year-scrubber.mjs";
+import { collectYearAnchors, createYearScrubber, extractDomPreviewThumbs } from "../ui/year-scrubber.mjs";
 import { esc, fmt } from "../ui/format.mjs";
 import { importShimHtml } from "../ui/import-shim.mjs";
 import { PLACES_CHANGES } from "./changes.mjs";
@@ -29,10 +29,40 @@ export function createTripsView(shared) {
 	el.className = "pl-trips";
 	el.innerHTML = '<div class="pl-trips-layout" data-trips-layout><div class="pl-trips-main" data-trips-main></div></div>';
 	const main = el.querySelector("[data-trips-main]");
-	const scrubber = createYearScrubber({ label: "Jump to year in Trips" });
-	el.querySelector("[data-trips-layout]").append(scrubber.el);
 	let trips = [];
 	let loaded = false;
+
+	function previewForYear(anchor) {
+		const list = trips.filter((trip) => String(trip?.firstDay ?? "").startsWith(anchor.year));
+		const photos = list.reduce((sum, trip) => sum + (Number(trip.itemCount) || 0), 0);
+		let subtitle = "";
+		if (list.length === 1) {
+			const only = list[0];
+			subtitle = [only.title, photos > 0 ? photosText(photos) : ""].filter(Boolean).join(" · ");
+		} else if (list.length > 1) {
+			subtitle = photos > 0 ? `${fmt(list.length)} trips · ${photosText(photos)}` : `${fmt(list.length)} trips`;
+		}
+		const thumbs = extractDomPreviewThumbs(anchor, 4);
+		if (thumbs.length > 0 || list.length === 0 || typeof context?.engine?.library?.picks !== "function") {
+			return { title: anchor.year, subtitle, thumbs };
+		}
+		const firstId = list[0].id;
+		return {
+			title: anchor.year,
+			subtitle,
+			thumbs: [],
+			load: async () => {
+				const answer = await context.engine.library.picks({ view: { scope: { tripId: firstId } }, n: 4 });
+				return (answer?.tiles ?? [])
+					.map((tile) => tile?.thumbnailUrl || (tile?.minnexItemId ? context.engine.items?.thumbnailUrl?.(tile.minnexItemId, "small") : ""))
+					.filter(Boolean)
+					.slice(0, 4);
+			},
+		};
+	}
+
+	const scrubber = createYearScrubber({ label: "Jump to year in Trips", getPreview: previewForYear });
+	el.querySelector("[data-trips-layout]").append(scrubber.el);
 	const view = { el };
 
 	/** The portraits of the people along, up to five, once their names are known. Hidden people are left out. */
@@ -82,6 +112,7 @@ export function createTripsView(shared) {
 		keepSame(main, tripsByYear(trips).map(({ year, trips: list }) => `<h2 class="pl-year" data-year-anchor="${esc(year)}">${esc(year)}</h2><div class="pl-cards">${list.map(tripCard).join("")}</div>`).join(""), ".pl-trip");
 		covers.scan(main);
 		fillPeople();
+		scrubber.clearPreviewCache();
 		scrubber.update(collectYearAnchors(main));
 	}
 

@@ -6,12 +6,12 @@ import { faceCropUrl } from "../engine/places.mjs";
 import { createWrites } from "../places/changes.mjs";
 import { cardIdentity, carryCardMedia } from "../places/keep-same.mjs";
 import { createLive } from "../shell/live.mjs";
-import { esc } from "../ui/format.mjs";
+import { esc, fmt } from "../ui/format.mjs";
 import { calendarsSummaryHtml } from "./calendars.mjs";
 import { comingCard, eventCard, repeatCard, tripCard, yearCard } from "./cards.mjs";
 import { createCovers } from "./covers.mjs";
 import { addDays, datesFilter, dayFilter, dayKey, dayText, eventsOf, headText, initialsOf, partsChanged, tripFilter } from "./events-logic.mjs";
-import { collectYearAnchors, createYearScrubber, groupByYear } from "../ui/year-scrubber.mjs";
+import { collectYearAnchors, createYearScrubber, extractDomPreviewThumbs, groupByYear } from "../ui/year-scrubber.mjs";
 
 const FACES = 4;
 const PARTS = [
@@ -46,7 +46,55 @@ export function mount(host, context) {
 		+ '<div class="ev-layout" data-ev-layout><div class="ev-main">'
 		+ PARTS.map(([key, label]) => `<section class="ev-part" data-part="${key}" aria-labelledby="ev-h-${key}"><h2 id="ev-h-${key}">${label}</h2><div class="ev-body" data-body>${waiting(key)}</div></section>`).join("")
 		+ "</div></div></div>";
-	const scrubber = createYearScrubber({ label: "Jump to year in Events" });
+	function yearGridFor(anchor) {
+		const anchorEl = anchor?.el;
+		if (!anchorEl) return null;
+		if (anchorEl.classList?.contains("ev-grid") || anchorEl.hasAttribute?.("data-grid")) return anchorEl;
+		const next = anchorEl.nextElementSibling;
+		if (next && (next.classList?.contains("ev-grid") || next.hasAttribute?.("data-year-grid") || next.hasAttribute?.("data-grid"))) {
+			return next;
+		}
+		return null;
+	}
+
+	function previewForYear(anchor) {
+		const grid = yearGridFor(anchor);
+		const count = grid?.querySelectorAll?.(".ev-card")?.length ?? 0;
+		const [singular, plural] = anchor.group === "Trips"
+			? ["trip", "trips"]
+			: anchor.group === "Events"
+				? ["event", "events"]
+				: ["item", "items"];
+		const subtitle = count > 0 ? `${fmt(count)} ${count === 1 ? singular : plural}` : "";
+		const thumbs = extractDomPreviewThumbs(anchor, 4);
+		if (thumbs.length > 0 || !grid || typeof context?.engine?.library?.picks !== "function") {
+			return { title: anchor.year, subtitle, thumbs };
+		}
+		const coverEl = grid.querySelector?.("[data-cover]");
+		let view = null;
+		if (coverEl?.dataset?.cover) {
+			try {
+				view = JSON.parse(coverEl.dataset.cover)?.view ?? null;
+			} catch {
+				view = null;
+			}
+		}
+		if (!view) return { title: anchor.year, subtitle, thumbs: [] };
+		return {
+			title: anchor.year,
+			subtitle,
+			thumbs: [],
+			load: async () => {
+				const answer = await context.engine.library.picks({ view, n: 4 });
+				return (answer?.tiles ?? [])
+					.map((tile) => tile?.thumbnailUrl || (tile?.minnexItemId ? context.engine.items?.thumbnailUrl?.(tile.minnexItemId, "small") : ""))
+					.filter(Boolean)
+					.slice(0, 4);
+			},
+		};
+	}
+
+	const scrubber = createYearScrubber({ label: "Jump to year in Events", getPreview: previewForYear });
 	host.querySelector("[data-ev-layout]").append(scrubber.el);
 	const part = (key) => host.querySelector(`[data-part="${key}"]`);
 	const body = (key) => part(key).querySelector("[data-body]");
@@ -66,6 +114,7 @@ export function mount(host, context) {
 			seenYears.add(anchor.year);
 			return true;
 		});
+		scrubber.clearPreviewCache();
 		scrubber.update(uniqueAnchors);
 	}
 

@@ -81,6 +81,7 @@ export function mountScrubber(el, scroller, { mode: initialMode = "slim", onMode
 	let moved = false;
 	let lastSeg = null;
 	let tipSeg = null;
+	let lastTipY = 0;
 	let mode = initialMode;
 
 	el.classList.add("scrubber");
@@ -104,9 +105,12 @@ export function mountScrubber(el, scroller, { mode: initialMode = "slim", onMode
 		return n;
 	};
 
+	const isMobile = () => document.body?.classList?.contains?.("mobile") === true;
+	const isEffectiveWide = () => mode === "wide" && !isMobile();
+
 	function applyMode() {
 		document.documentElement.style.setProperty("--scrub", mode === "wide" ? WIDE : SLIM);
-		el.classList.toggle("wide", mode === "wide");
+		el.classList.toggle("wide", isEffectiveWide());
 		modeBtn.textContent = mode === "wide" ? "›" : "‹";
 		const hint = mode === "wide" ? "Slim scrubber" : "Wide scrubber";
 		modeBtn.dataset.tip = hint;
@@ -116,14 +120,19 @@ export function mountScrubber(el, scroller, { mode: initialMode = "slim", onMode
 
 	const geom = () => {
 		const ts = textScale();
+		const mobile = isMobile();
+		const wide = mode === "wide" && !mobile;
 		const W = el.clientWidth;
-		const top = 2.6 * 16 * ts;
-		const axis = mode === "wide" ? 3.9 * 16 * ts : W * 0.6;
-		return { ts, W, top, bottom: 14 * ts, axis };
+		const top = mobile ? 14 * ts : 2.6 * 16 * ts;
+		const bottom = 14 * ts;
+		const rawAxis = mobile ? Math.max(8, W - 7 * ts) : (wide ? 3.9 * 16 * ts : W * 0.6);
+		const axis = W > 0 ? Math.min(Math.max(8, W - 6), Math.max(8, rawAxis)) : rawAxis;
+		return { ts, W, top, bottom, axis, mobile, wide };
 	};
 
 	function measure() {
-		const { top, bottom } = geom();
+		const { top, bottom, wide } = geom();
+		el.classList.toggle("wide", wide);
 		const H = Math.max(0, el.clientHeight - top - bottom);
 		const weights = segs.map((s) => Math.max(Math.sqrt(s.count), 1));
 		const minH = H > 0 ? Math.min(24, (H * 0.45) / Math.max(segs.length, 1)) : 0;
@@ -151,20 +160,22 @@ export function mountScrubber(el, scroller, { mode: initialMode = "slim", onMode
 	function draw() {
 		svg.replaceChildren();
 		labelsEl.replaceChildren();
+		const { ts, W, top, axis, mobile, wide } = geom();
+		el.classList.toggle("wide", wide);
 		if (!layout.length) {
 			here.hidden = true;
 			return;
 		}
 		here.hidden = false;
-		const { ts, W, top, axis } = geom();
 		// Without a size (another section is in front) there is nothing to draw on; the next update draws.
 		if (W <= 0) return;
 		const end = layout.at(-1).y + layout.at(-1).h;
 		const maxC = Math.max(...segs.map((s) => s.count));
-		const wide = mode === "wide";
-		const ribbonMax = wide ? Math.min(W - axis - 12 * ts, 58 * ts) : W - axis - 6 * ts;
-		here.style.right = `${(W - axis + 9 * ts).toFixed(1)}px`;
-		tip.style.right = `${(W - axis + 14 * ts).toFixed(1)}px`;
+		const ribbonMax = Math.max(0, wide ? Math.min(W - axis - 12 * ts, 58 * ts) : W - axis - 6 * ts);
+		const hereRight = mobile ? Math.max(W + 6 * ts, W - axis + 9 * ts) : Math.max(0, W - axis + 9 * ts);
+		const tipRight = mobile ? Math.max(W + 10 * ts, W - axis + 14 * ts) : Math.max(0, W - axis + 14 * ts);
+		here.style.right = `${hereRight.toFixed(1)}px`;
+		tip.style.right = `${tipRight.toFixed(1)}px`;
 		const html = [];
 		const label = (y, x, cls, text) => html.push(`<div class="sl ${cls}" style="top:${y.toFixed(1)}px;${x}">${text}</div>`);
 
@@ -174,21 +185,27 @@ export function mountScrubber(el, scroller, { mode: initialMode = "slim", onMode
 		}
 		node("line", { x1: axis, x2: axis, y1: top - 8 * ts, y2: end, class: "axis" });
 		const left = lane((wide ? 15 : 13) * ts);
-		const right = lane(14 * ts);
 		if (kind === "date") {
-			// Years on the left of the line, months in the gaps.
+			// Years on the left of the line, months in the gaps (or day/slice waypoints for short spans).
+			const defaultLabelRight = mobile ? W - axis + 7.5 * ts : W - axis + 7 * ts;
 			for (const r of layout) {
 				if (!r.seg.major || !left(r.y + 5 * ts)) continue;
 				node("circle", { cx: axis, cy: r.y + 1, r: 3.2 * ts, class: "wp" });
-				const txt = wide ? r.seg.major : (r.seg.major.length === 4 ? `’${r.seg.major.slice(2)}` : r.seg.major.slice(0, 4));
-				label(r.y + 1, `right:${(W - axis + 7 * ts).toFixed(1)}px`, `yr ${wide ? "big" : ""}`, esc(txt));
+				const txt = wide
+					? r.seg.major
+					: (r.seg.preserveMajor
+						? (r.seg.shortMajor ?? r.seg.major)
+						: (r.seg.major.length === 4 ? `’${r.seg.major.slice(2)}` : r.seg.major.slice(0, 4).trimEnd()));
+				const fineCls = r.seg.granularity === "day" || r.seg.granularity === "slice" ? " day" : "";
+				const rowRight = mobile && fineCls ? W - axis + 5.5 * ts : defaultLabelRight;
+				label(r.y + 1, `right:${rowRight.toFixed(1)}px`, `${wide ? "yr big" : "yr"}${fineCls}`, esc(txt));
 			}
 			if (wide) {
 				for (const r of [...layout].sort((a, b) => b.seg.count - a.seg.count)) {
 					if (r.seg.major || !r.seg.short || r.h < 7 * ts) continue;
 					const y = r.y + r.h / 2;
 					if (!left(y)) continue;
-					label(y, `right:${(W - axis + 7 * ts).toFixed(1)}px`, "mo", esc(r.seg.short));
+					label(y, `right:${defaultLabelRight.toFixed(1)}px`, "mo", esc(r.seg.short));
 				}
 			}
 		} else {
@@ -220,7 +237,7 @@ export function mountScrubber(el, scroller, { mode: initialMode = "slim", onMode
 				if (wide) {
 					label(y, `left:${(axis + 7 * ts).toFixed(1)}px;right:6px`, "nmrow", `<span class="nm">${esc(r.seg.label)}</span><span class="ct">${fmt(r.seg.count)}</span>`);
 				} else {
-					label(y, `right:${(W - axis + 6 * ts).toFixed(1)}px`, "yr", esc(compactScrubLabel(r.seg.label)));
+					label(y, `right:${(W - axis + (mobile ? 5 : 6) * ts).toFixed(1)}px`, "yr", esc(compactScrubLabel(r.seg.label)));
 				}
 			}
 		}
@@ -284,18 +301,32 @@ export function mountScrubber(el, scroller, { mode: initialMode = "slim", onMode
 		band?.setAttribute("y", bandY);
 		band?.setAttribute("height", bandH);
 		here.textContent = seg?.label ?? "";
-		here.style.transform = `translateY(${y.toFixed(1)}px) translateY(-50%)`;
+		const railH = el.clientHeight;
+		const hereY = railH > 0 ? Math.min(Math.max(14, railH - 14), Math.max(14, y)) : y;
+		here.style.transform = `translateY(${hereY.toFixed(1)}px) translateY(-50%)`;
 		if (seg !== lastSeg) {
 			lastSeg = seg;
 			el.setAttribute("aria-valuetext", seg?.label ?? "");
 		}
 	}
 
+	function positionTip(rawY) {
+		let topY = rawY;
+		if (el.clientHeight > 0) {
+			const halfH = Math.max(36, (tip.offsetHeight || 88) / 2);
+			const minTop = halfH + 6;
+			const maxTop = Math.max(minTop, el.clientHeight - halfH - 6);
+			topY = Math.min(maxTop, Math.max(minTop, topY));
+		}
+		tip.style.top = `${topY}px`;
+	}
+
 	async function showTip(y) {
 		const { seg } = scrollFor(y);
 		if (!seg) return;
-		const clampedY = Math.min(layout.at(-1).y + layout.at(-1).h, Math.max(layout[0].y, y));
-		tip.style.top = `${clampedY}px`;
+		const trackY = Math.min(layout.at(-1).y + layout.at(-1).h, Math.max(layout[0].y, y));
+		lastTipY = trackY;
+		positionTip(trackY);
 		if (seg === tipSeg) return;
 		tipSeg = seg;
 		tip.querySelector(".tip-t").innerHTML = `<b>${esc(seg.label)}</b> · ${fmt(seg.count)} ${seg.count === 1 ? "photo" : "photos"}`;
@@ -306,6 +337,7 @@ export function mountScrubber(el, scroller, { mode: initialMode = "slim", onMode
 			const { tiles } = await engine.library.picks({ ordinals: samples(seg), n: 4 });
 			if (tipSeg !== seg) return;
 			thumbs.innerHTML = tiles.map((tile) => `<img src="${esc(engine.items.thumbnailUrl(tile.minnexItemId, "small"))}" alt="">`).join("");
+			positionTip(lastTipY);
 		} catch {
 			// A preview is a nicety; the drag works without it.
 		}
@@ -316,18 +348,19 @@ export function mountScrubber(el, scroller, { mode: initialMode = "slim", onMode
 		if (!layout.length || e.target?.closest?.(".scrub-mode")) return;
 		dragging = true;
 		moved = false;
-		el.setPointerCapture?.(e.pointerId);
+		try { el.setPointerCapture?.(e.pointerId); } catch {}
 		el.classList.add("drag");
 		showTip(localY(e));
 	});
 	el.addEventListener("pointermove", (e) => {
 		if (!layout.length || (!dragging && e.target?.closest?.(".scrub-mode"))) return;
+		if (!dragging && e.pointerType === "touch") return;
 		const y = localY(e);
 		if (!dragging && y < geom().top - 6) {
 			el.classList.remove("hover");
 			return;
 		}
-		el.classList.add("hover");
+		if (!dragging && e.pointerType !== "touch") el.classList.add("hover");
 		showTip(y);
 		if (dragging) {
 			moved = true;
@@ -335,6 +368,10 @@ export function mountScrubber(el, scroller, { mode: initialMode = "slim", onMode
 		}
 	});
 	el.addEventListener("pointerup", (e) => {
+		if (e.pointerType === "touch") {
+			el.classList.remove("hover");
+			tipSeg = null;
+		}
 		if (!dragging) return;
 		dragging = false;
 		el.classList.remove("drag");
@@ -342,10 +379,14 @@ export function mountScrubber(el, scroller, { mode: initialMode = "slim", onMode
 		if (!moved) scroller.scrollTo({ top, behavior: "smooth" });
 		else if (scroller.scrollTop !== top) scroller.scrollTo({ top, behavior: "instant" });
 	});
-	el.addEventListener("pointercancel", () => {
+	el.addEventListener("pointercancel", (e) => {
 		dragging = false;
 		moved = false;
 		el.classList.remove("drag");
+		if (e?.pointerType === "touch") {
+			el.classList.remove("hover");
+			tipSeg = null;
+		}
 	});
 	el.addEventListener("pointerleave", () => {
 		el.classList.remove("hover");
@@ -406,20 +447,46 @@ export function mountScrubber(el, scroller, { mode: initialMode = "slim", onMode
 	});
 }
 
-/** Scrubber segments of a layout: months get their year as a waypoint, groups their label. */
+/** Scrubber segments of a layout: months get their year as a waypoint, days/slices keep fine waypoints, groups get their label. */
 function dateSegments(segments, kind) {
 	let lastYear = null;
 	const out = segments.map((s) => {
 		if (kind !== "date") return { ...s, count: s.itemCount, label: s.label ?? s.key, major: s.label ?? s.key };
-		if (s.key === "none") return { ...s, count: s.itemCount, label: s.label ?? "No date", major: "?" };
-		const [year, month] = s.key.split("-").map(Number);
+		if (s.key === "none") return { ...s, count: s.itemCount, label: s.label ?? "No date", major: "?", preserveMajor: true };
+		const key = String(s.key ?? "");
+		if (s.granularity === "slice" || /#\d+$/.test(key)) {
+			const label = s.label ?? key;
+			const major = s.short || label;
+			return { ...s, count: s.itemCount, granularity: "slice", label, major, shortMajor: major, preserveMajor: true };
+		}
+		const dayMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
+		if (dayMatch) {
+			const year = Number(dayMatch[1]);
+			const month = Number(dayMatch[2]);
+			const day = Number(dayMatch[3]);
+			const mon = MONTHS[month - 1]?.slice(0, 3) ?? String(month);
+			const shortMajor = `${mon} ${day}`;
+			return {
+				...s,
+				count: s.itemCount,
+				granularity: "day",
+				year,
+				label: s.label ?? `${day} ${mon} ${year}`,
+				short: mon,
+				major: shortMajor,
+				shortMajor,
+				preserveMajor: true,
+			};
+		}
+		const [year, month] = key.split("-").map(Number);
 		const major = year !== lastYear ? String(year) : null;
 		lastYear = year;
 		return { ...s, count: s.itemCount, year, label: month ? `${MONTHS[month - 1]} ${year}` : String(year), short: month ? MONTHS[month - 1].slice(0, 3) : null, major };
 	});
-	// With few years in view, months become the waypoints.
+	// With few years in view, monthly segments promote each month to a waypoint (day/slice segments already carry waypoints).
+	const hasFine = out.some((s) => s.granularity === "day" || s.granularity === "slice");
 	const years = new Set(out.map((s) => s.year).filter((y) => y != null)).size;
-	if (kind === "date" && years <= 2) {
+	if (kind === "date" && !hasFine && years <= 2) {
 		for (const s of out) if (s.year != null && s.short) s.major = s.short + (years > 1 ? ` ’${String(s.year).slice(2)}` : "");
 	}
 	return out;

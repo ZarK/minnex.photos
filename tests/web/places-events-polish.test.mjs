@@ -37,6 +37,7 @@ const {
 	activeYearFromPositions,
 	collectYearAnchors,
 	createYearScrubber,
+	extractDomPreviewThumbs,
 	extractYear,
 	groupByYear,
 	pointerYToRatio,
@@ -540,16 +541,26 @@ test("year-scrubber.css, places.css, and events.css enforce compact notices, sha
 	// Shared stylesheet linked right after scroll-affordance.css in index.html.
 	assert.match(indexHtml, /scroll-affordance\.css">\s*<link rel="stylesheet" href="\.\/ui\/year-scrubber\.css">/);
 
-	// Shared year-scrubber.css owns layout helpers, responsive widths, mobile landscape, and reduced motion.
+	// Shared year-scrubber.css owns layout helpers, generous mobile/desktop hitboxes, quick-hover card, and reduced motion.
 	assert.match(scrubberCss, /@layer app\s*\{/);
 	assert.match(scrubberCss, /\.ys-layout\s*\{[^}]*display:\s*flex/s);
 	assert.match(scrubberCss, /\.ys-main\s*\{[^}]*flex:\s*1 1 auto/s);
-	assert.match(scrubberCss, /\.ys-rail\s*\{[^}]*width:\s*3rem/s, "desktop scrubber rail is 3rem");
+	assert.match(scrubberCss, /\.ys-rail\s*\{[^}]*width:\s*3\.25rem/s, "desktop scrubber rail is 3.25rem");
+	assert.match(scrubberCss, /\.ys-rail::before\s*\{[^}]*left:\s*-0\.375rem/s, "desktop scrubber rail adds forgiving leftward hover cushion");
+	assert.match(scrubberCss, /\.ys-inner\s*\{[^}]*z-index:\s*1/s, "scrubber inner layer sits above ::before touch apron");
 	assert.match(scrubberCss, /\.ys-lbl\s*\{[^}]*margin-right:\s*0\.85rem/s, "desktop scrubber labels clear the axis dot and thumb");
-	assert.match(scrubberCss, /body\.mobile \.ys-rail\s*\{[^}]*width:\s*2\.25rem/s, "mobile scrubber rail is 2.25rem");
-	assert.match(scrubberCss, /body\.mobile \.area\.has-year-scrubber\s*\{[^}]*padding-right:\s*0\.25rem/s);
-	assert.match(scrubberCss, /body\.mobile\.mobile-landscape \.area\.has-year-scrubber\s*\{[^}]*safe-area-inset-right/s);
+	assert.match(scrubberCss, /\.ys-pill\s*\{[^}]*background:\s*var\(--card\)/s, "quick-hover card matches Library .scrubber .tip card surface");
+	assert.match(scrubberCss, /\.ys-pill-thumbs\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*1fr\)/s, "quick-hover thumbnail strip uses 4-column square grid");
+
+	// Mobile hitbox assertions: >= 2.75rem rail flush to right edge (padding-right: 0) + ::before touch apron.
+	const mobileWidthMatch = /body\.mobile \.ys-rail\s*\{[^}]*width:\s*([0-9.]+)rem/s.exec(scrubberCss);
+	assert.ok(mobileWidthMatch && Number(mobileWidthMatch[1]) >= 2.75, "mobile scrubber rail width is >= 2.75rem");
+	assert.match(scrubberCss, /body\.mobile \.ys-rail\s*\{[^}]*margin-left:\s*0/s, "mobile scrubber rail has zero left margin");
+	assert.match(scrubberCss, /body\.mobile \.area\.has-year-scrubber\s*\{[^}]*padding-right:\s*0\b/s, "mobile area sits flush to right edge with padding-right: 0");
+	assert.match(scrubberCss, /body\.mobile \.ys-rail::before\s*\{[^}]*left:\s*-0\.75rem[^}]*right:\s*-0\.5rem/s, "mobile scrubber rail provides wide ::before touch hitbox apron");
+	assert.match(scrubberCss, /body\.mobile\.mobile-landscape \.ys-rail\s*\{[^}]*padding-right:\s*env\(safe-area-inset-right,\s*0px\)/s, "mobile landscape keeps safe-area-inset-right on .ys-rail");
 	assert.match(scrubberCss, /body\.mobile\.mobile-landscape \.ys-rail\s*\{[^}]*calc\(100dvh - 4\.5rem\)/s);
+	assert.match(scrubberCss, /body\.mobile \.ys-pill\s*\{[^}]*right:\s*calc\(100% \+ 0\.85rem\)/s, "mobile quick-hover card clears thumb cleanly to the left");
 	assert.match(scrubberCss, /@media \(prefers-reduced-motion: reduce\)/);
 
 	// Compact single-card inline map notice styles and clickable Workouts year bar button reset.
@@ -566,4 +577,317 @@ test("year-scrubber.css, places.css, and events.css enforce compact notices, sha
 		assert.doesNotMatch(css, /\.has-year-scrubber\b/, `${name} does not duplicate shared .has-year-scrubber rules`);
 		assert.match(css, /grid-template-columns:\s*minmax\(0,\s*1fr\)\s+auto/, `${name} uses minmax(0, 1fr) auto to prevent overflow`);
 	}
+});
+
+test("createYearScrubber quick-hover card renders year, subtitle, up to 4 thumbnails, clamps vertically, and keeps touch hover clean", () => {
+	const areaHost = makeAreaHost();
+	const area = document.createElement("section");
+	area.className = "area area-events";
+	const content = document.createElement("div");
+	areaHost.append(area);
+	area.append(content);
+
+	const previewCalls = [];
+	const scrubber = createYearScrubber({
+		label: "Jump to year",
+		getPreview(anchor) {
+			previewCalls.push(anchor.year);
+			return {
+				title: anchor.year,
+				subtitle: `${anchor.year === "2026" ? "12" : "5"} photos`,
+				thumbs: [
+					`/t/${anchor.year}-1`,
+					`/t/${anchor.year}-2`,
+					`/t/${anchor.year}-3`,
+					`/t/${anchor.year}-4`,
+					`/t/${anchor.year}-5`, // truncated to 4
+				],
+			};
+		},
+	});
+	area.append(scrubber.el);
+
+	for (const year of ["2026", "2024", "2021", "2018"]) {
+		const h = document.createElement("h2");
+		h.dataset.yearAnchor = year;
+		h.textContent = year;
+		content.append(h);
+	}
+	const inner = scrubber.el.querySelector("[data-ys-inner]");
+	const pill = scrubber.el.querySelector("[data-ys-pill]");
+	inner.clientHeight = 360;
+	inner.getBoundingClientRect = () => ({ top: 100, bottom: 460, height: 360, left: 340, right: 390, width: 50 });
+	pill.offsetHeight = 80;
+
+	// Initial update does NOT fire unprompted getPreview calls.
+	scrubber.update(collectYearAnchors(content));
+	assert.equal(previewCalls.length, 0, "initial update does not fire getPreview");
+
+	const dispatch = (type, payload) => {
+		for (const fn of scrubber.el.listeners.get(type) ?? []) fn(payload);
+	};
+
+	// Desktop mouse hover on top year (2026) shows card with subtitle + 4 thumbs and clamps top edge inside track.
+	dispatch("pointermove", { pointerType: "mouse", clientY: 100 });
+	assert.equal(scrubber.el.classList.contains("is-hover"), true);
+	assert.equal(pill.classList.contains("ys-pill--card"), true);
+	assert.equal(pill.classList.contains("has-thumbs"), true);
+	assert.equal(pill.querySelector("b").textContent, "2026");
+	assert.equal(pill.querySelector(".ys-pill-meta").textContent, "12 photos");
+	assert.deepEqual(
+		pill.querySelectorAll(".ys-pill-thumbs img").map((img) => img.getAttribute("src")),
+		["/t/2026-1", "/t/2026-2", "/t/2026-3", "/t/2026-4"],
+	);
+	assert.equal(pill.style.top, "46.0px", "top-edge hover clamps pill inside [halfH + 6, trackHeight - halfH - 6]");
+
+	// Bottom-edge hover (2018) clamps bottom edge inside track.
+	dispatch("pointermove", { pointerType: "mouse", clientY: 460 });
+	assert.equal(pill.style.top, "314.0px", "bottom-edge hover clamps pill inside track");
+
+	// pointerleave clears is-hover cleanly.
+	dispatch("pointerleave", {});
+	assert.equal(scrubber.el.classList.contains("is-hover"), false);
+
+	// Touch pointermove while not dragging never sets is-hover; touch drag + pointerup clears is-dragging and never sticks is-hover.
+	dispatch("pointermove", { pointerType: "touch", clientY: 220 });
+	assert.equal(scrubber.el.classList.contains("is-hover"), false, "touch pointermove does not stick is-hover");
+	dispatch("pointerdown", { button: 0, pointerId: 7, pointerType: "touch", clientY: 220, preventDefault() {} });
+	assert.equal(scrubber.el.classList.contains("is-dragging"), true);
+	assert.equal(scrubber.el.classList.contains("is-hover"), false);
+	dispatch("pointerup", { pointerId: 7, pointerType: "touch", clientY: 220 });
+	assert.equal(scrubber.el.classList.contains("is-dragging"), false);
+	assert.equal(scrubber.el.classList.contains("is-hover"), false, "touch pointerup never sticks is-hover");
+
+	scrubber.destroy();
+});
+
+test("createYearScrubber async getPreview guards stale tokens during rapid scrub, caches resolved previews, and ignores errors", async () => {
+	const areaHost = makeAreaHost();
+	const area = document.createElement("section");
+	area.className = "area area-places";
+	const content = document.createElement("div");
+	areaHost.append(area);
+	area.append(content);
+
+	const deferred = new Map();
+	const calls = [];
+	const scrubber = createYearScrubber({
+		label: "Jump to year",
+		getPreview(anchor) {
+			calls.push(anchor.year);
+			if (anchor.year === "2017") return Promise.reject(new Error("boom"));
+			return new Promise((resolve) => {
+				deferred.set(anchor.year, resolve);
+			});
+		},
+	});
+	area.append(scrubber.el);
+
+	for (const year of ["2024", "2022", "2019", "2017"]) {
+		const h = document.createElement("h2");
+		h.dataset.yearAnchor = year;
+		h.textContent = year;
+		content.append(h);
+	}
+	const inner = scrubber.el.querySelector("[data-ys-inner]");
+	const pill = scrubber.el.querySelector("[data-ys-pill]");
+	inner.clientHeight = 300;
+	inner.getBoundingClientRect = () => ({ top: 100, bottom: 400, height: 300, left: 340, right: 390, width: 50 });
+	scrubber.update(collectYearAnchors(content));
+
+	const dispatch = (type, payload) => {
+		for (const fn of scrubber.el.listeners.get(type) ?? []) fn(payload);
+	};
+
+	// First hover hits 2024 immediately (0ms).
+	dispatch("pointermove", { pointerType: "mouse", clientY: 100 });
+	assert.deepEqual(calls, ["2024"]);
+
+	// Fast scrub over 2022 and land on 2019 within rapid-sweep debounce window -> 2022 is never even fetched!
+	dispatch("pointermove", { pointerType: "mouse", clientY: 200 });
+	dispatch("pointermove", { pointerType: "mouse", clientY: 300 });
+	assert.equal(pill.querySelector("b").textContent, "2019", "pill updates year immediately at 0ms");
+
+	// Wait past 50ms debounce so 2019 fetches.
+	await new Promise((resolve) => setTimeout(resolve, 70));
+	assert.deepEqual(calls, ["2024", "2019"], "rapid sweep debounces intermediate 2022 and fetches landed 2019");
+
+	// Resolve 2019 first, then resolve stale 2024 late -> 2019 MUST stay on screen!
+	deferred.get("2019")({ subtitle: "2 trips · 48 photos", thumbs: ["/2019/a", "/2019/b"] });
+	await settle();
+	assert.equal(pill.querySelector("b").textContent, "2019");
+	assert.equal(pill.querySelector(".ys-pill-meta").textContent, "2 trips · 48 photos");
+	assert.deepEqual(
+		pill.querySelectorAll(".ys-pill-thumbs img").map((img) => img.getAttribute("src")),
+		["/2019/a", "/2019/b"],
+	);
+
+	deferred.get("2024")({ subtitle: "late 2024", thumbs: ["/2024/stale"] });
+	await settle();
+	assert.equal(pill.querySelector("b").textContent, "2019", "stale 2024 response never overwrites 2019");
+	assert.deepEqual(
+		pill.querySelectorAll(".ys-pill-thumbs img").map((img) => img.getAttribute("src")),
+		["/2019/a", "/2019/b"],
+		"stale 2024 thumbnails never replace 2019 thumbnails",
+	);
+
+	// Leaving and re-hovering 2019 hits preview cache with zero extra getPreview calls.
+	dispatch("pointerleave", {});
+	dispatch("pointermove", { pointerType: "mouse", clientY: 300 });
+	assert.deepEqual(calls, ["2024", "2019"], "re-hovering 2019 serves from cache without refetching");
+	assert.deepEqual(
+		pill.querySelectorAll(".ys-pill-thumbs img").map((img) => img.getAttribute("src")),
+		["/2019/a", "/2019/b"],
+	);
+
+	// Failing getPreview (2017) is silently swallowed without breaking pill year text.
+	dispatch("pointermove", { pointerType: "mouse", clientY: 400 });
+	await new Promise((resolve) => setTimeout(resolve, 70));
+	await settle();
+	assert.equal(pill.querySelector("b").textContent, "2017");
+
+	scrubber.destroy();
+});
+
+test("extractDomPreviewThumbs scrapes up to 4 cover images per year and skips face avatars or next-year siblings", () => {
+	const root = document.createElement("div");
+	root.innerHTML = '<h2 class="pl-year" data-year-anchor="2025">2025</h2>'
+		+ '<div class="pl-cards">'
+		+ '<button class="pl-trip"><span class="pl-mosaic"><img src="/trip/1"><img src="/trip/2"></span><span class="pl-tp"><span class="pl-pf"><img src="/face/skip-me"></span></span></button>'
+		+ '<button class="pl-trip"><span class="pl-mosaic"><img src="/trip/3"><img src="/trip/4"><img src="/trip/5"></span></button>'
+		+ "</div>"
+		+ '<h2 class="pl-year" data-year-anchor="2024">2024</h2>'
+		+ '<div class="pl-cards"><button class="pl-trip"><span class="pl-mosaic"><img src="/trip/2024-only"></span></button></div>';
+	const anchors = collectYearAnchors(root);
+	assert.deepEqual(extractDomPreviewThumbs(anchors[0], 4), ["/trip/1", "/trip/2", "/trip/3", "/trip/4"]);
+	assert.deepEqual(extractDomPreviewThumbs(anchors[1], 4), ["/trip/2024-only"]);
+});
+
+test("Trips and Events scrubbers wire getPreview with year summaries and fallback library picks", async () => {
+	const areaHost = makeAreaHost();
+	const area = document.createElement("section");
+	area.className = "area area-places";
+	areaHost.append(area);
+
+	const tripPicksCalls = [];
+	const trips = [
+		{ id: "tr-26-a", title: "Oslo", firstDay: "2026-07-01", lastDay: "2026-07-04", days: 4, itemCount: 30, farthestMetres: 120_000, workoutCount: 0, people: [] },
+		{ id: "tr-26-b", title: "Bergen", firstDay: "2026-03-01", lastDay: "2026-03-03", days: 3, itemCount: 20, farthestMetres: 300_000, workoutCount: 0, people: [] },
+		{ id: "tr-23-a", title: "Lofoten Summer", firstDay: "2023-08-01", lastDay: "2023-08-08", days: 8, itemCount: 95, farthestMetres: 900_000, workoutCount: 0, people: [] },
+	];
+	const tripsView = createTripsView({
+		places: {},
+		trips: async () => trips,
+		tripsChanged() {},
+		covers: { scan() {}, reset() {} },
+		context: {
+			engine: {
+				personCards: { many: async () => [] },
+				library: {
+					picks: async (req) => {
+						tripPicksCalls.push(req);
+						return { tiles: [{ thumbnailUrl: `/trip-pick/${req.view.scope.tripId}-1` }] };
+					},
+				},
+			},
+			go() {},
+		},
+		follow: () => ({ show() {}, hide() {} }),
+		setMeta() {},
+	});
+	area.append(tripsView.el);
+	tripsView.show();
+	await settle();
+
+	const tripRail = tripsView.el.querySelector(".ys-rail");
+	const tripInner = tripRail.querySelector("[data-ys-inner]");
+	const tripPill = tripRail.querySelector("[data-ys-pill]");
+	tripInner.clientHeight = 200;
+	tripInner.getBoundingClientRect = () => ({ top: 100, bottom: 300, height: 200, left: 340, right: 390, width: 50 });
+	const dispatchTrip = (type, payload) => {
+		for (const fn of tripRail.listeners.get(type) ?? []) fn(payload);
+	};
+
+	// Hover 2026 (2 trips) -> subtitle shows count + photo total and fetches fallback picks for first trip.
+	dispatchTrip("pointermove", { pointerType: "mouse", clientY: 100 });
+	assert.equal(tripPill.querySelector(".ys-pill-meta").textContent, "2 trips · 50 photos");
+	await settle();
+	assert.equal(tripPicksCalls.length, 1);
+	assert.deepEqual(
+		tripPill.querySelectorAll(".ys-pill-thumbs img").map((img) => img.getAttribute("src")),
+		["/trip-pick/tr-26-a-1"],
+	);
+
+	// Hover 2023 (1 trip) -> subtitle shows single trip title + photo count.
+	await new Promise((resolve) => setTimeout(resolve, 90));
+	dispatchTrip("pointermove", { pointerType: "mouse", clientY: 300 });
+	assert.equal(tripPill.querySelector(".ys-pill-meta").textContent, "Lofoten Summer · 95 photos");
+	await settle();
+	assert.deepEqual(
+		tripPill.querySelectorAll(".ys-pill-thumbs img").map((img) => img.getAttribute("src")),
+		["/trip-pick/tr-23-a-1"],
+	);
+	tripsView.hide();
+
+	// Events page scrubber preview counts cards in sibling grid and fetches fallback picks via data-cover.
+	const evArea = document.createElement("section");
+	evArea.className = "area area-events";
+	areaHost.append(evArea);
+	const evPicksCalls = [];
+	const evPage = mountEvents(evArea, {
+		engine: {
+			client: {
+				get: async (path) => {
+					if (path.startsWith("/calendar/on-this-day")) return { years: [] };
+					if (path.startsWith("/calendar/coming-up")) return { specialDays: [] };
+					if (path.startsWith("/calendar/year-after-year")) return { specialDays: [] };
+					if (path === "/settings") return { library: {} };
+					if (path.startsWith("/trips")) {
+						return {
+							trips: [
+								{ id: "et1", title: "Alps", firstDay: "2026-07-01", lastDay: "2026-07-05", itemCount: 40, people: [] },
+								{ id: "et2", title: "Paris", firstDay: "2026-02-01", lastDay: "2026-02-03", itemCount: 25, people: [] },
+								{ id: "et3", title: "Rome", firstDay: "2022-05-01", lastDay: "2022-05-04", itemCount: 60, people: [] },
+							],
+						};
+					}
+					return {};
+				},
+				post: async () => ({ chapters: [] }),
+			},
+			library: {
+				picks: async (req) => {
+					evPicksCalls.push(req);
+					return { tiles: [{ thumbnailUrl: "/ev-pick/1" }, { thumbnailUrl: "/ev-pick/2" }] };
+				},
+			},
+			personCards: { many: async () => [] },
+			events: { on: () => () => {} },
+		},
+		go() {},
+		showFilters() {},
+		setHeader() {},
+	});
+	evPage.show();
+	await settle();
+	await settle();
+
+	const evRail = evArea.querySelector(".ys-rail");
+	const evInner = evRail.querySelector("[data-ys-inner]");
+	const evPill = evRail.querySelector("[data-ys-pill]");
+	evInner.clientHeight = 200;
+	evInner.getBoundingClientRect = () => ({ top: 100, bottom: 300, height: 200, left: 340, right: 390, width: 50 });
+	// Clear any covers filled during mount to exercise fallback data-cover picks.
+	for (const pics of evArea.querySelectorAll(".ev-pics")) pics.innerHTML = "";
+	const beforeCalls = evPicksCalls.length;
+	for (const fn of evRail.listeners.get("pointermove") ?? []) fn({ pointerType: "mouse", clientY: 100 });
+	assert.equal(evPill.querySelector("b").textContent, "2026");
+	assert.equal(evPill.querySelector(".ys-pill-meta").textContent, "2 trips");
+	await settle();
+	assert.equal(evPicksCalls.length, beforeCalls + 1);
+	assert.deepEqual(
+		evPill.querySelectorAll(".ys-pill-thumbs img").map((img) => img.getAttribute("src")),
+		["/ev-pick/1", "/ev-pick/2"],
+	);
+	evPage.hide();
 });

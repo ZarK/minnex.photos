@@ -301,3 +301,50 @@ test("hide() hides scrubber, show() restores it, and empty or error states keep 
 	assert.equal(failed.area.classList.contains("has-year-scrubber"), false);
 	failed.view.destroy();
 });
+
+test("Workouts scrubber quick-hover summarizes year workout count, total distance, and DOM photo thumbnails", async () => {
+	const totals = makeTotals([2026, 2024]);
+	const workouts = [
+		makeWorkout("w1", "2026-08-01", { distanceMetres: 12_500 }),
+		makeWorkout("w2", "2026-03-14", { distanceMetres: 7_500 }),
+		makeWorkout("w3", "2024-05-20", { distanceMetres: 5_000 }),
+	];
+	const { view } = mountWorkouts(async ({ totals: withTotals }) => ({
+		workouts,
+		next: null,
+		...(withTotals ? { totals } : {}),
+	}));
+
+	view.show();
+	await settle();
+
+	// Inject rendered cover thumbnails inside a 2026 workout card.
+	const firstPhotoStrip = view.el.querySelector('.pl-w[data-id="w1"] .pl-wph');
+	firstPhotoStrip.innerHTML = '<img src="/wk/2026-1"><img src="/wk/2026-2">';
+
+	const rail = view.el.querySelector(".ys-rail");
+	const inner = rail.querySelector("[data-ys-inner]");
+	const pill = rail.querySelector("[data-ys-pill]");
+	inner.clientHeight = 200;
+	inner.getBoundingClientRect = () => ({ top: 100, bottom: 300, height: 200, left: 340, right: 390, width: 50 });
+
+	const dispatch = (type, payload) => {
+		for (const fn of rail.listeners.get(type) ?? []) fn(payload);
+	};
+
+	dispatch("pointermove", { pointerType: "mouse", clientY: 100 });
+	assert.equal(pill.querySelector("b").textContent, "2026");
+	assert.equal(pill.querySelector(".ys-pill-meta").textContent, "2 workouts · 20.0 km");
+	assert.deepEqual(
+		pill.querySelectorAll(".ys-pill-thumbs img").map((img) => img.getAttribute("src")),
+		["/wk/2026-1", "/wk/2026-2"],
+	);
+
+	await new Promise((resolve) => setTimeout(resolve, 90));
+	dispatch("pointermove", { pointerType: "mouse", clientY: 300 });
+	assert.equal(pill.querySelector("b").textContent, "2024");
+	assert.equal(pill.querySelector(".ys-pill-meta").textContent, "1 workout · 5.0 km");
+	assert.equal(pill.querySelector(".ys-pill-thumbs"), null);
+
+	view.destroy();
+});
