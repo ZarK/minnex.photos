@@ -403,6 +403,7 @@ test("Settings -> AI & Models renders compact High-precision face age sub-row ac
 	await settle();
 	assert.ok(host.querySelector('[data-testid="setup-opt-minnex-face-age-vision-v2"]'), "High-precision face age chip renders in first-run setup");
 	await click(host.querySelector('[data-testid="setup-continue"]'));
+	await click(host.querySelector('[data-testid="setup-prefs-ok"]'));
 	await settle();
 	assert.deepEqual(completedPayload.optionalPacks, ["minnex-face-age-vision-v2"]);
 });

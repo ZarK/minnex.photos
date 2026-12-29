@@ -562,13 +562,19 @@ test("first-run setup renders Recommended preset, regional map chips, OneDrive w
 	assert.ok(host.querySelector('[data-testid="setup-region-nordics-terrain"]'));
 	assert.equal(host.querySelector('[data-testid="setup-region-europe"]'), null);
 
-	// Switch to Minimal (0 MB) and Continue.
+	// Switch to Minimal (0 MB), Continue to Step 2, and confirm with OK.
 	click(host.querySelector('[data-testid="setup-preset-minimal"]'));
 	assert.equal(
 		host.querySelector('[data-testid="setup-total-size"]').textContent,
 		"0 MB",
 	);
 	click(host.querySelector('[data-testid="setup-continue"]'));
+	assert.ok(
+		host.querySelector('[data-testid="setup-step-2"]'),
+		"Continue advances to Step 2 recommended settings before completing setup",
+	);
+	assert.equal(completedPayloads.length, 0);
+	click(host.querySelector('[data-testid="setup-prefs-ok"]'));
 	await settle();
 
 	assert.equal(completedPayloads.length, 1);
@@ -617,6 +623,7 @@ test("partial pack failure during first-run completion and Settings -> AI & mode
 	await settle();
 
 	click(setupHost.querySelector('[data-testid="setup-continue"]'));
+	click(setupHost.querySelector('[data-testid="setup-prefs-ok"]'));
 	await settle();
 
 	assert.deepEqual(navigated, ["/"]);
@@ -1477,6 +1484,7 @@ test("first-run completion shows background download notice and refreshes packDo
 	await settle();
 
 	click(firstRunHost.querySelector('[data-testid="setup-continue"]'));
+	click(firstRunHost.querySelector('[data-testid="setup-prefs-ok"]'));
 	await settle();
 	assert.deepEqual(navigated, ["/"]);
 	assert.equal(refreshCalls, 1, "first-run completion must refresh shared packDownloads store");
@@ -1626,4 +1634,246 @@ test("optional sensitivity classifier is hidden in first-run setup and AI & mode
 	installedOnboarding.features.find((f) => f.id === "sensitivity").state = "installed";
 	const htmlInstalledOff = renderAiModelsSection(installedOnboarding, { sensitivityEnabled: false });
 	assert.match(htmlInstalledOff, /settings-feature-remove-sensitivity/, "AI & models keeps already-installed sensitivity visible so users can reclaim disk space");
+});
+
+test("guided first-run Step 2 recommends all four defaults ON, preserves Step 1 across Back, and applies all four API calls on OK", async () => {
+	const calls = [];
+	const navigated = [];
+	const host = new Element("div");
+	body.append(host);
+
+	const page = mountFirstRun(host, {
+		engine: {
+			setup: {
+				onboarding: async () => sampleOnboarding(),
+				complete: async (payload) => {
+					calls.push({ kind: "complete", payload });
+					return { completed: true, status: "none", startedPacks: [], failedPacks: [] };
+				},
+			},
+			intent: {
+				setSetting: async (key, value, surface) => {
+					calls.push({ kind: "setting", key, value, surface });
+					return { ok: true };
+				},
+			},
+			geodata: {
+				detail: {
+					setAutomatic: async (automatic) => {
+						calls.push({ kind: "detailMaps", automatic });
+						return { automatic };
+					},
+				},
+			},
+			network: {
+				setStartNodeOnSignIn: async (enabled) => {
+					calls.push({ kind: "autostart", enabled });
+					return { ok: true };
+				},
+			},
+		},
+		go: (path, opts) => navigated.push({ path, opts }),
+		status() {},
+	});
+	page.show();
+	await settle();
+
+	// Step 1 shows Step 1 of 2 indicator; switching to remote hides step indicator cleanly.
+	assert.match(host.querySelector('[data-testid="setup-step-indicator"]').textContent, /Step 1 of 2/);
+	click(host.querySelector('[data-testid="setup-mode-remote"]'));
+	assert.equal(host.querySelector('[data-testid="setup-step-indicator"]'), null, "remote mode bypasses 2-step local indicator");
+	click(host.querySelector('[data-testid="setup-mode-local"]'));
+	assert.match(host.querySelector('[data-testid="setup-step-indicator"]').textContent, /Step 1 of 2/);
+
+	// Pick Minimal on Step 1 and advance to Step 2.
+	click(host.querySelector('[data-testid="setup-preset-minimal"]'));
+	click(host.querySelector('[data-testid="setup-continue"]'));
+
+	assert.ok(host.querySelector('[data-testid="setup-step-2"]'));
+	assert.match(host.querySelector('[data-testid="setup-step-indicator"]').textContent, /Step 2 of 2/);
+	assert.match(host.textContent, /Recommended settings/);
+
+	// All four recommended toggles default to ON and explain the online pieces clearly without scary jargon or banned words.
+	for (const id of [
+		"setup-pref-weather",
+		"setup-pref-detail-maps",
+		"setup-pref-import-favorites",
+		"setup-pref-node-autostart",
+	]) {
+		const el = host.querySelector(`[data-testid="${id}"]`);
+		assert.ok(el, `${id} renders on Step 2`);
+		assert.equal(el.getAttribute("aria-checked"), "true", `${id} defaults ON`);
+	}
+	assert.match(host.querySelector('[data-testid="setup-pref-weather"]').textContent, /Open-Meteo.*stay on your computer/i);
+	assert.match(host.querySelector('[data-testid="setup-pref-detail-maps"]').textContent, /Protomaps.*broad map regions.*stay on your computer/i);
+	assert.match(host.querySelector('[data-testid="setup-pref-import-favorites"]').textContent, /Import existing favorites/);
+	assert.match(host.querySelector('[data-testid="setup-pref-node-autostart"]').textContent, /Start Minnex Node automatically at sign-on/);
+	assert.equal(/\b(login|sign-in|users|nsfw|nudity|put back)\b|—|·/i.test(host.textContent), false, "Step 2 stays free of banned words, em-dashes, and middots");
+
+	// Bottom action bar has quiet non-highlighted Skip and highlighted primary OK.
+	const skipBtn = host.querySelector('[data-testid="setup-prefs-skip"]');
+	const okBtn = host.querySelector('[data-testid="setup-prefs-ok"]');
+	assert.equal(skipBtn.textContent, "Skip");
+	assert.equal(skipBtn.className.includes("primary"), false, "Skip is non-highlighted");
+	assert.equal(okBtn.textContent, "OK");
+	assert.equal(okBtn.className.includes("primary"), true, "OK is highlighted primary");
+
+	// Back returns to Step 1 preserving Minimal selection; Continue returns to Step 2.
+	click(host.querySelector('[data-testid="setup-back"]'));
+	assert.equal(host.querySelector('[data-testid="setup-step-2"]'), null);
+	assert.equal(host.querySelector('[data-testid="setup-preset-minimal"]').getAttribute("aria-checked"), "true");
+	click(host.querySelector('[data-testid="setup-continue"]'));
+
+	// OK applies Step 1 completion + all 4 recommended preferences and lands on Add to library (/).
+	click(host.querySelector('[data-testid="setup-prefs-ok"]'));
+	await settle();
+
+	assert.deepEqual(calls, [
+		{
+			kind: "complete",
+			payload: { mode: "local", preset: "minimal", features: [], regions: [], optionalPacks: [] },
+		},
+		{ kind: "setting", key: "weather.enabled", value: true, surface: "settings" },
+		{ kind: "detailMaps", automatic: true },
+		{ kind: "setting", key: "favorites.importFromSources", value: true, surface: "settings" },
+		{ kind: "autostart", enabled: true },
+	]);
+	assert.deepEqual(navigated, [{ path: "/", opts: { replace: true } }]);
+	host.remove();
+});
+
+test("guided first-run Step 2 respects toggled-off items on OK, applies zero prefs on Skip, and never blocks when one API fails", async () => {
+	// 1. Toggle off Weather and Minnex Node autostart -> OK applies only detail maps + favorites.
+	const selectiveCalls = [];
+	const selectiveNav = [];
+	const host1 = new Element("div");
+	body.append(host1);
+	const page1 = mountFirstRun(host1, {
+		engine: {
+			setup: {
+				onboarding: async () => sampleOnboarding(),
+				complete: async () => {
+					selectiveCalls.push("complete");
+					return { completed: true, startedPacks: [], failedPacks: [] };
+				},
+			},
+			intent: {
+				setSetting: async (key, value) => selectiveCalls.push(`setting:${key}=${value}`),
+			},
+			geodata: {
+				detail: { setAutomatic: async (on) => selectiveCalls.push(`detailMaps:${on}`) },
+			},
+			network: {
+				setStartNodeOnSignIn: async (on) => selectiveCalls.push(`autostart:${on}`),
+			},
+		},
+		go: (path) => selectiveNav.push(path),
+		status() {},
+	});
+	page1.show();
+	await settle();
+	click(host1.querySelector('[data-testid="setup-continue"]'));
+	click(host1.querySelector('[data-testid="setup-pref-weather"]'));
+	click(host1.querySelector('[data-testid="setup-pref-node-autostart"]'));
+	assert.equal(host1.querySelector('[data-testid="setup-pref-weather"]').getAttribute("aria-checked"), "false");
+	assert.equal(host1.querySelector('[data-testid="setup-pref-node-autostart"]').getAttribute("aria-checked"), "false");
+	assert.equal(host1.querySelector('[data-testid="setup-pref-detail-maps"]').getAttribute("aria-checked"), "true");
+	assert.equal(host1.querySelector('[data-testid="setup-pref-import-favorites"]').getAttribute("aria-checked"), "true");
+	click(host1.querySelector('[data-testid="setup-prefs-ok"]'));
+	await settle();
+	assert.deepEqual(selectiveCalls, [
+		"complete",
+		"detailMaps:true",
+		"setting:favorites.importFromSources=true",
+	]);
+	assert.deepEqual(selectiveNav, ["/"]);
+	host1.remove();
+
+	// 2. Skip completes Step 1 only without applying any of the 4 preference APIs, and still lands on /.
+	const skipCalls = [];
+	const skipNav = [];
+	const host2 = new Element("div");
+	body.append(host2);
+	const page2 = mountFirstRun(host2, {
+		engine: {
+			setup: {
+				onboarding: async () => sampleOnboarding(),
+				complete: async (payload) => {
+					skipCalls.push({ kind: "complete", preset: payload.preset });
+					return { completed: true, startedPacks: [], failedPacks: [] };
+				},
+			},
+			intent: {
+				setSetting: async (key, value) => skipCalls.push({ kind: "setting", key, value }),
+			},
+			geodata: {
+				detail: { setAutomatic: async (on) => skipCalls.push({ kind: "detailMaps", on }) },
+			},
+			network: {
+				setStartNodeOnSignIn: async (on) => skipCalls.push({ kind: "autostart", on }),
+			},
+		},
+		go: (path) => skipNav.push(path),
+		status() {},
+	});
+	page2.show();
+	await settle();
+	click(host2.querySelector('[data-testid="setup-continue"]'));
+	click(host2.querySelector('[data-testid="setup-prefs-skip"]'));
+	await settle();
+	assert.deepEqual(skipCalls, [{ kind: "complete", preset: "recommended" }]);
+	assert.deepEqual(skipNav, ["/"]);
+	host2.remove();
+
+	// 3. Resilient failure handling: if autostart throws (e.g. Node unreachable), other settings still apply and onboarding lands on /, while double-clicking OK only submits once.
+	const resilientCalls = [];
+	const resilientNav = [];
+	let releaseComplete;
+	const host3 = new Element("div");
+	body.append(host3);
+	const page3 = mountFirstRun(host3, {
+		engine: {
+			setup: {
+				onboarding: async () => sampleOnboarding(),
+				complete: () => new Promise((resolve) => {
+					resilientCalls.push("complete");
+					releaseComplete = () => resolve({ completed: true, startedPacks: [], failedPacks: [] });
+				}),
+			},
+			intent: {
+				setSetting: async (key, value) => resilientCalls.push(`setting:${key}=${value}`),
+			},
+			geodata: {
+				detail: { setAutomatic: async (on) => resilientCalls.push(`detailMaps:${on}`) },
+			},
+			network: {
+				setStartNodeOnSignIn: async () => {
+					resilientCalls.push("autostart:attempted");
+					throw new Error("Minnex Node is not running.");
+				},
+			},
+		},
+		go: (path) => resilientNav.push(path),
+		status() {},
+	});
+	page3.show();
+	await settle();
+	click(host3.querySelector('[data-testid="setup-continue"]'));
+	click(host3.querySelector('[data-testid="setup-prefs-ok"]'));
+	// Buttons are disabled and second click is ignored while saving.
+	assert.equal(host3.querySelector('[data-testid="setup-prefs-ok"]').disabled, true);
+	assert.equal(host3.querySelector('[data-testid="setup-prefs-skip"]').disabled, true);
+	click(host3.querySelector('[data-testid="setup-prefs-ok"]'));
+	click(host3.querySelector('[data-testid="setup-prefs-skip"]'));
+	releaseComplete();
+	await settle();
+	assert.deepEqual(resilientCalls, [
+		"complete",
+		"setting:weather.enabled=true",
+		"detailMaps:true",
+		"setting:favorites.importFromSources=true",
+		"autostart:attempted",
+	]);
+	assert.deepEqual(resilientNav, ["/"]);
+	host3.remove();
 });

@@ -36,60 +36,6 @@ export function emptyWords(kind) {
 	}
 }
 
-/**
- * Compact 3-row pre-import quick check rendered under the empty-library hero card.
- * Keeps full 6-tab Settings out of the user's way while exposing the three choices that matter
- * before the first import runs (with a source-agnostic combined toggle here only).
- * @param {{ organizationOn: boolean, homeCountry: string | null, weatherEnabled: boolean, countries?: Array<[string, string]>, busy?: boolean } | null} quickCheck
- */
-export function emptyQuickCheckHtml(quickCheck) {
-	if (!quickCheck) return "";
-	const orgOn = Boolean(quickCheck.organizationOn);
-	const homeCountry = quickCheck.homeCountry ?? null;
-	const weatherOn = Boolean(quickCheck.weatherEnabled);
-	const countries = quickCheck.countries ?? [];
-	const disabled = quickCheck.busy ? " disabled" : "";
-	const countryOptions = [
-		`<option value=""${!homeCountry ? " selected" : ""}>Not set</option>`,
-		...countries.map(([code, name]) => `<option value="${esc(code)}"${homeCountry === code ? " selected" : ""}>${esc(name)}</option>`),
-	].join("");
-
-	return [
-		'<section class="setup-qc" aria-label="Quick check before your first import" data-testid="library-empty-quickcheck">',
-		'<div class="setup-qc-head">',
-		"<h2>Quick check before your first import</h2>",
-		'<button type="button" class="linkbtn setup-qc-all" data-open-settings data-testid="library-empty-all-settings">All settings <span aria-hidden="true">→</span></button>',
-		"</div>",
-		'<div class="setup-qc-card">',
-		'<div class="setup-qc-row">',
-		'<div class="setup-qc-copy">',
-		"<b>Existing albums, favorites, and hidden items</b>",
-		"<span>Keep organization from photo apps and sidecar files</span>",
-		"</div>",
-		`<button type="button" role="switch" class="setup-qc-switch${orgOn ? " on" : ""}" data-qc-org data-testid="library-empty-qc-org" aria-checked="${orgOn}" aria-label="Keep existing albums, favorites, and hidden items"${disabled}><span class="setup-qc-knob" aria-hidden="true"></span></button>`,
-		"</div>",
-		'<div class="setup-qc-row">',
-		'<div class="setup-qc-copy">',
-		"<b>Home country and weather</b>",
-		"<span>Used for trips, local holidays, and opt-in weather</span>",
-		"</div>",
-		'<div class="setup-qc-controls">',
-		`<select class="setup-qc-select" data-qc-country data-testid="library-empty-qc-country" aria-label="Home country"${disabled}>${countryOptions}</select>`,
-		`<button type="button" role="switch" class="setup-qc-pill${weatherOn ? " on" : ""}" data-qc-weather data-testid="library-empty-qc-weather" aria-checked="${weatherOn}" aria-label="Look up weather"${disabled}>Weather: ${weatherOn ? "On" : "Off"}</button>`,
-		"</div>",
-		"</div>",
-		'<div class="setup-qc-row">',
-		'<div class="setup-qc-copy">',
-		"<b>Faster import with another computer</b>",
-		"<span>Optional: offload AI analysis to a GPU on your home network</span>",
-		"</div>",
-		'<button type="button" class="btn setup-qc-btn" data-open-compute-settings data-testid="library-empty-qc-compute">Pair Compute Pool</button>',
-		"</div>",
-		"</div>",
-		"</section>",
-	].join("");
-}
-
 /** Non-blocking AI model & offline map download status card rendered below the empty-library CTA. */
 export function emptyDownloadsHtml(downloads, { retrying = false } = {}) {
 	if (!downloads || (downloads.state !== "downloading" && downloads.state !== "failed")) {
@@ -120,15 +66,13 @@ export function emptyDownloadsHtml(downloads, { retrying = false } = {}) {
 }
 
 /** The HTML of an empty Library; nothing while it is not known whether the library holds photos. */
-export function emptyHtml(kind, downloads = null, quickCheck = null) {
+export function emptyHtml(kind, downloads = null) {
 	const { text, act } = emptyWords(kind);
 	if (!text) return "";
 	if (kind === "arriving") return importShimHtml({ message: text, cards: 4, kind: "cards" });
 	if (kind === "empty") {
 		const downloadsCard = emptyDownloadsHtml(downloads);
 		const downloadsSlot = `<div class="setup-empty-downloads" data-empty-downloads${downloadsCard ? "" : " hidden"}>${downloadsCard}</div>`;
-		const quickCheckCard = emptyQuickCheckHtml(quickCheck);
-		const quickCheckSlot = `<div class="setup-empty-qc-slot" data-empty-quickcheck${quickCheckCard ? "" : " hidden"}>${quickCheckCard}</div>`;
 		return [
 			'<div class="setup-launchpad" data-testid="library-empty-launchpad">',
 			'<div class="setup-hero">',
@@ -139,7 +83,6 @@ export function emptyHtml(kind, downloads = null, quickCheck = null) {
 			'<p class="setup-hero-hint">Select a local folder, external drive, NAS share, or existing photo library</p>',
 			"</div>",
 			downloadsSlot,
-			quickCheckSlot,
 			"</div>",
 		].join("");
 	}

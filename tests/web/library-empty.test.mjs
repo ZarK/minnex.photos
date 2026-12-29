@@ -80,23 +80,14 @@ test("empty library shows live AI model & offline map download progress or failu
 	assert.doesNotMatch(idleHtml, /library-empty-downloads/);
 });
 
-test("empty library renders the Start your library hero and 3-row source-agnostic quick check without sensitivity controls", () => {
-	const html = emptyHtml("empty", null, {
-		organizationOn: true,
-		homeCountry: "NO",
-		weatherEnabled: false,
-		countries: [["NO", "Norway"], ["SE", "Sweden"]],
-	});
+test("empty library renders the clean Start your library hero without a bottom quick-check card", () => {
+	const html = emptyHtml("empty", null);
+	assert.match(html, /data-testid="library-empty-launchpad"/);
 	assert.match(html, /<h2>Start your library<\/h2>/);
+	assert.match(html, /<button[^>]*data-add-photos>Add to library<\/button>/);
 	assert.doesNotMatch(html, /Your library is ready/i);
-	assert.match(html, /data-testid="library-empty-quickcheck"/);
-	assert.match(html, /Existing albums, favorites, and hidden items/);
-	assert.doesNotMatch(html, /Apple Photos/i, "quick check stays source and OS agnostic");
-	assert.doesNotMatch(html, /Sensitive/i, "quick check omits sensitive-photo controls");
-	assert.match(html, /data-testid="library-empty-qc-org"[^>]*aria-checked="true"/);
-	assert.match(html, /<option value="NO" selected>Norway<\/option>/);
-	assert.match(html, /Weather: Off/);
-	assert.match(html, /Pair Compute Pool/);
-	assert.match(html, /All settings <span aria-hidden="true">→<\/span>/);
+	assert.doesNotMatch(html, /library-empty-quickcheck/, "quick-check settings moved to guided first-run Step 2");
+	assert.doesNotMatch(html, /Quick check before your first import/i);
+	assert.doesNotMatch(html, /Sensitive/i);
 	assert.equal(html.includes("·"), false, "empty library launchpad must not use middot chains");
 });

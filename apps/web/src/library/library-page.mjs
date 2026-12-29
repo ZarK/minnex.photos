@@ -29,8 +29,7 @@ import { countText, esc, fmt } from "../ui/format.mjs";
 import { mountHoverCard } from "../ui/hovercard.mjs";
 import { modalOpen } from "../ui/modal.mjs";
 import { patchChildren, patchHtml } from "../ui/patch.mjs";
-import { emptyDownloadsHtml, emptyHtml, emptyKind, emptyQuickCheckHtml } from "./empty-state.mjs";
-import { countryChoices } from "../events/events-logic.mjs";
+import { emptyDownloadsHtml, emptyHtml, emptyKind } from "./empty-state.mjs";
 import { exportingText, exportScope, openExportSheet } from "./export-sheet.mjs";
 import { FILE_SORTS, defaultDirectionOf, effectiveDirectionOf, firstSortOf, flipDirection, isFileSort } from "./file-sorts.mjs";
 import { roughSortFocusPath } from "../tidy/room-parts.mjs";
@@ -935,98 +934,6 @@ export function mountLibrary(els, hooks) {
 	let emptyAsked = 0;
 	let emptyTimer = 0;
 	let retryingEmptyDownloads = false;
-	let emptyQuickCheck = null;
-	let emptyQuickCheckBusy = false;
-	let emptyQuickCheckSeq = 0;
-
-	function quickCheckFromSettings(answer) {
-		const librarySettings = answer?.library ?? {};
-		const albumsOn = librarySettings["albums.importFromSources"]?.value === true;
-		const favoritesOn = librarySettings["favorites.importFromSources"]?.value === true;
-		const keepHidden = librarySettings["apple.hidden"]?.value !== "show";
-		return {
-			organizationOn: albumsOn && favoritesOn && keepHidden,
-			homeCountry: librarySettings["days.homeCountry"]?.value ?? null,
-			weatherEnabled: librarySettings["weather.enabled"]?.value === true,
-			countries: countryChoices(),
-		};
-	}
-
-	function renderEmptyQuickCheck(focusSelector = null) {
-		const slot = els.ctx.querySelector('.vg-empty[data-kind="empty"] [data-empty-quickcheck]');
-		if (!slot) return;
-		if (!emptyQuickCheck) {
-			slot.innerHTML = "";
-			slot.hidden = true;
-			return;
-		}
-		const orgBtn = slot.querySelector("[data-qc-org]");
-		const countrySelect = slot.querySelector("[data-qc-country]");
-		const weatherBtn = slot.querySelector("[data-qc-weather]");
-		if (orgBtn && countrySelect && weatherBtn) {
-			orgBtn.classList.toggle("on", emptyQuickCheck.organizationOn);
-			orgBtn.setAttribute("aria-checked", String(emptyQuickCheck.organizationOn));
-			orgBtn.disabled = emptyQuickCheckBusy;
-			countrySelect.value = emptyQuickCheck.homeCountry ?? "";
-			countrySelect.disabled = emptyQuickCheckBusy;
-			weatherBtn.classList.toggle("on", emptyQuickCheck.weatherEnabled);
-			weatherBtn.setAttribute("aria-checked", String(emptyQuickCheck.weatherEnabled));
-			weatherBtn.textContent = `Weather: ${emptyQuickCheck.weatherEnabled ? "On" : "Off"}`;
-			weatherBtn.disabled = emptyQuickCheckBusy;
-			slot.hidden = false;
-		} else {
-			slot.innerHTML = emptyQuickCheckHtml({ ...emptyQuickCheck, busy: emptyQuickCheckBusy });
-			slot.hidden = false;
-		}
-		if (focusSelector && !emptyQuickCheckBusy && sight.shown && !modalOpen()) {
-			const active = document.activeElement;
-			if (!active || active === document.body || slot.contains(active)) {
-				slot.querySelector(focusSelector)?.focus({ preventScroll: true });
-			}
-		}
-	}
-
-	async function loadEmptyQuickCheck() {
-		if (emptyQuickCheckBusy || typeof engine.intent?.settings !== "function") return;
-		const seq = ++emptyQuickCheckSeq;
-		try {
-			const answer = await engine.intent.settings();
-			if (seq !== emptyQuickCheckSeq || emptyQuickCheckBusy) return;
-			emptyQuickCheck = quickCheckFromSettings(answer);
-			renderEmptyQuickCheck();
-		} catch {
-			// Leave the hero CTA usable even if settings could not be read right now.
-		}
-	}
-
-	async function saveQuickCheck(updates, focusSelector = null) {
-		if (emptyQuickCheckBusy || typeof engine.intent?.setSetting !== "function") return;
-		const seq = ++emptyQuickCheckSeq;
-		emptyQuickCheckBusy = true;
-		renderEmptyQuickCheck();
-		let failed = null;
-		try {
-			for (const [key, value] of updates) {
-				await engine.intent.setSetting(key, value, "settings");
-			}
-		} catch (error) {
-			failed = error;
-		}
-		try {
-			const answer = typeof engine.intent?.settings === "function" ? await engine.intent.settings() : null;
-			if (seq === emptyQuickCheckSeq && answer) {
-				emptyQuickCheck = quickCheckFromSettings(answer);
-			}
-		} catch {
-			// Keep existing view state if reload also fails.
-		} finally {
-			emptyQuickCheckBusy = false;
-			renderEmptyQuickCheck(focusSelector);
-			if (failed && els.ctx.querySelector('.vg-empty[data-kind="empty"]')) {
-				hooks.onStatus?.(failed?.message ?? "Setting could not be updated.", null);
-			}
-		}
-	}
 
 	function updateEmptyDownloads(snapshot = hooks.packDownloads?.getSnapshot?.() ?? null) {
 		const slot = els.ctx.querySelector('.vg-empty[data-kind="empty"] [data-empty-downloads]');
@@ -1065,26 +972,15 @@ export function mountLibrary(els, hooks) {
 		if (shown?.dataset.kind !== kind) {
 			shown?.remove();
 			const downloads = hooks.packDownloads?.getSnapshot?.() ?? null;
-			els.ctx.insertAdjacentHTML("beforeend", `<div class="vg-empty setup-empty" data-kind="${kind}">${emptyHtml(kind, downloads, kind === "empty" && emptyQuickCheck ? { ...emptyQuickCheck, busy: emptyQuickCheckBusy } : null)}</div>`);
+			els.ctx.insertAdjacentHTML("beforeend", `<div class="vg-empty setup-empty" data-kind="${kind}">${emptyHtml(kind, downloads)}</div>`);
 			const emptyEl = els.ctx.querySelector(".vg-empty");
 			emptyEl?.addEventListener("click", (event) => {
 				const btn = event.target.closest?.("button");
 				if (!btn) return;
 				if (btn.dataset.addPhotos !== undefined) hooks.onAddPhotos?.();
 				else if (btn.dataset.openActivity !== undefined) hooks.onGo?.("/activity");
-				else if (btn.dataset.openSettings !== undefined) hooks.onGo?.("/settings");
-				else if (btn.dataset.openComputeSettings !== undefined) hooks.onGo?.("/settings?part=compute");
 				else if (btn.dataset.openAiSettings !== undefined) hooks.onGo?.("/settings?part=ai-models");
-				else if (btn.dataset.qcOrg !== undefined && emptyQuickCheck) {
-					const next = !emptyQuickCheck.organizationOn;
-					void saveQuickCheck([
-						["albums.importFromSources", next],
-						["favorites.importFromSources", next],
-						["apple.hidden", next ? "hide" : "show"],
-					], "[data-qc-org]");
-				} else if (btn.dataset.qcWeather !== undefined && emptyQuickCheck) {
-					void saveQuickCheck([["weather.enabled", !emptyQuickCheck.weatherEnabled]], "[data-qc-weather]");
-				} else if (btn.dataset.retryDownloads !== undefined && !retryingEmptyDownloads && typeof hooks.packDownloads?.retryFailed === "function") {
+				else if (btn.dataset.retryDownloads !== undefined && !retryingEmptyDownloads && typeof hooks.packDownloads?.retryFailed === "function") {
 					retryingEmptyDownloads = true;
 					updateEmptyDownloads();
 					hooks.packDownloads.retryFailed().finally(() => {
@@ -1093,15 +989,8 @@ export function mountLibrary(els, hooks) {
 					});
 				}
 			});
-			emptyEl?.addEventListener("change", (event) => {
-				const select = event.target.closest?.("[data-qc-country]");
-				if (!select) return;
-				void saveQuickCheck([["days.homeCountry", select.value || null]], "[data-qc-country]");
-			});
-			if (kind === "empty") void loadEmptyQuickCheck();
 		} else if (kind === "empty") {
 			updateEmptyDownloads();
-			void loadEmptyQuickCheck();
 		}
 		// Photos start arriving, the first import ends, or the engine answers at last, while the page waits: the next
 		// look says so. Out of sight it does not look; the Library looks again when it is back.

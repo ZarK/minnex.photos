@@ -1,6 +1,6 @@
-// First-run setup page ("Set up Minnex Photos"): local vs. remote mode, Library location & Model storage with
-// cloud-synced folder warnings, Minimal / Recommended / Full presets synced with five AI/map switches,
-// regional map granularity picker, license summary modal, and immediate non-blocking entry into the library.
+// First-run setup page ("Set up Minnex Photos"): two-step guided local onboarding (Step 1: Storage folders &
+// Local AI / offline maps; Step 2: Recommended settings with highlighted OK and quiet Skip before landing on
+// the Add to library hero), plus direct remote mode ("Connect to another computer").
 import { esc, fmt } from "../ui/format.mjs";
 import {
 	CPU_ONLY_NOTE,
@@ -16,12 +16,63 @@ import {
 	openLicensesModal,
 } from "./setup-catalog.mjs";
 
+export const RECOMMENDED_PREFERENCES = Object.freeze([
+	Object.freeze({
+		key: "weather",
+		testId: "setup-pref-weather",
+		title: "Weather for your photo days",
+		badge: "Uses internet",
+		online: true,
+		description:
+			"Adds daily weather to your timeline and photo details. Uses an online weather service (Open-Meteo) with only the general area and date range; your photos and exact GPS locations stay on your computer.",
+	}),
+	Object.freeze({
+		key: "detailMapsAuto",
+		testId: "setup-pref-detail-maps",
+		title: "Automatic detailed map downloads",
+		badge: "Uses internet",
+		online: true,
+		description:
+			"Downloads compact offline street-level map tiles from Protomaps for places where you took photos so maps and place names stay sharp offline. Only broad map regions are fetched; your photos and exact coordinates stay on your computer.",
+	}),
+	Object.freeze({
+		key: "importFavorites",
+		testId: "setup-pref-import-favorites",
+		title: "Import existing favorites",
+		badge: "On this computer",
+		online: false,
+		description:
+			"Brings over photos you already starred in exported libraries such as Apple Photos when you add folders. You can turn this on or off anytime in Settings without re-importing.",
+	}),
+	Object.freeze({
+		key: "startNodeOnSignIn",
+		testId: "setup-pref-node-autostart",
+		title: "Start Minnex Node automatically at sign-on",
+		badge: "On this computer",
+		online: false,
+		description:
+			"Keeps local AI models, offline maps, library sharing, and paired devices ready automatically when you sign on to this computer.",
+	}),
+]);
+
+function defaultRecommendedPrefs() {
+	return {
+		weather: true,
+		detailMapsAuto: true,
+		importFavorites: true,
+		startNodeOnSignIn: true,
+	};
+}
+
 export function mount(host, context) {
 	const { engine } = context;
 	const state = {
 		loading: true,
 		error: null,
 		saving: false,
+		savingAction: null,
+		step: 1,
+		prefs: defaultRecommendedPrefs(),
 		data: null,
 		hardware: null,
 		mode: "local",
@@ -340,7 +391,19 @@ export function mount(host, context) {
 		].join("");
 	}
 
-	function renderFooter() {
+	function renderStepIndicator(step) {
+		return [
+			'<div class="su-step-bar" data-testid="setup-step-indicator">',
+			`<span class="su-step-label">Step ${step} of 2</span>`,
+			'<span class="su-step-track" aria-hidden="true">',
+			'<span class="su-step-seg on"></span>',
+			`<span class="su-step-seg${step >= 2 ? " on" : ""}"></span>`,
+			"</span>",
+			"</div>",
+		].join("");
+	}
+
+	function renderStep1Footer() {
 		const features = state.data.features ?? [];
 		const downloadBytes = calculateDownloadBytes(
 			features,
@@ -353,7 +416,40 @@ export function mount(host, context) {
 			'<footer class="su-foot">',
 			`<div class="su-foot-summary"><span>Total download: <b data-testid="setup-total-size">${esc(totalLabel)}</b></span>`,
 			'<button type="button" class="linkbtn" data-view-licenses data-testid="setup-view-licenses">View model &amp; data licenses</button></div>',
-			`<button type="button" class="btn primary" data-setup-continue data-testid="setup-continue"${state.saving ? " disabled" : ""}>${state.saving ? "Starting…" : "Continue"}</button>`,
+			'<button type="button" class="btn primary su-cta-btn" data-setup-continue data-testid="setup-continue">Continue</button>',
+			"</footer>",
+		].join("");
+	}
+
+	function renderRecommendedPrefsStep() {
+		const rowsHtml = RECOMMENDED_PREFERENCES.map((item) => {
+			const checked = state.prefs[item.key] === true;
+			return [
+				`<div class="su-feat-wrap su-pref-wrap">`,
+				`<button type="button" role="switch" class="su-feat su-pref${checked ? " on" : ""}" data-pref-toggle="${esc(item.key)}" data-testid="${esc(item.testId)}" aria-checked="${checked}"${state.saving ? " disabled" : ""}>`,
+				'<span class="su-knob" aria-hidden="true"></span>',
+				'<span class="su-feat-copy">',
+				`<span class="su-feat-title"><b>${esc(item.title)}</b><span class="su-pref-badge${item.online ? " is-online" : ""}">${esc(item.badge)}</span></span>`,
+				`<small>${esc(item.description)}</small>`,
+				"</span></button>",
+				"</div>",
+			].join("");
+		}).join("");
+
+		const skipLabel = state.saving && state.savingAction === "skip" ? "Skipping…" : "Skip";
+		const okLabel = state.saving && state.savingAction === "ok" ? "Saving…" : "OK";
+
+		return [
+			'<section class="su-section su-prefs-section" aria-labelledby="su-h-prefs" data-testid="setup-step-2">',
+			`<div class="su-card su-feat-list su-prefs-list" data-testid="setup-prefs-list">${rowsHtml}</div>`,
+			'<p class="su-prefs-note">OK applies the active settings above and takes you straight to Add to library. Skip leaves them off for now; you can change any of them later in Settings.</p>',
+			"</section>",
+			'<footer class="su-foot su-foot-prefs">',
+			`<button type="button" class="linkbtn su-back-btn" data-setup-back data-testid="setup-back"${state.saving ? " disabled" : ""}><span aria-hidden="true">←</span> Back</button>`,
+			'<div class="su-foot-actions">',
+			`<button type="button" class="btn su-skip-btn" data-setup-prefs-skip data-testid="setup-prefs-skip"${state.saving ? " disabled" : ""}>${esc(skipLabel)}</button>`,
+			`<button type="button" class="btn primary su-cta-btn su-ok-btn" data-setup-prefs-ok data-testid="setup-prefs-ok"${state.saving ? " disabled" : ""}>${esc(okLabel)}</button>`,
+			"</div>",
 			"</footer>",
 		].join("");
 	}
@@ -369,19 +465,40 @@ export function mount(host, context) {
 			return;
 		}
 
+		if (state.mode === "local" && state.step === 2) {
+			host.innerHTML = [
+				'<div class="su-page" data-testid="first-run-setup">',
+				'<header class="su-head su-head-step2">',
+				'<div class="su-brand"><span>minnex</span><span class="dot"></span><span>photos</span></div>',
+				renderStepIndicator(2),
+				'<h1 id="su-h-prefs">Recommended settings</h1>',
+				'<p class="su-lead">A few helpful defaults before you add your first photos. Everything stays under your control and can be changed anytime in Settings.</p>',
+				"</header>",
+				renderRecommendedPrefsStep(),
+				"</div>",
+			].join("");
+			return;
+		}
+
 		host.innerHTML = [
 			'<div class="su-page" data-testid="first-run-setup">',
 			'<header class="su-head">',
 			'<div class="su-brand"><span>minnex</span><span class="dot"></span><span>photos</span></div>',
+			state.mode === "local" ? renderStepIndicator(1) : "",
 			"<h1>Set up Minnex Photos</h1>",
 			'<p class="su-lead">Everything runs locally on your computer. Your photos are never uploaded.</p>',
 			renderModeSwitcher(),
 			"</header>",
 			state.mode === "remote"
 				? renderRemotePanel()
-				: `${renderStorageSection()}${renderFeaturesSection()}${renderFooter()}`,
+				: `${renderStorageSection()}${renderFeaturesSection()}${renderStep1Footer()}`,
 			"</div>",
 		].join("");
+	}
+
+	function scrollSetupToTop() {
+		host.closest?.(".area-host, .main")?.scrollTo?.(0, 0);
+		globalThis.scrollTo?.(0, 0);
 	}
 
 	function openLocationPicker(key) {
@@ -423,9 +540,41 @@ export function mount(host, context) {
 		}
 	}
 
-	async function completeSetup() {
+	async function applyRecommendedPreferences() {
+		if (state.prefs.weather && typeof engine.intent?.setSetting === "function") {
+			try {
+				await engine.intent.setSetting("weather.enabled", true, "settings");
+			} catch {
+				// Optional preference failures never block first-run completion.
+			}
+		}
+		if (state.prefs.detailMapsAuto && typeof engine.geodata?.detail?.setAutomatic === "function") {
+			try {
+				await engine.geodata.detail.setAutomatic(true);
+			} catch {
+				// Optional preference failures never block first-run completion.
+			}
+		}
+		if (state.prefs.importFavorites && typeof engine.intent?.setSetting === "function") {
+			try {
+				await engine.intent.setSetting("favorites.importFromSources", true, "settings");
+			} catch {
+				// Optional preference failures never block first-run completion.
+			}
+		}
+		if (state.prefs.startNodeOnSignIn && typeof engine.network?.setStartNodeOnSignIn === "function") {
+			try {
+				await engine.network.setStartNodeOnSignIn(true);
+			} catch {
+				// Optional preference failures never block first-run completion.
+			}
+		}
+	}
+
+	async function completeSetup({ applyPreferences = false } = {}) {
 		if (state.saving || !state.data) return;
 		state.saving = true;
+		state.savingAction = applyPreferences ? "ok" : "skip";
 		render();
 		try {
 			const answer = await engine.setup.complete({
@@ -435,7 +584,11 @@ export function mount(host, context) {
 				regions: [...state.selectedRegions],
 				optionalPacks: [...state.selectedOptionalPacks],
 			});
+			if (applyPreferences) {
+				await applyRecommendedPreferences();
+			}
 			state.saving = false;
+			state.savingAction = null;
 			const startedPacks = Array.isArray(answer?.startedPacks) ? answer.startedPacks : [];
 			const failedPacks = Array.isArray(answer?.failedPacks) ? answer.failedPacks : [];
 			const notice = formatPackBatchNotice(answer, {
@@ -456,6 +609,7 @@ export function mount(host, context) {
 			context.go("/", { replace: true });
 		} catch (error) {
 			state.saving = false;
+			state.savingAction = null;
 			context.status(error?.message ?? "Setup could not finish.");
 			render();
 		}
@@ -469,6 +623,7 @@ export function mount(host, context) {
 			void load();
 		} else if (d.setupMode) {
 			state.mode = d.setupMode;
+			state.step = 1;
 			state.remoteError = null;
 			state.remoteSuccess = null;
 			render();
@@ -565,7 +720,23 @@ export function mount(host, context) {
 				state.selectedOptionalPacks,
 			);
 		} else if (d.setupContinue !== undefined) {
-			void completeSetup();
+			state.step = 2;
+			render();
+			scrollSetupToTop();
+		} else if (d.setupBack !== undefined) {
+			if (state.saving) return;
+			state.step = 1;
+			render();
+			scrollSetupToTop();
+		} else if (d.prefToggle) {
+			if (state.saving || !(d.prefToggle in state.prefs)) return;
+			state.prefs[d.prefToggle] = !state.prefs[d.prefToggle];
+			render();
+			host.querySelector(`[data-pref-toggle="${d.prefToggle}"]`)?.focus?.();
+		} else if (d.setupPrefsOk !== undefined) {
+			void completeSetup({ applyPreferences: true });
+		} else if (d.setupPrefsSkip !== undefined) {
+			void completeSetup({ applyPreferences: false });
 		}
 	});
 
@@ -640,6 +811,10 @@ export function mount(host, context) {
 
 	return {
 		show() {
+			state.step = 1;
+			state.saving = false;
+			state.savingAction = null;
+			state.prefs = defaultRecommendedPrefs();
 			void load();
 		},
 	};
