@@ -8,7 +8,7 @@ allowBuilds:
 # moves these yet. Remove an override when electron-builder resolves a patched
 # version on its own.
 overrides:
-  tar: 8.0.2
+  tar: 8.1.9
   app-builder-lib>minimatch: 11.0.10
   '@electron/universal>minimatch': 11.0.10
   semver@7: 7.8.6
