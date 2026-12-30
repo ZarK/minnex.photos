@@ -847,9 +847,18 @@ jobs:
           if [ "$IS_PRERELEASE" = "true" ]; then
             prerelease_flag="--prerelease"
           fi
+          printf '%s\n' \
+            '> [!NOTE]' \
+            '> **Unsigned beta installers (Windows SmartScreen / macOS Gatekeeper):** Minnex Photos is a free open-source beta without a paid code-signing certificate yet, so Windows flags the installer as an *"Unknown publisher"*. On Windows, click **More info → Run anyway** to install (see [minnex.app/download](https://minnex.app/download/) for step-by-step screenshots). You can verify any download before running it via `SHA256SUMS.txt` or GitHub build provenance:' \
+            '> ```bash' \
+            '> gh attestation verify <installer-filename> -R ZarK/minnex.photos' \
+            '> ```' \
+            '' \
+            "Six-architecture desktop and headless server release bundle (Stage ${RELEASE_STAGE}). Verify downloads against \`SHA256SUMS.txt\`. Matching LGPL source archives (libvips and FFmpeg) are attached." \
+            > release-notes.md
           gh release create "$RELEASE_TAG" release-bundle/* \
             --draft \
             --target "$TARGET_SHA" \
             $prerelease_flag \
             --title "Minnex Photos ${RELEASE_TAG}" \
-            --notes "Six-architecture desktop and headless server release bundle (Stage ${RELEASE_STAGE}). Verify downloads against SHA256SUMS.txt. Matching LGPL source archives (libvips and FFmpeg) are attached."
+            --notes-file release-notes.md
