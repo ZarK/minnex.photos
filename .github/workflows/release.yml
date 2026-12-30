@@ -849,7 +849,7 @@ jobs:
           fi
           printf '%s\n' \
             '> [!NOTE]' \
-            '> **Unsigned beta installers (Windows SmartScreen / macOS Gatekeeper):** Minnex Photos is a free open-source beta without a paid code-signing certificate yet, so Windows flags the installer as an *"Unknown publisher"*. On Windows, click **More info → Run anyway** to install (see [minnex.app/download](https://minnex.app/download/) for step-by-step screenshots). You can verify any download before running it via `SHA256SUMS.txt` or GitHub build provenance:' \
+            '> **Windows SmartScreen warning:** macOS installers are signed and notarized, while the Windows beta `.exe` installer does not have a paid Windows code-signing certificate yet, so Windows flags it as an *"Unknown publisher"*. On Windows, click **More info → Run anyway** to install (see [minnex.app/download](https://minnex.app/download/) for step-by-step screenshots). You can verify any download before running it via `SHA256SUMS.txt` or GitHub build provenance:' \
             '> ```bash' \
             '> gh attestation verify <installer-filename> -R ZarK/minnex.photos' \
             '> ```' \

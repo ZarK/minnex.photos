@@ -9,7 +9,7 @@ Minnex Photos organizes your photo and video folders without modifying or upload
 Prebuilt installers for **macOS**, **Windows**, and **Linux** are available on [minnex.app/download](https://minnex.app/download/) (recommended, with step-by-step setup guidance) and on [GitHub Releases](https://github.com/ZarK/minnex.photos/releases/latest).
 
 > [!NOTE]
-> **Unsigned beta installers (Windows SmartScreen / macOS Gatekeeper):** Minnex Photos is a free open-source beta without a paid code-signing certificate yet, so Windows Defender SmartScreen shows an *"Unknown publisher"* warning (click **More info → Run anyway** to install) and macOS may ask you to allow the app in **System Settings → Privacy & Security**. Every release is built in GitHub Actions with `SHA256SUMS.txt` and verifiable build provenance (`gh attestation verify <installer> -R ZarK/minnex.photos`).
+> **Windows SmartScreen warning:** macOS installers are signed and notarized with Apple Developer ID, while the Windows beta `.exe` installer does not have a paid Windows code-signing certificate yet. Because of that, Windows Defender SmartScreen flags it as an *"Unknown publisher"* — click **More info → Run anyway** to install (see [minnex.app/download](https://minnex.app/download/) for step-by-step screenshots). Every release is built in GitHub Actions with `SHA256SUMS.txt` and verifiable build provenance (`gh attestation verify <installer> -R ZarK/minnex.photos`).
 
 ## Local Prerequisites
 
