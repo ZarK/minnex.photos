@@ -428,7 +428,17 @@ public static class SetupFeatureCatalog
       string Granularity,
       bool Primary,
       bool IncludedInFull,
-      IReadOnlyList<PackSpec> Packs);
+      IReadOnlyList<PackSpec> Packs,
+      string Kind = "map",
+      bool IncludedInRecommended = false,
+      string? RecommendedCountryCode = null)
+  {
+    public bool IsIncludedInRecommendedFor(string? userCountryCode) =>
+        IncludedInRecommended
+        || (RecommendedCountryCode is { } cc
+            && !string.IsNullOrWhiteSpace(userCountryCode)
+            && string.Equals(cc, userCountryCode.Trim(), StringComparison.OrdinalIgnoreCase));
+  }
 
   public sealed record OptionalPackSpec(
       PackSpec Pack,
@@ -459,26 +469,29 @@ public static class SetupFeatureCatalog
   public static readonly IReadOnlyList<RegionPackSpec> MapRegions =
   [
     new RegionPackSpec(
-        "norway",
-        "Norway (streets, addresses & trails)",
-        "Zoom 0-15 street maps, towns and villages, exact street addresses, mountain peaks, cabins, fjords, and named hiking trails.",
+        "norway-places",
+        "Norway place names, addresses & trails",
+        "Official Kartverket place names, street addresses, mountain peaks, cabins, fjords, and marked hiking trails.",
+        Primary: true,
+        IncludedInFull: true,
+        [
+          PackSpec.FromNodeCatalog("places-no-names", "Norway official place names (SSR)", "Kartverket Sentralt stadnamnregister (CC BY 4.0)"),
+          PackSpec.FromNodeCatalog("places-no-addresses", "Norway street addresses", "Kartverket Matrikkelen address register (CC BY 4.0)"),
+          PackSpec.FromNodeCatalog("places-no-trails", "Norway marked hiking trails", "Kartverket Tur- og friluftsruter (CC BY 4.0)"),
+        ],
+        Kind: "places",
+        IncludedInRecommended: false,
+        RecommendedCountryCode: "NO"),
+    new RegionPackSpec(
+        "nordics",
+        "Nordics offline map (streets & trails)",
+        "Zoom 0-15 street and trail vector maps across Norway, Sweden, Denmark, Finland, and Iceland.",
         Primary: true,
         IncludedInFull: true,
         [
           PackSpec.FromNodeCatalog("map-nordics-z15", "Nordics street & trail vector map", "OpenStreetMap contributors via Protomaps (ODbL-1.0)"),
-          PackSpec.FromNodeCatalog("places-no-names", "Norway official place names (SSR)", "Kartverket Sentralt stadnamnregister (CC BY 4.0)"),
-          PackSpec.FromNodeCatalog("places-no-addresses", "Norway street addresses", "Kartverket Matrikkelen address register (CC BY 4.0)"),
-          PackSpec.FromNodeCatalog("places-no-trails", "Norway marked hiking trails", "Kartverket Tur- og friluftsruter (CC BY 4.0)"),
-        ]),
-    new RegionPackSpec(
-        "nordics",
-        "Nordics (streets & towns)",
-        "Zoom 0-15 street maps, towns, and roads across Norway, Sweden, Denmark, Finland, and Iceland.",
-        Primary: true,
-        IncludedInFull: false,
-        [
-          PackSpec.FromNodeCatalog("map-nordics-z15", "Nordics street & trail vector map", "OpenStreetMap contributors via Protomaps (ODbL-1.0)"),
-        ]),
+        ],
+        Kind: "map"),
     new RegionPackSpec(
         "nordics-terrain",
         "Nordics terrain & hill shading",
@@ -487,7 +500,8 @@ public static class SetupFeatureCatalog
         IncludedInFull: false,
         [
           PackSpec.FromNodeCatalog("map-terrain-nordics-z12", "Nordics terrain & hill shading", "Terrain from Mapterhorn (CC BY 4.0)"),
-        ]),
+        ],
+        Kind: "map"),
   ];
 
   public static readonly IReadOnlyList<FeatureSpec> Features =
@@ -627,6 +641,7 @@ internal sealed class FirstRunSetupService
   private readonly Action? onFaceAgeModelChanged;
   private readonly Action? onSensitivityModelChanged;
   private readonly Func<string, bool>? isPackRereading;
+  private readonly Func<string?, string?> resolveUserCountry;
   private readonly object stateGate = new();
   private readonly object rateGate = new();
   private readonly object reconcileGate = new();
@@ -677,7 +692,8 @@ internal sealed class FirstRunSetupService
       Func<DateTimeOffset>? utcNow = null,
       Action? onFaceAgeModelChanged = null,
       Func<string, bool>? isPackRereading = null,
-      Action? onSensitivityModelChanged = null)
+      Action? onSensitivityModelChanged = null,
+      Func<string?, string?>? resolveUserCountry = null)
   {
     this.libraryHome = libraryHome;
     this.packManager = packManager;
@@ -687,6 +703,8 @@ internal sealed class FirstRunSetupService
     this.onFaceAgeModelChanged = onFaceAgeModelChanged;
     this.isPackRereading = isPackRereading;
     this.onSensitivityModelChanged = onSensitivityModelChanged;
+    this.resolveUserCountry = resolveUserCountry
+        ?? (acceptLanguage => CountryGazetteers.ResolveUserCountryCode(explicitHomeCountry: null, acceptLanguage: acceptLanguage));
   }
 
   /// <summary>
@@ -850,7 +868,7 @@ internal sealed class FirstRunSetupService
     }
   }
 
-  public async Task<object> GetOnboardingAsync(CancellationToken cancellationToken)
+  public async Task<object> GetOnboardingAsync(CancellationToken cancellationToken, string? acceptLanguage = null)
   {
     var persisted = ReadState();
     var listing = await packManager.ListPacksAsync(cancellationToken).ConfigureAwait(false);
@@ -867,9 +885,10 @@ internal sealed class FirstRunSetupService
 
     var libraryCheck = LocationCheckService.Evaluate("data", activeLibraryPath);
     var modelCheck = LocationCheckService.Evaluate("packs", activeModelPath);
+    var userCountryCode = resolveUserCountry(acceptLanguage);
 
     var features = SetupFeatureCatalog.Features
-        .Select(spec => BuildFeaturePayload(spec, packLookup, listing.Reachable, persisted.SelectedRegions, isPackRereading))
+        .Select(spec => BuildFeaturePayload(spec, packLookup, listing.Reachable, persisted.SelectedRegions, isPackRereading, userCountryCode))
         .ToArray();
     var coreInstalled = CoreBasePacks.Count > 0 && CoreBasePacks.All(pack =>
         packLookup.TryGetValue(pack.Id, out var live) && string.Equals(live.State, "installed", StringComparison.OrdinalIgnoreCase));
@@ -1548,10 +1567,28 @@ internal sealed class FirstRunSetupService
         .Where(id => SetupFeatureCatalog.FindFeature(id) is not null)
         .Distinct(StringComparer.Ordinal)
         .ToArray();
-    var selectedRegions = (request.Regions ?? Array.Empty<string>())
-        .Where(id => SetupFeatureCatalog.FindRegion(id) is not null)
-        .Distinct(StringComparer.Ordinal)
-        .ToArray();
+    string[] selectedRegions;
+    if (request.Regions is not null)
+    {
+      selectedRegions = request.Regions
+          .Where(id => SetupFeatureCatalog.FindRegion(id) is not null)
+          .Distinct(StringComparer.Ordinal)
+          .ToArray();
+    }
+    else if (selectedFeatures.Contains(SetupFeatureCatalog.OfflineMaps, StringComparer.Ordinal))
+    {
+      var userCountryCode = resolveUserCountry(null);
+      selectedRegions = SetupFeatureCatalog.MapRegions
+          .Where(region => preset == "full"
+              ? region.IncludedInFull
+              : preset == "recommended" && region.IsIncludedInRecommendedFor(userCountryCode))
+          .Select(region => region.Id)
+          .ToArray();
+    }
+    else
+    {
+      selectedRegions = Array.Empty<string>();
+    }
 
     string[] selectedOptionalPacks;
     if (preset == "minimal")
@@ -2170,7 +2207,8 @@ internal sealed class FirstRunSetupService
       IReadOnlyDictionary<string, ManagedPackInfo> packLookup,
       bool nodeReachable,
       IReadOnlyCollection<string>? selectedRegions = null,
-      Func<string, bool>? isPackRereading = null)
+      Func<string, bool>? isPackRereading = null,
+      string? userCountryCode = null)
   {
     var packRows = new List<object>();
     long sizeBytes = 0;
@@ -2357,8 +2395,10 @@ internal sealed class FirstRunSetupService
         id = region.Id,
         name = region.Name,
         granularity = region.Granularity,
+        kind = region.Kind,
         primary = region.Primary,
         includedInFull = region.IncludedInFull,
+        includedInRecommended = region.IsIncludedInRecommendedFor(userCountryCode),
         state = regState,
         sizeBytes = regSize,
         bytesDone = regDone,

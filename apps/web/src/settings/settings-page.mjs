@@ -408,7 +408,7 @@ export function mount(host, context) {
 			drawContactsStatus();
 		}
 		// Whether this computer downloads detailed maps of new places without asking.
-		engine.geodata.detail.status().then((answer) => { state.detailMaps = answer; drawOnline(); }, () => { state.detailMaps = null; });
+		engine.geodata.detail.status().then((answer) => { state.detailMaps = answer; drawOnline(); if (state.aiModels) drawAiModels(); }, () => { state.detailMaps = null; });
 		// The filters are the engine's dimensions: every one, also those the library has no values for yet, without
 		// their values.
 		const dimensions = engine.library.dimensions(["date"], { nodes: false, empty: true }).then((answer) => answer.dimensions ?? [], () => null);
@@ -1148,6 +1148,7 @@ export function mount(host, context) {
 			discoveredBackends: state.aiDiscoveredBackends,
 			discoveredScanned: state.aiDiscoveredScanned,
 			sensitivityEnabled: sensitivityEnabled(),
+			detailMapsAutomatic: state.detailMaps?.automatic === true,
 		});
 		if (state.library && sensitivityEnabled()) drawSensitive();
 	}
@@ -1156,7 +1157,7 @@ export function mount(host, context) {
 		if (!state.library) return;
 		const weather = value("weather.enabled", false) === true;
 		const detail = state.detailMaps && state.detailMaps.state !== "off"
-			? toggle("detailmaps", state.detailMaps.automatic === true, "Download detailed maps automatically", "Downloads street-level vector tiles for travel areas outside installed regional packs using 0.2° cells padded by ±0.2° (about 22 to 44 km bounding boxes) from Protomaps. Individual photo coordinates and capture dates are never sent.")
+			? toggle("detailmaps", state.detailMaps.automatic === true, "Download detailed maps automatically", "Downloads street-level vector tiles for travel areas outside installed regional packs using 0.2° cells padded by ±0.2° (about 22 to 44 km bounding boxes) from Protomaps. Individual photo coordinates and capture dates are never sent. Also installs available regional place, peak, and trail packs (such as Kartverket for Norway) when your library includes photos there.")
 			: "";
 		part("online").innerHTML = [
 			toggle("weather", weather, "Look up the weather", "Rounds photo locations locally to a 0.05° × 0.05° grid cell (about 5.5 km) and widens dates to 14 to 31 days before querying Open-Meteo.com (CC BY 4.0). Exact GPS coordinates, timestamps, and photos never leave this computer."),
@@ -2037,6 +2038,7 @@ export function mount(host, context) {
 			const on = state.detailMaps.automatic !== true;
 			state.detailMaps = { ...state.detailMaps, automatic: on };
 			drawOnline();
+			if (state.aiModels) drawAiModels();
 			writes = writes.then(async () => {
 				try {
 					state.detailMaps = await engine.geodata.detail.setAutomatic(on);
@@ -2046,6 +2048,7 @@ export function mount(host, context) {
 					state.detailMaps = await engine.geodata.detail.status().catch(() => state.detailMaps);
 				}
 				drawOnline();
+				if (state.aiModels) drawAiModels();
 				part("online").querySelector("[data-detailmaps]")?.focus({ preventScroll: true });
 			});
 		} else if (d.weather !== undefined) {

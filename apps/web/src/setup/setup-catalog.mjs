@@ -15,14 +15,14 @@ export const PRESET_DEFINITIONS = Object.freeze([
 		name: "Recommended",
 		badge: "Default",
 		description:
-			"Visual search & tagging, Face & pet recognition, and Offline maps & places (World base).",
+			"Visual search & tagging, Face & pet recognition, and Offline maps & places (World base, plus local place & trail data when available).",
 	},
 	{
 		id: "full",
 		name: "Full",
 		badge: "All features",
 		description:
-			"All five features plus detailed regional street, address, and trail maps.",
+			"All five features plus full offline maps for any region you select.",
 	},
 ]);
 
@@ -51,6 +51,14 @@ export function applyPreset(preset, features = []) {
 	const featureSet = new Set(
 		features.filter((f) => f.recommended === true).map((f) => f.id),
 	);
+	const maps = features.find((f) => f.id === "offline-maps");
+	const regionSet = featureSet.has("offline-maps")
+		? new Set(
+				(maps?.regions ?? [])
+					.filter((r) => r.includedInRecommended === true)
+					.map((r) => r.id),
+			)
+		: new Set();
 	const optionalPackSet = new Set();
 	for (const feature of features) {
 		if (!featureSet.has(feature.id)) continue;
@@ -58,7 +66,7 @@ export function applyPreset(preset, features = []) {
 			if (opt?.includedInRecommended && opt.id) optionalPackSet.add(opt.id);
 		}
 	}
-	return { features: featureSet, regions: new Set(), optionalPacks: optionalPackSet };
+	return { features: featureSet, regions: regionSet, optionalPacks: optionalPackSet };
 }
 
 /** Detects whether the active feature, region, and optional pack selection matches Minimal, Recommended, Full, or Custom. */

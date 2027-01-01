@@ -208,23 +208,18 @@ function sampleOnboarding(overrides = {}) {
 				],
 				regions: [
 					{
-						id: "norway",
-						name: "Norway (streets, addresses & trails)",
+						id: "norway-places",
+						name: "Norway place names, addresses & trails",
 						granularity:
-							"Streets, towns, exact addresses, peaks, cabins, and trails.",
+							"Official Kartverket place names, street addresses, mountain peaks, cabins, fjords, and marked hiking trails.",
+						kind: "places",
 						primary: true,
 						includedInFull: true,
+						includedInRecommended: false,
 						state: "not-installed",
-						sizeBytes: 1_450_000_000,
+						sizeBytes: 350_000_000,
 						percent: 0,
 						packs: [
-							{
-								id: "map-nordics-z15",
-								label: "Nordics street & trail vector map",
-								sizeBytes: 1_100_000_000,
-								licenseSpdx: "ODbL-1.0",
-								licenseSummary: "Protomaps",
-							},
 							{
 								id: "places-no-names",
 								label: "Norway official place names (SSR)",
@@ -250,10 +245,12 @@ function sampleOnboarding(overrides = {}) {
 					},
 					{
 						id: "nordics",
-						name: "Nordics (streets & towns)",
-						granularity: "Streets and towns across the Nordics.",
+						name: "Nordics offline map (streets & trails)",
+						granularity: "Streets and trails across the Nordics.",
+						kind: "map",
 						primary: true,
-						includedInFull: false,
+						includedInFull: true,
+						includedInRecommended: false,
 						state: "not-installed",
 						sizeBytes: 1_100_000_000,
 						percent: 0,
@@ -272,8 +269,10 @@ function sampleOnboarding(overrides = {}) {
 						name: "Nordics terrain & hill shading",
 						granularity:
 							"Terrain elevation and hill shading across the Nordics.",
+						kind: "map",
 						primary: false,
 						includedInFull: false,
+						includedInRecommended: false,
 						state: "not-installed",
 						sizeBytes: 700_000_000,
 						percent: 0,
@@ -402,7 +401,7 @@ test("SetupFeatureCatalog in FirstRunSetup.cs and web setup fixtures align 1:1 w
 	}
 });
 
-test("preset calculations keep Minimal at 0 MB, Recommended at core features, Full with Norway region, and deduplicate shared map-nordics-z15 across Norway + Nordics", () => {
+test("preset calculations keep Minimal at 0 MB, Recommended with local place packs only when includedInRecommended, Full with decoupled norway-places + nordics, and clean license attribution", () => {
 	const data = sampleOnboarding();
 	const min = applyPreset("minimal", data.features);
 	assert.equal(
@@ -415,18 +414,39 @@ test("preset calculations keep Minimal at 0 MB, Recommended at core features, Fu
 		"minimal",
 	);
 
-	const rec = applyPreset("recommended", data.features);
+	// Non-Norway user: Recommended stays lightweight (World base only, no norway-places, no nordics).
+	const recNonNorway = applyPreset("recommended", data.features);
+	assert.equal(recNonNorway.regions.size, 0);
 	assert.equal(
-		calculateDownloadBytes(data.features, rec.features, rec.regions),
+		calculateDownloadBytes(data.features, recNonNorway.features, recNonNorway.regions),
 		1_107_000_000,
 	);
 	assert.equal(
-		detectPreset(rec.features, rec.regions, data.features),
+		detectPreset(recNonNorway.features, recNonNorway.regions, data.features),
 		"recommended",
 	);
 
+	// Norway user: Recommended includes lightweight norway-places (350 MB fixture) without 9.18 GB map-nordics-z15.
+	const norwayData = sampleOnboarding();
+	norwayData.features
+		.find((f) => f.id === "offline-maps")
+		.regions.find((r) => r.id === "norway-places").includedInRecommended = true;
+	const recNorway = applyPreset("recommended", norwayData.features);
+	assert.equal(recNorway.regions.has("norway-places"), true);
+	assert.equal(recNorway.regions.has("nordics"), false);
+	assert.equal(
+		calculateDownloadBytes(norwayData.features, recNorway.features, recNorway.regions),
+		1_107_000_000 + 350_000_000,
+	);
+	assert.equal(
+		detectPreset(recNorway.features, recNorway.regions, norwayData.features),
+		"recommended",
+	);
+
+	// Full includes all 5 features plus norway-places and selectable nordics offline map.
 	const full = applyPreset("full", data.features);
-	assert.equal(full.regions.has("norway"), true);
+	assert.equal(full.regions.has("norway-places"), true);
+	assert.equal(full.regions.has("nordics"), true);
 	assert.equal(
 		calculateDownloadBytes(data.features, full.features, full.regions),
 		2_976_000_000,
@@ -436,8 +456,7 @@ test("preset calculations keep Minimal at 0 MB, Recommended at core features, Fu
 		"full",
 	);
 
-	// Selecting both Norway and Nordics must not double-count shared map-nordics-z15 bytes or duplicate license rows.
-	const bothRegions = new Set(["norway", "nordics"]);
+	const bothRegions = new Set(["norway-places", "nordics"]);
 	assert.equal(
 		calculateDownloadBytes(data.features, full.features, bothRegions),
 		calculateDownloadBytes(data.features, full.features, full.regions),
@@ -462,9 +481,9 @@ test("preset calculations keep Minimal at 0 MB, Recommended at core features, Fu
 		),
 	);
 
-	rec.features.add("text-ocr");
+	recNonNorway.features.add("text-ocr");
 	assert.equal(
-		detectPreset(rec.features, rec.regions, data.features),
+		detectPreset(recNonNorway.features, recNonNorway.regions, data.features),
 		"custom",
 	);
 });
@@ -552,7 +571,14 @@ test("first-run setup renders Recommended preset, regional map chips, OneDrive w
 		"warning disappears after Use default local folder",
 	);
 
-	// Expand regions to reveal Nordics terrain & hill shading chip (and never obsolete Europe).
+	// Expand regions to reveal Nordics terrain & hill shading chip and verify separated Places vs Full Offline Maps groups.
+	assert.ok(host.querySelector('[data-testid="setup-region-group-places"]'));
+	assert.ok(host.querySelector('[data-testid="setup-region-group-maps"]'));
+	assert.ok(host.querySelector('[data-testid="setup-region-norway-places"]'));
+	assert.ok(host.querySelector('[data-testid="setup-region-nordics"]'));
+	assert.match(host.textContent, /Regional place & trail data/);
+	assert.match(host.textContent, /Full offline regional maps/);
+	assert.match(host.textContent, /All five features plus full offline maps for any region you select\./);
 	assert.equal(host.querySelector('[data-testid="setup-region-europe"]'), null);
 	assert.equal(
 		host.querySelector('[data-testid="setup-region-nordics-terrain"]'),
@@ -765,9 +791,11 @@ test("partial pack failure during first-run completion and Settings -> AI & mode
 	settingsPage.show({});
 	await settle();
 
-	click(settingsHost.querySelector('[data-testid="settings-region-norway"]'));
+	click(settingsHost.querySelector('[data-testid="settings-region-norway-places"]'));
 	await settle();
 
+	assert.ok(settingsHost.querySelector('[data-testid="settings-region-group-places"]'));
+	assert.ok(settingsHost.querySelector('[data-testid="settings-region-group-maps"]'));
 	assert.match(
 		settingsHost.querySelector(
 			'[data-testid="settings-feature-status-offline-maps"]',
@@ -775,7 +803,7 @@ test("partial pack failure during first-run completion and Settings -> AI & mode
 		/Downloading · .*50%/,
 	);
 	assert.match(
-		settingsHost.querySelector('[data-testid="settings-region-norway"]')
+		settingsHost.querySelector('[data-testid="settings-region-norway-places"]')
 			.textContent,
 		/40%/,
 	);
@@ -910,6 +938,7 @@ test("Settings -> AI & models shows Dropbox model-storage warning, Downloading p
 	);
 	assert.match(host.outerHTML, /0\.05° × 0\.05°/);
 	assert.match(host.outerHTML, /0\.2° cells padded by ±0\.2°/);
+	assert.match(host.outerHTML, /Kartverket for Norway/);
 	assert.doesNotMatch(host.outerHTML, /—/);
 
 	click(host.querySelector('[data-testid="settings-models-use-default"]'));
@@ -1705,7 +1734,7 @@ test("guided first-run Step 2 recommends all four defaults ON, preserves Step 1 
 		assert.equal(el.getAttribute("aria-checked"), "true", `${id} defaults ON`);
 	}
 	assert.match(host.querySelector('[data-testid="setup-pref-weather"]').textContent, /Open-Meteo.*stay on your computer/i);
-	assert.match(host.querySelector('[data-testid="setup-pref-detail-maps"]').textContent, /Protomaps.*broad map regions.*stay on your computer/i);
+	assert.match(host.querySelector('[data-testid="setup-pref-detail-maps"]').textContent, /Protomaps.*Kartverket for Norway.*broad map regions.*stay on your computer/i);
 	assert.match(host.querySelector('[data-testid="setup-pref-import-favorites"]').textContent, /Import existing favorites/);
 	assert.match(host.querySelector('[data-testid="setup-pref-node-autostart"]').textContent, /Start Minnex Node automatically at sign-on/);
 	assert.equal(/\b(login|sign-in|users|nsfw|nudity|put back)\b|—|·/i.test(host.textContent), false, "Step 2 stays free of banned words, em-dashes, and middots");
@@ -1876,4 +1905,78 @@ test("guided first-run Step 2 respects toggled-off items on OK, applies zero pre
 	]);
 	assert.deepEqual(resilientNav, ["/"]);
 	host3.remove();
+});
+
+test("first-run Recommended pre-selects lightweight norway-places in Norway without 9.18 GB nordics map, and Settings AI & models reflects automatic gazetteer download status", async () => {
+	// 1. Norway onboarding: Recommended includes norway-places (350 MB fixture), leaves nordics unchecked.
+	const norwayOnboarding = sampleOnboarding();
+	norwayOnboarding.features
+		.find((f) => f.id === "offline-maps")
+		.regions.find((r) => r.id === "norway-places").includedInRecommended = true;
+
+	const host = new Element("div");
+	body.append(host);
+	const page = mountFirstRun(host, {
+		engine: {
+			setup: { onboarding: async () => norwayOnboarding },
+		},
+		go() {},
+		status() {},
+	});
+	page.show();
+	await settle();
+
+	const norwayChip = host.querySelector('[data-testid="setup-region-norway-places"]');
+	const nordicsChip = host.querySelector('[data-testid="setup-region-nordics"]');
+	assert.equal(norwayChip.getAttribute("aria-pressed"), "true", "Norway Recommended pre-selects norway-places");
+	assert.equal(nordicsChip.getAttribute("aria-pressed"), "false", "Norway Recommended does NOT pre-select 9.18 GB nordics map");
+	assert.equal(
+		host.querySelector('[data-testid="setup-preset-recommended"]').getAttribute("aria-checked"),
+		"true",
+	);
+
+	// Toggling offline-maps OFF and ON restores norway-places for Norway users.
+	click(host.querySelector('[data-feature-toggle="offline-maps"]'));
+	assert.equal(
+		host.querySelector('[data-testid="setup-region-norway-places"]').getAttribute("aria-pressed"),
+		"false",
+	);
+	click(host.querySelector('[data-feature-toggle="offline-maps"]'));
+	assert.equal(
+		host.querySelector('[data-testid="setup-region-norway-places"]').getAttribute("aria-pressed"),
+		"true",
+	);
+	assert.equal(
+		host.querySelector('[data-testid="setup-preset-recommended"]').getAttribute("aria-checked"),
+		"true",
+	);
+
+	// Switching to Full selects both norway-places and nordics; unselecting nordics keeps norway-places as Custom.
+	click(host.querySelector('[data-testid="setup-preset-full"]'));
+	assert.equal(
+		host.querySelector('[data-testid="setup-region-norway-places"]').getAttribute("aria-pressed"),
+		"true",
+	);
+	assert.equal(
+		host.querySelector('[data-testid="setup-region-nordics"]').getAttribute("aria-pressed"),
+		"true",
+	);
+	click(host.querySelector('[data-testid="setup-region-nordics"]'));
+	assert.equal(
+		host.querySelector('[data-testid="setup-region-nordics"]').getAttribute("aria-pressed"),
+		"false",
+	);
+	assert.ok(host.querySelector('[data-testid="setup-preset-custom"]'));
+	host.remove();
+
+	// 2. Settings -> AI & models distinguishes Regional place & trail data from Full offline regional maps
+	//    and updates the automatic download note based on detailMapsAutomatic.
+	const htmlAutoOn = renderAiModelsSection(sampleOnboarding(), { detailMapsAutomatic: true });
+	assert.match(htmlAutoOn, /data-testid="settings-region-group-places"/);
+	assert.match(htmlAutoOn, /data-testid="settings-region-group-maps"/);
+	assert.match(htmlAutoOn, /Automatic detailed map downloads is on, so supported country packs also download automatically/);
+	assert.doesNotMatch(htmlAutoOn, /—/);
+
+	const htmlAutoOff = renderAiModelsSection(sampleOnboarding(), { detailMapsAutomatic: false });
+	assert.match(htmlAutoOff, /Turn on automatic detailed map downloads below to download supported country packs automatically/);
 });

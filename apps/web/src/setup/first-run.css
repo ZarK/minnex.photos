@@ -86,6 +86,10 @@
   .area-setup .su-map-granularity { margin: 0 1.0625rem 1rem 4.0625rem; padding: 0.75rem 0.9375rem; border-radius: 0.625rem; border: 1px solid var(--line); background: var(--bg); }
   .area-setup .su-gran-lead { margin: 0 0 0.625rem; font-size: 0.7813rem; line-height: 1.5; color: var(--ink-2); }
   .area-setup .su-gran-lead b { color: var(--ink); font-weight: 600; }
+  .area-setup .su-region-group { display: flex; flex-direction: column; gap: 0.375rem; }
+  .area-setup .su-region-group + .su-region-group { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+  .area-setup .su-region-group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.45rem; font-size: 0.7813rem; font-weight: 600; color: var(--ink); }
+  .area-setup .su-region-group-note { margin: 0; font-size: 0.75rem; line-height: 1.45; color: var(--ink-3); }
   .area-setup .su-chips { display: flex; flex-wrap: wrap; gap: 0.4375rem; }
   .area-setup .su-chip { display: inline-flex; align-items: baseline; gap: 0.4rem; padding: 0.35rem 0.75rem; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 0.7813rem; cursor: pointer; }
   .area-setup .su-chip small { font-size: 0.72rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }

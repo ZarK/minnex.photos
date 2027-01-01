@@ -353,23 +353,53 @@ builder.Services.AddSingleton<IItemReadings>(itemReadings);
 // read the other features' place evidence from the services registered once the app is built.
 // The detailed map of the areas around photos that no map pack draws at street level is downloaded by the engine, after
 // the user's yes, into the state folder of this computer; the geodata reads it with the packs.
+var networkEnabled = Environment.GetEnvironmentVariable("MINNEX_DISABLE_NETWORK") != "1";
+var packManager = composition.PackManager ?? new NodePackManager(nodeLink, composition.UseNode, libraryHome);
 DetailedMaps? detailedMaps = null;
+SetupStatus? setupStatusRef = null;
 var geodata = new GeodataService(GeodataOptions.Of(() => !composition.UseNode ? new GeodataFolders() : nodeLink.InstalledPacks() is { } packs ? GeodataFolders.OfPacks(packs) : null) with
 {
   DetailFolder = () => detailedMaps?.Folder,
 });
+var countryGazetteers = new CountryGazetteerSync(
+    databaseBootstrap.DatabasePath,
+    geodata,
+    packManager,
+    networkEnabled: networkEnabled,
+    readHomeCountry: () => CountryGazetteers.ReadHomeCountry(databaseBootstrap.DatabasePath),
+    onPacksInstalled: async cancellationToken =>
+    {
+      // Refresh geodata so newly installed country gazetteers load immediately and re-name matching photos.
+      setupStatusRef?.Forget();
+      geodata.Refresh();
+      await geodata.Namer.WaitAsync(cancellationToken).ConfigureAwait(false);
+      PlacesNamedAgain.Request(databaseBootstrap.DatabasePath, geodata, engineDerivations);
+      _ = Task.Run(async () =>
+      {
+        try
+        {
+          (await geodata.Addresses.ConfigureAwait(false))?.PrepareSearch();
+          (await geodata.PlaceNames.ConfigureAwait(false))?.PrepareSearch();
+        }
+        catch (Exception ex)
+        {
+          Console.Error.WriteLine($"Geodata search warm-up after gazetteer install failed: {ex.Message}");
+        }
+      });
+    });
 detailedMaps = new DetailedMaps(
     libraryFolders.DetailedMaps,
     databaseBootstrap.DatabasePath,
     geodata,
-    Environment.GetEnvironmentVariable("MINNEX_DISABLE_NETWORK") == "1" ? null : new HttpClient { Timeout = TimeSpan.FromMinutes(5) },
+    networkEnabled ? new HttpClient { Timeout = TimeSpan.FromMinutes(5) } : null,
     downloaded: async _ =>
     {
       // The new version is read at once, and the photos in its new areas are named again from it.
       geodata.RefreshDetail();
       await geodata.Namer.ConfigureAwait(false);
       PlacesNamedAgain.Request(databaseBootstrap.DatabasePath, geodata, engineDerivations);
-    });
+    },
+    gazetteers: countryGazetteers);
 // The home subdivision of the calendars: the county of the nearest Norwegian address, else the admin-1 region.
 // A request to name places again makes no job for the photos an earlier job has named from the geodata of now.
 engineDerivations.StillNeeded = (derivation, reason, minnexItemIds) =>
@@ -531,6 +561,7 @@ var shownTrips = new Minnex.Photos.Sidecar.Stories.ShownTrips(databaseBootstrap.
   Retitled = items => libraryFeed.Publish(new LibraryChange(items, LibraryChangeCause.Sweep, [Minnex.Photos.Sidecar.Stories.StoryFacets.TripDimension, Minnex.Photos.Sidecar.Stories.StoryFacets.EventDimension])),
 };
 libraryFeed.ItemsRefreshed += (_, _) => shownTrips.Follow();
+libraryFeed.ItemsRefreshed += (_, _) => detailedMaps.StartIfAutomatic();
 builder.Services.AddSingleton(new Minnex.Photos.Sidecar.Stories.TimelineChapters(databaseBootstrap.DatabasePath, storyFacts, calendarRegions, shownTrips)
 {
   Reloaded = () => libraryEvents.Emit(LibraryEventNames.Changed, Minnex.Photos.Sidecar.Stories.TimelineChapters.ReloadedChange()),
@@ -624,10 +655,19 @@ libraryServices = app.Services;
 applicationServices = app.Services;
 var effectiveBindingUri = bindingUri;
 
+var currentAcceptLanguage = new AsyncLocal<string?>();
 app.Use(async (context, next) =>
 {
-  using var interactive = PipelineSqlite.BeginInteractiveRequest();
-  await next();
+  currentAcceptLanguage.Value = context.Request.Headers.AcceptLanguage.ToString();
+  try
+  {
+    using var interactive = PipelineSqlite.BeginInteractiveRequest();
+    await next();
+  }
+  finally
+  {
+    currentAcceptLanguage.Value = null;
+  }
 });
 
 app.Use(async (context, next) =>
@@ -1182,6 +1222,7 @@ app.MapPost("/api/app/runtime/shutdown", (HttpContext context, IHostApplicationL
 app.MapGeodataEndpoints(geodata, databaseBootstrap.DatabasePath);
 app.MapDetailedMapsEndpoints(detailedMaps);
 app.Lifetime.ApplicationStopping.Register(detailedMaps.Dispose);
+app.Lifetime.ApplicationStopping.Register(countryGazetteers.Dispose);
 var setupStatus = new SetupStatus(
     composition.UseNode ? nodeLink.ListPacksAsync : _ => Task.FromResult(NodePacks.Unreachable(NodePacks.Off)),
     composition.UseNode ? nodeLink.StartAsync : _ => Task.CompletedTask,
@@ -1189,13 +1230,13 @@ var setupStatus = new SetupStatus(
     modelRuntime.Registry,
     databaseBootstrap.DatabasePath,
     () => LibraryPhotos.InView(libraryFeed.View));
+setupStatusRef = setupStatus;
 app.MapSetupEndpoints(setupStatus);
 // The photos the sensitivity check left are checked without a user action when sensitivity detection is enabled.
 var uncheckedPhotos = new UncheckedPhotos(
     databaseBootstrap.DatabasePath,
     engineDerivations,
     () => SetupNeeds.ModelFiles(modelRuntime.Registry, Minnex.Node.Runtime.ModelCatalog.SensitivityDetectorId).State == SetupNeeds.Ready);
-var packManager = composition.PackManager ?? new NodePackManager(nodeLink, composition.UseNode, libraryHome);
 var firstRunSetup = new FirstRunSetupService(
     libraryHome,
     packManager,
@@ -1221,7 +1262,10 @@ var firstRunSetup = new FirstRunSetupService(
     {
       uncheckedPhotos.ResetAsked();
       uncheckedPhotos.Ask();
-    });
+    },
+    resolveUserCountry: acceptLang => CountryGazetteers.ResolveUserCountryCode(
+        CountryGazetteers.ReadExplicitHomeCountry(databaseBootstrap.DatabasePath),
+        acceptLang ?? currentAcceptLanguage.Value));
 firstRunSetupRef = firstRunSetup;
 app.MapFirstRunSetupEndpoints(firstRunSetup);
 app.Lifetime.ApplicationStarted.Register(() => _ = Task.Run(() => firstRunSetup.ReconcileSelectedFeaturePacksAsync(app.Lifetime.ApplicationStopping)));
