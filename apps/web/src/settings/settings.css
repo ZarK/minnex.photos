@@ -259,6 +259,10 @@
   /* Settings -> About table and formatted third-party notices viewer. */
   .area-settings .ab-versions { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0.2rem 0 0.35rem; font-size: 0.8125rem; color: var(--ink-2); }
   .area-settings .ab-versions b { color: var(--ink); font-weight: 600; }
+  .area-settings .ab-update-plan { margin-top: 0.5rem; padding: 0.6rem 0.75rem; border-radius: 0.5rem; border: 1px solid var(--line); background: var(--bg); font-size: 0.8125rem; }
+  .area-settings .ab-update-plan.ab-update-cat-security { border-left: 3px solid var(--accent); }
+  .area-settings .ab-update-cmd { margin: 0.45rem 0 0; padding: 0.45rem 0.6rem; border-radius: 0.4rem; border: 1px solid var(--line); background: var(--card); font: 0.75rem/1.45 ui-monospace, Consolas, monospace; color: var(--ink); overflow-x: auto; user-select: all; }
+  .area-settings .net-sec-line { margin-top: 0.35rem; }
   .area-settings .ab-chips { margin: 0.625rem 0; }
   .ab-notices-modal .st-card { border: 1px solid var(--line); border-radius: 0.75rem; background: var(--card); overflow: hidden; margin: 0.625rem 0 1rem; }
   :is(.area-settings, .ab-notices-modal) .ab-table-wrap,

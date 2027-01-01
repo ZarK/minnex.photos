@@ -36,6 +36,9 @@ public static class LibraryMigrations
   /// <summary>The id of the last migration: the schema of this build.</summary>
   public static string LatestId => All[^1].Id;
 
+  /// <summary>The integer number of the last migration (matches SQLite <c>PRAGMA user_version</c>).</summary>
+  public static int LatestNumber => All[^1].Number;
+
   /// <summary>
   /// Returns the highest applied migration number for an existing non-empty database, or 0 if the file is missing/empty
   /// or has no <c>schema_migrations</c> table yet. Read-only, never modifies the file.
@@ -134,6 +137,18 @@ public static class LibraryMigrations
     command.Parameters.AddWithValue("$description", migration.Description);
     command.ExecuteNonQuery();
     command.Parameters.Clear();
+    if (ReadUserVersion(command) < migration.Number)
+    {
+      command.CommandText = $"PRAGMA user_version = {migration.Number};";
+      command.ExecuteNonQuery();
+    }
+  }
+
+  /// <summary>Reads SQLite <c>PRAGMA user_version</c> on the given open command.</summary>
+  internal static int ReadUserVersion(SqliteCommand command)
+  {
+    command.CommandText = "PRAGMA user_version;";
+    return Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture);
   }
 
   /// <summary>The number of the last migration applied; 0 for a database without one.</summary>

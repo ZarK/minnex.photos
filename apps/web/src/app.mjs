@@ -14,6 +14,7 @@ import { createRailCounts } from "./shell/rail-counts.mjs";
 import { mountSearch } from "./search/search.mjs";
 import { mountShell } from "./shell/shell.mjs";
 import { mountConnectionBanner } from "./ui/connection-banner.mjs";
+import { mountUpdateBanner } from "./ui/update-banner.mjs";
 import { mountDayCaptions } from "./ui/day-caption.mjs";
 import { mountPhotoPreview } from "./ui/photo-preview.mjs";
 import { mountVeil } from "./ui/veil.mjs";
@@ -181,6 +182,11 @@ mountConnectionBanner({
 		library.recover?.();
 	},
 });
+const updateBanner = mountUpdateBanner({
+	engine,
+	go: (path) => history.go(path),
+});
+void updateBanner.refresh();
 
 // The engine's copy of the view preferences wins over the browser's before the first view queries.
 await prefs.load();

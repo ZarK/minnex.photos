@@ -1,9 +1,10 @@
 {
 	"name": "minnex-photos",
-	"version": "0.9.0",
+	"version": "0.9.8",
 	"license": "AGPL-3.0-or-later",
 	"private": true,
 	"type": "module",
+	"packageManager": "pnpm@11.13.1",
 	"scripts": {
 		"build": "npm run --silent sidecar:build --",
 		"build:sidecar": "npm run --silent sidecar:build --",

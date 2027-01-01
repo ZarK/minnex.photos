@@ -68,6 +68,10 @@ export function createEngine(options) {
 		openLibraryFolder: (target) => client.post("/library-folders/open", { target }),
 		/** Deletes cached thumbnails and display renditions for the active library and schedules regeneration. */
 		deleteThumbnails: () => client.post("/library-folders/thumbnails/delete", {}),
+		/** Lists committed and active pre-migration library backups in .backups/. */
+		migrationBackups: () => client.get("/library-folders/migration-backups"),
+		/** Deletes committed pre-migration backups while keeping any active in-flight snapshot protected. */
+		deleteMigrationBackups: () => client.post("/library-folders/migration-backups/delete", {}),
 		/** Wipes the active library database and thumbnails while keeping original photos, packs, detailed maps, and weather. */
 		resetLibrary: () => client.post("/library-folders/reset", {}),
 		/** Whether Minnex Contacts is running on this computer. */

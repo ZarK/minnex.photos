@@ -471,13 +471,13 @@ test("Settings -> About renders versions, component table, category filters, and
 	assert.match(originEl.textContent, /Vannevar Bush/);
 	assert.match(originEl.textContent, /As We May Think/);
 
-	// Fallback when version and engineVersion are omitted must report 0.8.0 rather than 1.0.0.
+	// Fallback when version and engineVersion are omitted must report 0.9.8 rather than 1.0.0.
 	const fallbackHtml = renderAboutSection(
 		{ name: "Minnex Photos", components: [] },
 		{},
 	);
-	assert.match(fallbackHtml, /<b>Minnex Photos:<\/b> 0\.9\.0/);
-	assert.match(fallbackHtml, /<b>Engine:<\/b> 0\.9\.0/);
+	assert.match(fallbackHtml, /<b>Minnex Photos:<\/b> 0\.9\.8/);
+	assert.match(fallbackHtml, /<b>Engine:<\/b> 0\.9\.8/);
 	assert.doesNotMatch(fallbackHtml, /1\.0\.0/);
 	assert.ok(aboutSection.querySelector('[data-testid="about-row-exiftool"]'));
 	assert.ok(aboutSection.querySelector('[data-testid="about-row-libvips"]'));

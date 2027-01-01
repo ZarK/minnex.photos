@@ -1,0 +1,8 @@
+{
+  "name": "lodash.isequal",
+  "version": "0.0.1-stdlib.1",
+  "description": "Local Node stdlib util.isDeepStrictEqual shim replacing deprecated lodash.isequal for electron-updater",
+  "license": "MIT",
+  "author": "Tjalve Aarflot",
+  "main": "index.cjs"
+}

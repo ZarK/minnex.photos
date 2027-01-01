@@ -100,6 +100,7 @@
       <pre class="detail" hidden></pre>
       <div class="actions">
         <button type="button" class="again">Try again</button>
+        <button type="button" class="reopen-previous secondary" data-testid="recovery-reopen-previous" hidden>Reopen previous version</button>
         <button type="button" class="use-default secondary" hidden>Start with a new empty library in default folder</button>
         <button type="button" class="start-empty secondary" hidden>Create empty library here</button>
       </div>
@@ -142,10 +143,12 @@
     const dataFolderCode = params.get("dataFolderCode") ?? "";
     const dataFolderPath = params.get("dataFolderPath") ?? "";
     const isDataFolderRecovery = failed && (dataFolderCode === "missing" || dataFolderCode === "not-a-folder");
+    const isMigrationRecovery = failed && params.get("migrationRecovery") === "1";
+    const canRestorePrevious = failed && params.get("canRestorePrevious") === "1";
     document.body.dataset.state = remoteOffline
       ? "remote-offline"
       : failed
-        ? (isDataFolderRecovery ? "recovery" : "failed")
+        ? (isDataFolderRecovery || isMigrationRecovery ? "recovery" : "failed")
         : "starting";
     const reasonCode = params.get("reasonCode") ?? "";
     if (reasonCode) document.body.dataset.reasonCode = reasonCode;
@@ -174,7 +177,13 @@
       engineStatusEl.textContent = `Waiting for the engine at ${engine} to open the library.`;
     }
     const failedTitle = document.querySelector(".failed-title");
-    if (failedTitle) failedTitle.textContent = isDataFolderRecovery ? "Library folder not found" : "Minnex.Photos could not start";
+    if (failedTitle) {
+      failedTitle.textContent = isDataFolderRecovery
+        ? "Library folder not found"
+        : isMigrationRecovery
+          ? "Update could not complete safely"
+          : "Minnex.Photos could not start";
+    }
     document.querySelector(".reason").textContent = params.get("reason") ?? "";
     const folderPathEl = document.querySelector(".folder-path");
     if (folderPathEl) {
@@ -186,13 +195,16 @@
     detailEl.textContent = detail;
     detailEl.hidden = detail.trim().length === 0;
     const again = document.querySelector(".again");
+    const reopenPrevious = document.querySelector(".reopen-previous");
     const useDefault = document.querySelector(".use-default");
     const startEmpty = document.querySelector(".start-empty");
     const canStartEmpty = failed && dataFolderCode === "missing";
+    if (reopenPrevious) reopenPrevious.hidden = !canRestorePrevious;
     if (useDefault) useDefault.hidden = !isDataFolderRecovery;
     startEmpty.hidden = !canStartEmpty;
     const disableAll = () => {
       again.disabled = true;
+      if (reopenPrevious) reopenPrevious.disabled = true;
       if (useDefault) useDefault.disabled = true;
       startEmpty.disabled = true;
     };
@@ -200,6 +212,12 @@
       disableAll();
       location.search = "?action=retry";
     });
+    if (reopenPrevious) {
+      reopenPrevious.addEventListener("click", () => {
+        disableAll();
+        location.search = "?action=restore-previous-version";
+      });
+    }
     if (useDefault) {
       useDefault.addEventListener("click", () => {
         disableAll();

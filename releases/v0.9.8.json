@@ -1,0 +1,19 @@
+{
+	"format": "minnex.release-manifest/1",
+	"app": "photos",
+	"version": "0.9.8",
+	"channel": "latest",
+	"releasedAt": "2027-01-01T21:00:00Z",
+	"category": "recommended",
+	"platforms": [
+		"all"
+	],
+	"summary": "Adds signed hybrid post-quantum update verification, crash-safe pre-migration snapshots, previous-version rollback, faster Windows installation, and calmer first-run defaults.",
+	"security": null,
+	"migration": null,
+	"manualInstallBelowVersion": null,
+	"manualReason": null,
+	"wireProtocolVersion": 2,
+	"minCompatibleHostVersion": "0.9.7",
+	"maxCompatibleHostVersion": null
+}

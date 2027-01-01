@@ -1,5 +1,8 @@
 using System.Globalization;
+using System.IO.Compression;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Minnex.Photos.Sidecar;
 
@@ -82,12 +85,16 @@ public sealed record MetadataToolAvailability(
 
 public sealed class MetadataToolLocator
 {
+  internal const string ExiftoolArchiveName = "exiftool_files.zip";
+  internal const string ExiftoolArchiveDigestName = "exiftool_files.zip.sha256";
   private static readonly TimeSpan DefaultProbeTimeout = TimeSpan.FromSeconds(15);
+  private static readonly object ArchiveExtractGate = new();
   private readonly IExternalProcessLauncher launcher;
   private readonly Func<string, string?> getEnvironmentVariable;
   private readonly Func<string, bool> fileExists;
   private readonly bool isWindows;
   private readonly string bundledToolsRoot;
+  private readonly Func<string> cacheRootProvider;
 
   /// <summary>
   /// The time one probe of a tool may take over all its candidate paths: reading the version line
@@ -101,7 +108,8 @@ public sealed class MetadataToolLocator
           Func<string, bool>? fileExists = null,
           bool? isWindows = null,
           string? bundledToolsRoot = null,
-          TimeSpan? probeTimeout = null)
+          TimeSpan? probeTimeout = null,
+          Func<string>? cacheRootProvider = null)
   {
     this.launcher = launcher ?? throw new ArgumentNullException(nameof(launcher));
     this.getEnvironmentVariable = getEnvironmentVariable ?? Environment.GetEnvironmentVariable;
@@ -109,6 +117,7 @@ public sealed class MetadataToolLocator
     this.isWindows = isWindows ?? RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
     this.bundledToolsRoot = bundledToolsRoot ?? Path.Combine(AppContext.BaseDirectory, "tools");
     this.probeTimeout = probeTimeout ?? DefaultProbeTimeout;
+    this.cacheRootProvider = cacheRootProvider ?? (() => LibraryLocation.CacheFolder);
   }
 
   /// <summary>True when tools are looked up by their Windows executable names.</summary>
@@ -144,12 +153,28 @@ public sealed class MetadataToolLocator
         continue;
       }
 
+      var executableToProbe = candidate;
+      if (isWindows
+          && source == MetadataToolSource.Bundled
+          && string.Equals(toolName, "exiftool", StringComparison.OrdinalIgnoreCase)
+          && candidate.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+      {
+        var (ok, preparedPath, prepareError) = PrepareBundledWindowsExiftool(candidate);
+        if (!ok)
+        {
+          failed = Unavailable(toolName, prepareError ?? "Bundled Windows exiftool archive could not be unpacked.", source);
+          continue;
+        }
+
+        executableToProbe = preparedPath!;
+      }
+
       if (DateTimeOffset.UtcNow >= deadline)
       {
         return failed!;
       }
 
-      var probe = ProbeExecutable(toolName, candidate, versionArgument, deadline, source, acceptVersionExit);
+      var probe = ProbeExecutable(toolName, executableToProbe, versionArgument, deadline, source, acceptVersionExit);
       if (probe.Available)
       {
         return probe;
@@ -161,6 +186,210 @@ public sealed class MetadataToolLocator
     return failed ?? Unavailable(
             toolName,
             $"{toolName} was not found in '{bundledToolsRoot}' or on PATH. Reinstall Minnex Photos or set the explicit {toolName} override path.");
+  }
+
+  /// <summary>
+  /// On Windows installers, <c>exiftool_files/</c> (~700 Perl runtime files) is packed into
+  /// <c>exiftool_files.zip</c> + <c>exiftool_files.zip.sha256</c> beside <c>exiftool.exe</c> to cut NSIS
+  /// install time. On first run, verifies SHA-256 and extracts safely into
+  /// <c>&lt;cache&gt;/tools/exiftool-&lt;sha256[..16]&gt;/</c> with a matching <c>exiftool.exe</c>.
+  /// </summary>
+  internal (bool Ok, string? ExecutablePath, string? Error) PrepareBundledWindowsExiftool(string bundledExePath)
+  {
+    var toolsDir = Path.GetDirectoryName(bundledExePath);
+    if (string.IsNullOrWhiteSpace(toolsDir))
+    {
+      return (true, bundledExePath, null);
+    }
+
+    var unpackedSiblingDir = Path.Combine(toolsDir, "exiftool_files");
+    if (Directory.Exists(unpackedSiblingDir))
+    {
+      return (true, bundledExePath, null);
+    }
+
+    var archivePath = Path.Combine(toolsDir, ExiftoolArchiveName);
+    if (!File.Exists(archivePath))
+    {
+      return (true, bundledExePath, null);
+    }
+
+    var digestPath = Path.Combine(toolsDir, ExiftoolArchiveDigestName);
+    if (!File.Exists(digestPath))
+    {
+      return (false, null, $"Bundled '{ExiftoolArchiveDigestName}' is missing beside '{ExiftoolArchiveName}'.");
+    }
+
+    string expectedSha256;
+    try
+    {
+      var raw = File.ReadAllText(digestPath, Encoding.UTF8).Trim().Split(new[] { ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? string.Empty;
+      if (raw.Length != 64 || !raw.All(c => (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')))
+      {
+        return (false, null, $"Bundled '{ExiftoolArchiveDigestName}' does not contain a valid SHA-256 hex digest.");
+      }
+
+      expectedSha256 = raw.ToLowerInvariant();
+    }
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+    {
+      return (false, null, $"Could not read '{ExiftoolArchiveDigestName}': {ex.Message}");
+    }
+
+    string actualSha256;
+    try
+    {
+      using var stream = File.OpenRead(archivePath);
+      actualSha256 = Convert.ToHexStringLower(SHA256.HashData(stream));
+    }
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+    {
+      return (false, null, $"Could not hash '{ExiftoolArchiveName}': {ex.Message}");
+    }
+
+    if (!CryptographicOperations.FixedTimeEquals(
+        Encoding.ASCII.GetBytes(actualSha256),
+        Encoding.ASCII.GetBytes(expectedSha256)))
+    {
+      return (false, null, $"Bundled '{ExiftoolArchiveName}' failed SHA-256 verification.");
+    }
+
+    var cacheRoot = cacheRootProvider();
+    var targetDir = Path.Combine(cacheRoot, "tools", $"exiftool-{expectedSha256[..16]}");
+    var targetExe = Path.Combine(targetDir, "exiftool.exe");
+    var targetFilesDir = Path.Combine(targetDir, "exiftool_files");
+    var sentinelPath = Path.Combine(targetDir, ".ready");
+
+    lock (ArchiveExtractGate)
+    {
+      if (IsExtractedArchiveReady(sentinelPath, targetExe, targetFilesDir, expectedSha256))
+      {
+        return (true, targetExe, null);
+      }
+
+      var parentDir = Path.GetDirectoryName(targetDir)!;
+      Directory.CreateDirectory(parentDir);
+      var stagingDir = Path.Combine(parentDir, $".exiftool-{expectedSha256[..16]}-staging-{Guid.NewGuid():N}");
+      try
+      {
+        var stagingFilesDir = Path.Combine(stagingDir, "exiftool_files");
+        Directory.CreateDirectory(stagingFilesDir);
+        ExtractZipSafely(archivePath, stagingFilesDir);
+        File.Copy(bundledExePath, Path.Combine(stagingDir, "exiftool.exe"), overwrite: true);
+        File.WriteAllText(Path.Combine(stagingDir, ".ready"), expectedSha256 + "\n", new UTF8Encoding(false));
+
+        if (Directory.Exists(targetDir))
+        {
+          if (IsExtractedArchiveReady(sentinelPath, targetExe, targetFilesDir, expectedSha256))
+          {
+            TryDeleteDirectory(stagingDir);
+            return (true, targetExe, null);
+          }
+
+          TryDeleteDirectory(targetDir);
+        }
+
+        Directory.Move(stagingDir, targetDir);
+        return (true, targetExe, null);
+      }
+      catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException)
+      {
+        TryDeleteDirectory(stagingDir);
+        if (IsExtractedArchiveReady(sentinelPath, targetExe, targetFilesDir, expectedSha256))
+        {
+          return (true, targetExe, null);
+        }
+
+        return (false, null, $"Could not unpack bundled '{ExiftoolArchiveName}': {ex.Message}");
+      }
+    }
+  }
+
+  private static bool IsExtractedArchiveReady(string sentinelPath, string targetExe, string targetFilesDir, string expectedSha256)
+  {
+    try
+    {
+      if (!File.Exists(sentinelPath) || !File.Exists(targetExe) || !Directory.Exists(targetFilesDir))
+      {
+        return false;
+      }
+
+      var recorded = File.ReadAllText(sentinelPath, Encoding.UTF8).Trim();
+      return string.Equals(recorded, expectedSha256, StringComparison.Ordinal);
+    }
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+    {
+      return false;
+    }
+  }
+
+  private static void ExtractZipSafely(string archivePath, string destinationDir)
+  {
+    var fullRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(destinationDir));
+    var rootPrefix = fullRoot + Path.DirectorySeparatorChar;
+    using var archive = ZipFile.OpenRead(archivePath);
+    foreach (var entry in archive.Entries)
+    {
+      var unixMode = (entry.ExternalAttributes >> 16) & 0xFFFF;
+      if ((unixMode & 0xF000) == 0xA000)
+      {
+        throw new InvalidDataException($"Refusing symlink entry '{entry.FullName}' in '{ExiftoolArchiveName}'.");
+      }
+
+      var normalized = entry.FullName.Replace('\\', '/');
+      if (string.IsNullOrEmpty(normalized)
+          || normalized.StartsWith('/')
+          || normalized.Contains('\0')
+          || (normalized.Length >= 2 && normalized[1] == ':'))
+      {
+        throw new InvalidDataException($"Refusing unsafe archive entry path '{entry.FullName}'.");
+      }
+
+      var segments = normalized.Split('/', StringSplitOptions.RemoveEmptyEntries);
+      if (segments.Any(s => s is "." or ".."))
+      {
+        throw new InvalidDataException($"Refusing path traversal entry '{entry.FullName}'.");
+      }
+
+      if (segments.Length == 0)
+      {
+        continue;
+      }
+
+      var targetPath = Path.GetFullPath(Path.Combine(new[] { fullRoot }.Concat(segments).ToArray()));
+      if (!targetPath.StartsWith(rootPrefix, HostPaths.Comparison))
+      {
+        throw new InvalidDataException($"Archive entry '{entry.FullName}' escaped extraction directory.");
+      }
+
+      if (normalized.EndsWith('/'))
+      {
+        Directory.CreateDirectory(targetPath);
+        continue;
+      }
+
+      var parent = Path.GetDirectoryName(targetPath);
+      if (!string.IsNullOrEmpty(parent))
+      {
+        Directory.CreateDirectory(parent);
+      }
+
+      entry.ExtractToFile(targetPath, overwrite: true);
+    }
+  }
+
+  private static void TryDeleteDirectory(string path)
+  {
+    try
+    {
+      if (Directory.Exists(path))
+      {
+        Directory.Delete(path, recursive: true);
+      }
+    }
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+    {
+    }
   }
 
   private IEnumerable<(string Path, MetadataToolSource Source)> CandidatePaths(string toolName)

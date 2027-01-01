@@ -19,14 +19,32 @@ public sealed record AboutComponent(
     string Status,
     string? Attribution = null);
 
-/// <summary>Stage 1 user-configurable update preferences (null on Stage 0 evaluation builds).</summary>
+/// <summary>Stage 1 user-configurable update preferences and signed plan state (null on Stage 0 evaluation builds).</summary>
 public sealed record AboutUpdatesView(
     int Stage,
     bool Enabled,
     string Channel,
     IReadOnlyList<string> Channels,
     string? LastCheckedAt = null,
-    string? LastCheckMessage = null);
+    string? LastCheckMessage = null,
+    string? FeedUrl = null,
+    string? CurrentVersion = null,
+    string? Category = null,
+    string? AvailableVersion = null,
+    string? Summary = null,
+    bool RequiresMigrationSnapshot = false,
+    string? MigrationDescription = null,
+    int? EstimatedDurationSeconds = null,
+    string? ManualReason = null,
+    string? ManualCommand = null,
+    string? AdvisoryId = null,
+    IReadOnlyList<string>? PausedSurfaces = null,
+    bool CanRestorePrevious = false,
+    string? PreviousVersion = null,
+    IReadOnlyDictionary<string, object>? RolledBackVersions = null,
+    MigrationRecoverySummary? MigrationRecovery = null,
+    bool DeferredForHost = false,
+    string? HostAheadPrompt = null);
 
 /// <summary>Result returned by <c>POST /api/app/about/updates/check</c>.</summary>
 public sealed record AboutUpdateCheckResult(
@@ -64,17 +82,10 @@ public sealed class AboutCatalog
   public const string StageZeroEvaluationNotice =
       "Stage 0 preview build for evaluation. Third-party software, models, fonts, and datasets remain governed by their respective licenses listed below.";
 
-  public const string UpdateSettingsSchema = "minnex.updates/1";
+  public const string UpdateSettingsSchema = "minnex.updates/2";
+  public const string LegacyUpdateSettingsSchema = "minnex.updates/1";
   public const string UpdateSettingsFileName = "updates.json";
-
-  private sealed class PersistedUpdatePrefs
-  {
-    public string Schema { get; set; } = UpdateSettingsSchema;
-    public bool Enabled { get; set; } = true;
-    public string Channel { get; set; } = "latest";
-    public string? LastCheckedAt { get; set; }
-    public string? LastCheckMessage { get; set; }
-  }
+  public const string DefaultUpdateFeedUrl = "https://minnex.app/updates/photos";
 
   private readonly ModelRegistry? modelRegistry;
   private readonly Func<string?> dataFolderProvider;
@@ -84,6 +95,7 @@ public sealed class AboutCatalog
   private readonly Func<bool> stageOneUpdatesProvider;
   private readonly Func<string?> updateFeedUrlProvider;
   private readonly Func<bool> networkDisabledProvider;
+  private readonly Func<MigrationRecoverySummary?> migrationRecoveryProvider;
   private readonly object updatesGate = new();
 
   public AboutCatalog(
@@ -94,7 +106,8 @@ public sealed class AboutCatalog
       Func<string?>? stateDirProvider = null,
       Func<bool>? stageOneUpdatesProvider = null,
       Func<string?>? updateFeedUrlProvider = null,
-      Func<bool>? networkDisabledProvider = null)
+      Func<bool>? networkDisabledProvider = null,
+      Func<MigrationRecoverySummary?>? migrationRecoveryProvider = null)
   {
     this.modelRegistry = modelRegistry;
     this.dataFolderProvider = dataFolderProvider ?? (() => LibraryLocation.Resolve().Folders?.Data);
@@ -104,6 +117,7 @@ public sealed class AboutCatalog
     this.stageOneUpdatesProvider = stageOneUpdatesProvider ?? DefaultStageOneUpdatesEnabled;
     this.updateFeedUrlProvider = updateFeedUrlProvider ?? (() => Environment.GetEnvironmentVariable("MINNEX_UPDATE_FEED_URL")?.Trim());
     this.networkDisabledProvider = networkDisabledProvider ?? (() => string.Equals(Environment.GetEnvironmentVariable("MINNEX_DISABLE_NETWORK")?.Trim(), "1", StringComparison.Ordinal));
+    this.migrationRecoveryProvider = migrationRecoveryProvider ?? (() => null);
   }
 
   private static bool DefaultStageOneUpdatesEnabled() =>
@@ -126,19 +140,50 @@ public sealed class AboutCatalog
 
     lock (updatesGate)
     {
-      var current = ReadUpdatePrefsLocked();
+      var doc = ReadUpdateDocLocked();
       if (enabled.HasValue)
       {
-        current.Enabled = enabled.Value;
+        doc["enabled"] = enabled.Value;
       }
 
       if (channel is not null)
       {
-        current.Channel = channel;
+        doc["channel"] = channel;
       }
 
-      SaveUpdatePrefsLocked(current);
+      SaveUpdateDocLocked(doc);
       return (true, null, null);
+    }
+  }
+
+  /// <summary>Records a rolled-back version in <c>updates.json</c> (<c>minnex.updates/2</c>) so the same broken release is not automatically re-installed.</summary>
+  public static void RecordRolledBackVersion(string? stateDir, string? version, string? reason, string? rollbackLogPath)
+  {
+    if (string.IsNullOrWhiteSpace(stateDir) || string.IsNullOrWhiteSpace(version))
+    {
+      return;
+    }
+
+    try
+    {
+      var doc = ReadUpdateDocFromDir(stateDir);
+      if (doc["rolledBackVersions"] is not JsonObject rolledBack)
+      {
+        rolledBack = new JsonObject();
+        doc["rolledBackVersions"] = rolledBack;
+      }
+
+      rolledBack[version.Trim()] = new JsonObject
+      {
+        ["rolledBackAt"] = DateTimeOffset.UtcNow.ToString("O"),
+        ["reason"] = string.IsNullOrWhiteSpace(reason) ? "migration_failed" : reason.Trim(),
+        ["rollbackLogPath"] = string.IsNullOrWhiteSpace(rollbackLogPath) ? null : rollbackLogPath,
+      };
+      SaveUpdateDocToDir(stateDir, doc);
+    }
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+    {
+      Console.Error.WriteLine($"Could not record rolled-back version in {UpdateSettingsFileName}: {ex.Message}");
     }
   }
 
@@ -152,13 +197,13 @@ public sealed class AboutCatalog
     string channel;
     lock (updatesGate)
     {
-      var current = ReadUpdatePrefsLocked();
-      if (!current.Enabled)
+      var current = ReadUpdateDocLocked();
+      if (TryGetBool(current["enabled"]) == false)
       {
         return (false, "updates_turned_off", "Turn on automatic updates before checking for releases.", null);
       }
 
-      channel = current.Channel is "beta" ? "beta" : "latest";
+      channel = TryGetString(current["channel"]) == "beta" ? "beta" : "latest";
     }
 
     var checkedAt = DateTimeOffset.UtcNow.ToString("O");
@@ -234,10 +279,10 @@ public sealed class AboutCatalog
 
     lock (updatesGate)
     {
-      var current = ReadUpdatePrefsLocked();
-      current.LastCheckedAt = checkedAt;
-      current.LastCheckMessage = message;
-      SaveUpdatePrefsLocked(current);
+      var current = ReadUpdateDocLocked();
+      current["lastCheckedAt"] = checkedAt;
+      current["lastCheckMessage"] = message;
+      SaveUpdateDocLocked(current);
     }
 
     return (true, null, null, new AboutUpdateCheckResult(status, EngineLaunch.Version, latestVersion, channel, updateAvailable, checkedAt, message));
@@ -358,69 +403,174 @@ public sealed class AboutCatalog
 
     lock (updatesGate)
     {
-      var prefs = ReadUpdatePrefsLocked();
+      var doc = ReadUpdateDocLocked();
+      var enabled = TryGetBool(doc["enabled"]) ?? true;
+      var channel = TryGetString(doc["channel"]) == "beta" ? "beta" : "latest";
+      var pausedSurfaces = ReadStringList(doc["pausedSurfaces"]);
+      var rolledBack = ReadRolledBackMap(doc["rolledBackVersions"] as JsonObject);
+      var configuredFeed = updateFeedUrlProvider()?.Trim();
       return new AboutUpdatesView(
           Stage: 1,
-          Enabled: prefs.Enabled,
-          Channel: prefs.Channel is "beta" ? "beta" : "latest",
+          Enabled: enabled,
+          Channel: channel,
           Channels: new[] { "latest", "beta" },
-          LastCheckedAt: prefs.LastCheckedAt,
-          LastCheckMessage: prefs.LastCheckMessage);
+          LastCheckedAt: TryGetString(doc["lastCheckedAt"]),
+          LastCheckMessage: TryGetString(doc["lastCheckMessage"]),
+          FeedUrl: string.IsNullOrWhiteSpace(configuredFeed) ? DefaultUpdateFeedUrl : configuredFeed,
+          CurrentVersion: EngineLaunch.Version,
+          Category: TryGetString(doc["category"]),
+          AvailableVersion: TryGetString(doc["availableVersion"]),
+          Summary: TryGetString(doc["summary"]),
+          RequiresMigrationSnapshot: TryGetBool(doc["requiresMigrationSnapshot"]) ?? false,
+          MigrationDescription: TryGetString(doc["migrationDescription"]),
+          EstimatedDurationSeconds: TryGetInt(doc["estimatedDurationSeconds"]),
+          ManualReason: TryGetString(doc["manualReason"]),
+          ManualCommand: TryGetString(doc["manualCommand"]),
+          AdvisoryId: TryGetString(doc["advisoryId"]),
+          PausedSurfaces: pausedSurfaces,
+          CanRestorePrevious: TryGetBool(doc["canRestorePrevious"]) ?? false,
+          PreviousVersion: TryGetString(doc["previousVersion"]),
+          RolledBackVersions: rolledBack,
+          MigrationRecovery: migrationRecoveryProvider(),
+          DeferredForHost: TryGetBool(doc["deferredForHost"]) ?? false,
+          HostAheadPrompt: TryGetString(doc["hostAheadPrompt"]));
     }
   }
 
-  private PersistedUpdatePrefs ReadUpdatePrefsLocked()
+  private JsonObject ReadUpdateDocLocked() => ReadUpdateDocFromDir(stateDirProvider());
+
+  private void SaveUpdateDocLocked(JsonObject doc) => SaveUpdateDocToDir(stateDirProvider(), doc);
+
+  private static JsonObject DefaultUpdateDoc() => new()
   {
-    var stateDir = stateDirProvider();
+    ["schema"] = UpdateSettingsSchema,
+    ["enabled"] = true,
+    ["channel"] = "latest",
+    ["lastFeedSequence"] = 0,
+    ["lastRevocationSequence"] = 0,
+    ["initialCheckSent"] = false,
+    ["rolledBackVersions"] = new JsonObject(),
+    ["pausedSurfaces"] = new JsonArray(),
+  };
+
+  private static JsonObject ReadUpdateDocFromDir(string? stateDir)
+  {
     if (string.IsNullOrWhiteSpace(stateDir))
     {
-      return new PersistedUpdatePrefs();
+      return DefaultUpdateDoc();
     }
 
     var file = Path.Combine(stateDir, UpdateSettingsFileName);
     if (!File.Exists(file))
     {
-      return new PersistedUpdatePrefs();
+      return DefaultUpdateDoc();
     }
 
     try
     {
-      var parsed = JsonSerializer.Deserialize<PersistedUpdatePrefs>(
-          File.ReadAllText(file, Encoding.UTF8),
-          new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-      if (parsed is null || !string.Equals(parsed.Schema, UpdateSettingsSchema, StringComparison.Ordinal))
+      var node = JsonNode.Parse(File.ReadAllText(file, Encoding.UTF8)) as JsonObject;
+      if (node is null)
       {
-        return new PersistedUpdatePrefs();
+        return DefaultUpdateDoc();
       }
 
-      return parsed;
+      var schema = TryGetString(node["schema"]);
+      if (!string.Equals(schema, UpdateSettingsSchema, StringComparison.Ordinal)
+          && !string.Equals(schema, LegacyUpdateSettingsSchema, StringComparison.Ordinal))
+      {
+        return DefaultUpdateDoc();
+      }
+
+      node["schema"] = UpdateSettingsSchema;
+      node["enabled"] ??= true;
+      node["channel"] ??= "latest";
+      node["lastFeedSequence"] ??= 0;
+      node["lastRevocationSequence"] ??= 0;
+      node["initialCheckSent"] ??= false;
+      node["rolledBackVersions"] ??= new JsonObject();
+      node["pausedSurfaces"] ??= new JsonArray();
+      return node;
     }
     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
     {
       Console.Error.WriteLine($"Could not read {UpdateSettingsFileName}: {ex.Message}");
-      return new PersistedUpdatePrefs();
+      return DefaultUpdateDoc();
     }
   }
 
-  private void SaveUpdatePrefsLocked(PersistedUpdatePrefs prefs)
+  private static void SaveUpdateDocToDir(string? stateDir, JsonObject doc)
   {
-    var stateDir = stateDirProvider();
     if (string.IsNullOrWhiteSpace(stateDir))
     {
       return;
     }
 
-    prefs.Schema = UpdateSettingsSchema;
+    doc["schema"] = UpdateSettingsSchema;
     Directory.CreateDirectory(stateDir);
     var file = Path.Combine(stateDir, UpdateSettingsFileName);
     var temp = $"{file}.{Guid.NewGuid():N}.tmp";
-    var json = JsonSerializer.Serialize(prefs, new JsonSerializerOptions
-    {
-      PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-      WriteIndented = true,
-    });
-    File.WriteAllText(temp, json, new UTF8Encoding(false));
+    var json = doc.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+    File.WriteAllText(temp, json + "\n", new UTF8Encoding(false));
     File.Move(temp, file, overwrite: true);
+  }
+
+  private static string? TryGetString(JsonNode? node) =>
+      node is JsonValue v && v.GetValueKind() == JsonValueKind.String && v.GetValue<string>() is { Length: > 0 } s ? s : null;
+
+  private static bool? TryGetBool(JsonNode? node) =>
+      node is JsonValue v
+          ? v.GetValueKind() switch
+          {
+            JsonValueKind.True => true,
+            JsonValueKind.False => false,
+            _ => null,
+          }
+          : null;
+
+  private static int? TryGetInt(JsonNode? node) =>
+      node is JsonValue v && v.GetValueKind() == JsonValueKind.Number && v.TryGetValue<int>(out var n) ? n : null;
+
+  private static IReadOnlyList<string>? ReadStringList(JsonNode? node)
+  {
+    if (node is not JsonArray arr || arr.Count == 0)
+    {
+      return null;
+    }
+
+    var list = new List<string>(arr.Count);
+    foreach (var item in arr)
+    {
+      if (TryGetString(item) is { } s)
+      {
+        list.Add(s);
+      }
+    }
+
+    return list.Count > 0 ? list : null;
+  }
+
+  private static IReadOnlyDictionary<string, object>? ReadRolledBackMap(JsonObject? obj)
+  {
+    if (obj is null || obj.Count == 0)
+    {
+      return null;
+    }
+
+    var map = new Dictionary<string, object>(StringComparer.Ordinal);
+    foreach (var (key, val) in obj)
+    {
+      if (val is JsonObject entry)
+      {
+        map[key] = new
+        {
+          rolledBackAt = TryGetString(entry["rolledBackAt"]),
+          reason = TryGetString(entry["reason"]),
+          rollbackLogPath = TryGetString(entry["rollbackLogPath"]),
+        };
+      }
+    }
+
+    return map.Count > 0 ? map : null;
   }
 
   public AboutSnapshot BuildSnapshot()
@@ -542,7 +692,7 @@ public sealed class AboutCatalog
 
     // Core runtime & vendored libraries
     Add(new("dotnet-runtime", ".NET Runtime and ASP.NET Core", "library", Environment.Version.ToString(), "Sidecar application runtime and local HTTP server.", "MIT", "https://dotnet.microsoft.com/", "bundled", "installed"));
-    Add(new("electron", "Electron", "library", "41.7.1", "Sandboxed cross-platform desktop application shell.", "MIT", "https://www.electronjs.org/", "bundled", "installed"));
+    Add(new("electron", "Electron", "library", "45.6.1", "Sandboxed cross-platform desktop application shell.", "MIT", "https://www.electronjs.org/", "bundled", "installed"));
     Add(new("libvips", "NetVips and libvips", "library", "8.18.3", "Fast streaming image decoding, resizing, and non-destructive edits (separate replaceable library).", "LGPL-3.0-or-later", "https://www.libvips.org/", "bundled", "installed"));
     Add(new("sqlite", "Microsoft.Data.Sqlite and SQLitePCLRaw", "library", "10.0.7", "Local library catalog database and full-text search storage.", "MIT AND Apache-2.0", "https://www.sqlite.org/", "bundled", "installed"));
     Add(new("onnxruntime", "ONNX Runtime", "library", "1.30.0", "Local CPU and GPU inference for optional AI model packs.", "MIT", "https://onnxruntime.ai/", "bundled", "installed"));

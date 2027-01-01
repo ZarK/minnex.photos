@@ -8,11 +8,12 @@ permissions: {}
 jobs:
   ci:
     # The Minnex CI from minnex.core, pinned by commit SHA; its tools come from the same commit.
-    uses: ZarK/minnex.core/.github/workflows/reusable-ci.yml@f28e9a755ea95571eeebcda981fd888febc5e0d8
+    uses: ZarK/minnex.core/.github/workflows/reusable-ci.yml@b68f263cf090a02c93e8c09350697e2d7f82add7
     permissions:
       contents: read
     with:
       license: AGPL-3.0-or-later
       stack: dotnet
+      dep-check: true
       licenses-electron: apps/desktop
       test: 'node scripts/sidecar/run-sidecar-tests.mjs && node --test "tests/web/*.test.mjs"'

@@ -66,6 +66,46 @@ function renderSwitch(attr, on, label, description, testId, disabled = false) {
 		+ `<span><b>${esc(label)}</b><small>${esc(description)}</small></span></button>`;
 }
 
+function formatTransportSecurityLine(sec) {
+	if (!sec || typeof sec !== "object") return "";
+	const parts = [];
+	const tlsProto = typeof sec.tlsProtocol === "string" && sec.tlsProtocol.trim() ? sec.tlsProtocol.trim() : null;
+	const tlsGroup = typeof sec.tlsKeyExchangeGroup === "string" && sec.tlsKeyExchangeGroup.trim() ? sec.tlsKeyExchangeGroup.trim() : null;
+	if (tlsProto && tlsGroup) {
+		parts.push(`${tlsProto} (${tlsGroup})`);
+	} else if (tlsProto) {
+		parts.push(tlsProto);
+	} else if (tlsGroup) {
+		parts.push(sec.postQuantumTlsActive ? `TLS 1.3 (${tlsGroup})` : tlsGroup);
+	}
+	const pairingProto = typeof sec.pairingProtocol === "string" && sec.pairingProtocol.trim()
+		? sec.pairingProtocol.trim()
+		: Array.isArray(sec.supportedPairingProtocols) && sec.supportedPairingProtocols.includes("minnex-pair-v2")
+			? "minnex-pair-v2"
+			: null;
+	if (pairingProto === "minnex-pair-v2") {
+		parts.push("Pairing v2 (SPAKE2 + ML-KEM-768)");
+	} else if (pairingProto) {
+		parts.push(`Pairing (${pairingProto})`);
+	}
+	return parts.join(", ");
+}
+
+function renderNodeUpdateRowHtml(nodeUpdate) {
+	if (!nodeUpdate || typeof nodeUpdate !== "object" || !nodeUpdate.availableVersion) {
+		return "";
+	}
+	const summary = nodeUpdate.summary ? ` ${nodeUpdate.summary}` : "";
+	const cmd = nodeUpdate.manualCommand
+		? ` Run: ${nodeUpdate.manualCommand}`
+		: "";
+	return '<div class="st-card-row" data-testid="node-update-status">'
+		+ '<div class="st-card-info">'
+		+ `<div class="st-card-title"><b>Minnex Node update available (${esc(nodeUpdate.availableVersion)})</b></div>`
+		+ `<p class="st-card-sub">Installed: ${esc(nodeUpdate.installedVersion ?? "")}.${esc(summary)}${esc(cmd)}</p>`
+		+ "</div></div>";
+}
+
 function renderNodePackSyncMeta(node, hintOverride) {
 	if (node.isThisComputer) {
 		return { pillHtml: "", hintHtml: "" };
@@ -349,6 +389,11 @@ export function renderComputePoolSection(data, uiState) {
 				? tray.hint
 				: "Shows a quick status icon in the Windows system tray or macOS menu bar while Minnex Node runs."),
 	);
+	const poolTransportLine = formatTransportSecurityLine(pool.transportSecurity ?? data.transportSecurity);
+	const poolTransportRowHtml = poolTransportLine
+		? `<div class="st-card-row"><div class="st-card-info"><div class="st-card-title"><b>Transport encryption</b></div><p class="st-card-sub" data-testid="node-transport-security">${esc(poolTransportLine)}</p></div></div>`
+		: "";
+	const nodeUpdateRowHtml = renderNodeUpdateRowHtml(pool.nodeUpdateStatus);
 
 	return '<div class="net-compute-split" data-testid="node-compute-split">'
 		+ '<div class="st-card" data-testid="node-outbound-card">'
@@ -399,6 +444,8 @@ export function renderComputePoolSection(data, uiState) {
 		+ '<div class="st-card net-summary-card" data-testid="node-monitor-summary">'
 		+ `<div class="st-card-row"><div class="st-card-info"><div class="st-card-title"><b>Connected Minnex apps</b></div><p class="st-card-sub">${esc(connectedApps)}</p></div></div>`
 		+ `<div class="st-card-row"><div class="st-card-info"><div class="st-card-title"><b>Installed models &amp; external backends</b></div><p class="st-card-sub">${esc(installedModels)}</p><div class="net-backend-row">${backendsHtml}</div></div></div>`
+		+ poolTransportRowHtml
+		+ nodeUpdateRowHtml
 		+ '<div class="st-card-row">'
 		+ '<div class="st-card-info">'
 		+ '<div class="st-card-title"><b>Minnex Node dashboard</b></div>'
@@ -543,12 +590,18 @@ export function renderLibrarySharingSection(data, uiState) {
 		}).join("")
 		: '<div class="st-card-row"><div class="st-card-info"><p class="st-card-sub">No phones or browsers have access to this library.</p></div></div>';
 
+	const sharingTransportLine = formatTransportSecurityLine(data.transportSecurity);
+	const sharingTransportHtml = sharingTransportLine
+		? `<p class="st-card-sub net-sec-line" data-testid="network-transport-security">Transport security: ${esc(sharingTransportLine)}</p>`
+		: "";
+
 	return '<div class="st-card" data-testid="network-host-card">'
 		+ '<div class="st-card-row">'
 		+ '<div class="st-card-info">'
 		+ '<div class="st-card-title"><b>Computer name</b></div>'
 		+ `<div class="net-computer-name" data-testid="network-computer-name">${esc(data.computerName ?? "This computer")}</div>`
 		+ addressHtml
+		+ sharingTransportHtml
 		+ "</div>"
 		+ '<div class="st-card-actions">'
 		+ `<button type="button" class="btn" data-net-rename data-testid="network-rename"${busy ? " disabled" : ""}>Rename…</button>`

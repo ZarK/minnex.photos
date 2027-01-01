@@ -239,6 +239,7 @@ export function mount(host, context) {
 		about: null,
 		aboutFilter: "all",
 		aboutUpdatesBusy: false,
+		migrationBackups: null,
 		contactsConnected: false,
 		busyAction: null,
 		importedAlbums: null,
@@ -349,6 +350,9 @@ export function mount(host, context) {
 	async function load() {
 		// Where the library, its cache and its previews are: the engine says which folders it opened.
 		engine.libraryFolders().then((answer) => { state.folders = answer; drawLibrary(); drawDevelopers(); }, () => { state.folders = null; drawLibrary(); drawDevelopers(); });
+		if (typeof engine.migrationBackups === "function") {
+			engine.migrationBackups().then((answer) => { state.migrationBackups = answer; drawLibrary(); }, () => { state.migrationBackups = null; drawLibrary(); });
+		}
 		if (typeof engine.folders?.list === "function") {
 			engine.folders.list().then((answer) => { state.sourceFolders = Array.isArray(answer) ? answer : []; drawLibrary(); }, () => { state.sourceFolders = null; });
 		} else {
@@ -916,6 +920,20 @@ export function mount(host, context) {
 		].join("");
 
 		if (maintenanceEl) {
+			const migBackups = state.migrationBackups;
+			const migDeletable = Number(migBackups?.deletableCount ?? 0);
+			const migBytes = fmtBytes(migBackups?.totalBytes ?? 0);
+			const migRowHtml = typeof engine.deleteMigrationBackups === "function"
+				? '<div class="st-card-row">'
+					+ '<div class="st-card-info">'
+					+ `<div class="st-card-title"><b>Pre-migration backups</b><span class="st-size" data-testid="settings-migration-backups-size">${esc(migBytes)}</span></div>`
+					+ `<p class="st-card-sub">${migDeletable > 0 ? `${migDeletable} completed backup snapshot${migDeletable === 1 ? "" : "s"} can be removed safely.` : "Automatic pre-migration backups are pruned after updates finish."}</p>`
+					+ "</div>"
+					+ '<div class="st-card-actions">'
+					+ `<button type="button" class="btn" data-delete-migration-backups data-testid="settings-delete-migration-backups"${busy || migDeletable === 0 ? " disabled" : ""}>${state.busyAction === "migration-backups" ? "Deleting…" : "Delete old migration backups"}</button>`
+					+ "</div>"
+					+ "</div>"
+				: "";
 			maintenanceEl.innerHTML = [
 				'<div class="st-card" data-testid="settings-maintenance-card">',
 				'<div class="st-card-row">',
@@ -927,6 +945,7 @@ export function mount(host, context) {
 				`<button type="button" class="btn" data-delete-thumbnails data-testid="settings-delete-thumbnails"${busy ? " disabled" : ""}>${state.busyAction === "thumbnails" ? "Deleting…" : "Delete thumbnails"}</button>`,
 				"</div>",
 				"</div>",
+				migRowHtml,
 				'<div class="st-card-row">',
 				'<div class="st-card-info">',
 				`<div class="st-card-title"><b>Reset library</b><span class="st-size" data-testid="settings-maintenance-db-size">${esc(dbSize)}</span></div>`,
@@ -1812,6 +1831,24 @@ export function mount(host, context) {
 			);
 		} else if (d.aboutCheckUpdates !== undefined && state.about?.updates) {
 			void (async () => {
+				if (typeof window !== "undefined" && typeof window.minnexDesktop?.checkForUpdates === "function") {
+					state.aboutUpdatesBusy = true;
+					drawAbout();
+					try {
+						const res = await window.minnexDesktop.checkForUpdates();
+						if (typeof engine.about === "function") {
+							state.about = await engine.about().catch(() => state.about);
+						}
+						context.status(res?.message || "Update check finished.");
+					} catch (err) {
+						context.status(err?.message || "Could not check for updates.");
+					} finally {
+						state.aboutUpdatesBusy = false;
+						drawAbout();
+						part("about")?.querySelector("[data-about-check-updates]")?.focus({ preventScroll: true });
+					}
+					return;
+				}
 				if (typeof engine.checkAboutUpdates !== "function") {
 					context.status("Automatic updates are unavailable in this build.");
 					return;
@@ -1828,6 +1865,43 @@ export function mount(host, context) {
 					state.aboutUpdatesBusy = false;
 					drawAbout();
 					part("about")?.querySelector("[data-about-check-updates]")?.focus({ preventScroll: true });
+				}
+			})();
+		} else if (d.updatesRestorePrevious !== undefined) {
+			void (async () => {
+				if (typeof window === "undefined" || typeof window.minnexDesktop?.restorePreviousVersion !== "function") {
+					context.status("Restore previous version is only available in the desktop app.");
+					return;
+				}
+				state.aboutUpdatesBusy = true;
+				drawAbout();
+				try {
+					const res = await window.minnexDesktop.restorePreviousVersion();
+					context.status(res?.ok ? "Restoring previous version…" : (res?.reason || "Could not restore previous version."));
+				} catch (err) {
+					context.status(err?.message || "Could not restore previous version.");
+				} finally {
+					state.aboutUpdatesBusy = false;
+					drawAbout();
+				}
+			})();
+		} else if (d.deleteMigrationBackups !== undefined) {
+			void (async () => {
+				if (state.busyAction || typeof engine.deleteMigrationBackups !== "function") return;
+				state.busyAction = "migration-backups";
+				drawLibrary();
+				try {
+					const res = await engine.deleteMigrationBackups();
+					state.migrationBackups = typeof engine.migrationBackups === "function"
+						? await engine.migrationBackups().catch(() => null)
+						: null;
+					const removed = Array.isArray(res?.deleted) ? res.deleted.length : 0;
+					context.status(removed > 0 ? `Deleted ${removed} old migration backup${removed === 1 ? "" : "s"}.` : "No old migration backups to delete.");
+				} catch (err) {
+					context.status(err?.message || "Migration backups could not be deleted.");
+				} finally {
+					state.busyAction = null;
+					drawLibrary();
 				}
 			})();
 		} else if (d.deleteThumbnails !== undefined) {

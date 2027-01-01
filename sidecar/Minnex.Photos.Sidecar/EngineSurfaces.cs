@@ -24,7 +24,15 @@ internal static class EngineSurfaces
       PhotoCapabilities capabilities,
       string? databasePath = null)
   {
-    app.MapMethods("/health", ReadMethods, () => Results.Json(new { status = "ok", app = LibraryLocation.AppId, version = EngineLaunch.Version }));
+    app.MapMethods("/health", ReadMethods, () => Results.Json(new
+    {
+      status = "ok",
+      app = LibraryLocation.AppId,
+      version = EngineLaunch.Version,
+      wireProtocolVersion = 2,
+      minClientVersion = "0.9.7",
+      maxClientVersion = (string?)null,
+    }));
     app.MapPost("/api/v1/auth/code", () => Results.Json(new { code = launch.NewCode() }));
     app.MapGet("/auth", (HttpContext context) =>
     {

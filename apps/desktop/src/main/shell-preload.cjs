@@ -59,6 +59,25 @@ if (isLocalLoopbackOrigin) {
 					ipcRenderer.removeListener("minnex-desktop:theme-changed", handler);
 				};
 			},
+			getUpdateStatus: () =>
+				ipcRenderer.invoke("minnex-desktop:updates-status", {}),
+			checkForUpdates: () =>
+				ipcRenderer.invoke("minnex-desktop:updates-check", {}),
+			setUpdatePreferences: (prefs) => {
+				const payload = {};
+				if (prefs && typeof prefs.enabled === "boolean") {
+					payload.enabled = prefs.enabled;
+				}
+				if (
+					prefs &&
+					(prefs.channel === "latest" || prefs.channel === "beta")
+				) {
+					payload.channel = prefs.channel;
+				}
+				return ipcRenderer.invoke("minnex-desktop:updates-set-prefs", payload);
+			},
+			restorePreviousVersion: () =>
+				ipcRenderer.invoke("minnex-desktop:updates-restore-previous", {}),
 		}),
 	);
 }

@@ -1,6 +1,6 @@
 # Minnex.User.Client
 
-The .NET client of the two facts hubs (MIT): Minnex.User, for facts about the owner, and the facts API of Minnex.Contacts, for facts about other people (decision 46). The package id is `Tjalve.Minnex.User.Client`. It carries the sync of decision 44, so apps do not each build it: what a person enters is saved in the app's own database at once and reaches the hub in the background.
+The .NET client of the two facts hubs (MIT): Minnex.User, for facts about the owner, and the facts API of Minnex.Contacts, for facts about other people. The package id is `Tjalve.Minnex.User.Client`. It carries the sync, so apps do not each build it: what a person enters is saved in the app's own database at once and reaches the hub in the background.
 
 - `UserApi` and `ContactsApi`: every operation of `openapi/user.v1.yaml` and `openapi/contacts.v1.yaml` (minnex.core) as a method, over the loopback URL and token of the app record. The models (`UserRecord`, `UserTripFields`, `ContactsCorrection`, and the rest) and the operations in `Generated/` are generated from the contracts; do not edit them.
 - `UserApi.EnsureUserAsync()` (and `ContactsApi.EnsureContactsAsync()`): reads the app record, checks the process and `GET /health`, and starts the newest installed copy detached when none runs, waiting at most 10 s (the service launcher of `Minnex.Node.Client`). The client finds the hub again when it stopped or moved.

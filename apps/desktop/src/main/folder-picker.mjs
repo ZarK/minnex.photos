@@ -13,6 +13,12 @@ export const THEME_CHANNEL = "minnex-desktop:set-theme";
 /** IPC event channel sent from the desktop shell when the user changes Appearance from the View menu. */
 export const THEME_CHANGE_EVENT = "minnex-desktop:theme-changed";
 
+/** Narrow IPC channels for desktop update status, signed checks, preferences, and .prev rollback. */
+export const UPDATES_STATUS_CHANNEL = "minnex-desktop:updates-status";
+export const UPDATES_CHECK_CHANNEL = "minnex-desktop:updates-check";
+export const UPDATES_SET_PREFS_CHANNEL = "minnex-desktop:updates-set-prefs";
+export const UPDATES_RESTORE_PREVIOUS_CHANNEL = "minnex-desktop:updates-restore-previous";
+
 const moduleDir = dirname(fileURLToPath(import.meta.url));
 
 /** Absolute path to the sandboxed shell preload script. */
@@ -122,4 +128,28 @@ export async function handleSetThemeRequest(context, request) {
 	const raw = request.options?.theme;
 	const theme = raw === "light" || raw === "dark" ? raw : "system";
 	return context.setTheme(theme);
+}
+
+function assertLocalMainFrameRequest(context, request, label) {
+	if (context.localPort === null || context.window === null || context.windowDestroyed) {
+		throw new Error(`${label} is only available in local mode.`);
+	}
+	if (request.sender !== context.windowWebContents) {
+		throw new Error(`${label} request did not originate from the app window.`);
+	}
+	if (request.isMainFrame === false) {
+		throw new Error(`${label} is not available from embedded frames.`);
+	}
+	if (!isAllowedLocalAppUrl(request.senderFrameUrl, context.localPort)) {
+		throw new Error(`${label} is only available from the local app origin.`);
+	}
+}
+
+/** Handles local-loopback desktop update IPC actions (status, check, set-prefs, restore-previous). */
+export async function handleDesktopUpdatesRequest(context, request, action) {
+	assertLocalMainFrameRequest(context, request, "Desktop updates bridge");
+	if (typeof context.runAction !== "function") {
+		throw new Error("Desktop updates bridge is unavailable.");
+	}
+	return context.runAction(action, request.options ?? {});
 }

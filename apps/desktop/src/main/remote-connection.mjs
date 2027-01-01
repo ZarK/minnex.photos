@@ -277,6 +277,23 @@ function classifyTlsError(error) {
 	return { reasonCode: "unreachable", reason: error?.message || "Unable to reach the remote computer." };
 }
 
+/** Extracts the negotiated TLS 1.3 key-exchange group (e.g. X25519MLKEM768 or X25519) from a TLSSocket. */
+export function inspectTlsKeyExchangeGroup(tlsSocket) {
+	try {
+		const info = tlsSocket?.getEphemeralKeyInfo?.();
+		const name =
+			typeof info?.name === "string" && info.name.trim().length > 0
+				? info.name.trim()
+				: typeof info?.type === "string" && info.type.trim().length > 0
+					? info.type.trim()
+					: "unknown";
+		const postQuantumTlsActive = /mlkem|kyber/i.test(name);
+		return { tlsKeyExchangeGroup: name, postQuantumTlsActive };
+	} catch {
+		return { tlsKeyExchangeGroup: "unknown", postQuantumTlsActive: false };
+	}
+}
+
 /**
  * Probes GET https://<host>:<port>/<app>/health over TLS 1.3.
  * Enforces constant-time SHA-256 certificate pinning when certPinSha256 is set, or strict CA trust when unset.
@@ -334,6 +351,7 @@ export async function probeRemoteGateway(config, expectedApp = "photos", options
 			(res) => {
 				const tlsSocket = res.socket;
 				const negotiatedProtocol = tlsSocket?.getProtocol?.() ?? "";
+				const tlsGroupInfo = inspectTlsKeyExchangeGroup(tlsSocket);
 				const peer = tlsSocket?.getPeerCertificate?.(false);
 				const raw = peer && Buffer.isBuffer(peer.raw) ? peer.raw : null;
 
@@ -406,8 +424,27 @@ export async function probeRemoteGateway(config, expectedApp = "photos", options
 						ok: true,
 						app: body.app,
 						version: body.version,
-						itemCount: typeof body.itemCount === "number" && Number.isFinite(body.itemCount) ? body.itemCount : undefined,
+						wireProtocolVersion:
+							typeof body.wireProtocolVersion === "number" &&
+							Number.isInteger(body.wireProtocolVersion)
+								? body.wireProtocolVersion
+								: undefined,
+						minClientVersion:
+							typeof body.minClientVersion === "string"
+								? body.minClientVersion
+								: null,
+						maxClientVersion:
+							typeof body.maxClientVersion === "string"
+								? body.maxClientVersion
+								: null,
+						itemCount:
+							typeof body.itemCount === "number" &&
+							Number.isFinite(body.itemCount)
+								? body.itemCount
+								: undefined,
 						negotiatedProtocol,
+						tlsKeyExchangeGroup: tlsGroupInfo.tlsKeyExchangeGroup,
+						postQuantumTlsActive: tlsGroupInfo.postQuantumTlsActive,
 						certFingerprintSha256,
 					});
 				});

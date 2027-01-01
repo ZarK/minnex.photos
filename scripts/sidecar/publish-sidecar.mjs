@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { deflateRawSync } from "node:zlib";
 
 import {
 	assertSupportedRid,
@@ -21,6 +23,183 @@ const SIDECAR_PROJECT = path.join(
 	"Minnex.Photos.Sidecar.csproj",
 );
 const DEFAULT_WEB_APP_SRC = path.join(REPO_ROOT, "apps", "web", "src");
+const STORAGE_CONTRACT_FILE = path.join(REPO_ROOT, "storage-contract.json");
+
+const CRC32_TABLE = (() => {
+	const table = new Uint32Array(256);
+	for (let i = 0; i < 256; i += 1) {
+		let c = i;
+		for (let bit = 0; bit < 8; bit += 1) {
+			c = (c & 1) !== 0 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+		}
+		table[i] = c >>> 0;
+	}
+	return table;
+})();
+
+function crc32(buffer) {
+	let crc = 0xffffffff;
+	for (let i = 0; i < buffer.length; i += 1) {
+		crc = CRC32_TABLE[(crc ^ buffer[i]) & 0xff] ^ (crc >>> 8);
+	}
+	return (crc ^ 0xffffffff) >>> 0;
+}
+
+/**
+ * Deterministically packs `<outputDir>/tools/exiftool_files/` into
+ * `<outputDir>/tools/exiftool_files.zip` + `exiftool_files.zip.sha256` on Windows targets
+ * and removes the ~700 loose files to dramatically speed up 1-step NSIS installs.
+ * On first run, `MetadataToolLocator` verifies the SHA-256 and unpacks safely into cache.
+ */
+export function packWindowsExiftoolFiles(outputDir) {
+	const toolsDir = resolveWithinRoot(outputDir, "tools", "tools directory");
+	const exiftoolDir = resolveWithinRoot(
+		toolsDir,
+		"exiftool_files",
+		"Windows exiftool_files directory",
+	);
+	if (!fs.existsSync(exiftoolDir)) {
+		return null;
+	}
+	const dirStat = fs.lstatSync(exiftoolDir);
+	if (dirStat.isSymbolicLink() || !dirStat.isDirectory()) {
+		throw new Error(
+			`Refusing non-directory or symlink exiftool_files path: '${exiftoolDir}'.`,
+		);
+	}
+
+	const entries = [];
+	function walk(dir, relPrefix) {
+		const names = fs
+			.readdirSync(dir)
+			.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+		for (const name of names) {
+			const full = path.join(dir, name);
+			const stat = fs.lstatSync(full);
+			if (stat.isSymbolicLink()) {
+				throw new Error(
+					`Refusing symbolic link inside exiftool_files: '${full}'.`,
+				);
+			}
+			const rel = relPrefix ? `${relPrefix}/${name}` : name;
+			if (stat.isDirectory()) {
+				walk(full, rel);
+			} else if (stat.isFile()) {
+				entries.push({ rel, full });
+			} else {
+				throw new Error(
+					`Unsupported file type inside exiftool_files: '${full}'.`,
+				);
+			}
+		}
+	}
+	walk(exiftoolDir, "");
+
+	const dosDate = ((2020 - 1980) << 9) | (1 << 5) | 1;
+	const dosTime = 0;
+	const localChunks = [];
+	const centralChunks = [];
+	let offset = 0;
+
+	for (const entry of entries) {
+		const nameBuf = Buffer.from(entry.rel, "utf8");
+		const raw = fs.readFileSync(entry.full);
+		const checksum = crc32(raw);
+		const useDeflate = raw.length > 0;
+		const compressed = useDeflate ? deflateRawSync(raw, { level: 9 }) : raw;
+		const method = useDeflate ? 8 : 0;
+
+		const localHeader = Buffer.alloc(30);
+		localHeader.writeUInt32LE(0x04034b50, 0);
+		localHeader.writeUInt16LE(20, 4);
+		localHeader.writeUInt16LE(0x0800, 6);
+		localHeader.writeUInt16LE(method, 8);
+		localHeader.writeUInt16LE(dosTime, 10);
+		localHeader.writeUInt16LE(dosDate, 12);
+		localHeader.writeUInt32LE(checksum, 14);
+		localHeader.writeUInt32LE(compressed.length, 18);
+		localHeader.writeUInt32LE(raw.length, 22);
+		localHeader.writeUInt16LE(nameBuf.length, 26);
+		localHeader.writeUInt16LE(0, 28);
+		localChunks.push(localHeader, nameBuf, compressed);
+
+		const centralHeader = Buffer.alloc(46);
+		centralHeader.writeUInt32LE(0x02014b50, 0);
+		centralHeader.writeUInt16LE((3 << 8) | 20, 4);
+		centralHeader.writeUInt16LE(20, 6);
+		centralHeader.writeUInt16LE(0x0800, 8);
+		centralHeader.writeUInt16LE(method, 10);
+		centralHeader.writeUInt16LE(dosTime, 12);
+		centralHeader.writeUInt16LE(dosDate, 14);
+		centralHeader.writeUInt32LE(checksum, 16);
+		centralHeader.writeUInt32LE(compressed.length, 20);
+		centralHeader.writeUInt32LE(raw.length, 24);
+		centralHeader.writeUInt16LE(nameBuf.length, 28);
+		centralHeader.writeUInt16LE(0, 30);
+		centralHeader.writeUInt16LE(0, 32);
+		centralHeader.writeUInt16LE(0, 34);
+		centralHeader.writeUInt16LE(0, 36);
+		centralHeader.writeUInt32LE((0o100644 << 16) >>> 0, 38);
+		centralHeader.writeUInt32LE(offset, 42);
+		centralChunks.push(centralHeader, nameBuf);
+
+		offset += localHeader.length + nameBuf.length + compressed.length;
+	}
+
+	const centralDir = Buffer.concat(centralChunks);
+	const eocd = Buffer.alloc(22);
+	eocd.writeUInt32LE(0x06054b50, 0);
+	eocd.writeUInt16LE(0, 4);
+	eocd.writeUInt16LE(0, 6);
+	eocd.writeUInt16LE(entries.length, 8);
+	eocd.writeUInt16LE(entries.length, 10);
+	eocd.writeUInt32LE(centralDir.length, 12);
+	eocd.writeUInt32LE(offset, 16);
+	eocd.writeUInt16LE(0, 20);
+
+	const zipBytes = Buffer.concat([...localChunks, centralDir, eocd]);
+	const archivePath = resolveWithinRoot(
+		toolsDir,
+		"exiftool_files.zip",
+		"Windows exiftool_files.zip",
+	);
+	const digestPath = resolveWithinRoot(
+		toolsDir,
+		"exiftool_files.zip.sha256",
+		"Windows exiftool_files.zip.sha256",
+	);
+	fs.writeFileSync(archivePath, zipBytes);
+	const sha256 = crypto.createHash("sha256").update(zipBytes).digest("hex");
+	fs.writeFileSync(digestPath, `${sha256}  exiftool_files.zip\n`, "utf8");
+	fs.rmSync(exiftoolDir, { recursive: true, force: true });
+
+	return {
+		archivePath,
+		digestPath,
+		sha256,
+		fileCount: entries.length,
+		zipBytes: zipBytes.length,
+	};
+}
+
+/** Copies the committed root storage-contract.json into the published sidecar directory. */
+export function stageStorageContract(
+	outputDir,
+	contractPath = STORAGE_CONTRACT_FILE,
+) {
+	if (!fs.existsSync(contractPath)) {
+		throw new Error(
+			`Committed storage-contract.json is missing at '${contractPath}'.`,
+		);
+	}
+	const dest = resolveWithinRoot(
+		outputDir,
+		"storage-contract.json",
+		"packaged storage-contract.json",
+	);
+	fs.copyFileSync(contractPath, dest);
+	return dest;
+}
 
 /**
  * Copies static web UI assets (`apps/web/src`) into `<outputDir>/app`,
@@ -333,11 +512,13 @@ export function publishSidecar({
 		});
 	}
 
+	const storageContract = stageStorageContract(resolvedOut);
 	const webApp = stageWebUi({ outputDir: resolvedOut, webSrcDir });
 	const stripped = stripPackagedSymbols(resolvedOut, manifest);
 	const payload = verifyPublishedPayload(resolvedOut, rid, manifest);
 
 	let tools = null;
+	let exiftoolArchive = null;
 	if (toolsSourceDir && toolsFiles) {
 		tools = stageTools({
 			rid,
@@ -347,9 +528,12 @@ export function publishSidecar({
 			manifest,
 			allowCrossRidWithoutExecCheck: true,
 		});
+		if (rid.startsWith("win-")) {
+			exiftoolArchive = packWindowsExiftoolFiles(resolvedOut);
+		}
 	}
 
-	return { payload, webApp, stripped, tools };
+	return { payload, webApp, stripped, tools, storageContract, exiftoolArchive };
 }
 
 export function parseCliArgs(argv) {

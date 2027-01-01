@@ -62,6 +62,14 @@ public sealed record NodePairedDeviceInfo(
     string PairedAt,
     string LastActiveAt);
 
+/// <summary>Live TLS 1.3 and PQC pairing protocol posture reported by Minnex.Node.</summary>
+public sealed record TransportSecuritySnapshot(
+    string? TlsProtocol,
+    string? TlsKeyExchangeGroup,
+    bool PostQuantumTlsActive,
+    string? PairingProtocol,
+    IReadOnlyList<string>? SupportedPairingProtocols = null);
+
 /// <summary>Live gateway, pairing, and paired-device snapshot read from Minnex.Node.</summary>
 public sealed record NodeNetworkStatusSnapshot(
     bool Available,
@@ -74,7 +82,8 @@ public sealed record NodeNetworkStatusSnapshot(
     PairingSessionView? ActivePairing,
     IReadOnlyList<NodePairedDeviceInfo> PairedDevices,
     int? HttpPort = null,
-    bool RequireHttps = false);
+    bool RequireHttps = false,
+    TransportSecuritySnapshot? TransportSecurity = null);
 
 /// <summary>Aggregate compute pool telemetry read from Minnex.Node or a test backend.</summary>
 public sealed record ComputePoolSnapshot(
@@ -87,7 +96,8 @@ public sealed record ComputePoolSnapshot(
     IReadOnlyList<ExternalBackendSummary> ExternalBackends,
     NodeTrayStatus? Tray = null,
     bool? AllowRemoteCompute = null,
-    bool? AutostartEnabled = null);
+    bool? AutostartEnabled = null,
+    NodeUpdateStatus? NodeUpdateStatus = null);
 
 /// <summary>Gateway configuration synchronized with Minnex.Node when network access changes.</summary>
 public sealed record NetworkGatewayConfig(
@@ -917,6 +927,8 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
         activePairing = ParseNodePairingSession(sessionObj);
       }
 
+      var transportSecurity = ParseTransportSecurity(statusObj, pairObj);
+
       return new NodeNetworkStatusSnapshot(
           Available: true,
           GatewayEnabled: TryReadBool(statusObj?["enabled"]) ?? false,
@@ -928,7 +940,8 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
           ActivePairing: activePairing,
           PairedDevices: devices,
           HttpPort: TryReadInt(statusObj?["httpPort"]),
-          RequireHttps: TryReadBool(statusObj?["requireHttps"]) ?? false);
+          RequireHttps: TryReadBool(statusObj?["requireHttps"]) ?? false,
+          TransportSecurity: transportSecurity);
     }
     catch (Exception ex) when (ex is HttpRequestException or IOException or TimeoutException or TaskCanceledException or JsonException && !cancellationToken.IsCancellationRequested)
     {
@@ -1588,6 +1601,21 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
         autostartEnabled = TryReadBool(autostartObj["enabled"]);
       }
 
+      NodeUpdateStatus? nodeUpdateStatus = null;
+      if (statusObj?["updateStatus"] is JsonObject updateStatusObj)
+      {
+        try
+        {
+          nodeUpdateStatus = JsonSerializer.Deserialize<NodeUpdateStatus>(
+              updateStatusObj.ToJsonString(),
+              new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        }
+        catch (JsonException)
+        {
+          nodeUpdateStatus = null;
+        }
+      }
+
       return new ComputePoolSnapshot(
           nodes,
           combined,
@@ -1598,7 +1626,8 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
           externalBackends,
           Tray: trayStatus,
           AllowRemoteCompute: allowRemoteCompute,
-          AutostartEnabled: autostartEnabled);
+          AutostartEnabled: autostartEnabled,
+          NodeUpdateStatus: nodeUpdateStatus);
     }
     catch (Exception ex) when (ex is HttpRequestException or IOException or TimeoutException or TaskCanceledException or JsonException)
     {
@@ -1858,6 +1887,40 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
     {
       return null;
     }
+  }
+
+  private static TransportSecuritySnapshot? ParseTransportSecurity(JsonObject? statusObj, JsonObject? pairObj)
+  {
+    var nested = statusObj?["transportSecurity"] as JsonObject;
+    var tlsProtocol = TryReadString(nested?["tlsProtocol"])
+        ?? TryReadString(statusObj?["tlsProtocol"]);
+    var tlsGroup = TryReadString(nested?["tlsKeyExchangeGroup"])
+        ?? TryReadString(statusObj?["tlsKeyExchangeGroup"])
+        ?? TryReadString(statusObj?["tlsKeyExchange"]);
+    var pqcActive = TryReadBool(nested?["postQuantumTlsActive"])
+        ?? TryReadBool(statusObj?["postQuantumTlsActive"])
+        ?? (!string.IsNullOrWhiteSpace(tlsGroup)
+            && (tlsGroup.Contains("MLKEM", StringComparison.OrdinalIgnoreCase)
+                || tlsGroup.Contains("Kyber", StringComparison.OrdinalIgnoreCase)));
+    var pairingProtocol = TryReadString(nested?["pairingProtocol"])
+        ?? TryReadString(statusObj?["pairingProtocol"])
+        ?? TryReadString(pairObj?["pairingProtocol"])
+        ?? TryReadString(pairObj?["session"]?["pairingProtocol"]);
+    var supportedProtocols = ReadStringArray(nested?["supportedPairingProtocols"])
+        ?? ReadStringArray(statusObj?["supportedPairingProtocols"])
+        ?? ReadStringArray(pairObj?["supportedPairingProtocols"]);
+
+    if (tlsProtocol is null && tlsGroup is null && pairingProtocol is null && supportedProtocols is null && !pqcActive)
+    {
+      return null;
+    }
+
+    return new TransportSecuritySnapshot(
+        TlsProtocol: tlsProtocol,
+        TlsKeyExchangeGroup: tlsGroup,
+        PostQuantumTlsActive: pqcActive,
+        PairingProtocol: pairingProtocol,
+        SupportedPairingProtocols: supportedProtocols);
   }
 
   private static IReadOnlyList<string>? ReadStringArray(JsonNode? node)
@@ -2825,6 +2888,15 @@ public sealed class NetworkDevicesService
         ? (nodeNetwork?.GatewayUrl is { Length: > 0 } liveUrl ? $"{liveUrl.TrimEnd('/')}/photos/" : $"https://{primaryAddress}:{gatewayPort}/photos/")
         : null;
 
+    var transportSecurity = nodeNetwork?.TransportSecurity is null ? null : new
+    {
+      tlsProtocol = nodeNetwork.TransportSecurity.TlsProtocol,
+      tlsKeyExchangeGroup = nodeNetwork.TransportSecurity.TlsKeyExchangeGroup,
+      postQuantumTlsActive = nodeNetwork.TransportSecurity.PostQuantumTlsActive,
+      pairingProtocol = nodeNetwork.TransportSecurity.PairingProtocol,
+      supportedPairingProtocols = nodeNetwork.TransportSecurity.SupportedPairingProtocols,
+    };
+
     return new
     {
       computerName,
@@ -2844,6 +2916,7 @@ public sealed class NetworkDevicesService
       requireHttps,
       bindAddress,
       hasCustomGateway,
+      transportSecurity,
       activePairing = SerializePairingSession(activePairing),
       pairedDevices,
       computePool = new
@@ -2870,6 +2943,8 @@ public sealed class NetworkDevicesService
         allowRemoteCompute,
         activeInvite = SerializePairingSession(activeComputeInvite),
         startNodeOnSignIn,
+        transportSecurity,
+        nodeUpdateStatus = pool.NodeUpdateStatus,
         tray = pool.Tray is null ? new
         {
           supported = false,

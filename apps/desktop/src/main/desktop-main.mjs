@@ -15,11 +15,17 @@ import {
 	FOLDER_PICKER_CHANNEL,
 	THEME_CHANGE_EVENT,
 	THEME_CHANNEL,
+	UPDATES_CHECK_CHANNEL,
+	UPDATES_RESTORE_PREVIOUS_CHANNEL,
+	UPDATES_SET_PREFS_CHANNEL,
+	UPDATES_STATUS_CHANNEL,
+	handleDesktopUpdatesRequest,
 	handleOpenApiReferenceRequest,
 	handlePickFolderRequest,
 	handleSetThemeRequest,
 	shellPreloadPath,
 } from "./folder-picker.mjs";
+import { createPhotosUpdateManager } from "./updates-manager.mjs";
 import {
 	RECONNECT_RETRY_MS,
 	RemoteConnectionController,
@@ -55,6 +61,7 @@ const defaultSidecarUrl = "http://127.0.0.1:0";
 const readyPrefix = "MINNEX_READY ";
 const startupStepPrefix = "MINNEX_STARTUP_STEP ";
 const dataFolderPrefix = "MINNEX_DATA_FOLDER ";
+const migrationRecoveryPrefix = "MINNEX_MIGRATION_RECOVERY ";
 const tokenCookie = "minnex_photos_token";
 const shellScheme = "minnex-shell";
 const shellStartUrl = `${shellScheme}://start/start.html`;
@@ -1032,9 +1039,61 @@ export async function launchElectronDesktop({
 		loadedElectron.app?.quit?.();
 	};
 
+	const updatesManager = createPhotosUpdateManager({
+		installedVersion: appVersion,
+		env: activeEngineEnv,
+		platform,
+		arch: process.arch,
+		packaged: isPackaged,
+		activeBinaryPath: process.execPath,
+		fetchImpl,
+		relaunchApp: async () => {
+			await shutDownEngine();
+			loadedElectron.app?.relaunch?.();
+			loadedElectron.app?.exit?.(0);
+		},
+		log: (line) => debug(`updates ${line}`),
+	});
+
 	const registerFolderPicker = () => {
 		if (typeof loadedElectron.ipcMain?.handle !== "function") {
 			return;
+		}
+		const runUpdatesIpc = (action) => (event, options) =>
+			handleDesktopUpdatesRequest(
+				{
+					localPort: isRemoteMode ? null : activeLocalPort,
+					window: currentWindow,
+					windowDestroyed: closed || currentWindow === null,
+					windowWebContents: currentWindow?.webContents ?? null,
+					runAction: async (act, opts) => {
+						if (act === "status") return updatesManager.getStatus();
+						if (act === "check") return updatesManager.checkForUpdates();
+						if (act === "set-prefs") return updatesManager.setPreferences(opts);
+						if (act === "restore-previous") {
+							return updatesManager.restorePreviousVersion({ relaunch: true });
+						}
+						throw new Error(`Unsupported update action: ${String(act)}`);
+					},
+				},
+				{
+					sender: event?.sender,
+					senderFrameUrl: event?.senderFrame?.url ?? event?.sender?.getURL?.(),
+					isMainFrame: event?.senderFrame
+						? event.senderFrame === currentWindow?.webContents?.mainFrame
+						: true,
+					options,
+				},
+				action,
+			);
+		for (const [channel, action] of [
+			[UPDATES_STATUS_CHANNEL, "status"],
+			[UPDATES_CHECK_CHANNEL, "check"],
+			[UPDATES_SET_PREFS_CHANNEL, "set-prefs"],
+			[UPDATES_RESTORE_PREVIOUS_CHANNEL, "restore-previous"],
+		]) {
+			loadedElectron.ipcMain.removeHandler?.(channel);
+			loadedElectron.ipcMain.handle(channel, runUpdatesIpc(action));
 		}
 		loadedElectron.ipcMain.removeHandler?.(API_REFERENCE_CHANNEL);
 		loadedElectron.ipcMain.handle(API_REFERENCE_CHANNEL, (event, options) =>
@@ -1217,11 +1276,39 @@ export async function launchElectronDesktop({
 			}
 			if (!outcome.ready) {
 				const dataFolderError = outcome.dataFolderError ?? null;
+				const migrationRecovery =
+					outcome.migrationRecovery ?? engine?.migrationRecovery ?? null;
 				pendingDataFolderError = dataFolderError;
+				let canRestorePrevious = false;
+				if (migrationRecovery) {
+					try {
+						const updateState = await updatesManager.getStatus();
+						canRestorePrevious = Boolean(updateState?.canRestorePrevious);
+						if (migrationRecovery.autoFallbackPrev && canRestorePrevious) {
+							debug("migration-auto-fallback-prev");
+							const restored = await updatesManager.restorePreviousVersion({
+								relaunch: true,
+							});
+							if (restored?.ok) {
+								return;
+							}
+						}
+					} catch (error) {
+						debug(`migration-recovery-check-failed ${describeError(error)}`);
+					}
+				}
 				const query = {
 					state: "failed",
-					reason: outcome.reason,
+					reason: migrationRecovery
+						? "Your library was restored safely to its pre-migration backup. You can reopen the previous version or try again."
+						: outcome.reason,
 					detail: outcome.detail,
+					...(migrationRecovery
+						? {
+								migrationRecovery: "1",
+								...(canRestorePrevious ? { canRestorePrevious: "1" } : {}),
+							}
+						: {}),
 					...(dataFolderError
 						? {
 								dataFolderCode: dataFolderError.code,
@@ -1305,6 +1392,14 @@ export async function launchElectronDesktop({
 				return;
 			}
 			debug("window-loaded");
+			if (!smoke) {
+				void updatesManager.startPolling().catch((error) =>
+					debug(`updates-poll-start-failed ${describeError(error)}`),
+				);
+				void updatesManager.onHealthyBootCommitted().catch((error) =>
+					debug(`updates-prev-prune-failed ${describeError(error)}`),
+				);
+			}
 			smoke?.event({
 				type: "window-loaded",
 				status: lastMainFrameHttpStatus ?? probed.status,
@@ -1560,6 +1655,26 @@ export async function launchElectronDesktop({
 					);
 				return;
 			}
+			if (action === "restore-previous-version") {
+				updatesManager
+					.restorePreviousVersion({ relaunch: true })
+					.then((result) => {
+						if (!result?.ok) {
+							return showStartPage({
+								state: "failed",
+								migrationRecovery: "1",
+								reason:
+									result?.reason ??
+									"No previous version backup is available to restore.",
+								detail: result?.manualCommand ?? "",
+							});
+						}
+					})
+					.catch((error) =>
+						debug(`restore-previous-failed ${describeError(error)}`),
+					);
+				return;
+			}
 			if (action === "create-empty-library") {
 				const folder =
 					pendingDataFolderError?.code === "missing"
@@ -1635,6 +1750,10 @@ export async function launchElectronDesktop({
 				helpActions.closeLocalApiReference();
 				loadedElectron.ipcMain?.removeHandler?.(FOLDER_PICKER_CHANNEL);
 				loadedElectron.ipcMain?.removeHandler?.(API_REFERENCE_CHANNEL);
+				loadedElectron.ipcMain?.removeHandler?.(UPDATES_STATUS_CHANNEL);
+				loadedElectron.ipcMain?.removeHandler?.(UPDATES_CHECK_CHANNEL);
+				loadedElectron.ipcMain?.removeHandler?.(UPDATES_SET_PREFS_CHANNEL);
+				loadedElectron.ipcMain?.removeHandler?.(UPDATES_RESTORE_PREVIOUS_CHANNEL);
 			}
 			debug("window-closed");
 		});
@@ -1713,6 +1832,7 @@ export async function launchElectronDesktop({
 		focusOrReopenWindow();
 	});
 	loadedElectron.app.on("before-quit", (event) => {
+		updatesManager.stopPolling();
 		remoteController?.dispose();
 		helpActions.closeLocalApiReference();
 		if (quitting || engine === null || engine.stopped || engine.exit) {
@@ -2315,6 +2435,7 @@ function startPageAction(url) {
 		}
 		const action = target.searchParams.get("action");
 		return action === "retry" ||
+			action === "restore-previous-version" ||
 			action === "create-empty-library" ||
 			action === "use-default-library" ||
 			action === "remote-retry" ||
@@ -2414,6 +2535,37 @@ function isValidAbsolutePath(folder) {
 	);
 }
 
+/** Reads one structured migration recovery line emitted on sidecar stderr (`MINNEX_MIGRATION_RECOVERY {...}`). */
+export function parseMigrationRecoveryLine(line) {
+	if (typeof line !== "string" || !line.startsWith(migrationRecoveryPrefix)) {
+		return null;
+	}
+	try {
+		const parsed = JSON.parse(line.slice(migrationRecoveryPrefix.length));
+		if (parsed === null || typeof parsed !== "object") {
+			return null;
+		}
+		const outcome = typeof parsed.outcome === "string" ? parsed.outcome.trim() : "";
+		if (outcome.length === 0) {
+			return null;
+		}
+		return {
+			outcome,
+			fromVersion: typeof parsed.fromVersion === "string" ? parsed.fromVersion : null,
+			toVersion: typeof parsed.toVersion === "string" ? parsed.toVersion : null,
+			bootFailureCount:
+				typeof parsed.bootFailureCount === "number" ? parsed.bootFailureCount : 0,
+			rollbackLogPath:
+				typeof parsed.rollbackLogPath === "string" ? parsed.rollbackLogPath : null,
+			autoFallbackPrev: Boolean(parsed.autoFallbackPrev),
+			failureReason:
+				typeof parsed.failureReason === "string" ? parsed.failureReason : null,
+		};
+	} catch {
+		return null;
+	}
+}
+
 /**
  * Reads one structured data-folder error line from the engine's stderr.
  * Rejects unknown codes, relative paths, null bytes, and parent-directory traversal.
@@ -2510,6 +2662,11 @@ function startEngineProcess({
 			handle.dataFolderError = parsedDataFolder;
 			return;
 		}
+		const parsedRecovery = parseMigrationRecoveryLine(trimmed);
+		if (parsedRecovery !== null) {
+			handle.migrationRecovery = parsedRecovery;
+			return;
+		}
 		lines.push(line);
 	};
 	child.stderr?.setEncoding?.("utf-8");
@@ -2567,6 +2724,7 @@ function startEngineProcess({
 		startupStep: null,
 		lastStartupStepAt: null,
 		dataFolderError: null,
+		migrationRecovery: null,
 		adopted: false,
 		osExited: false,
 		exit: null,
@@ -2663,6 +2821,9 @@ function engineStopped(engine) {
 		ready: false,
 		reason,
 		detail: engine.errorOutput(),
+		...(engine.migrationRecovery
+			? { migrationRecovery: engine.migrationRecovery }
+			: {}),
 	};
 }
 
