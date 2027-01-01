@@ -45,6 +45,7 @@ public sealed class DetailedMaps : IDisposable
   private readonly HttpClient? http;
   private readonly MapServer server;
   private readonly Func<CancellationToken, Task> downloaded;
+  private readonly CountryGazetteerSync? gazetteers;
   private readonly CancellationTokenSource stopping = new();
   private readonly object gate = new();
 
@@ -65,7 +66,8 @@ public sealed class DetailedMaps : IDisposable
   /// <param name="root">The folder of the detailed maps in the state folder.</param>
   /// <param name="http">The client the map server is reached with; null when this run does not go online.</param>
   /// <param name="downloaded">Told after a new version of the map is in use: loads the geodata again and names the photos in new areas again.</param>
-  public DetailedMaps(string root, string databasePath, GeodataService geodata, HttpClient? http, MapServer? server = null, Func<CancellationToken, Task>? downloaded = null)
+  /// <param name="gazetteers">Optional automatic country gazetteer sync run whenever automatic downloads are enabled.</param>
+  public DetailedMaps(string root, string databasePath, GeodataService geodata, HttpClient? http, MapServer? server = null, Func<CancellationToken, Task>? downloaded = null, CountryGazetteerSync? gazetteers = null)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(root);
     ArgumentException.ThrowIfNullOrWhiteSpace(databasePath);
@@ -75,6 +77,7 @@ public sealed class DetailedMaps : IDisposable
     this.http = http;
     this.server = server ?? MapServer.Protomaps;
     this.downloaded = downloaded ?? (_ => Task.CompletedTask);
+    this.gazetteers = gazetteers;
     choices = Choices.Read(Path.Combine(root, ChoicesFile));
     RemoveOtherVersions();
     inUse = Folder is null ? 0 : choices.Version;
@@ -207,6 +210,7 @@ public sealed class DetailedMaps : IDisposable
       {
         wanted = null;
         wantedRegions = null;
+        wantedAt = long.MinValue / 2;
         plan = null;
         if (work is { IsCompleted: false } && working == Checking && !checking)
         {
@@ -341,6 +345,7 @@ public sealed class DetailedMaps : IDisposable
         : null;
     MapExtractPlan? known;
     bool shouldDownload;
+    bool automatic;
     lock (gate)
     {
       wanted = found;
@@ -351,7 +356,8 @@ public sealed class DetailedMaps : IDisposable
         plan = null;
       }
 
-      shouldDownload = downloadAfter || downloadRequested || choices.Automatic;
+      automatic = choices.Automatic;
+      shouldDownload = downloadAfter || downloadRequested || automatic;
       downloadRequested = false;
       checking = false;
       known = plan;
@@ -359,6 +365,22 @@ public sealed class DetailedMaps : IDisposable
       {
         working = Downloading;
         rechecking = false;
+      }
+    }
+
+    if (automatic && found is not null && gazetteers is not null)
+    {
+      try
+      {
+        await gazetteers.CheckAsync(cancellationToken).ConfigureAwait(false);
+      }
+      catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+      {
+        throw;
+      }
+      catch (Exception ex)
+      {
+        Console.Error.WriteLine($"Automatic country gazetteer check failed: {ex.Message}");
       }
     }
 

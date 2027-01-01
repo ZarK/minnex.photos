@@ -36,6 +36,7 @@ internal static class FirstRunSetupTests
     await OnboardingSingleProbesAndDownloadsEndpointReportsDownloadingFailedAndIdleAsync();
     await AutoReconcilesNewlyAddedPackOnSelectedFeatureOncePerSessionAndReportsPartialRemainingBytesAsync();
     await RecommendedPresetIncludesFaceAgeVisionAndOptionalPackLifecycleTriggersStaleRefreshAsync();
+    await DecoupledNorwayPlacesIncludedInRecommendedOnlyForNorwayUsersAndIndependentFromNordicsMapAsync();
     Console.WriteLine("First-run setup tests passed.");
   }
 
@@ -184,7 +185,7 @@ internal static class FirstRunSetupTests
 
     public DateTimeOffset Now { get; set; } = new(2026, 12, 20, 12, 0, 0, TimeSpan.Zero);
 
-    public Fixture(int photoCount = 0)
+    public Fixture(int photoCount = 0, Func<string?, string?>? resolveUserCountry = null)
     {
       var data = Path.Combine(ScratchRoot, "Minnex", "Photos");
       var cache = Path.Combine(ScratchRoot, "Local", "Photos", "Cache");
@@ -210,7 +211,13 @@ internal static class FirstRunSetupTests
           models,
           Path.Combine(data, "minnex.photos.sqlite"),
           () => photoCount);
-      Service = new FirstRunSetupService(Home, Packs, () => photoCount, Status, () => Now);
+      Service = new FirstRunSetupService(
+          Home,
+          Packs,
+          () => photoCount,
+          Status,
+          () => Now,
+          resolveUserCountry: resolveUserCountry ?? (acceptLang => CountryGazetteers.ResolveUserCountryCode(null, acceptLang, "en-US", "US")));
     }
 
     public void Dispose()
@@ -310,9 +317,16 @@ internal static class FirstRunSetupTests
 
     var maps = features.Single(f => f.GetProperty("id").GetString() == SetupFeatureCatalog.OfflineMaps);
     var regions = maps.GetProperty("regions").EnumerateArray().ToArray();
-    Require(regions.Any(r => r.GetProperty("id").GetString() == "norway"), "Offline maps must include Norway regional pack");
-    Require(regions.Any(r => r.GetProperty("id").GetString() == "nordics"), "Offline maps must include Nordics regional pack");
-    Require(regions.Any(r => r.GetProperty("id").GetString() == "nordics-terrain"), "Offline maps must include Nordics terrain regional pack");
+    var norwayPlaces = regions.Single(r => r.GetProperty("id").GetString() == "norway-places");
+    var nordics = regions.Single(r => r.GetProperty("id").GetString() == "nordics");
+    var nordicsTerrain = regions.Single(r => r.GetProperty("id").GetString() == "nordics-terrain");
+    Require(norwayPlaces.GetProperty("kind").GetString() == "places", "norway-places must report kind='places'");
+    Require(norwayPlaces.GetProperty("includedInFull").GetBoolean(), "norway-places must be includedInFull");
+    Require(!norwayPlaces.GetProperty("includedInRecommended").GetBoolean(), "Non-Norway profile must keep norway-places out of Recommended");
+    Require(nordics.GetProperty("kind").GetString() == "map", "nordics must report kind='map'");
+    Require(nordics.GetProperty("includedInFull").GetBoolean(), "nordics offline map must be includedInFull");
+    Require(!nordics.GetProperty("includedInRecommended").GetBoolean(), "9.18 GB nordics offline map must never be in Recommended");
+    Require(nordicsTerrain.GetProperty("kind").GetString() == "map" && !nordicsTerrain.GetProperty("primary").GetBoolean(), "nordics-terrain must be a secondary map region");
   }
 
   private static void LocationWarningsDetectCloudClientsNetworkSharesAndRejectTraversalNegativeCases()
@@ -415,7 +429,7 @@ internal static class FirstRunSetupTests
 
       var result = ToJson(
           await fx.Service.CompleteSetupAsync(
-              new CompleteSetupRequest("local", "full", allFeatures, ["norway"]),
+              new CompleteSetupRequest("local", "full", allFeatures, ["norway-places", "nordics"]),
               CancellationToken.None));
 
       Require(result.GetProperty("completed").GetBoolean(), "Setup completion must persist even when one pack fails");
@@ -446,7 +460,7 @@ internal static class FirstRunSetupTests
       // Guard against false-success coercion: Ok=true with state="needs-acceptance" must not be counted as started.
       fx.Packs.CustomInstallOutcomes["places-no-trails"] = new PackActionOutcome(true, "needs-acceptance", null);
 
-      var (statusCode, body) = await fx.Service.InstallFeatureAsync(SetupFeatureCatalog.OfflineMaps, ["norway"], CancellationToken.None);
+      var (statusCode, body) = await fx.Service.InstallFeatureAsync(SetupFeatureCatalog.OfflineMaps, ["norway-places", "nordics"], CancellationToken.None);
       var json = ToJson(body);
 
       Require(statusCode == StatusCodes.Status207MultiStatus, $"Partial feature install must return 207 Multi-Status, got {statusCode}");
@@ -456,7 +470,7 @@ internal static class FirstRunSetupTests
       var started = json.GetProperty("startedPacks").EnumerateArray().Select(item => item.GetString()!).ToArray();
       var failedIds = json.GetProperty("failedPacks").EnumerateArray().Select(item => item.GetProperty("id").GetString()!).ToArray();
       Require(started.Length == 6, $"Expected 6 valid offline-maps + Norway packs to start, got {started.Length}");
-      Require(failedIds.SequenceEqual(["map-nordics-z15", "places-no-trails"]), $"Expected both throwing and needs-acceptance packs in failedPacks, got [{string.Join(", ", failedIds)}]");
+      Require(failedIds.SequenceEqual(["places-no-trails", "map-nordics-z15"]), $"Expected both throwing and needs-acceptance packs in failedPacks, got [{string.Join(", ", failedIds)}]");
 
       var warning = json.GetProperty("warning").GetString() ?? "";
       Require(warning.Contains("map-nordics-z15", StringComparison.Ordinal) && warning.Contains("places-no-trails", StringComparison.Ordinal), $"Warning must name both failed packs: {warning}");
@@ -501,7 +515,7 @@ internal static class FirstRunSetupTests
 
     using var partialResp = await client.PostAsJsonAsync(
         "/api/app/setup/features/offline-maps/install",
-        new { regions = new[] { "norway" } });
+        new { regions = new[] { "norway-places", "nordics" } });
     Require(partialResp.StatusCode == HttpStatusCode.MultiStatus, $"Expected HTTP 207 MultiStatus, got {(int)partialResp.StatusCode}");
     using var partialDoc = JsonDocument.Parse(await partialResp.Content.ReadAsStringAsync());
     var partialRoot = partialDoc.RootElement;
@@ -864,22 +878,26 @@ internal static class FirstRunSetupTests
       ["places-no-trails"] = new("places-no-trails", "installed", "/packs/places-no-trails", 60_000_000, 60_000_000, 60_000_000, "CC-BY-4.0", null),
     };
 
-    var payload = FirstRunSetupService.BuildFeaturePayload(offlineMaps, lookup, nodeReachable: true, selectedRegions: ["norway"]);
+    var payload = FirstRunSetupService.BuildFeaturePayload(offlineMaps, lookup, nodeReachable: true, selectedRegions: ["norway-places", "nordics"]);
     var json = ToJson(payload);
 
     Require(payload.State == "installing", $"offline-maps must report 'installing' while map-nordics-z15 downloads, got '{payload.State}'.");
     Require(payload.Percent < 100 && payload.Percent >= 90, $"offline-maps must not clamp to 100% before live BytesTotal finishes, got {payload.Percent}%.");
     Require(payload.BytesTotal > 10_180_000_000L, $"offline-maps bytesTotal must include live PMTiles total, got {payload.BytesTotal}.");
 
-    var norway = json.GetProperty("regions").EnumerateArray().Single(r => r.GetProperty("id").GetString() == "norway");
-    Require(norway.GetProperty("state").GetString() == "installing", "Norway region must report installing.");
-    Require(norway.GetProperty("bytesTotal").GetInt64() == 10_180_000_000L + 350_000_000L, "Norway bytesTotal must use live 10.18 GB BytesTotal.");
-    Require(norway.GetProperty("bytesDone").GetInt64() == 9_500_000_000L + 350_000_000L, "Norway bytesDone must not clamp to static 9.18 GB CatalogBytes.");
-    Require(norway.GetProperty("percent").GetInt32() == 94, $"Expected Norway percent 94, got {norway.GetProperty("percent").GetInt32()}.");
+    var norwayPlaces = json.GetProperty("regions").EnumerateArray().Single(r => r.GetProperty("id").GetString() == "norway-places");
+    Require(norwayPlaces.GetProperty("state").GetString() == "installed", "Decoupled norway-places must report installed independently of map-nordics-z15.");
+    Require(norwayPlaces.GetProperty("bytesTotal").GetInt64() == 350_000_000L, "norway-places bytesTotal must cover only the 3 Kartverket packs.");
+
+    var nordics = json.GetProperty("regions").EnumerateArray().Single(r => r.GetProperty("id").GetString() == "nordics");
+    Require(nordics.GetProperty("state").GetString() == "installing", "Nordics region must report installing.");
+    Require(nordics.GetProperty("bytesTotal").GetInt64() == 10_180_000_000L, "Nordics bytesTotal must use live 10.18 GB BytesTotal.");
+    Require(nordics.GetProperty("bytesDone").GetInt64() == 9_500_000_000L, "Nordics bytesDone must not clamp to static 9.18 GB CatalogBytes.");
+    Require(nordics.GetProperty("percent").GetInt32() == 93, $"Expected Nordics percent 93, got {nordics.GetProperty("percent").GetInt32()}.");
 
     // Selected region failure surfaces on offline-maps feature state.
     lookup["map-nordics-z15"] = lookup["map-nordics-z15"] with { State = "failed", Phase = "failed", Problem = "Disk full." };
-    var failedPayload = FirstRunSetupService.BuildFeaturePayload(offlineMaps, lookup, nodeReachable: true, selectedRegions: ["norway"]);
+    var failedPayload = FirstRunSetupService.BuildFeaturePayload(offlineMaps, lookup, nodeReachable: true, selectedRegions: ["norway-places", "nordics"]);
     Require(failedPayload.State == "failed", $"Selected region failure must surface as failed on offline-maps, got '{failedPayload.State}'.");
     Require(failedPayload.Error == "Disk full.", $"Expected selected region error 'Disk full.', got '{failedPayload.Error}'.");
   }
@@ -892,7 +910,7 @@ internal static class FirstRunSetupTests
             "local",
             "recommended",
             [SetupFeatureCatalog.VisualSearch, SetupFeatureCatalog.FacesPets, SetupFeatureCatalog.OfflineMaps],
-            ["norway"]),
+            ["norway-places", "nordics"]),
         CancellationToken.None);
 
     // Seed all recommended + norway packs: 17 installed, 1 installing (map-nordics-z15).
@@ -1314,5 +1332,77 @@ internal static class FirstRunSetupTests
     await queuedReconcile!;
     Require(!fxReconRemove.Packs.InstalledCalls.Contains(ModelCatalog.FaceAgeVisionId, StringComparer.Ordinal),
         "Queued auto-reconcile must re-read setup state under packMutationGate and skip reinstalling vision-v2 after user removal.");
+  }
+
+  private static async Task DecoupledNorwayPlacesIncludedInRecommendedOnlyForNorwayUsersAndIndependentFromNordicsMapAsync()
+  {
+    // 1. User in Norway (via homeCountry == "NO"): norway-places is includedInRecommended (349 MB),
+    //    while 9.18 GB nordics offline map stays out of Recommended and stays selectable for Full.
+    using (var fxNo = new Fixture(photoCount: 0, resolveUserCountry: _ => "NO"))
+    {
+      var json = ToJson(await fxNo.Service.GetOnboardingAsync(CancellationToken.None));
+      var maps = json.GetProperty("features").EnumerateArray().Single(f => f.GetProperty("id").GetString() == SetupFeatureCatalog.OfflineMaps);
+      var regions = maps.GetProperty("regions").EnumerateArray().ToArray();
+
+      var norwayPlaces = regions.Single(r => r.GetProperty("id").GetString() == "norway-places");
+      var nordics = regions.Single(r => r.GetProperty("id").GetString() == "nordics");
+      Require(norwayPlaces.GetProperty("includedInRecommended").GetBoolean(), "Norway user must have norway-places includedInRecommended=true.");
+      Require(norwayPlaces.GetProperty("kind").GetString() == "places", "norway-places must have kind='places'.");
+      Require(norwayPlaces.GetProperty("packs").EnumerateArray().Select(p => p.GetProperty("id").GetString()!).SequenceEqual(["places-no-names", "places-no-addresses", "places-no-trails"]),
+          "norway-places must contain only the 3 Kartverket packs.");
+      Require(!nordics.GetProperty("includedInRecommended").GetBoolean(), "Norway user Recommended must NOT include 9.18 GB map-nordics-z15.");
+      Require(nordics.GetProperty("includedInFull").GetBoolean() && nordics.GetProperty("kind").GetString() == "map",
+          "nordics must be an offline map region included in Full.");
+
+      // Completing Recommended with regions=null for a Norway user installs norway-places without map-nordics-z15.
+      var completed = ToJson(await fxNo.Service.CompleteSetupAsync(
+          new CompleteSetupRequest("local", "recommended", [SetupFeatureCatalog.OfflineMaps], Regions: null),
+          CancellationToken.None));
+      var started = completed.GetProperty("startedPacks").EnumerateArray().Select(p => p.GetString()!).ToArray();
+      Require(started.Contains("places-no-names", StringComparer.Ordinal)
+          && started.Contains("places-no-addresses", StringComparer.Ordinal)
+          && started.Contains("places-no-trails", StringComparer.Ordinal),
+          "Norway Recommended completion must install all 3 Kartverket packs.");
+      Require(!started.Contains("map-nordics-z15", StringComparer.Ordinal),
+          "Norway Recommended completion must NOT pull in 9.18 GB map-nordics-z15.");
+    }
+
+    // 2. Request locale (Accept-Language: nb-NO vs en-US) toggles norway-places includedInRecommended cleanly.
+    using (var fxLocale = new Fixture(photoCount: 0))
+    {
+      var noJson = ToJson(await fxLocale.Service.GetOnboardingAsync(CancellationToken.None, acceptLanguage: "nb-NO,nb;q=0.9,en-US;q=0.8"));
+      var noRegion = noJson.GetProperty("features").EnumerateArray()
+          .Single(f => f.GetProperty("id").GetString() == SetupFeatureCatalog.OfflineMaps)
+          .GetProperty("regions").EnumerateArray()
+          .Single(r => r.GetProperty("id").GetString() == "norway-places");
+      Require(noRegion.GetProperty("includedInRecommended").GetBoolean(), "nb-NO request locale must mark norway-places includedInRecommended=true.");
+
+      var usJson = ToJson(await fxLocale.Service.GetOnboardingAsync(CancellationToken.None, acceptLanguage: "en-US,en;q=0.9"));
+      var usRegion = usJson.GetProperty("features").EnumerateArray()
+          .Single(f => f.GetProperty("id").GetString() == SetupFeatureCatalog.OfflineMaps)
+          .GetProperty("regions").EnumerateArray()
+          .Single(r => r.GetProperty("id").GetString() == "norway-places");
+      Require(!usRegion.GetProperty("includedInRecommended").GetBoolean(), "en-US request locale must mark norway-places includedInRecommended=false.");
+    }
+
+    // 3. Independent install & removal of norway-places vs nordics.
+    using (var fxInd = new Fixture(photoCount: 5))
+    {
+      var (installStatus, _) = await fxInd.Service.InstallFeatureAsync(SetupFeatureCatalog.OfflineMaps, ["norway-places"], CancellationToken.None);
+      Require(installStatus == 200, "Installing norway-places alone must succeed.");
+      Require(!fxInd.Packs.InstalledCalls.Contains("map-nordics-z15", StringComparer.Ordinal),
+          "Installing norway-places must NOT install map-nordics-z15.");
+
+      var (removePlacesStatus, _) = await fxInd.Service.RemoveFeatureAsync(SetupFeatureCatalog.OfflineMaps, ["norway-places"], CancellationToken.None);
+      Require(removePlacesStatus == 200, "Removing norway-places must succeed.");
+      Require(fxInd.Packs.RemovedCalls.SequenceEqual(["places-no-names", "places-no-addresses", "places-no-trails"]),
+          $"Removing norway-places must remove only the 3 Kartverket packs; got [{string.Join(", ", fxInd.Packs.RemovedCalls)}].");
+
+      fxInd.Packs.RemovedCalls.Clear();
+      var (removeNordicsStatus, _) = await fxInd.Service.RemoveFeatureAsync(SetupFeatureCatalog.OfflineMaps, ["nordics"], CancellationToken.None);
+      Require(removeNordicsStatus == 200, "Removing nordics must succeed.");
+      Require(fxInd.Packs.RemovedCalls.SequenceEqual(["map-nordics-z15"]),
+          $"Removing nordics must remove only map-nordics-z15; got [{string.Join(", ", fxInd.Packs.RemovedCalls)}].");
+    }
   }
 }

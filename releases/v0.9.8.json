@@ -8,7 +8,7 @@
 	"platforms": [
 		"all"
 	],
-	"summary": "Adds signed hybrid post-quantum update verification, crash-safe pre-migration snapshots, previous-version rollback, faster Windows installation, and calmer first-run defaults.",
+	"summary": "Adds regional place and trail packs, signed hybrid post-quantum updates, pre-migration backups, previous-version rollback, faster Windows installation, and calmer first-run defaults.",
 	"security": null,
 	"migration": null,
 	"manualInstallBelowVersion": null,

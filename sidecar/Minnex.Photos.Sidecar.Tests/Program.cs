@@ -32,6 +32,7 @@ if (Environment.GetEnvironmentVariable("MINNEX_SIDECAR_TEST_FILTER") == "contact
 if (Environment.GetEnvironmentVariable("MINNEX_SIDECAR_TEST_FILTER") == "first-run")
 {
   await FirstRunSetupTests.RunAsync();
+  await CountryGazetteersTests.RunAsync();
   return;
 }
 if (Environment.GetEnvironmentVariable("MINNEX_SIDECAR_TEST_FILTER") == "network-devices")
@@ -353,6 +354,7 @@ if (Environment.GetEnvironmentVariable("MINNEX_SIDECAR_TEST_FILTER") == "places"
   await GeodataTests.RunAsync();
   await GeodataRealDataTests.RunAsync();
   await DetailedMapsTests.RunAsync();
+  await CountryGazetteersTests.RunAsync();
   Console.WriteLine("Filtered places tests passed.");
   return;
 }
@@ -1040,6 +1042,7 @@ TestGroups.Run(() => TimeZoneStageTests.Run());
 TestGroups.Run(() => LibraryPlaceSourceTests.Run());
 await TestGroups.RunAsync(() => PlacesTests.RunAsync());
 await TestGroups.RunAsync(() => DetailedMapsTests.RunAsync());
+await TestGroups.RunAsync(() => CountryGazetteersTests.RunAsync());
 TestGroups.Run(() => FilePlaceNamesTests.Run());
 await TestGroups.RunAsync(() => ApplePlaceNameTests.RunAsync(FindRepoRoot(AppContext.BaseDirectory)));
 TestGroups.Group(() => CopiesTests.Run(repoRoot));

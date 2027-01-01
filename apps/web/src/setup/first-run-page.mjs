@@ -33,7 +33,7 @@ export const RECOMMENDED_PREFERENCES = Object.freeze([
 		badge: "Uses internet",
 		online: true,
 		description:
-			"Downloads compact offline street-level map tiles from Protomaps for places where you took photos so maps and place names stay sharp offline. Only broad map regions are fetched; your photos and exact coordinates stay on your computer.",
+			"Downloads compact offline street-level map tiles from Protomaps and available regional place, peak, and trail packs (such as Kartverket for Norway) for places where you took photos so maps and place names stay sharp offline. Only broad map regions are fetched; your photos and exact coordinates stay on your computer.",
 	}),
 	Object.freeze({
 		key: "importFavorites",
@@ -305,23 +305,57 @@ export function mount(host, context) {
 			: regions.filter((r) => r.primary);
 		const extraCount = regions.filter((r) => !r.primary).length;
 		const mapEnabled = state.selectedFeatures.has("offline-maps");
-		const chipsHtml = visible
-			.map((region) => {
-				const selected = mapEnabled && state.selectedRegions.has(region.id);
-				return `<button type="button" class="su-chip${selected ? " on" : ""}" data-region-toggle="${esc(region.id)}" data-testid="setup-region-${esc(region.id)}" aria-pressed="${selected}"${mapEnabled ? "" : " disabled"}><span>${esc(region.name)}</span><small>${esc(formatDownloadSize(region.sizeBytes))}</small></button>`;
-			})
-			.join("");
+		const placesRegions = visible.filter((r) => r.kind === "places");
+		const mapRegions = visible.filter((r) => r.kind !== "places");
+
+		const chipHtml = (region) => {
+			const selected = mapEnabled && state.selectedRegions.has(region.id);
+			const sizeLabel =
+				region.state === "installed"
+					? "Installed"
+					: formatDownloadSize(region.sizeBytes);
+			return `<button type="button" class="su-chip${selected ? " on" : ""}" data-region-toggle="${esc(region.id)}" data-testid="setup-region-${esc(region.id)}" aria-pressed="${selected}"${mapEnabled ? "" : " disabled"}><span>${esc(region.name)}</span><small>${esc(sizeLabel)}</small></button>`;
+		};
+
 		const moreHtml =
 			extraCount > 0
 				? `<button type="button" class="su-chip su-chip-more" data-regions-expand data-testid="setup-manage-regions" aria-expanded="${state.regionsExpanded}">${state.regionsExpanded ? "Fewer regions" : "Manage regions…"}</button>`
 				: "";
+
+		const placesNote = state.prefs.detailMapsAuto
+			? "Official place names, street addresses, mountain peaks, cabins, and hiking trails. With automatic detailed map downloads on, supported country packs also download automatically for countries you photograph."
+			: "Official place names, street addresses, mountain peaks, cabins, and hiking trails offline.";
+
+		const placesGroupHtml =
+			placesRegions.length > 0
+				? [
+						'<div class="su-region-group" data-testid="setup-region-group-places">',
+						'<div class="su-region-group-head"><span>Regional place &amp; trail data</span></div>',
+						`<p class="su-region-group-note">${esc(placesNote)}</p>`,
+						`<div class="su-chips" role="group" aria-label="Regional place and trail data packs">${placesRegions.map(chipHtml).join("")}${mapRegions.length === 0 ? moreHtml : ""}</div>`,
+						"</div>",
+					].join("")
+				: "";
+
+		const mapsGroupHtml =
+			mapRegions.length > 0 || (placesRegions.length === 0 && moreHtml)
+				? [
+						'<div class="su-region-group" data-testid="setup-region-group-maps">',
+						'<div class="su-region-group-head"><span>Full offline regional maps</span></div>',
+						'<p class="su-region-group-note">Select any region for full offline street and trail vector maps. For travel outside installed regional maps, Photos downloads compact on-demand 0.2° ± 0.2° cutouts.</p>',
+						`<div class="su-chips" role="group" aria-label="Full offline regional map packs">${mapRegions.map(chipHtml).join("")}${moreHtml}</div>`,
+						"</div>",
+					].join("")
+				: "";
+
 		return [
 			'<div class="su-map-granularity" data-testid="setup-map-granularity">',
 			'<p class="su-gran-lead"><b>Offline maps also power place titles and location search.</b> ',
-			"<b>World base (countries &amp; regions)</b> covers countries, administrative regions, and time zones only. ",
-			"Add a regional street and trail pack for street-level maps, towns and villages, exact street addresses, mountain peaks, cabins, and named hiking trails offline. ",
-			"For travel elsewhere, Photos offers compact on-demand 0.2° ± 0.2° cutouts.</p>",
-			`<div class="su-chips" role="group" aria-label="Regional street and trail map packs">${chipsHtml}${moreHtml}</div></div>`,
+			"<b>World base (countries &amp; regions)</b> covers countries, administrative regions, and time zones. ",
+			"Add regional place &amp; trail data or full offline regional maps below.</p>",
+			placesGroupHtml,
+			mapsGroupHtml,
+			"</div>",
 		].join("");
 	}
 
@@ -675,6 +709,13 @@ export function mount(host, context) {
 				}
 			} else {
 				state.selectedFeatures.add(id);
+				if (id === "offline-maps") {
+					for (const region of spec?.regions ?? []) {
+						if (region.includedInRecommended === true) {
+							state.selectedRegions.add(region.id);
+						}
+					}
+				}
 				for (const opt of spec?.optionalPacks ?? []) {
 					if (opt.includedInRecommended) state.selectedOptionalPacks.add(opt.id);
 				}
