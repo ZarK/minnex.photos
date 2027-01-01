@@ -159,7 +159,7 @@ packages:
     engines: {node: '>=22.13'}
 
   '@tjalve/minnex-storage@file:vendor/tjalve-minnex-storage-1.0.0.tgz':
-    resolution: {integrity: sha512-FkHanmXHjRQkeosZi0IUdXR1nt9hOShABHW83egNntWtrh9EwvqryJIwiTDnHc+Nj/k/TpYyQ44uDbUQBn/Kgw==, tarball: file:vendor/tjalve-minnex-storage-1.0.0.tgz}
+    resolution: {integrity: sha512-iGsNR89OAURBv1nkGpiBFV0neWL+gEUII8uiI0/hRi4IsoNuoJsr1c0D229yaDjp6MRZn0P8r3dA0Sf3dB4vMQ==, tarball: file:vendor/tjalve-minnex-storage-1.0.0.tgz}
     version: 1.0.0
     engines: {node: '>=22.13'}
 

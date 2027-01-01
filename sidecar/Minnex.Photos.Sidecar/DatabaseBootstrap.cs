@@ -59,7 +59,9 @@ internal static class DatabaseBootstrap
         {
           App = LibraryLocation.AppId,
           Paths = migrationPaths,
-          VerifySqliteDatabase = VerifySqliteIntegrityAsync,
+          // Leave VerifySqliteDatabase null so MigrationSnapshot applies its built-in NativeSqlite
+          // threshold logic: full PRAGMA quick_check for <= 256 MiB, and verified SqliteMeta + fast
+          // sqlite_schema / user_version check (< 5 ms) for > 256 MiB databases.
           SkipAppLock = true,
           AutoPruneOnCommit = true,
         }).GetAwaiter().GetResult();
@@ -134,7 +136,8 @@ internal static class DatabaseBootstrap
                 return Task.CompletedTask;
               },
               CheckpointDatabase = CheckpointSqliteWalTruncateAsync,
-              VerifySqliteDatabase = VerifySqliteIntegrityAsync,
+              // Leave VerifySqliteDatabase null so MigrationSnapshot applies its built-in NativeSqlite
+              // threshold logic (full PRAGMA quick_check for <= 256 MiB, fast sqlite_schema check above).
               OnProgress = progress => emitStartupStep?.Invoke(
                   "migration-backup",
                   $"Backing up library before update ({progress.Percent}%)..."),
@@ -355,6 +358,9 @@ internal static class DatabaseBootstrap
   internal static Task VerifySqliteIntegrityAsync(string dbPath, CancellationToken cancellationToken)
   {
     cancellationToken.ThrowIfCancellationRequested();
+    var fileInfo = new FileInfo(dbPath);
+    var useFastSchemaCheck = fileInfo.Exists && fileInfo.Length > MigrationSnapshot.DefaultCowFullHashThresholdBytes;
+
     using var connection = new SqliteConnection(new SqliteConnectionStringBuilder
     {
       DataSource = dbPath,
@@ -363,6 +369,13 @@ internal static class DatabaseBootstrap
     }.ToString());
     connection.Open();
     using var command = connection.CreateCommand();
+    if (useFastSchemaCheck)
+    {
+      command.CommandText = "SELECT COUNT(*) FROM sqlite_schema;";
+      _ = command.ExecuteScalar();
+      return Task.CompletedTask;
+    }
+
     command.CommandText = "PRAGMA quick_check;";
     var rows = new List<string>();
     using (var reader = command.ExecuteReader())
