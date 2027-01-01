@@ -129,7 +129,19 @@ public static partial class MinnexStorage
     }
 
     /// <summary>The home folder of the running user.</summary>
-    public static string CurrentHome() => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile, Environment.SpecialFolderOption.DoNotVerify);
+    public static string CurrentHome()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            var configured = Environment.GetEnvironmentVariable("HOME");
+            if (!string.IsNullOrWhiteSpace(configured) && Path.IsPathFullyQualified(configured))
+            {
+                return configured;
+            }
+        }
+
+        return Environment.GetFolderPath(Environment.SpecialFolder.UserProfile, Environment.SpecialFolderOption.DoNotVerify);
+    }
 
     internal static string? NonEmpty(string? value) => string.IsNullOrEmpty(value) ? null : value;
 

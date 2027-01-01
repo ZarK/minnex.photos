@@ -1,0 +1,29 @@
+{
+	"format": "minnex.storage-contract/1",
+	"app": "photos",
+	"dataSchemaVersion": 1,
+	"sqliteDatabases": [
+		{
+			"path": "minnex.photos.sqlite",
+			"userVersion": 1
+		}
+	],
+	"noteFormatVersion": 0,
+	"backupGlobs": [
+		"minnex.photos.sqlite",
+		"setup-state.json",
+		"settings.json",
+		"network-devices.json",
+		"collections/**"
+	],
+	"excludeGlobs": [
+		".backups/**",
+		"backups/**",
+		"thumbnails/**",
+		"Thumbnails/**",
+		"cache/**",
+		"*.tmp",
+		"*-wal",
+		"*-shm"
+	]
+}

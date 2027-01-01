@@ -1206,6 +1206,44 @@
     bottom: calc(6rem + env(safe-area-inset-bottom));
   }
   .app-conn[hidden] { display: none; }
+  .app-upd-banner[hidden] { display: none; }
+  .app-upd-banner {
+    position: fixed;
+    top: 0.75rem;
+    right: 1rem;
+    z-index: 84;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: min(34rem, calc(100vw - 2rem));
+    padding: 0.45rem 0.75rem;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 0.625rem;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    box-shadow: 0 0.4rem 1.25rem rgba(24, 18, 12, 0.14);
+  }
+  .app-upd-action,
+  .app-upd-dismiss {
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font: 500 0.75rem/1.2 var(--sans);
+    cursor: pointer;
+  }
+  .app-upd-action {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .app-upd-action:focus-visible,
+  .app-upd-dismiss:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .app-conn {
     position: fixed;
     left: 50%;

@@ -81,6 +81,7 @@ export function mount(host, context) {
 		selectedRegions: new Set(),
 		selectedOptionalPacks: new Set(),
 		regionsExpanded: false,
+		customizeOpen: false,
 		acknowledgedWarnings: new Set(),
 		discovering: false,
 		discovered: [],
@@ -261,9 +262,17 @@ export function mount(host, context) {
 					})
 				: "";
 
+		const hasWarning = Boolean(libWarn || modelWarn);
+		const isOpen = state.customizeOpen || hasWarning;
+		const defaultSummary = [lib?.path, models?.path].filter(Boolean).join(" | ");
+
 		return [
 			'<section class="su-section" aria-labelledby="su-h-storage">',
-			'<h2 id="su-h-storage">Storage folders</h2>',
+			`<details class="su-customize" data-testid="setup-customize"${isOpen ? " open" : ""}>`,
+			'<summary class="su-customize-summary" data-setup-customize-toggle data-testid="setup-customize-toggle">',
+			'<span id="su-h-storage">Customize setup</span>',
+			`<small class="su-customize-hint">Storage defaults: ${esc(defaultSummary || "Standard local folders")}</small>`,
+			"</summary>",
 			'<div class="su-card">',
 			'<div class="su-row">',
 			'<div class="su-row-info">',
@@ -285,7 +294,7 @@ export function mount(host, context) {
 			'<button type="button" class="btn" data-loc-edit="packs" data-testid="setup-models-change">Change…</button>',
 			"</div></div>",
 			modelWarn ? `<div class="su-row-warn">${modelWarn}</div>` : "",
-			"</div></section>",
+			"</div></details></section>",
 		].join("");
 	}
 
@@ -616,6 +625,11 @@ export function mount(host, context) {
 	}
 
 	host.addEventListener("click", (event) => {
+		const summary = event.target.closest?.("[data-setup-customize-toggle]");
+		if (summary) {
+			state.customizeOpen = !state.customizeOpen;
+			return;
+		}
 		const btn = event.target.closest("button");
 		if (!btn) return;
 		const d = btn.dataset;

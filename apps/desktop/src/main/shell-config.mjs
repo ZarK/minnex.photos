@@ -102,10 +102,11 @@ export function createPhotosBuilderConfig({ iconsDir = "icons" } = {}) {
 			artifactName: "Minnex.Photos-${version}-windows-${arch}.${ext}",
 		},
 		nsis: {
-			oneClick: false,
+			oneClick: true,
 			perMachine: false,
 			allowElevation: false,
 			allowToChangeInstallationDirectory: false,
+			runAfterFinish: true,
 			defaultInstallDir: paths.windowsNsisInstallDir,
 		},
 		mac: {

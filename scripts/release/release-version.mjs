@@ -2,10 +2,10 @@
 /**
  * Automatic patch release version resolver and ephemeral manifest stamper for Minnex Photos.
  *
- * Committed manifests stay on the manually controlled `<Major>.<Minor>.0` series base (`0.8.0`).
+ * Committed manifests stay within the `<Major>.<Minor>.<Patch>` series (for example `0.9.8`).
  * - `resolve` validates pushed `v<Major>.<Minor>.<Patch>(-rc.<N>)` tags or `--version` overrides against
  *   the committed `<Major>.<Minor>` series, or inspects existing `v<Major>.<Minor>.*` git tags to resolve
- *   `<Major>.<Minor>.0` (first release in the series) or `<Major>.<Minor>.<maxPatch + 1>`.
+ *   the committed patch (if untagged) or `<Major>.<Minor>.<maxPatch + 1>`.
  * - `stamp` ephemerally stamps `package.json`, `apps/desktop/package.json`, and
  *   `sidecar/Minnex.Photos.Sidecar/Minnex.Photos.Sidecar.csproj` (`<Version>`) during release builds while
  *   leaving `apps/desktop/services.json` carried service pins untouched.
@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(SCRIPT_DIR, "..", "..");
 
-const SERIES_BASE_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.0$/;
+const SERIES_BASE_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const RELEASE_VERSION_RE =
 	/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-rc\.(0|[1-9]\d*))?$/;
 const RELEASE_TAG_RE =
@@ -150,7 +150,7 @@ function readCsprojVersion(filePath) {
 }
 
 /**
- * Reads and validates the committed `<Major>.<Minor>.0` series base across `package.json`,
+ * Reads and validates the committed `<Major>.<Minor>.<Patch>` version across `package.json`,
  * `apps/desktop/package.json`, and `Minnex.Photos.Sidecar.csproj`.
  */
 export function readCommittedSeries(repoRoot = REPO_ROOT) {
@@ -168,7 +168,7 @@ export function readCommittedSeries(repoRoot = REPO_ROOT) {
 	const baseMatch = SERIES_BASE_RE.exec(rootPkg.version);
 	if (!baseMatch) {
 		throw new Error(
-			`Committed package.json version '${rootPkg.version}' must stay on a <Major>.<Minor>.0 series base (for example 0.8.0).`,
+			`Committed package.json version '${rootPkg.version}' must be a stable <Major>.<Minor>.<Patch> version (for example 0.9.8).`,
 		);
 	}
 	const desktopPkg = readJsonVersion(desktopPkgPath);
@@ -186,9 +186,11 @@ export function readCommittedSeries(repoRoot = REPO_ROOT) {
 
 	const major = Number(baseMatch[1]);
 	const minor = Number(baseMatch[2]);
+	const patch = Number(baseMatch[3]);
 	return {
 		major,
 		minor,
+		patch,
 		series: `${major}.${minor}`,
 		baseVersion: rootPkg.version,
 	};
@@ -237,7 +239,7 @@ export function resolveReleaseVersion({
 		);
 	}
 
-	const { major, minor, series, baseVersion } = readCommittedSeries(repoRoot);
+	const { major, minor, patch, series, baseVersion } = readCommittedSeries(repoRoot);
 	const trimmedRefName = String(refName ?? "").trim();
 	const trimmedOverride = String(versionOverride ?? "").trim();
 
@@ -317,7 +319,8 @@ export function resolveReleaseVersion({
 		}
 	}
 
-	const nextPatch = maxReleasedPatch < 0 ? 0 : maxReleasedPatch + 1;
+	const nextFromTags = maxReleasedPatch < 0 ? 0 : maxReleasedPatch + 1;
+	const nextPatch = Math.max(patch, nextFromTags);
 	const version = `${major}.${minor}.${nextPatch}`;
 	return {
 		series,

@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>minnex-photos</AssemblyName>
-    <Version>0.9.0</Version>
+    <Version>0.9.8</Version>
     <Product>Minnex Photos</Product>
     <Company>Tjalve Aarflot</Company>
     <Copyright>Copyright (c) 2026 Tjalve Aarflot</Copyright>
@@ -43,6 +43,7 @@
     <InternalsVisibleTo Include="Minnex.Photos.Sidecar.Tests" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="..\..\storage-contract.json" Link="storage-contract.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Remove="Vocabularies\*.json" />
     <EmbeddedResource Include="Vocabularies\*.json" />
     <EmbeddedResource Include="ReferencePriors\*.prior" />

@@ -58,6 +58,12 @@ if (Environment.GetEnvironmentVariable("MINNEX_SIDECAR_TEST_FILTER") == "about-l
   await AboutCatalogTests.RunAsync();
   return;
 }
+if (Environment.GetEnvironmentVariable("MINNEX_SIDECAR_TEST_FILTER") == "phase4")
+{
+  await AboutCatalogTests.RunAsync();
+  await Phase4RolloutTests.RunAsync();
+  return;
+}
 if (Environment.GetEnvironmentVariable("MINNEX_SIDECAR_TEST_FILTER") == "perceptual")
 {
   PerceptualHashTests.Run(FindRepoRoot(AppContext.BaseDirectory));
@@ -967,6 +973,7 @@ await TestGroups.RunAsync(() => InstalledAppsTests.RunAsync());
 await TestGroups.RunAsync(() => InferenceEnginesAndNodeControlTests.RunAsync());
 await TestGroups.RunAsync(() => NodeControlSafetyTests.RunAsync());
 await TestGroups.RunAsync(() => AboutCatalogTests.RunAsync());
+await TestGroups.RunAsync(() => Phase4RolloutTests.RunAsync());
 TestGroups.Run(() => TakenOutRowsTests.Run());
 TestGroups.Run(() => GoneMinnexItemRowsTests.Run());
 TestGroups.Run(() => PipelineTurnPlannerTests.Run());

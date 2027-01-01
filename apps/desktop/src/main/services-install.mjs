@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import {
 	createReadStream,
@@ -74,12 +75,46 @@ const TARGET_PATTERN = /^(win|osx|linux)-(x64|arm64)$/;
 const SEMVER_PATTERN =
 	/^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;
 const LEFTOVER_PATTERNS = [
-	/^[a-z][a-z0-9]*\.staging$/,
+	/^[a-z][a-z0-9]*\.staging(?:-extract)?$/,
 	/^[a-z][a-z0-9]*\.backup-[0-9a-f]{8}$/,
 	/^\.stage-[a-z][a-z0-9]*-\d+-\d+$/,
 	/^\.backup-[a-z][a-z0-9]*-\d+-\d+$/,
 	/^\.removing-[a-z][a-z0-9]*-[0-9a-f]{8}$/,
 ];
+const PREV_SERVICE_PATTERN = /^[a-z][a-z0-9]*\.prev$/;
+
+function tarProgram(platform = process.platform, env = process.env) {
+	if (platform !== "win32") return "tar";
+	const root = env?.SystemRoot ?? env?.windir;
+	return root ? join(root, "System32", "tar.exe") : "tar.exe";
+}
+
+function extractTarGzAsync(archivePath, destDir, platform = process.platform, env = process.env) {
+	return new Promise((resolveExtract, rejectExtract) => {
+		const child = spawn(tarProgram(platform, env), ["-xzf", archivePath, "-C", destDir], {
+			stdio: ["ignore", "ignore", "pipe"],
+			windowsHide: true,
+		});
+		let stderr = "";
+		child.stderr?.setEncoding?.("utf8");
+		child.stderr?.on?.("data", (chunk) => {
+			stderr += chunk;
+		});
+		child.once("error", (error) => {
+			rejectExtract(new Error(`${basename(archivePath)} could not be unpacked: ${error.message}`));
+		});
+		child.once("close", (code, signal) => {
+			if (code === 0) resolveExtract();
+			else {
+				rejectExtract(
+					new Error(
+						`${basename(archivePath)} could not be unpacked (exit ${code ?? signal ?? "unknown"}): ${stderr.trim()}`,
+					),
+				);
+			}
+		});
+	});
+}
 
 const SERVICES_LOCK_STALE_PATTERN = /^services\.lock\.stale-\d+-[0-9a-f]{8}$/;
 
@@ -213,6 +248,21 @@ export function readServicesBundle(resourcesDir) {
 		) {
 			throw new Error(
 				`${filePath}: invalid carried service "${name}" (${String(entry?.version)}).`,
+			);
+		}
+		if (
+			entry.archive !== undefined &&
+			(typeof entry.archive !== "string" ||
+				entry.archive !== basename(entry.archive) ||
+				!entry.archive.endsWith(".tar.gz"))
+		) {
+			throw new Error(
+				`${filePath}: service "${name}" has an invalid archive filename.`,
+			);
+		}
+		if (entry.sha256 !== undefined && !SHA256_PATTERN.test(entry.sha256)) {
+			throw new Error(
+				`${filePath}: service "${name}" has an invalid sha256 digest.`,
 			);
 		}
 	}
@@ -799,6 +849,7 @@ export async function installCarriedServices({
 	pollIntervalMs = DEFAULT_POLL_INTERVAL_MS,
 	log = () => {},
 	onProgress = null,
+	retainPrev = false,
 	swapRename = null,
 	copyFileImpl = undefined,
 	readProcess = undefined,
@@ -833,9 +884,31 @@ export async function installCarriedServices({
 			const installed = [];
 			const carriedVersions = {};
 			for (const [serviceName, entry] of Object.entries(bundle.services)) {
-				const sourceDir = join(resourcesDir, SERVICES_RESOURCE, serviceName);
-				assertNoSymlinks(sourceDir);
-				readServiceManifest(sourceDir, serviceName, entry.version);
+				const servicesResourceRoot = join(resourcesDir, SERVICES_RESOURCE);
+				const unpackedSourceDir = join(servicesResourceRoot, serviceName);
+				const hasUnpackedDir =
+					existsSync(unpackedSourceDir) &&
+					!lstatSync(unpackedSourceDir).isSymbolicLink() &&
+					lstatSync(unpackedSourceDir).isDirectory();
+				const archivePath =
+					typeof entry.archive === "string"
+						? join(servicesResourceRoot, entry.archive)
+						: null;
+				const hasArchiveFile =
+					!hasUnpackedDir &&
+					archivePath !== null &&
+					existsSync(archivePath) &&
+					!lstatSync(archivePath).isSymbolicLink() &&
+					lstatSync(archivePath).isFile();
+
+				if (hasUnpackedDir) {
+					assertNoSymlinks(unpackedSourceDir);
+					readServiceManifest(unpackedSourceDir, serviceName, entry.version);
+				} else if (!hasArchiveFile) {
+					throw new Error(
+						`Carried service "${serviceName}" (${entry.version}) is missing both unpacked folder and archive in ${servicesResourceRoot}.`,
+					);
+				}
 
 				const destDir = join(targetServicesDir, serviceName);
 				const hadDest = existsSync(destDir);
@@ -859,17 +932,49 @@ export async function installCarriedServices({
 
 				// 1. Stage and verify the incoming copy first so failures never disturb a running service.
 				const stagingDir = join(targetServicesDir, `${serviceName}.staging`);
+				const extractDir = join(
+					targetServicesDir,
+					`${serviceName}.staging-extract`,
+				);
 				rmSync(stagingDir, { recursive: true, force: true });
+				rmSync(extractDir, { recursive: true, force: true });
 				let copiedFiles = 0;
 				try {
-					copiedFiles = await copyVerifiedDirectory(
-						sourceDir,
-						stagingDir,
-						platform,
-						copyFileImpl ? { copyFileImpl } : {},
-					);
+					if (hasUnpackedDir) {
+						copiedFiles = await copyVerifiedDirectory(
+							unpackedSourceDir,
+							stagingDir,
+							platform,
+							copyFileImpl ? { copyFileImpl } : {},
+						);
+					} else {
+						if (typeof entry.sha256 !== "string" || !SHA256_PATTERN.test(entry.sha256)) {
+							throw new Error(
+								`Archive-mode carried service "${serviceName}" requires a valid pinned sha256.`,
+							);
+						}
+						const actualSha = await sha256Stream(archivePath);
+						if (actualSha !== entry.sha256) {
+							throw new Error(
+								`Carried service archive ${entry.archive} failed SHA-256 verification (expected ${entry.sha256}, got ${actualSha}).`,
+							);
+						}
+						mkdirSync(extractDir, { recursive: true });
+						await extractTarGzAsync(archivePath, extractDir, platform, env);
+						const top = readdirSync(extractDir);
+						if (top.length !== 1) {
+							throw new Error(
+								`${entry.archive} must contain one root folder, found ${top.length}.`,
+							);
+						}
+						const extractedRoot = join(extractDir, top[0]);
+						copiedFiles = assertNoSymlinks(extractedRoot);
+						renameSync(extractedRoot, stagingDir);
+						rmSync(extractDir, { recursive: true, force: true });
+					}
 					readServiceManifest(stagingDir, serviceName, entry.version);
 				} catch (error) {
+					rmSync(extractDir, { recursive: true, force: true });
 					rmSync(stagingDir, { recursive: true, force: true });
 					throw error;
 				}
@@ -946,12 +1051,24 @@ export async function installCarriedServices({
 				}
 
 				if (backedUp) {
-					try {
-						rmSync(backupDir, { recursive: true, force: true });
-					} catch (error) {
-						log(
-							`Previous backup ${backupDir} remains for next install: ${error?.message ?? String(error)}`,
-						);
+					if (retainPrev) {
+						const prevDir = join(targetServicesDir, `${serviceName}.prev`);
+						try {
+							rmSync(prevDir, { recursive: true, force: true });
+							renameSync(backupDir, prevDir);
+						} catch (error) {
+							log(
+								`Could not retain ${prevDir} from ${backupDir}: ${error?.message ?? String(error)}`,
+							);
+						}
+					} else {
+						try {
+							rmSync(backupDir, { recursive: true, force: true });
+						} catch (error) {
+							log(
+								`Previous backup ${backupDir} remains for next install: ${error?.message ?? String(error)}`,
+							);
+						}
 					}
 				}
 
@@ -1161,7 +1278,8 @@ export async function uninstallCarriedServices({
 					if (
 						entry === CLIENTS_FOLDER ||
 						entry === SERVICES_MARKER ||
-						isServicesLockEntry(entry)
+						isServicesLockEntry(entry) ||
+						PREV_SERVICE_PATTERN.test(entry)
 					) {
 						continue;
 					}

@@ -73,7 +73,7 @@ export function resolveDesktopUpdatesConfig(env = process.env) {
 		channels: ["latest", "beta"],
 		defaultChannel: "latest",
 		allowDisable: true,
-		feedUrl: feedUrl || "https://releases.minnex.app/photos/",
+		feedUrl: feedUrl || "https://minnex.app/updates/photos",
 	};
 }
 
@@ -279,7 +279,10 @@ export function createDesktopReleaseConfig(
 				"icons/icon.ico",
 				"icons/icon.png",
 			],
-			extraResources: [{ from: "build/sidecar", to: "sidecar" }],
+			extraResources: [
+				{ from: "build/sidecar", to: "sidecar" },
+				{ from: "../../storage-contract.json", to: "storage-contract.json" },
+			],
 			notices: "build/notices",
 			linuxDepends: {
 				deb: ["libgomp1", "perl"],
@@ -295,9 +298,7 @@ export function createDesktopReleaseConfig(
 			},
 			electronDist: "../../node_modules/electron/dist",
 			...(electronVersion ? { electronVersion } : {}),
-			...(updates
-				? { updates: { owner: updates.owner, repo: updates.repo } }
-				: {}),
+			...(updates ? { updates: { url: updates.feedUrl } } : {}),
 		},
 		asar: {
 			required: [

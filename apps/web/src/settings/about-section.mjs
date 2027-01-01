@@ -412,6 +412,80 @@ export function renderNoticesMarkdownHtml(
 	return blocks.join("");
 }
 
+const CATEGORY_BANNER_HEADINGS = {
+	recommended: "Update available",
+	security: "Security update available",
+	migration: "Update with library backup available",
+	manual: "Manual update available",
+};
+
+/**
+ * Renders a calm, category-appropriate update notice block for Settings -> About and the app banner.
+ * Returns empty string for Stage 0 (`updates === null`) and for silent updates in the top banner.
+ */
+export function renderUpdatePlanSummary(updates, { forBanner = false } = {}) {
+	if (!updates || updates.stage === 0) return "";
+	const category = updates.category ?? null;
+	if (forBanner && (!category || category === "silent")) return "";
+
+	const parts = [];
+	if (updates.deferredForHost) {
+		parts.push(
+			'<div class="ab-update-plan" data-testid="about-updates-plan" data-category="deferred">'
+				+ "<b>Waiting for host update</b>"
+				+ '<p class="st-card-sub">Your paired host computer is on an older version. Update the host computer first so both stay compatible.</p>'
+				+ "</div>",
+		);
+	} else if (updates.hostAheadPrompt) {
+		parts.push(
+			'<div class="ab-update-plan" data-testid="about-updates-plan" data-category="host-ahead">'
+				+ "<b>Host computer was updated</b>"
+				+ `<p class="st-card-sub">${esc(updates.hostAheadPrompt)}</p>`
+				+ "</div>",
+		);
+	} else if (category && updates.availableVersion) {
+		const heading =
+			CATEGORY_BANNER_HEADINGS[category] ??
+			(category === "silent" ? "Update ready" : "Update available");
+		const ver = esc(updates.availableVersion);
+		const summaryText = updates.summary ? `<p class="st-card-sub">${esc(updates.summary)}</p>` : "";
+		const pausedList = Array.isArray(updates.pausedSurfaces) && updates.pausedSurfaces.length > 0
+			? `<p class="st-card-sub" data-testid="about-updates-paused">Paused until updated: ${esc(updates.pausedSurfaces.join(", "))}.</p>`
+			: "";
+		const advisoryLine = updates.advisoryId
+			? `<p class="st-card-sub">Advisory: ${esc(updates.advisoryId)}</p>`
+			: "";
+		let extra = "";
+		if (category === "silent") {
+			extra = `<p class="st-card-sub">Minnex Photos ${ver} is ready and installs the next time you quit.</p>`;
+		} else if (category === "migration") {
+			const dur =
+				typeof updates.estimatedDurationSeconds === "number" && updates.estimatedDurationSeconds > 0
+					? ` Estimated time: about ${updates.estimatedDurationSeconds} seconds.`
+					: "";
+			const desc = updates.migrationDescription
+				? `${updates.migrationDescription}${dur}`
+				: `Your library will be backed up before updating.${dur}`;
+			extra = `<p class="st-card-sub" data-testid="about-updates-migration-detail">${esc(desc)}</p>`;
+		} else if (category === "manual") {
+			const reason = updates.manualReason
+				? `<p class="st-card-sub">${esc(updates.manualReason)}</p>`
+				: "";
+			const cmd = updates.manualCommand
+				? `<pre class="ab-update-cmd" data-testid="updates-manual-command"><code>${esc(updates.manualCommand)}</code></pre>`
+				: "";
+			extra = `${reason}${cmd}`;
+		}
+		parts.push(
+			`<div class="ab-update-plan ab-update-cat-${esc(category)}" data-testid="about-updates-plan" data-category="${esc(category)}">`
+				+ `<b>${esc(heading)}: Minnex Photos ${ver}</b>`
+				+ `${summaryText}${advisoryLine}${pausedList}${extra}`
+				+ "</div>",
+		);
+	}
+	return parts.join("");
+}
+
 export function renderAboutSection(data, uiState) {
 	if (!data) {
 		return '<p class="st-card-sub">About and license information is not available right now.</p>';
@@ -454,8 +528,19 @@ export function renderAboutSection(data, uiState) {
 	const statusHtml = updates?.lastCheckMessage
 		? `<p class="st-card-sub" role="status" aria-live="polite" data-testid="about-updates-status">${esc(updates.lastCheckMessage)}</p>`
 		: "";
+	const planHtml = updates ? renderUpdatePlanSummary(updates) : "";
+	const restorePrevHtml = updates?.canRestorePrevious
+		? '<div class="st-card-row" data-testid="about-restore-previous-row">'
+			+ '<div class="st-card-info">'
+			+ '<div class="st-card-title"><b>Previous version backup</b></div>'
+			+ `<p class="st-card-sub">Switch back to ${updates.previousVersion ? `Minnex Photos ${esc(updates.previousVersion)}` : "your previous version"} using the retained local copy.</p>`
+			+ "</div>"
+			+ '<div class="st-card-actions">'
+			+ `<button type="button" class="btn" data-updates-restore-previous data-testid="updates-restore-previous"${updatesBusy ? " disabled" : ""}>Restore previous version</button>`
+			+ "</div></div>"
+		: "";
 	const updatesCardHtml = updates
-		? `<div class="st-card" data-testid="about-updates-card"><div class="st-card-row"><div class="st-card-info"><button type="button" role="switch" class="st-toggle${updates.enabled ? " on" : ""}" data-about-updates-toggle data-testid="about-updates-toggle" aria-checked="${updates.enabled === true}"${updatesBusy ? " disabled" : ""}><span class="st-knob" aria-hidden="true"></span><span><b>Automatic updates</b><small>Checks for new Minnex Photos releases in the background. Turn off to disable all update checks.</small></span></button></div><div class="st-card-actions"><button type="button" class="btn" data-about-check-updates data-testid="about-check-updates"${updatesBusy || !updates.enabled ? " disabled" : ""}>Check for updates</button></div></div><div class="st-card-row"><div class="st-card-info"><div class="st-card-title"><b>Update channel</b></div><p class="st-card-sub">Choose stable releases (latest) or early pre-releases (beta).</p>${statusHtml}</div><div class="st-card-actions" role="radiogroup" aria-label="Update channel"><button type="button" role="radio" class="ev-chip${updates.channel !== "beta" ? " on" : ""}" data-about-update-channel="latest" data-testid="about-update-channel-latest" aria-checked="${updates.channel !== "beta"}"${updatesBusy || !updates.enabled ? " disabled" : ""}>Latest</button><button type="button" role="radio" class="ev-chip${updates.channel === "beta" ? " on" : ""}" data-about-update-channel="beta" data-testid="about-update-channel-beta" aria-checked="${updates.channel === "beta"}"${updatesBusy || !updates.enabled ? " disabled" : ""}>Beta</button></div></div></div>`
+		? `<div class="st-card" data-testid="about-updates-card"><div class="st-card-row"><div class="st-card-info"><button type="button" role="switch" class="st-toggle${updates.enabled ? " on" : ""}" data-about-updates-toggle data-testid="about-updates-toggle" aria-checked="${updates.enabled === true}"${updatesBusy ? " disabled" : ""}><span class="st-knob" aria-hidden="true"></span><span><b>Automatic updates</b><small>Checks minnex.app once a day for signed Minnex Photos releases. Only the app version, OS, and architecture are requested; turn off to disable all checks.</small></span></button></div><div class="st-card-actions"><button type="button" class="btn" data-about-check-updates data-testid="about-check-updates"${updatesBusy || !updates.enabled ? " disabled" : ""}>Check for updates</button></div></div><div class="st-card-row"><div class="st-card-info"><div class="st-card-title"><b>Update channel</b><span class="st-size">Current: ${esc(updates.currentVersion ?? data.version ?? "0.9.8")}</span></div><p class="st-card-sub">Choose stable releases (latest) or early pre-releases (beta).</p>${statusHtml}${planHtml}</div><div class="st-card-actions" role="radiogroup" aria-label="Update channel"><button type="button" role="radio" class="ev-chip${updates.channel !== "beta" ? " on" : ""}" data-about-update-channel="latest" data-testid="about-update-channel-latest" aria-checked="${updates.channel !== "beta"}"${updatesBusy || !updates.enabled ? " disabled" : ""}>Latest</button><button type="button" role="radio" class="ev-chip${updates.channel === "beta" ? " on" : ""}" data-about-update-channel="beta" data-testid="about-update-channel-beta" aria-checked="${updates.channel === "beta"}"${updatesBusy || !updates.enabled ? " disabled" : ""}>Beta</button></div></div>${restorePrevHtml}</div>`
 		: "";
 
 	const downloadLinkHtml = noticesDownloadUrl
@@ -466,7 +551,7 @@ export function renderAboutSection(data, uiState) {
 			? '<button type="button" class="btn" data-about-check-updates data-testid="about-check-updates">Check for updates</button>'
 			: "";
 
-	return `<div class="st-card" data-testid="about-summary-card"><div class="st-card-row"><div class="st-card-info"><div class="st-card-title"><b>${esc(data.name ?? "Minnex Photos")}</b><span class="st-size">${esc(data.version ?? "")}</span></div><div class="ab-versions" data-testid="about-versions"><span><b>Minnex Photos:</b> ${esc(data.version ?? "0.9.0")}</span><span><b>Engine:</b> ${esc(data.engineVersion ?? data.version ?? "0.9.0")}</span><span><b>Minnex Node:</b> ${esc(data.nodeVersion ?? "Not running")}</span><span><b>Minnex User:</b> ${esc(data.userVersion ?? "Not running")}</span></div><p class="st-card-sub" data-testid="about-name-origin"><strong>Minnex</strong> (pronounced <em>MINN-eks</em>) combines the Norwegian word <em>minne</em> (memory) with <em>index</em>, inspired by Vannevar Bush’s 1945 essay “As We May Think.”</p><p class="st-card-sub" data-testid="about-evaluation-notice">${esc(data.evaluationNotice ?? "")}</p></div><div class="st-card-actions"><button type="button" class="btn primary" data-about-view-notices data-testid="about-view-notices">Third-party notices</button>${downloadLinkHtml}${legacyCheckBtnHtml}</div></div></div>${updatesCardHtml}<div class="ev-chips ab-chips" role="group" aria-label="Filter components by category">${chipsHtml}</div><div class="st-card ab-table-wrap"><table class="ab-table" data-testid="about-components-table"><thead><tr><th scope="col">Component</th><th scope="col">Purpose</th><th scope="col">License</th><th scope="col">Source</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+	return `<div class="st-card" data-testid="about-summary-card"><div class="st-card-row"><div class="st-card-info"><div class="st-card-title"><b>${esc(data.name ?? "Minnex Photos")}</b><span class="st-size">${esc(data.version ?? "")}</span></div><div class="ab-versions" data-testid="about-versions"><span><b>Minnex Photos:</b> ${esc(data.version ?? "0.9.8")}</span><span><b>Engine:</b> ${esc(data.engineVersion ?? data.version ?? "0.9.8")}</span><span><b>Minnex Node:</b> ${esc(data.nodeVersion ?? "Not running")}</span><span><b>Minnex User:</b> ${esc(data.userVersion ?? "Not running")}</span></div><p class="st-card-sub" data-testid="about-name-origin"><strong>Minnex</strong> (pronounced <em>MINN-eks</em>) combines the Norwegian word <em>minne</em> (memory) with <em>index</em>, inspired by Vannevar Bush’s 1945 essay “As We May Think.”</p><p class="st-card-sub" data-testid="about-evaluation-notice">${esc(data.evaluationNotice ?? "")}</p></div><div class="st-card-actions"><button type="button" class="btn primary" data-about-view-notices data-testid="about-view-notices">Third-party notices</button>${downloadLinkHtml}${legacyCheckBtnHtml}</div></div></div>${updatesCardHtml}<div class="ev-chips ab-chips" role="group" aria-label="Filter components by category">${chipsHtml}</div><div class="st-card ab-table-wrap"><table class="ab-table" data-testid="about-components-table"><thead><tr><th scope="col">Component</th><th scope="col">Purpose</th><th scope="col">License</th><th scope="col">Source</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
 }
 
 export function openNoticesModal({ loadNotices, downloadUrl }) {

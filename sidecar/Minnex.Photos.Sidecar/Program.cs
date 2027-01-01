@@ -165,7 +165,12 @@ builder.Services.AddSingleton<IPipelineHardwareFactsProvider, DefaultPipelineHar
 builder.Services.AddSingleton(serviceProvider => new PipelineParallelismProfileResolver(serviceProvider.GetRequiredService<IPipelineHardwareFactsProvider>()));
 var diagnosticsErrorEndpointEnabled = Environment.GetEnvironmentVariable("MINNEX_ENABLE_DIAGNOSTIC_ERROR_ENDPOINT") == "1";
 EmitStartupStep("database", "Opening library database...");
-var databaseBootstrap = DatabaseBootstrap.Run(libraryFolders.DatabasePath, libraryProblem, EmitStartupStep);
+var databaseBootstrap = DatabaseBootstrap.Run(
+    libraryFolders.DatabasePath,
+    libraryProblem,
+    EmitStartupStep,
+    migrationPaths: Tjalve.Minnex.Storage.MigrationPaths.From(libraryFolders.Paths),
+    currentAppVersion: EngineLaunch.Version);
 if (!databaseBootstrap.Ready)
 {
   Console.Error.WriteLine($"Sidecar runtime database bootstrap failed: {databaseBootstrap.ErrorMessage}");
@@ -1230,7 +1235,8 @@ app.MapAboutEndpoints(new AboutCatalog(
     modelRegistry: modelRuntime.Registry,
     dataFolderProvider: () => libraryHome.Folders.Data,
     appsDirProvider: () => libraryHome.Folders.Paths.Apps,
-    stateDirProvider: () => libraryHome.Folders.Paths.State));
+    stateDirProvider: () => libraryHome.Folders.Paths.State,
+    migrationRecoveryProvider: () => databaseBootstrap.MigrationRecovery));
 app.MapPlaceEndpoints(databaseBootstrap.DatabasePath, mapPoints);
 geodata.StartLoading();
 mapPoints.StartLoading();
@@ -3403,7 +3409,8 @@ sealed record DatabaseBootstrapResult(
         string? JournalMode,
         string MigrationId,
         int MigrationRows,
-        string? ErrorMessage);
+        string? ErrorMessage,
+        MigrationRecoverySummary? MigrationRecovery = null);
 
 sealed record OpenApiYamlOperation(
         string Method,

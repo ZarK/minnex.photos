@@ -32,6 +32,11 @@
   .area-setup .su-custom-pill { padding: 0.15rem 0.55rem; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 0.75rem; font-weight: 500; color: var(--ink-2); }
 
   .area-setup .su-card { border: 1px solid var(--line); border-radius: 0.75rem; background: var(--card); overflow: hidden; }
+  .area-setup .su-customize { margin: 0; }
+  .area-setup .su-customize-summary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.35rem 0.75rem; padding: 0.65rem 0.875rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--card); color: var(--ink); font: 500 0.875rem/1.3 var(--sans); cursor: pointer; list-style: none; }
+  .area-setup .su-customize[open] > .su-customize-summary { margin-bottom: 0.625rem; }
+  .area-setup .su-customize-summary::-webkit-details-marker { display: none; }
+  .area-setup .su-customize-hint { font-size: 0.75rem; font-weight: 400; color: var(--ink-3); font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
   .area-setup .su-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.25rem; padding: 0.9375rem 1.0625rem; }
   .area-setup .su-row + .su-row { border-top: 1px solid var(--line); }
   .area-setup .su-row-info { flex: 1 1 20rem; min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }

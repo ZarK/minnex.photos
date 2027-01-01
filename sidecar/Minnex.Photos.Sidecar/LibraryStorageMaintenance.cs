@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net;
 using Microsoft.Data.Sqlite;
+using Tjalve.Minnex.Storage;
 
 namespace Minnex.Photos.Sidecar;
 
@@ -212,6 +213,60 @@ public static class LibraryStorageMaintenance
           }
         }
 
+        maintenanceGate.Release();
+      }
+    });
+
+    app.MapMethods("/api/app/library-folders/migration-backups", new[] { HttpMethods.Get, HttpMethods.Head }, (HttpContext context) =>
+    {
+      context.Response.Headers.CacheControl = "no-store";
+      var backups = MigrationSnapshot.ListBackups(libraryHome.Folders.Data, libraryHome.Folders.Paths.State);
+      return Results.Json(new
+      {
+        backups = backups.Select(b => new
+        {
+          name = b.Name,
+          createdAt = b.CreatedAt,
+          fromVersion = b.FromVersion,
+          toVersion = b.ToVersion,
+          mode = b.Mode?.ContractName(),
+          totalBytes = b.TotalBytes,
+          manifestValid = b.ManifestValid,
+          @protected = b.Protected,
+        }),
+        totalBytes = backups.Sum(b => b.TotalBytes),
+        deletableCount = backups.Count(b => !b.Protected),
+        protectedCount = backups.Count(b => b.Protected),
+      });
+    });
+
+    app.MapPost("/api/app/library-folders/migration-backups/delete", async (HttpContext context) =>
+    {
+      context.Response.Headers.CacheControl = "no-store";
+      await maintenanceGate.WaitAsync(context.RequestAborted);
+      try
+      {
+        var deleted = MigrationSnapshot.DeleteCommittedBackups(new DeleteCommittedBackupsOptions
+        {
+          DataDir = libraryHome.Folders.Data,
+          StateDir = libraryHome.Folders.Paths.State,
+        });
+        var remaining = MigrationSnapshot.ListBackups(libraryHome.Folders.Data, libraryHome.Folders.Paths.State);
+        return Results.Json(new
+        {
+          deleted = deleted.Deleted,
+          skippedProtected = deleted.SkippedProtected,
+          freedBytes = deleted.FreedBytes,
+          remainingCount = remaining.Count,
+          remainingBytes = remaining.Sum(b => b.TotalBytes),
+        });
+      }
+      catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+      {
+        return SidecarApi.ErrorResult(context, StatusCodes.Status500InternalServerError, "migration_backup_delete_failed", $"Migration backups could not be deleted: {ex.Message}");
+      }
+      finally
+      {
         maintenanceGate.Release();
       }
     });

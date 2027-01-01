@@ -732,12 +732,14 @@ test(".github/workflows/release.yml pins every action by SHA and runs real six-t
 	assert.doesNotMatch(yml, /^\s*version="1\.0\.0"$/m);
 	const coreRefs = [...yml.matchAll(/ref:\s*([0-9a-f]{40})/g)].map((m) => m[1]);
 	assert.deepEqual(coreRefs, [
-		"f28e9a755ea95571eeebcda981fd888febc5e0d8",
-		"f28e9a755ea95571eeebcda981fd888febc5e0d8",
-		"bd8ea4c765d048d7c951056d09984697c492a78d",
-		"bb05d21b40105b21f44e31fd4e700a4b843ba621",
-		"f28e9a755ea95571eeebcda981fd888febc5e0d8",
+		"b68f263cf090a02c93e8c09350697e2d7f82add7",
+		"b68f263cf090a02c93e8c09350697e2d7f82add7",
+		"88f0506ab8a0de8f79baa64406cbf29f179872ea",
+		"de5eda7dbe483df53af39ca2e3666fc41ed2df8a",
+		"b68f263cf090a02c93e8c09350697e2d7f82add7",
 	]);
+	assert.match(yml, /dep-check\s+--repo\s+\./);
+	assert.match(yml, /release-check\s+--repo\s+\.\s+--tag\s+"v\$\{RELEASE_VERSION\}"\s+--app-dir\s+apps\/desktop/);
 	assert.equal(
 		[...yml.matchAll(/dotnet-version:\s*"10\.0\.405"/g)].length,
 		3,
@@ -754,8 +756,9 @@ test(".github/workflows/release.yml pins every action by SHA and runs real six-t
 	);
 	assert.match(
 		ciYml,
-		/reusable-ci\.yml@f28e9a755ea95571eeebcda981fd888febc5e0d8/,
+		/reusable-ci\.yml@b68f263cf090a02c93e8c09350697e2d7f82add7/,
 	);
+	assert.match(ciYml, /dep-check:\s*true/);
 	const desktopPkg = JSON.parse(
 		fs.readFileSync(path.join(REPO_ROOT, "apps", "desktop", "package.json"), "utf8"),
 	);
@@ -1001,8 +1004,8 @@ test("package manifests, sidecar csproj, desktop fallbacks, and services.json al
 	const expectedVersion = rootPkg.version;
 	assert.match(
 		expectedVersion,
-		/^\d+\.\d+\.0$/,
-		"root package.json must stay on a <Major>.<Minor>.0 series base",
+		/^\d+\.\d+\.\d+$/,
+		"root package.json must declare a stable <Major>.<Minor>.<Patch> version",
 	);
 	const escapedVersion = expectedVersion.replace(/\./g, "\\.");
 	const desktopDir = path.join(REPO_ROOT, "apps", "desktop");
@@ -1173,10 +1176,13 @@ test("release-version.mjs resolves automatic patch versions from v<Major>.<Minor
 	const rootVersion = JSON.parse(
 		fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf8"),
 	).version;
-	const [expectedMajor, expectedMinor] = rootVersion.split(".").map(Number);
+	const [expectedMajor, expectedMinor, expectedPatch] = rootVersion
+		.split(".")
+		.map(Number);
 	assert.deepEqual(readCommittedSeries(REPO_ROOT), {
 		major: expectedMajor,
 		minor: expectedMinor,
+		patch: expectedPatch,
 		series: `${expectedMajor}.${expectedMinor}`,
 		baseVersion: rootVersion,
 	});
@@ -1488,11 +1494,16 @@ test("release-version.mjs resolves automatic patch versions from v<Major>.<Minor
 			"services.json carried service pins must stay untouched at 0.8.0.",
 		);
 
-		// NEGATIVE CASE: stamped non-.0 package.json is rejected as a committed base by resolve, and cross-series stamp is rejected.
+		// Committed non-.0 stable patch version resolves to itself when untagged, and prerelease committed base is rejected.
+		const resolvedStamped = resolveReleaseVersion({ repoRoot: scratch });
+		assert.equal(resolvedStamped.version, "0.8.2");
+		assert.equal(resolvedStamped.tag, "v0.8.2");
+		writeBaseManifests("0.8.2-rc.1");
 		assert.throws(
 			() => resolveReleaseVersion({ repoRoot: scratch }),
-			/must stay on a <Major>\.<Minor>\.0 series base/,
+			/must be a stable <Major>\.<Minor>\.<Patch> version/,
 		);
+		writeBaseManifests("0.8.2");
 		assert.throws(
 			() => stampReleaseVersion({ repoRoot: scratch, version: "0.9.0" }),
 			/Cannot stamp version '0\.9\.0' onto committed series 0\.8/,
