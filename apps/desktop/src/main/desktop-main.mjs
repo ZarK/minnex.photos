@@ -27,7 +27,10 @@ import {
 	handleSetThemeRequest,
 	shellPreloadPath,
 } from "./folder-picker.mjs";
-import { createPhotosUpdateManager } from "./updates-manager.mjs";
+import {
+	createPhotosUpdateManager,
+	readBakedUpdatePolicyStage,
+} from "./updates-manager.mjs";
 import {
 	GATEWAY_SUITE_COOKIE_NAME,
 	RECONNECT_RETRY_MS,
@@ -656,6 +659,35 @@ function localPortFromUrl(rawUrl) {
 	return null;
 }
 
+const STAGE_ONE_UPDATE_ENV_VARS = new Set([
+	"MINNEX_RELEASE_STAGE",
+	"MINNEX_UPDATE_FEED_URL",
+	"MINNEX_UPDATE_REVOCATIONS_URL",
+	"MINNEX_UPDATE_TIMESTAMP_URL",
+]);
+
+/**
+ * Resolves the active install artifact path for pre-migration `.prev` retention.
+ * On macOS, a packaged executable inside `<App>.app/Contents/MacOS/<Binary>` maps to the enclosing
+ * `.app` bundle so the full signed bundle (including Electron, asar, and sidecar) is backed up intact.
+ */
+export function resolveActiveBinaryPath(
+	execPath = process.execPath,
+	platformName = process.platform,
+) {
+	if (typeof execPath !== "string" || execPath.length === 0) {
+		return execPath;
+	}
+	if (platformName === "darwin") {
+		const normalized = execPath.replace(/\\/g, "/");
+		const match = normalized.match(/^(.*\.app)\/Contents\/MacOS\/[^/]+$/);
+		if (match) {
+			return match[1];
+		}
+	}
+	return execPath;
+}
+
 export async function launchElectronDesktop({
 	electron,
 	env = process.env,
@@ -675,6 +707,7 @@ export async function launchElectronDesktop({
 	onChangeConnection = null,
 	updatePolicy = undefined,
 	updatePolicyPath = undefined,
+	activeBinaryPath = undefined,
 	updater = null,
 	resolveDownloadedArtifactPath = undefined,
 	updateColdRootKeys = undefined,
@@ -886,6 +919,11 @@ export async function launchElectronDesktop({
 	}
 	let carriedServicesReady = !hasCarriedServicesBundle;
 
+	const bakedUpdatePolicyStage = readBakedUpdatePolicyStage({
+		policy: updatePolicy,
+		policyPath: updatePolicyPath,
+	});
+	const stripStageOneUpdateEnv = bakedUpdatePolicyStage === 0;
 	let activeEngineEnv = { ...env };
 	let clearCustomLibraryEnv = false;
 	let latestStartupStep =
@@ -938,6 +976,7 @@ export async function launchElectronDesktop({
 					env: activeEngineEnv,
 					childProcess,
 					clearCustomLibraryEnv,
+					stripStageOneUpdateEnv,
 					launchSpec: engineLaunchSpec,
 					platform,
 					spawnSyncImpl,
@@ -1095,13 +1134,15 @@ export async function launchElectronDesktop({
 		}
 	};
 
+	const resolvedActiveBinaryPath =
+		activeBinaryPath ?? resolveActiveBinaryPath(process.execPath, platform);
 	const updatesManager = createPhotosUpdateManager({
 		installedVersion: appVersion,
 		env: activeEngineEnv,
 		platform,
 		arch: process.arch,
 		packaged: isPackaged,
-		activeBinaryPath: process.execPath,
+		activeBinaryPath: resolvedActiveBinaryPath,
 		fetchImpl,
 		...(updatePolicy !== undefined ? { policy: updatePolicy } : {}),
 		...(updatePolicyPath !== undefined ? { policyPath: updatePolicyPath } : {}),
@@ -1325,6 +1366,7 @@ export async function launchElectronDesktop({
 					env: activeEngineEnv,
 					childProcess,
 					clearCustomLibraryEnv,
+					stripStageOneUpdateEnv,
 					launchSpec: engineLaunchSpec,
 					platform,
 					spawnSyncImpl,
@@ -1504,6 +1546,7 @@ export async function launchElectronDesktop({
 				env: activeEngineEnv,
 				childProcess,
 				clearCustomLibraryEnv,
+				stripStageOneUpdateEnv,
 				launchSpec: engineLaunchSpec,
 				platform,
 				spawnSyncImpl,
@@ -1839,7 +1882,7 @@ export async function launchElectronDesktop({
 						debug(`remote-change-failed ${describeError(error)}`),
 					);
 				} else {
-					remoteController.cancelRetry();
+					remoteController.cancelSelection();
 					switchToLocalAndOpen("/settings#network").catch((error) =>
 						debug(`remote-change-failed ${describeError(error)}`),
 					);
@@ -1930,6 +1973,7 @@ export async function launchElectronDesktop({
 					env: activeEngineEnv,
 					childProcess,
 					clearCustomLibraryEnv,
+					stripStageOneUpdateEnv,
 					launchSpec: engineLaunchSpec,
 					platform,
 					spawnSyncImpl,
@@ -2012,6 +2056,7 @@ export async function launchElectronDesktop({
 				env: activeEngineEnv,
 				childProcess,
 				clearCustomLibraryEnv,
+				stripStageOneUpdateEnv,
 				launchSpec: engineLaunchSpec,
 				platform,
 				spawnSyncImpl,
@@ -2896,6 +2941,7 @@ function startEngineProcess({
 	env,
 	childProcess,
 	clearCustomLibraryEnv = false,
+	stripStageOneUpdateEnv = false,
 	launchSpec = null,
 	platform = process.platform,
 	spawnSyncImpl = spawnSync,
@@ -2909,13 +2955,17 @@ function startEngineProcess({
 		// ONNX Runtime reads this before the engine can switch its telemetry off.
 		ORT_DISABLE_TELEMETRY: "1",
 	};
-	const engineEnv = clearCustomLibraryEnv
-		? Object.fromEntries(
-				Object.entries(combinedEnv).filter(
-					([key]) => key !== "MINNEX_PHOTOS_HOME",
-				),
-			)
-		: combinedEnv;
+	const engineEnv = Object.fromEntries(
+		Object.entries(combinedEnv).filter(([key]) => {
+			if (clearCustomLibraryEnv && key === "MINNEX_PHOTOS_HOME") {
+				return false;
+			}
+			if (stripStageOneUpdateEnv && STAGE_ONE_UPDATE_ENV_VARS.has(key)) {
+				return false;
+			}
+			return true;
+		}),
+	);
 	const resolvedSpec = launchSpec ?? {
 		kind: "repo",
 		command: resolveNodeBinary(engineEnv),

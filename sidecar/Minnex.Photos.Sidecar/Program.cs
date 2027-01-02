@@ -240,6 +240,8 @@ catch (ArgumentException ex)
 
 builder.Services.AddSingleton(modelRuntime);
 
+var activeLibraryId = "lib_" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetFullPath(libraryFolders.Data)))).ToLowerInvariant()[..16];
+
 FirstRunSetupService? firstRunSetupRef = null;
 var nodeFolders = Minnex.Node.Client.MinnexFolders.For("node");
 var networkDevices = new NetworkDevicesService(
@@ -266,7 +268,8 @@ var networkDevices = new NetworkDevicesService(
         nodeStateDirectory: nodeFolders.State,
         appsDirectory: nodeFolders.Apps,
         servicesDirectory: nodeFolders.Services,
-        probeNode: composition.UseNode ? nodeLink.ProbeEndpointAsync : null));
+        probeNode: composition.UseNode ? nodeLink.ProbeEndpointAsync : null),
+    activeLibraryId: activeLibraryId);
 
 var computePool = composition.ComputePool ?? (composition.UseNode ? new NodeComputePool(nodeLink, executionPolicy: networkDevices) : null);
 
@@ -743,8 +746,6 @@ if (externalBindingEnabled)
   }
 }
 
-var activeLibraryId = "lib_" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetFullPath(libraryFolders.Data)))).ToLowerInvariant()[..16];
-
 app.UseGatewayPathBase();
 app.UseRouting();
 Func<AccessKey>? currentAccessKey = accessKeySource is { } keySource ? () => keySource.Current : null;
@@ -756,7 +757,8 @@ if (composition.RequestGuard)
       () => externalBindingEnabled || networkDevices.AllowNetworkAccess,
       networkDevices.ValidateDeviceToken,
       allowEdits: () => networkDevices.AllowEdits,
-      activeLibraryId: () => activeLibraryId);
+      activeLibraryId: () => activeLibraryId,
+      resolveLivePolicy: (isGateway, ct) => networkDevices.ResolveLiveSharePolicyAsync(isGateway, ct));
 }
 
 // The app itself, from the same origin as the API (AM20 Part 1).

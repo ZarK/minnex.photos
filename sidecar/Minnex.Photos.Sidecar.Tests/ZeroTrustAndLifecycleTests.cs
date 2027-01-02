@@ -17,6 +17,7 @@ internal static class ZeroTrustAndLifecycleTests
   public static async Task RunAsync()
   {
     await RequestGuardDualBoundaryAndEncodingEnforcementAsync();
+    await LiveNodePolicyDualBoundaryAndScopedLibraryEnforcementAsync();
     await DecoupledPolicySingleAuthorityAndFileMode0600Async();
     await ThreeHonestAiScopesAndMediaVisionPrivacyTagAsync();
     await AboutCatalogPreservesUpdatesV2SecurityFieldsAsync();
@@ -48,12 +49,32 @@ internal static class ZeroTrustAndLifecycleTests
     app.MapGet("/auth", () => Results.Ok(new { auth = true }));
     app.MapGet("/api/v1", () => Results.Ok(new { capabilities = Array.Empty<string>() }));
     app.MapPost("/api/v1/auth/code", () => Results.Ok(new { code = "secret" }));
+    app.MapGet("/api/app/network/status", () => Results.Ok(new { activePairing = new { code = "SECRET-1234" } }));
+    app.MapGet("/api/app/network/discover", () => Results.Ok(new { computers = Array.Empty<object>() }));
+    app.MapGet("/api/app/network/local-ca.mobileconfig", () => Results.Text("ca-profile"));
+    app.MapPost("/api/app/network/local-ca.mobileconfig", () => Results.Ok(new { ok = true }));
     app.MapPost("/api/app/network/access", () => Results.Ok(new { ok = true }));
     app.MapPost("/api/app/network/pair/{inviteId}/close", (string inviteId) => Results.Ok(new { closed = inviteId }));
+    app.MapGet("/api/app/setup/status", () => Results.Ok(new { ok = true }));
+    app.MapGet("/api/app/setup/onboarding", () => Results.Ok(new { ok = true }));
+    app.MapGet("/api/app/setup/downloads", () => Results.Ok(new { ok = true }));
+    app.MapPost("/api/app/setup/check", () => Results.Ok(new { ok = true }));
     app.MapPost("/api/app/setup/check-location", () => Results.Ok(new { ok = true }));
     app.MapPost("/api/app/setup/complete", () => Results.Ok(new { ok = true }));
     app.MapPost("/api/app/setup/features/{featureId}/install", (string featureId) => Results.Ok(new { featureId }));
     app.MapPost("/api/app/folders/look", () => Results.Ok(new { ok = true }));
+    app.MapGet("/api/app/folders/look/{lookId}/samples/{index:int}", (string lookId, int index) => Results.Ok(new { lookId, index }));
+    app.MapPost("/api/app/folders/watch", () => Results.Ok(new { ok = true }));
+    app.MapPost("/api/app/folders/download", () => Results.Ok(new { ok = true }));
+    app.MapPost("/api/app/imports", () => Results.Created("/api/app/imports/1", new { ok = true }));
+    app.MapPost("/api/app/exports", () => Results.Created("/api/app/exports/1", new { ok = true }));
+    app.MapPost("/api/app/exports/preview", () => Results.Ok(new { ok = true }));
+    app.MapPost("/api/app/jobs", () => Results.Created("/api/app/jobs/1", new { ok = true }));
+    app.MapPost("/api/app/jobs/pause-all", () => Results.Ok(new { ok = true }));
+    app.MapPost("/api/app/tracks/import", () => Results.Ok(new { ok = true }));
+    app.MapPost("/api/app/maps/detail/download", () => Results.Ok(new { ok = true }));
+    app.MapGet("/api/app/library-folders/migration-backups", () => Results.Ok(new { backups = Array.Empty<object>() }));
+    app.MapPost("/api/app/apps/{id}/open", (string id) => Results.Ok(new { id }));
     app.MapPost("/api/app/discovery/scan", () => Results.Ok(new { ok = true }));
     app.MapPost("/api/app/imports/{jobId}/show-in-folder", (string jobId) => Results.Ok(new { jobId }));
     await app.StartAsync();
@@ -147,32 +168,67 @@ internal static class ZeroTrustAndLifecycleTests
             $"Benign %25 path must succeed, got {benignResp.StatusCode}.");
       }
 
-      // 5. All host-admin paths (including /auth, /api/v1/*, setup, filesystem, pair close, and 3-pass encoded variants)
-      //    MUST return 403 device_scope_forbidden even for a view-only viewer (checked BEFORE allowEdits).
+      // 5. All host-admin & host-filesystem paths (including /auth, /api/v1/*, /api/app/network/*,
+      //    setup, imports, exports, folders, jobs, tracks/import, maps/detail, library-folders/*, apps/*,
+      //    and 1/2/3-pass encoded variants) MUST return 403 device_scope_forbidden under BOTH read-only
+      //    (allowEdits=false, grant=view) AND edit (allowEdits=true, grant=edit) — checked BEFORE allowEdits.
       var forbiddenPaths = new (HttpMethod Method, string Path, string? Body)[]
       {
         (HttpMethod.Get, "/auth", null),
         (HttpMethod.Get, "/api/v1", null),
         (HttpMethod.Post, "/api/v1/auth/code", "{}"),
+        (HttpMethod.Get, "/api/app/network/status", null),
+        (HttpMethod.Get, "/api/app/network/discover", null),
+        (HttpMethod.Post, "/api/app/network/local-ca.mobileconfig", "{}"),
         (HttpMethod.Post, "/api/app/network/access", "{}"),
         (HttpMethod.Post, "/api/app/network/pair/inv_1/close", "{}"),
+        (HttpMethod.Get, "/api/app/setup/status", null),
+        (HttpMethod.Get, "/api/app/setup/onboarding", null),
+        (HttpMethod.Get, "/api/app/setup/downloads", null),
+        (HttpMethod.Post, "/api/app/setup/check", "{}"),
         (HttpMethod.Post, "/api/app/setup/check-location", "{}"),
         (HttpMethod.Post, "/api/app/setup/complete", "{}"),
         (HttpMethod.Post, "/api/app/setup/features/faces/install", "{}"),
         (HttpMethod.Post, "/api/app/folders/look", "{}"),
+        (HttpMethod.Get, "/api/app/folders/look/look_1/samples/0", null),
+        (HttpMethod.Post, "/api/app/folders/watch", "{}"),
+        (HttpMethod.Post, "/api/app/folders/download", "{}"),
+        (HttpMethod.Post, "/api/app/imports", "{}"),
+        (HttpMethod.Post, "/api/app/exports", "{}"),
+        (HttpMethod.Post, "/api/app/exports/preview", "{}"),
+        (HttpMethod.Post, "/api/app/jobs", "{}"),
+        (HttpMethod.Post, "/api/app/jobs/pause-all", "{}"),
+        (HttpMethod.Post, "/api/app/tracks/import", "{}"),
+        (HttpMethod.Post, "/api/app/maps/detail/download", "{}"),
+        (HttpMethod.Get, "/api/app/library-folders/migration-backups", null),
+        (HttpMethod.Post, "/api/app/apps/study/open", "{}"),
         (HttpMethod.Post, "/api/app/discovery/scan", "{}"),
         (HttpMethod.Post, "/api/app/imports/job-1/show-in-folder", "{}"),
+        (HttpMethod.Get, "/api/app/network/%73tatus", null),
         (HttpMethod.Post, "/%2561pi/app/network/access", "{}"),
         (HttpMethod.Post, "/%252561pi/app/network/access", "{}"),
+        (HttpMethod.Get, "/api/app/items/../network/status", null),
         (HttpMethod.Post, "/api/app//network/./access", "{}"),
       };
-      foreach (var (method, path, bodyJson) in forbiddenPaths)
+      foreach (var (edits, mode) in new[] { (false, "view"), (true, "edit") })
       {
-        using var req = GatewayReq(method, path, grantMode: "view", bodyJson: bodyJson);
-        using var resp = await http.SendAsync(req);
-        var body = await resp.Content.ReadAsStringAsync();
-        Assert(resp.StatusCode == HttpStatusCode.Forbidden && body.Contains("device_scope_forbidden", StringComparison.Ordinal),
-            $"Host-admin path {method} {path} must return 403 device_scope_forbidden (even when view-only), got {resp.StatusCode}: {body}");
+        allowEdits = edits;
+        foreach (var (method, path, bodyJson) in forbiddenPaths)
+        {
+          using var req = GatewayReq(method, path, grantMode: mode, bodyJson: bodyJson);
+          using var resp = await http.SendAsync(req);
+          var body = await resp.Content.ReadAsStringAsync();
+          Assert(resp.StatusCode == HttpStatusCode.Forbidden && body.Contains("device_scope_forbidden", StringComparison.Ordinal),
+              $"Host-admin path {method} {path} (allowEdits={edits}, grant={mode}) must return 403 device_scope_forbidden, got {resp.StatusCode}: {body}");
+        }
+      }
+
+      // Mobile CA bootstrap remains allowed over GET only.
+      using (var caReq = GatewayReq(HttpMethod.Get, "/api/app/network/local-ca.mobileconfig", grantMode: "view"))
+      using (var caResp = await http.SendAsync(caReq))
+      {
+        Assert(caResp.StatusCode == HttpStatusCode.OK,
+            $"GET /api/app/network/local-ca.mobileconfig must remain allowed for CA bootstrap, got {caResp.StatusCode}.");
       }
 
       // 6. Dual mutation gates on non-admin write: require BOTH allowEdits == true AND grantMode == "edit".
@@ -205,6 +261,194 @@ internal static class ZeroTrustAndLifecycleTests
     {
       await app.StopAsync();
       await app.DisposeAsync();
+    }
+  }
+
+  private static async Task LiveNodePolicyDualBoundaryAndScopedLibraryEnforcementAsync()
+  {
+    const string activeLibraryId = "lib_scoped_abcdef01";
+    var tempDir = Path.Combine(Path.GetTempPath(), $"minnex-zt-livepolicy-{Guid.NewGuid():N}");
+    Directory.CreateDirectory(tempDir);
+
+    // Seed STALE local network-devices.json with allowNetworkAccess=true & allowEdits=true to prove
+    // RequestGuard enforces live Minnex.Node /v1/network/policy (NOT stale local state!).
+    File.WriteAllText(
+        Path.Combine(tempDir, "network-devices.json"),
+        """{"allowNetworkAccess":true,"allowEdits":true,"requireHttps":true}""");
+
+    var policyCalls = 0;
+    var delayPolicyGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+    var holdFirstProbe = false;
+    var livePolicy = SecurityPolicy.CreateDefault() with
+    {
+      Capabilities = SecurityCapabilities.Default() with
+      {
+        ShareApps = new Dictionary<string, ShareAppEntry>(StringComparer.Ordinal)
+        {
+          // Broad "photos" enabled, but scoped "photos:<activeLibraryId>" takes precedence!
+          ["photos"] = new ShareAppEntry(true, "photos", null, AllowEdits: false, ShareGeneration: 1),
+          [$"photos:{activeLibraryId}"] = new ShareAppEntry(true, "photos", activeLibraryId, AllowEdits: true, ShareGeneration: 4),
+        },
+      },
+    };
+
+    var nodeBuilder = WebApplication.CreateBuilder();
+    nodeBuilder.Logging.ClearProviders();
+    nodeBuilder.WebHost.UseUrls("http://127.0.0.1:0");
+    var nodeApp = nodeBuilder.Build();
+    nodeApp.MapGet("/v1/network/policy", async () =>
+    {
+      Interlocked.Increment(ref policyCalls);
+      if (Volatile.Read(ref holdFirstProbe))
+      {
+        await delayPolicyGate.Task;
+      }
+
+      return Results.Content(livePolicy.ToJson().ToJsonString(), "application/json");
+    });
+    nodeApp.MapGet("/v1/network/status", () => Results.Json(new { enabled = true, listening = true, port = 34500 }));
+    await nodeApp.StartAsync();
+
+    WebApplication? photosApp = null;
+    try
+    {
+      var nodeUri = new Uri(nodeApp.Urls.First());
+      var nodeEndpoint = NodeEndpoint.ForUrl(nodeUri, "test-node-token");
+      var nodeReachable = true;
+      var backend = new SystemNetworkDevicesBackend(
+          installedModels: () => Array.Empty<string>(),
+          connectNode: _ => Task.FromResult<NodeEndpoint?>(nodeReachable ? nodeEndpoint : null),
+          probeNode: _ => Task.FromResult<NodeEndpoint?>(nodeReachable ? nodeEndpoint : null));
+      var service = new NetworkDevicesService(tempDir, backend, activeLibraryId: activeLibraryId);
+
+      // Concurrent probes coalesce into 1 HTTP call to Minnex.Node!
+      Volatile.Write(ref holdFirstProbe, true);
+      var concurrentTasks = Enumerable.Range(0, 6)
+          .Select(_ => service.ResolveLiveSharePolicyAsync(isGatewayViewer: true))
+          .ToArray();
+      await Task.Delay(40);
+      delayPolicyGate.TrySetResult();
+      var snapshots = await Task.WhenAll(concurrentTasks);
+      Volatile.Write(ref holdFirstProbe, false);
+      Assert(policyCalls == 1, $"Concurrent live policy probes must coalesce into 1 GET /v1/network/policy call, got {policyCalls}.");
+      Assert(snapshots.All(s => s.Enabled && s.AllowEdits && s.ShareGeneration == 4),
+          "Scoped shareApps['photos:<activeLibraryId>'] must override broad 'photos' entry.");
+
+      // Mount real RequestGuard + MapNetworkDevicesEndpoints wired to live ResolveLiveSharePolicyAsync.
+      var photosBuilder = WebApplication.CreateBuilder();
+      photosBuilder.Logging.ClearProviders();
+      photosBuilder.WebHost.UseUrls("http://127.0.0.1:0");
+      photosApp = photosBuilder.Build();
+      var launch = EngineLaunch.Unpublished();
+      photosApp.UseGatewayPathBase();
+      photosApp.UseRouting();
+      photosApp.UseRequestGuard(
+          launch,
+          serveNetwork: () => service.AllowNetworkAccess,
+          isPairedDeviceToken: null,
+          allowEdits: () => service.AllowEdits,
+          activeLibraryId: () => activeLibraryId,
+          resolveLivePolicy: (isGateway, ct) => service.ResolveLiveSharePolicyAsync(isGateway, ct));
+      photosApp.MapNetworkDevicesEndpoints(service);
+      photosApp.MapGet("/api/app/items/ok", () => Results.Ok(new { ok = true }));
+      photosApp.MapPost("/api/app/items/favorite", () => Results.Ok(new { favorited = true }));
+      await photosApp.StartAsync();
+
+      using var http = new HttpClient { BaseAddress = new Uri(photosApp.Urls.First()) };
+      var gwHost = "203.0.113.10:34500";
+      HttpRequestMessage Gw(HttpMethod method, string path, string? shareGen = "4", string grant = "edit")
+      {
+        var req = new HttpRequestMessage(method, path);
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", launch.Token);
+        req.Headers.TryAddWithoutValidation("X-Forwarded-Prefix", "/photos");
+        req.Headers.TryAddWithoutValidation("X-Forwarded-Proto", "https");
+        req.Headers.TryAddWithoutValidation("X-Forwarded-Host", gwHost);
+        req.Headers.TryAddWithoutValidation("X-Minnex-Gateway-Device", "dev_0000000000000001");
+        req.Headers.TryAddWithoutValidation("X-Minnex-Gateway-Grant-Mode", grant);
+        req.Headers.TryAddWithoutValidation("X-Minnex-Gateway-Library", activeLibraryId);
+        if (shareGen is not null)
+        {
+          req.Headers.TryAddWithoutValidation("X-Minnex-Gateway-Share-Generation", shareGen);
+        }
+
+        if (method != HttpMethod.Get)
+        {
+          req.Headers.TryAddWithoutValidation("Origin", $"https://{gwHost}");
+          req.Content = new StringContent("{}", Encoding.UTF8, "application/json");
+        }
+
+        return req;
+      }
+
+      // 1. Live scoped library allows read + edit at current shareGeneration=4, while /api/app/network/status is blocked!
+      using (var okResp = await http.SendAsync(Gw(HttpMethod.Post, "/api/app/items/favorite", shareGen: "4", grant: "edit")))
+      {
+        Assert(okResp.StatusCode == HttpStatusCode.OK, $"Expected 200 for scoped library edit at shareGen=4, got {okResp.StatusCode}.");
+      }
+
+      using (var statusLeakResp = await http.SendAsync(Gw(HttpMethod.Get, "/api/app/network/status", shareGen: "4", grant: "view")))
+      {
+        var body = await statusLeakResp.Content.ReadAsStringAsync();
+        Assert(statusLeakResp.StatusCode == HttpStatusCode.Forbidden && body.Contains("device_scope_forbidden", StringComparison.Ordinal),
+            $"Real MapNetworkDevicesEndpoints /api/app/network/status must return 403 device_scope_forbidden, got {statusLeakResp.StatusCode}: {body}");
+      }
+
+      // 2. Stale X-Minnex-Gateway-Share-Generation (< 4) -> immediate 403 library_sharing_disabled!
+      using (var staleGenResp = await http.SendAsync(Gw(HttpMethod.Get, "/api/app/items/ok", shareGen: "3", grant: "view")))
+      {
+        var body = await staleGenResp.Content.ReadAsStringAsync();
+        Assert(staleGenResp.StatusCode == HttpStatusCode.Forbidden && body.Contains("library_sharing_disabled", StringComparison.Ordinal),
+            $"Stale shareGeneration 3 < 4 must return 403 library_sharing_disabled, got {staleGenResp.StatusCode}: {body}");
+      }
+
+      // 3. Disabling scoped photos:<activeLibraryId> on Minnex.Node IMMEDIATELY blocks gatewayViewer despite stale local allowNetworkAccess=true!
+      livePolicy = livePolicy with
+      {
+        Capabilities = livePolicy.Capabilities with
+        {
+          ShareApps = new Dictionary<string, ShareAppEntry>(livePolicy.Capabilities.ShareApps, StringComparer.Ordinal)
+          {
+            [$"photos:{activeLibraryId}"] = new ShareAppEntry(false, "photos", activeLibraryId, AllowEdits: false, ShareGeneration: 5),
+          },
+        },
+      };
+      using (var disabledResp = await http.SendAsync(Gw(HttpMethod.Get, "/api/app/items/ok", shareGen: "5", grant: "view")))
+      {
+        var body = await disabledResp.Content.ReadAsStringAsync();
+        Assert(disabledResp.StatusCode == HttpStatusCode.Forbidden && body.Contains("library_sharing_disabled", StringComparison.Ordinal),
+            $"Disabling scoped library on Minnex.Node must immediately return 403 library_sharing_disabled, got {disabledResp.StatusCode}: {body}");
+      }
+
+      // 4. Re-enable on Node, then make Node unreachable -> fails closed (403 library_sharing_disabled) despite stale local allowNetworkAccess=true!
+      livePolicy = livePolicy with
+      {
+        Capabilities = livePolicy.Capabilities with
+        {
+          ShareApps = new Dictionary<string, ShareAppEntry>(livePolicy.Capabilities.ShareApps, StringComparer.Ordinal)
+          {
+            [$"photos:{activeLibraryId}"] = new ShareAppEntry(true, "photos", activeLibraryId, AllowEdits: true, ShareGeneration: 6),
+          },
+        },
+      };
+      nodeReachable = false;
+      using (var offlineResp = await http.SendAsync(Gw(HttpMethod.Get, "/api/app/items/ok", shareGen: "6", grant: "view")))
+      {
+        var body = await offlineResp.Content.ReadAsStringAsync();
+        Assert(offlineResp.StatusCode == HttpStatusCode.Forbidden && body.Contains("library_sharing_disabled", StringComparison.Ordinal),
+            $"Unreachable Minnex.Node on gatewayViewer must fail closed with 403 library_sharing_disabled, got {offlineResp.StatusCode}: {body}");
+      }
+    }
+    finally
+    {
+      if (photosApp is not null)
+      {
+        await photosApp.StopAsync();
+        await photosApp.DisposeAsync();
+      }
+
+      await nodeApp.StopAsync();
+      await nodeApp.DisposeAsync();
+      try { Directory.Delete(tempDir, recursive: true); } catch { }
     }
   }
 
@@ -513,7 +757,7 @@ internal static class ZeroTrustAndLifecycleTests
       };
       File.WriteAllText(updatesPath, seed.ToJsonString());
 
-      AboutCatalog.RecordRolledBackVersion(tempDir, "0.9.9-bad", "migration_failed", "/tmp/rollback.log");
+      AboutCatalog.RecordRolledBackVersion(tempDir, "0.9.9-bad", "migration_failed", "/tmp/rollback.log", fromVersion: "0.9.8");
       var catalog = new AboutCatalog(
           stateDirProvider: () => tempDir,
           stageOneUpdatesProvider: () => true);
@@ -529,7 +773,11 @@ internal static class ZeroTrustAndLifecycleTests
       var revokedArr = saved["cachedRevokedKeyIds"] as JsonArray;
       Assert(revokedArr is { Count: 1 } && (string?)revokedArr[0] == "release-2027-revoked",
           "cachedRevokedKeyIds must be preserved across RecordRolledBackVersion and preference writes.");
-      Assert(saved["rolledBackVersions"]?["0.9.9-bad"] is not null, "Rolled-back version must be recorded.");
+      Assert(saved["rolledBackVersions"]?["0.9.9-bad"] is JsonObject rbEntry
+          && (string?)rbEntry["fromVersion"] == "0.9.8"
+          && (string?)rbEntry["reason"] == "migration_failed"
+          && !string.IsNullOrWhiteSpace((string?)rbEntry["rolledBackAt"]),
+          $"Rolled-back version must persist fromVersion + reason + rolledBackAt for cross-runtime round-trip; got {saved["rolledBackVersions"]?.ToJsonString()}.");
       return Task.CompletedTask;
     }
     finally

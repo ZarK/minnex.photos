@@ -102,6 +102,12 @@ public sealed record ComputePoolSnapshot(
     bool? AutostartEnabled = null,
     NodeUpdateStatus? NodeUpdateStatus = null);
 
+/// <summary>Live sharing authorization snapshot resolved from Minnex.Node <c>GET /v1/network/policy</c>.</summary>
+public sealed record LiveSharePolicySnapshot(
+    bool Enabled,
+    bool AllowEdits,
+    long ShareGeneration = 0);
+
 /// <summary>Gateway configuration synchronized with Minnex.Node when network access changes.</summary>
 public sealed record NetworkGatewayConfig(
     bool Enabled,
@@ -109,7 +115,8 @@ public sealed record NetworkGatewayConfig(
     string? BindAddress,
     string ComputerName,
     bool RequireHttps = true,
-    bool AllowEdits = false);
+    bool AllowEdits = false,
+    string? LibraryId = null);
 
 /// <summary>Result of synchronizing the shared HTTPS gateway with Minnex.Node.</summary>
 public sealed record GatewaySyncResult(
@@ -195,6 +202,17 @@ public interface INetworkDevicesBackend
 
   Task<NodeNetworkStatusSnapshot?> ReadNodeNetworkStatusAsync(CancellationToken cancellationToken) =>
       Task.FromResult<NodeNetworkStatusSnapshot?>(null);
+
+  Task<NodeNetworkStatusSnapshot?> ReadNodeNetworkStatusAsync(string? activeLibraryId, CancellationToken cancellationToken) =>
+      ReadNodeNetworkStatusAsync(cancellationToken);
+
+  /// <summary>
+  /// Resolves live sharing authorization directly from Minnex.Node (<c>GET /v1/network/policy</c>).
+  /// Returns <c>null</c> only when Minnex.Node integration is not configured on this backend; otherwise returns
+  /// an authoritative snapshot failing closed (<c>Enabled: false</c>) if Node is unreachable or denies sharing.
+  /// </summary>
+  Task<LiveSharePolicySnapshot?> ResolveLiveSharePolicyAsync(string? activeLibraryId, CancellationToken cancellationToken) =>
+      Task.FromResult<LiveSharePolicySnapshot?>(null);
 
   Task<bool> RevokeNodeDeviceAsync(string deviceId, CancellationToken cancellationToken) =>
       Task.FromResult(false);
@@ -480,14 +498,17 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
         var policyText = await getPolicyResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         var currentPolicy = SecurityPolicy.FromJson(TryParseJsonObject(policyText));
         var nextShareApps = new Dictionary<string, ShareAppEntry>(currentPolicy.Capabilities.ShareApps, StringComparer.Ordinal);
-        var previousEntry = nextShareApps.TryGetValue("photos", out var existing) ? existing : null;
+        var scopedKey = !string.IsNullOrWhiteSpace(config.LibraryId) ? $"photos:{config.LibraryId.Trim()}" : null;
+        var shareKey = scopedKey is not null && nextShareApps.ContainsKey(scopedKey) ? scopedKey : "photos";
+        var shareLibraryId = string.Equals(shareKey, scopedKey, StringComparison.Ordinal) ? config.LibraryId!.Trim() : null;
+        var previousEntry = nextShareApps.TryGetValue(shareKey, out var existing) ? existing : null;
         var nextGen = previousEntry is not null && (previousEntry.Enabled != config.Enabled || previousEntry.AllowEdits != config.AllowEdits)
             ? previousEntry.ShareGeneration + 1
             : (previousEntry?.ShareGeneration ?? 1);
-        nextShareApps["photos"] = new ShareAppEntry(
+        nextShareApps[shareKey] = new ShareAppEntry(
             Enabled: config.Enabled,
             App: "photos",
-            LibraryId: null,
+            LibraryId: shareLibraryId,
             AllowEdits: config.AllowEdits,
             ShareGeneration: nextGen);
         var nextTransport = currentPolicy.Transport with
@@ -1072,7 +1093,21 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
     }
   }
 
-  public async Task<NodeNetworkStatusSnapshot?> ReadNodeNetworkStatusAsync(CancellationToken cancellationToken)
+  internal static ShareAppEntry? ResolvePhotosShareEntry(SecurityPolicy policy, string? activeLibraryId)
+  {
+    if (!string.IsNullOrWhiteSpace(activeLibraryId)
+        && policy.Capabilities.ShareApps.TryGetValue($"photos:{activeLibraryId.Trim()}", out var scopedEntry))
+    {
+      return scopedEntry;
+    }
+
+    return policy.Capabilities.ShareApps.TryGetValue("photos", out var appEntry) ? appEntry : null;
+  }
+
+  public Task<NodeNetworkStatusSnapshot?> ReadNodeNetworkStatusAsync(CancellationToken cancellationToken) =>
+      ReadNodeNetworkStatusAsync(activeLibraryId: null, cancellationToken);
+
+  public async Task<NodeNetworkStatusSnapshot?> ReadNodeNetworkStatusAsync(string? activeLibraryId, CancellationToken cancellationToken)
   {
     // Reading status is read-only: it must never start Minnex Node.
     var endpoint = await TryProbeNodeAsync(cancellationToken).ConfigureAwait(false);
@@ -1105,7 +1140,8 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
           policyAcceptCompute = parsedPolicy.Capabilities.AcceptCompute.Enabled;
           policyPort = parsedPolicy.Transport.Port;
           policyBind = parsedPolicy.Transport.BindAddress;
-          if (parsedPolicy.Capabilities.ShareApps.TryGetValue("photos", out var photosEntry))
+          var photosEntry = ResolvePhotosShareEntry(parsedPolicy, activeLibraryId);
+          if (photosEntry is not null)
           {
             photosShared = photosEntry.Enabled;
             photosAllowEdits = photosEntry.AllowEdits;
@@ -1174,6 +1210,51 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
     {
       Console.Error.WriteLine($"Could not read Minnex Node network status: {ex.Message}");
       return null;
+    }
+  }
+
+  public async Task<LiveSharePolicySnapshot?> ResolveLiveSharePolicyAsync(string? activeLibraryId, CancellationToken cancellationToken)
+  {
+    if (connectNode is null && probeNode is null)
+    {
+      return null;
+    }
+
+    var endpoint = await TryProbeNodeAsync(cancellationToken).ConfigureAwait(false);
+    if (endpoint is null)
+    {
+      // Fail closed when Minnex.Node is configured but unreachable.
+      return new LiveSharePolicySnapshot(Enabled: false, AllowEdits: false, ShareGeneration: 0);
+    }
+
+    try
+    {
+      using var http = NodeJobs.CreateHttpClient(endpoint, TimeSpan.FromSeconds(3));
+      using var req = new HttpRequestMessage(HttpMethod.Get, "/v1/network/policy");
+      req.Headers.Accept.ParseAdd("application/json");
+      using var resp = await http.SendAsync(req, cancellationToken).ConfigureAwait(false);
+      if (resp.IsSuccessStatusCode)
+      {
+        var text = await resp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+        var parsedPolicy = SecurityPolicy.FromJson(TryParseJsonObject(text));
+        var entry = ResolvePhotosShareEntry(parsedPolicy, activeLibraryId);
+        return entry is null
+            ? new LiveSharePolicySnapshot(Enabled: false, AllowEdits: false, ShareGeneration: 0)
+            : new LiveSharePolicySnapshot(Enabled: entry.Enabled, AllowEdits: entry.AllowEdits, ShareGeneration: entry.ShareGeneration);
+      }
+
+      if (resp.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed)
+      {
+        var status = await TryGetJsonAsync(http, "/v1/network/status", cancellationToken).ConfigureAwait(false);
+        var enabled = TryReadBool(status?["enabled"]) == true;
+        return new LiveSharePolicySnapshot(Enabled: enabled, AllowEdits: false, ShareGeneration: 0);
+      }
+
+      return new LiveSharePolicySnapshot(Enabled: false, AllowEdits: false, ShareGeneration: 0);
+    }
+    catch (Exception ex) when (ex is HttpRequestException or IOException or TimeoutException or TaskCanceledException or JsonException or ZeroTrustPolicyException)
+    {
+      return new LiveSharePolicySnapshot(Enabled: false, AllowEdits: false, ShareGeneration: 0);
     }
   }
 
@@ -2234,16 +2315,19 @@ public sealed class NetworkDevicesService : IAiExecutionPolicy
   private readonly string caCertPath;
   private readonly INetworkDevicesBackend backend;
   private readonly Func<DateTimeOffset> clock;
+  private readonly string? activeLibraryId;
   private readonly object gate = new();
   private NetworkDevicesState state;
   private DateTime lastFileWriteUtc;
   private string? activeNodePairingWindowId;
   private string? activeNodePairingPurpose;
+  private Task<LiveSharePolicySnapshot?>? inflightLivePolicyProbe;
 
   public NetworkDevicesService(
       string stateDirectory,
       INetworkDevicesBackend? backend = null,
-      Func<DateTimeOffset>? clock = null)
+      Func<DateTimeOffset>? clock = null,
+      string? activeLibraryId = null)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(stateDirectory);
     this.stateDirectory = stateDirectory;
@@ -2251,7 +2335,66 @@ public sealed class NetworkDevicesService : IAiExecutionPolicy
     caCertPath = Path.Combine(stateDirectory, "local-ca.cer");
     this.backend = backend ?? new SystemNetworkDevicesBackend();
     this.clock = clock ?? (() => DateTimeOffset.UtcNow);
+    this.activeLibraryId = string.IsNullOrWhiteSpace(activeLibraryId) ? null : activeLibraryId.Trim();
     state = LoadStateLocked();
+  }
+
+  /// <summary>
+  /// Resolves live sharing authorization for remote viewers by coalescing concurrent in-flight
+  /// <c>GET /v1/network/policy</c> probes to Minnex.Node. Fails closed when Minnex.Node denies sharing
+  /// or is unreachable; falls back to local persisted sharing state only when Minnex.Node is not configured.
+  /// </summary>
+  public async Task<LiveSharePolicySnapshot> ResolveLiveSharePolicyAsync(
+      bool isGatewayViewer,
+      CancellationToken cancellationToken = default)
+  {
+    Task<LiveSharePolicySnapshot?> probeTask;
+    lock (gate)
+    {
+      if (inflightLivePolicyProbe is null)
+      {
+        inflightLivePolicyProbe = ProbeLivePolicyOnceAsync();
+      }
+
+      probeTask = inflightLivePolicyProbe;
+    }
+
+    LiveSharePolicySnapshot? live;
+    try
+    {
+      live = await probeTask.WaitAsync(cancellationToken).ConfigureAwait(false);
+    }
+    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+    {
+      throw;
+    }
+    catch (Exception)
+    {
+      return new LiveSharePolicySnapshot(Enabled: false, AllowEdits: false, ShareGeneration: 0);
+    }
+
+    if (live is not null)
+    {
+      return live;
+    }
+
+    // Backend has no Minnex.Node integration configured (offline unit/integration test host).
+    return new LiveSharePolicySnapshot(AllowNetworkAccess, AllowEdits, ShareGeneration: 0);
+  }
+
+  private async Task<LiveSharePolicySnapshot?> ProbeLivePolicyOnceAsync()
+  {
+    try
+    {
+      return await backend.ResolveLiveSharePolicyAsync(activeLibraryId, CancellationToken.None).ConfigureAwait(false);
+    }
+    finally
+    {
+      lock (gate)
+      {
+        inflightLivePolicyProbe = null;
+      }
+    }
   }
 
   /// <summary>Raised when Scope 1 pause or Scope 2 local worker availability changes.</summary>
@@ -2472,7 +2615,7 @@ public sealed class NetworkDevicesService : IAiExecutionPolicy
       }
 
       var nextAllowEdits = allowEdits ?? state.AllowEdits;
-      config = new NetworkGatewayConfig(enabled, port, bind, EffectiveComputerNameLocked(), RequireHttps: true, AllowEdits: nextAllowEdits);
+      config = new NetworkGatewayConfig(enabled, port, bind, EffectiveComputerNameLocked(), RequireHttps: true, AllowEdits: nextAllowEdits, LibraryId: activeLibraryId);
     }
 
     var sync = await backend.SyncGatewayAsync(config, cancellationToken).ConfigureAwait(false);
@@ -3069,7 +3212,7 @@ public sealed class NetworkDevicesService : IAiExecutionPolicy
       }
     }
 
-    var nodeNetwork = await backend.ReadNodeNetworkStatusAsync(cancellationToken).ConfigureAwait(false);
+    var nodeNetwork = await backend.ReadNodeNetworkStatusAsync(activeLibraryId, cancellationToken).ConfigureAwait(false);
     var pool = await backend.ReadComputePoolAsync(
         Array.Empty<PersistedComputeNode>(),
         thisComputerEnabled,

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -77,6 +77,34 @@ function defaultStage0Policy() {
 		revocationsUrl: DEFAULT_PHOTOS_REVOCATIONS_URL,
 		timestampUrl: DEFAULT_PHOTOS_TIMESTAMP_URL,
 	};
+}
+
+/**
+ * Synchronously resolves the baked update policy stage (`0` or `1`) without loading async dist modules.
+ * Fails closed to `0` on any missing, invalid, or mismatched policy; never inspects `MINNEX_RELEASE_STAGE`.
+ */
+export function readBakedUpdatePolicyStage({
+	policy = undefined,
+	policyPath = DEFAULT_UPDATE_POLICY_PATH,
+} = {}) {
+	if (policy !== undefined && policy !== null) {
+		return policy.format === UPDATE_POLICY_FORMAT &&
+			policy.app === "photos" &&
+			policy.stage === 1
+			? 1
+			: 0;
+	}
+	try {
+		const raw = JSON.parse(readFileSync(policyPath, "utf8"));
+		return raw &&
+			raw.format === UPDATE_POLICY_FORMAT &&
+			raw.app === "photos" &&
+			raw.stage === 1
+			? 1
+			: 0;
+	} catch {
+		return 0;
+	}
 }
 
 /**
@@ -327,10 +355,11 @@ export function createPhotosUpdateManager({
 		};
 	};
 
+	let lastRetainedMigration = null;
 	const retainPreviousBeforeMigration = async ({
 		activePath = activeBinaryPath,
 		toVersion,
-		strategy = "rename",
+		strategy = "clone",
 		renameFn = undefined,
 	} = {}) => {
 		const mod = await getMod();
@@ -345,6 +374,13 @@ export function createPhotosUpdateManager({
 			...(renameFn ? { renameFn } : {}),
 		});
 		if (retained.retained && retained.prevPath) {
+			lastRetainedMigration = {
+				activePath,
+				prevPath: retained.prevPath,
+				strategy,
+				installKind,
+				renameFn,
+			};
 			mod.writePendingMigrationUpdate(resolvedStateDir, {
 				app: "photos",
 				fromVersion: installedVersion,
@@ -356,6 +392,50 @@ export function createPhotosUpdateManager({
 			});
 		}
 		return retained;
+	};
+
+	const rollbackAbortedMigrationRetention = (mod) => {
+		const retained = lastRetainedMigration;
+		lastRetainedMigration = null;
+		if (retained && retained.prevPath) {
+			try {
+				if (
+					retained.strategy === "rename" &&
+					!existsSync(retained.activePath) &&
+					existsSync(retained.prevPath)
+				) {
+					if (typeof mod.restorePrevBinary === "function") {
+						mod.restorePrevBinary({
+							platform,
+							activePath: retained.activePath,
+							prevPath: retained.prevPath,
+							installKind: retained.installKind,
+							...(retained.renameFn ? { renameFn: retained.renameFn } : {}),
+						});
+					} else {
+						(retained.renameFn ?? renameSync)(
+							retained.prevPath,
+							retained.activePath,
+						);
+					}
+				} else if (
+					retained.strategy !== "rename" &&
+					existsSync(retained.activePath) &&
+					existsSync(retained.prevPath)
+				) {
+					rmSync(retained.prevPath, { recursive: true, force: true });
+				}
+			} catch (restoreError) {
+				log(
+					`Could not clean up aborted pre-migration binary retention at ${retained.prevPath}: ${restoreError?.message ?? String(restoreError)}`,
+				);
+			}
+		}
+		try {
+			mod.clearPendingMigrationUpdate(resolvedStateDir);
+		} catch {
+			// Best-effort cleanup of pending migration marker on aborted install.
+		}
 	};
 
 	const ensureController = async () => {
@@ -793,17 +873,14 @@ export function createPhotosUpdateManager({
 				state: await getStatus(),
 			};
 		}
+		lastRetainedMigration = null;
 		let installed = false;
 		try {
 			installed = await ctrl.installNow();
 		} catch (error) {
+			rollbackAbortedMigrationRetention(mod);
 			if (error?.code === "engine_stop_unconfirmed") {
 				disarmAutoInstall("engine_stop_unconfirmed");
-				try {
-					mod.clearPendingMigrationUpdate(resolvedStateDir);
-				} catch {
-					// Best-effort cleanup of pending migration marker on aborted install.
-				}
 				const status = await getStatus();
 				return {
 					ok: false,
@@ -814,6 +891,10 @@ export function createPhotosUpdateManager({
 			}
 			throw error;
 		}
+		if (!installed && lastRetainedMigration !== null) {
+			rollbackAbortedMigrationRetention(mod);
+		}
+		lastRetainedMigration = null;
 		const status = await getStatus();
 		if (!installed) {
 			return {

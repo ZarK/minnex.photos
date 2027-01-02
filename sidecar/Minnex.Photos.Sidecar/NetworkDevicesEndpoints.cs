@@ -34,6 +34,14 @@ public static class NetworkDevicesEndpoints
     app.MapMethods("/api/app/network/status", new[] { HttpMethods.Get, HttpMethods.Head }, async (HttpContext context) =>
     {
       context.Response.Headers.CacheControl = "no-store";
+      if (context.Items.ContainsKey(RequestGuard.PairedViewerOnlyItem))
+      {
+        return Results.Json(new
+        {
+          error = new { code = "device_scope_forbidden", message = "Host management actions must be performed on the host computer." },
+        }, statusCode: StatusCodes.Status403Forbidden);
+      }
+
       return Results.Json(await service.GetStatusAsync(context.RequestAborted));
     });
 
@@ -229,6 +237,14 @@ public static class NetworkDevicesEndpoints
     app.MapMethods("/api/app/network/discover", new[] { HttpMethods.Get, HttpMethods.Head }, async (HttpContext context) =>
     {
       context.Response.Headers.CacheControl = "no-store";
+      if (context.Items.ContainsKey(RequestGuard.PairedViewerOnlyItem))
+      {
+        return Results.Json(new
+        {
+          error = new { code = "device_scope_forbidden", message = "Host management actions must be performed on the host computer." },
+        }, statusCode: StatusCodes.Status403Forbidden);
+      }
+
       var computers = await service.DiscoverComputersAsync(context.RequestAborted);
       return Results.Json(new
       {

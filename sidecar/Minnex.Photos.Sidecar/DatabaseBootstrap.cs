@@ -83,7 +83,8 @@ internal static class DatabaseBootstrap
                 migrationPaths.State,
                 recovery.Journal?.ToVersion,
                 recovery.Journal?.FailureReason,
-                migrationRecovery.RollbackLogPath);
+                migrationRecovery.RollbackLogPath,
+                fromVersion: recovery.Journal?.FromVersion);
             EmitMigrationRecovery(migrationRecovery);
           }
         }
@@ -169,7 +170,8 @@ internal static class DatabaseBootstrap
                   migrationPaths.State,
                   guarded.Journal.ToVersion,
                   migrationRecovery.FailureReason,
-                  migrationRecovery.RollbackLogPath);
+                  migrationRecovery.RollbackLogPath,
+                  fromVersion: guarded.Journal.FromVersion);
               EmitMigrationRecovery(migrationRecovery);
               return new DatabaseBootstrapResult(
                   databasePath,

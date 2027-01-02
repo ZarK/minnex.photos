@@ -14,7 +14,11 @@ import desktopConfig, {
 	resolveDesktopUpdatesConfig,
 	writePhotosUpdatePolicyFile,
 } from "../../apps/desktop/minnex-desktop.config.mjs";
-import { launchElectronDesktop, startPagePath } from "../../apps/desktop/src/main/desktop-main.mjs";
+import {
+	launchElectronDesktop,
+	resolveActiveBinaryPath,
+	startPagePath,
+} from "../../apps/desktop/src/main/desktop-main.mjs";
 import {
 	UPDATES_DOWNLOAD_CHANNEL,
 	UPDATES_INSTALL_CHANNEL,
@@ -461,7 +465,15 @@ test("Track A: packaged builder.files layout loads updates-manager without minne
 	assert.equal(stage1.stage, 1);
 	assert.equal(stage1.feedUrl, "https://minnex.app/updates/photos/minnex-update.json");
 	assert.equal(stage1.revocationsUrl, "https://minnex.app/updates/revocations.json");
-	assert.equal(stage1.timestampUrl, "https://minnex.app/updates/timestamp.json");
+	assert.equal(stage1.timestampUrl, "https://minnex.app/updates/photos/timestamp.json");
+
+	const customMirror = buildPhotosUpdatePolicy({
+		MINNEX_RELEASE_STAGE: "1",
+		MINNEX_UPDATE_FEED_URL: "https://mirror.example/updates/photos",
+	});
+	assert.equal(customMirror.feedUrl, "https://mirror.example/updates/photos/minnex-update.json");
+	assert.equal(customMirror.revocationsUrl, "https://mirror.example/updates/revocations.json");
+	assert.equal(customMirror.timestampUrl, "https://mirror.example/updates/photos/timestamp.json");
 
 	assert.throws(
 		() => buildPhotosUpdatePolicy({ MINNEX_RELEASE_STAGE: "1", MINNEX_UPDATE_FEED_URL: "http://minnex.app/updates/photos" }),
@@ -490,9 +502,85 @@ test("Track A: packaged builder.files layout loads updates-manager without minne
 		writePhotosUpdatePolicyFile({ MINNEX_RELEASE_STAGE: "1" }, tmpPolicyFile);
 		const written = JSON.parse(fs.readFileSync(tmpPolicyFile, "utf8"));
 		assert.equal(written.stage, 1);
-		assert.equal(written.timestampUrl, "https://minnex.app/updates/timestamp.json");
+		assert.equal(written.timestampUrl, "https://minnex.app/updates/photos/timestamp.json");
 	} finally {
 		fs.rmSync(path.dirname(tmpPolicyFile), { recursive: true, force: true });
+	}
+
+	// 4. Workflow pins align with vendor/README.md and sidecar PIN.json.
+	const releaseWorkflow = fs.readFileSync(path.join(REPO_ROOT, ".github", "workflows", "release.yml"), "utf8");
+	const ciWorkflow = fs.readFileSync(path.join(REPO_ROOT, ".github", "workflows", "ci.yml"), "utf8");
+	assert.ok(!releaseWorkflow.includes("b68f263cf090a02c93e8c09350697e2d7f82add7"), "release.yml must not pin stale minnex.core SHA");
+	assert.ok(!releaseWorkflow.includes("88f0506ab8a0de8f79baa64406cbf29f179872ea"), "release.yml must not pin stale minnex.node SHA");
+	assert.ok(releaseWorkflow.includes("e1542981d521f64f79d110cf7873b1e36208b425"), "release.yml must pin minnex.core e154298");
+	assert.ok(releaseWorkflow.includes("238eecaebe4d71d40cf4fa3595ac9bd3e96987de"), "release.yml must pin minnex.node 238eeca");
+	assert.ok(releaseWorkflow.includes("2cd49426239b7c18978812dd36cbbdbb051e35d7"), "release.yml must pin minnex.user 2cd4942");
+	assert.ok(ciWorkflow.includes("e1542981d521f64f79d110cf7873b1e36208b425"), "ci.yml must pin minnex.core e154298");
+
+	// 5. macOS active binary path resolves enclosing .app bundle (never raw Contents/MacOS executable).
+	assert.equal(
+		resolveActiveBinaryPath("/Applications/Minnex Photos.app/Contents/MacOS/Minnex Photos", "darwin"),
+		"/Applications/Minnex Photos.app",
+	);
+	assert.equal(
+		resolveActiveBinaryPath("/Applications/Minnex Photos.app", "darwin"),
+		"/Applications/Minnex Photos.app",
+	);
+	assert.equal(
+		resolveActiveBinaryPath("C:\\Program Files\\Minnex Photos\\Minnex Photos.exe", "win32"),
+		"C:\\Program Files\\Minnex Photos\\Minnex Photos.exe",
+	);
+
+	// 6. Stage 0 desktop strips MINNEX_RELEASE_STAGE / MINNEX_UPDATE_* from spawned sidecar environment.
+	{
+		const stage0Dir = makeTempDir("minnex-photos-stage0-env-");
+		const tokenFile = path.join(stage0Dir, "token");
+		fs.writeFileSync(tokenFile, "stage0-env-token", "utf8");
+		const localUrl = "http://127.0.0.1:44821";
+		let spawnedEnv = null;
+		const desktop = makeFakeElectron();
+		try {
+			await launchElectronDesktop({
+				electron: desktop.electron,
+				env: {
+					MINNEX_DESKTOP_START_SIDECAR: "1",
+					MINNEX_DISABLE_NETWORK: "1",
+					MINNEX_SIDECAR_URL: localUrl,
+					MINNEX_RELEASE_STAGE: "1",
+					MINNEX_UPDATE_FEED_URL: "https://evil.example/updates/photos",
+					MINNEX_UPDATE_REVOCATIONS_URL: "https://evil.example/updates/revocations.json",
+					MINNEX_UPDATE_TIMESTAMP_URL: "https://evil.example/updates/photos/timestamp.json",
+				},
+				remoteConnectionFile: path.join(stage0Dir, "remote.json"),
+				platform: "darwin",
+				childProcess: {
+					spawn(_cmd, _args, opts) {
+						spawnedEnv = opts.env;
+						const stdout = Object.assign(new EventEmitter(), { setEncoding() {} });
+						const stderr = Object.assign(new EventEmitter(), { setEncoding() {} });
+						const child = Object.assign(new EventEmitter(), { stdout, stderr, stdin: { end() {} }, kill() {} });
+						queueMicrotask(() => {
+							stdout.emit("data", `MINNEX_READY ${JSON.stringify({ app: "photos", url: localUrl, tokenFile })}\n`);
+						});
+						return child;
+					},
+				},
+				fetchImpl: async (u) => {
+					if (new URL(String(u)).pathname === "/api/app/ready") {
+						return new Response('{"ready":true}', { status: 200, headers: { "content-type": "application/json" } });
+					}
+					return new Response("<!doctype html>", { status: 200, headers: { "content-type": "text/html" } });
+				},
+			});
+			assert.ok(spawnedEnv, "Sidecar must be spawned in local Stage 0 launch");
+			assert.equal(spawnedEnv.MINNEX_RELEASE_STAGE, undefined, "Stage 0 desktop must strip MINNEX_RELEASE_STAGE from sidecar env");
+			assert.equal(spawnedEnv.MINNEX_UPDATE_FEED_URL, undefined, "Stage 0 desktop must strip MINNEX_UPDATE_FEED_URL from sidecar env");
+			assert.equal(spawnedEnv.MINNEX_UPDATE_REVOCATIONS_URL, undefined, "Stage 0 desktop must strip MINNEX_UPDATE_REVOCATIONS_URL from sidecar env");
+			assert.equal(spawnedEnv.MINNEX_UPDATE_TIMESTAMP_URL, undefined, "Stage 0 desktop must strip MINNEX_UPDATE_TIMESTAMP_URL from sidecar env");
+			desktop.closeWindow();
+		} finally {
+			fs.rmSync(stage0Dir, { recursive: true, force: true });
+		}
 	}
 });
 
@@ -723,10 +811,34 @@ test("Track A: Stage 1 signed UpdateController enforces fail-closed revocations,
 			assert.equal(hungInstall.status, "engine_stop_unconfirmed");
 			assert.equal(updaterHung.autoInstallOnAppQuit, false);
 			assert.equal(updaterHung.quitAndInstallCalls.length, 0);
+			assert.equal(fs.existsSync(activeBinary), true, "Aborted migration install must NEVER delete activeBinaryPath from disk");
+			assert.equal(fs.readFileSync(activeBinary, "utf8"), "v0.9.8-active-binary", "Active binary contents must remain intact after aborted install");
+			assert.equal(fs.existsSync(`${activeBinary}.prev`), false, "Aborted clone-retained .prev must be cleaned up cleanly");
 			assert.equal(mod.readPendingMigrationUpdate(stateDir), null, "pending-migration-update.json must be cleared on aborted install");
 			const quitRes = mgrHung.handleBeforeQuit();
 			assert.equal(quitRes.allowAutoInstall, false, "handleBeforeQuit must stay permanently disarmed after unconfirmed stop");
 			assert.equal(updaterHung.autoInstallOnAppQuit, false);
+
+			// Cross-runtime rollback suppression round-trip: updates.json written with fromVersion parses cleanly in parseUpdateSettingsV2
+			const crossRuntimeDoc = {
+				schema: "minnex.updates/2",
+				enabled: true,
+				channel: "latest",
+				rolledBackVersions: {
+					"0.9.8": {
+						fromVersion: "0.9.7",
+						rolledBackAt: "2027-02-01T12:00:00.000Z",
+						reason: "migration_failed",
+						rollbackLogPath: "/tmp/rollback.log",
+					},
+				},
+			};
+			const parsedCross = mod.parseUpdateSettingsV2(crossRuntimeDoc, "0.9.7");
+			assert.deepEqual(parsedCross.rolledBackVersions["0.9.8"], {
+				fromVersion: "0.9.7",
+				rolledBackAt: "2027-02-01T12:00:00.000Z",
+				reason: "migration_failed",
+			});
 
 			// Clean install succeeds after confirmed sidecar stop
 			const stateDir2 = path.join(tmp, "full-flow-ok");
@@ -1047,6 +1159,54 @@ test("Track B: remote-connection v1->v2 migration (0600), damaged-file preservat
 		assert.equal(raceDesktop.shown.appUrls.includes(gatewayUrl), false, "Stale remote probe must not hijack newer local selection");
 		assert.equal(raceDesktop.shown.appUrls.includes(`${localUrl}/`), true);
 		raceDesktop.closeWindow();
+
+		// Rapid ?action=remote-change during in-flight remote probe must cancelSelection() so stale probe cannot hijack back to remote URL!
+		let resolveChangeProbe;
+		let markChangeProbeStarted;
+		const changeProbeStarted = new Promise((r) => {
+			markChangeProbeStarted = r;
+		});
+		const changeProbeDone = new Promise((r) => {
+			resolveChangeProbe = r;
+		});
+		await switchConnectionMode(raceFile, "remote");
+		const changeDesktop = makeFakeElectron({ safeStorage: storage });
+		const changeLaunch = launchElectronDesktop({
+			electron: changeDesktop.electron,
+			env: { MINNEX_DESKTOP_START_SIDECAR: "1", MINNEX_DISABLE_NETWORK: "1", MINNEX_SIDECAR_URL: localUrl },
+			remoteConnectionFile: raceFile,
+			platform: "darwin",
+			remoteProbe: async (cfg) => {
+				markChangeProbeStarted();
+				await changeProbeDone;
+				return probeRemoteGateway(cfg, "photos");
+			},
+			childProcess: {
+				spawn() {
+					const stdout = Object.assign(new EventEmitter(), { setEncoding() {} });
+					const stderr = Object.assign(new EventEmitter(), { setEncoding() {} });
+					const child = Object.assign(new EventEmitter(), { stdout, stderr, stdin: { end() {} }, kill() {} });
+					queueMicrotask(() => {
+						stdout.emit("data", `MINNEX_READY ${JSON.stringify({ app: "photos", url: localUrl, tokenFile })}\n`);
+					});
+					return child;
+				},
+			},
+			fetchImpl: async (u) => {
+				if (new URL(String(u)).pathname === "/api/app/ready") {
+					return new Response('{"ready":true}', { status: 200, headers: { "content-type": "application/json" } });
+				}
+				return new Response("<!doctype html>", { status: 200, headers: { "content-type": "text/html" } });
+			},
+		});
+		await changeProbeStarted;
+		changeDesktop.navigate(`${pathToFileURL(startPagePath()).href}?action=remote-change`);
+		resolveChangeProbe();
+		await changeLaunch;
+		await new Promise((r) => setTimeout(r, 80));
+		assert.equal(changeDesktop.shown.appUrls.includes(gatewayUrl), false, "Stale probe must not hijack BrowserWindow after ?action=remote-change");
+		assert.equal(changeDesktop.shown.appUrls.includes(`${localUrl}/settings#network`), true, "?action=remote-change must land on local /settings#network");
+		changeDesktop.closeWindow();
 	} finally {
 		await new Promise((resolveClose) => server.close(() => resolveClose()));
 		fs.rmSync(tmp, { recursive: true, force: true });

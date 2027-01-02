@@ -4,5 +4,5 @@
   "stage": 0,
   "feedUrl": "https://minnex.app/updates/photos/minnex-update.json",
   "revocationsUrl": "https://minnex.app/updates/revocations.json",
-  "timestampUrl": "https://minnex.app/updates/timestamp.json"
+  "timestampUrl": "https://minnex.app/updates/photos/timestamp.json"
 }

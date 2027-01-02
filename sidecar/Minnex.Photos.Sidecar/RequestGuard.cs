@@ -57,7 +57,24 @@ internal static class RequestGuard
       Func<bool> serveNetwork,
       Func<string?, bool>? isPairedDeviceToken,
       Func<bool>? allowEdits,
-      Func<string?>? activeLibraryId) => app.Use(async (context, next) =>
+      Func<string?>? activeLibraryId) =>
+      app.UseRequestGuard(launch, serveNetwork, isPairedDeviceToken, allowEdits, activeLibraryId, resolveLivePolicy: null);
+
+  /// <param name="app">The engine.</param>
+  /// <param name="launch">The token of this launch.</param>
+  /// <param name="serveNetwork">Returns whether library sharing is enabled right now for Host-header checks and non-Node fallback.</param>
+  /// <param name="isPairedDeviceToken">Validates a per-device credential token (returns false once revoked).</param>
+  /// <param name="allowEdits">Fallback remote-edit predicate when <paramref name="resolveLivePolicy"/> is null.</param>
+  /// <param name="activeLibraryId">Returns the active library identifier enforced against <c>X-Minnex-Gateway-Library</c>.</param>
+  /// <param name="resolveLivePolicy">Optional live policy resolver querying Minnex.Node <c>GET /v1/network/policy</c> (coalesced, fail-closed) for dual-boundary enforcement.</param>
+  public static IApplicationBuilder UseRequestGuard(
+      this IApplicationBuilder app,
+      EngineLaunch launch,
+      Func<bool> serveNetwork,
+      Func<string?, bool>? isPairedDeviceToken,
+      Func<bool>? allowEdits,
+      Func<string?>? activeLibraryId,
+      Func<bool, CancellationToken, Task<LiveSharePolicySnapshot>>? resolveLivePolicy) => app.Use(async (context, next) =>
   {
     var request = context.Request;
     var fromThisComputer = AppHosting.IsLoopback(context);
@@ -143,16 +160,38 @@ internal static class RequestGuard
     {
       context.Items[PairedViewerOnlyItem] = true;
 
+      var effectiveServing = networkServing;
+      var effectiveAllowEdits = allowEdits?.Invoke() == true;
+      long liveShareGeneration = 0;
+      if (resolveLivePolicy is not null)
+      {
+        var livePolicy = await resolveLivePolicy(gatewayViewer, context.RequestAborted);
+        effectiveServing = livePolicy.Enabled;
+        effectiveAllowEdits = livePolicy.AllowEdits;
+        liveShareGeneration = livePolicy.ShareGeneration;
+      }
+
       // Dual-boundary enforcement: enforce live library sharing toggle even when Host is loopback 127.0.0.1:<port>.
-      if (!networkServing)
+      if (!effectiveServing)
       {
         await RefuseAsync(context, StatusCodes.Status403Forbidden, "library_sharing_disabled", "Library sharing is disabled on this computer.");
         return;
       }
 
-      // Enforce library scoping when X-Minnex-Gateway-Library is provided by the gateway.
+      // Enforce live share generation and library scoping on gateway-forwarded requests.
       if (gatewayViewer)
       {
+        var rawShareGen = request.Headers["X-Minnex-Gateway-Share-Generation"].ToString().Trim();
+        if (rawShareGen.Length > 0 && liveShareGeneration > 0)
+        {
+          if (!long.TryParse(rawShareGen, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var headerShareGen)
+              || headerShareGen < liveShareGeneration)
+          {
+            await RefuseAsync(context, StatusCodes.Status403Forbidden, "library_sharing_disabled", "Library sharing session was superseded; reconnect to continue.");
+            return;
+          }
+        }
+
         var requestedLibrary = request.Headers["X-Minnex-Gateway-Library"].ToString().Trim();
         if (requestedLibrary.Length > 0 && !string.Equals(requestedLibrary, "*", StringComparison.Ordinal))
         {
@@ -167,6 +206,7 @@ internal static class RequestGuard
       }
 
       // Strict 3-pass canonicalization + shared ZeroTrustPolicy host-admin check on both raw wire path and ASP.NET path.
+      // Evaluated BEFORE edit-grant checks so host-admin and host-filesystem endpoints always return 403 device_scope_forbidden.
       if (IsForbiddenHostAdminPath(context, request.Method))
       {
         await RefuseAsync(context, StatusCodes.Status403Forbidden, "device_scope_forbidden", "Host management actions must be performed on the host computer.");
@@ -176,7 +216,7 @@ internal static class RequestGuard
       // Dual-boundary mutation gates: require BOTH host allowEdits AND per-device edit grant mode.
       if (changes)
       {
-        if (allowEdits?.Invoke() != true)
+        if (!effectiveAllowEdits)
         {
           await RefuseAsync(context, StatusCodes.Status403Forbidden, "app_edit_disabled", "Remote edits are disabled for this shared library.");
           return;
@@ -248,31 +288,49 @@ internal static class RequestGuard
 
   private static bool CheckAdminPath(string app, string method, string rawSubPath)
   {
-    if (ZeroTrustPolicy.IsHostAdminPath(app, method, rawSubPath))
-    {
-      return true;
-    }
-
     if (!ZeroTrustPolicy.TryNormalizeSubPath(rawSubPath, out var canonical))
     {
       return true;
     }
 
     var lower = canonical.ToLowerInvariant();
-    return lower == "/auth"
-        || lower.StartsWith("/auth/", StringComparison.Ordinal)
-        || lower == "/api/v1"
-        || lower.StartsWith("/api/v1/", StringComparison.Ordinal)
-        || lower.StartsWith("/api/app/network/pair/", StringComparison.Ordinal)
-        || lower == "/api/app/setup/check-location"
-        || lower == "/api/app/setup/complete"
-        || lower.StartsWith("/api/app/setup/features/", StringComparison.Ordinal)
-        || lower == "/api/app/folders/look"
-        || lower == "/api/app/discovery/scan"
-        || lower.StartsWith("/api/app/discovery/scan/", StringComparison.Ordinal)
-        || (lower.StartsWith("/api/app/imports/", StringComparison.Ordinal)
-            && lower.EndsWith("/show-in-folder", StringComparison.Ordinal));
+    var isGetOrHead = HttpMethods.IsGet(method) || HttpMethods.IsHead(method);
+
+    // Keep mobile CA certificate bootstrap available over GET/HEAD only.
+    if (isGetOrHead && lower == "/api/app/network/local-ca.mobileconfig")
+    {
+      return false;
+    }
+
+    if (ZeroTrustPolicy.IsHostAdminPath(app, method, rawSubPath))
+    {
+      return true;
+    }
+
+    var isSafeRead = isGetOrHead || HttpMethods.IsOptions(method);
+    return MatchesSegment(lower, "/auth")
+        || MatchesSegment(lower, "/api/v1")
+        || MatchesSegment(lower, "/api/app/network")
+        || MatchesSegment(lower, "/api/app/setup")
+        || MatchesSegment(lower, "/api/app/imports")
+        || MatchesSegment(lower, "/api/app/exports")
+        || MatchesSegment(lower, "/api/app/folders")
+        || MatchesSegment(lower, "/api/app/jobs")
+        || MatchesSegment(lower, "/api/app/tracks/import")
+        || MatchesSegment(lower, "/api/app/maps/detail")
+        || MatchesSegment(lower, "/api/app/discovery")
+        || MatchesSegment(lower, "/api/app/runtime/shutdown")
+        || MatchesSegment(lower, "/api/app/host")
+        || MatchesSegment(lower, "/api/app/about/updates")
+        || (MatchesSegment(lower, "/api/app/apps") && (!isSafeRead || lower != "/api/app/apps"))
+        || (MatchesSegment(lower, "/api/app/library-folders") && (!isSafeRead || lower != "/api/app/library-folders"));
   }
+
+  private static bool MatchesSegment(string lowerPath, string prefix) =>
+      lowerPath == prefix
+      || (lowerPath.Length > prefix.Length
+          && lowerPath.StartsWith(prefix, StringComparison.Ordinal)
+          && lowerPath[prefix.Length] == '/');
 
   private static string ExtractRawSubPath(string rawTarget, string? pathBase)
   {

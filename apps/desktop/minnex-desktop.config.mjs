@@ -25,7 +25,7 @@ export const DEFAULT_UPDATE_POLICY_PATH = path.resolve(
 export const DEFAULT_PHOTOS_FEED_BASE_URL = "https://minnex.app/updates/photos";
 export const DEFAULT_PHOTOS_FEED_MANIFEST_URL = `${DEFAULT_PHOTOS_FEED_BASE_URL}/minnex-update.json`;
 export const DEFAULT_PHOTOS_REVOCATIONS_URL = "https://minnex.app/updates/revocations.json";
-export const DEFAULT_PHOTOS_TIMESTAMP_URL = "https://minnex.app/updates/timestamp.json";
+export const DEFAULT_PHOTOS_TIMESTAMP_URL = `${DEFAULT_PHOTOS_FEED_BASE_URL}/timestamp.json`;
 
 function assertHttpsUri(raw, label) {
 	if (typeof raw !== "string" || raw.trim().length === 0) {
@@ -63,10 +63,11 @@ export function buildPhotosUpdatePolicy(env = process.env) {
 		(envFeedRaw.length > 0
 			? `${feedParsed.origin}/updates/revocations.json`
 			: DEFAULT_PHOTOS_REVOCATIONS_URL);
+	const feedDirPath = feedParsed.pathname.replace(/\/[^/]*$/, "");
 	const timestampUrl =
 		String(env?.MINNEX_UPDATE_TIMESTAMP_URL ?? "").trim() ||
 		(envFeedRaw.length > 0
-			? `${feedParsed.origin}/updates/timestamp.json`
+			? `${feedParsed.origin}${feedDirPath}/timestamp.json`
 			: DEFAULT_PHOTOS_TIMESTAMP_URL);
 
 	const revParsed = assertHttpsUri(revocationsUrl, "updatePolicy.revocationsUrl");
