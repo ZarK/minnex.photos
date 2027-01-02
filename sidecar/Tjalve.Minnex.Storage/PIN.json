@@ -2,7 +2,7 @@
 	"package": "Tjalve.Minnex.Storage",
 	"source": "https://github.com/ZarK/minnex.node",
 	"path": "src/Minnex.Storage",
-	"commit": "3be2a6bc8a79d287218b6b017f8cb1016978657e",
+	"commit": "dab536248850604076e21aca9a26d890cd4bf963",
 	"license": "MIT",
 	"files": {
 		"AppFolders.cs": "5985c878ee47b9c843927c2a14b7483fec58342de227220cb280333233244e7d",

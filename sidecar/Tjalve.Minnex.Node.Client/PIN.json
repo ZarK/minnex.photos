@@ -2,7 +2,7 @@
 	"package": "Tjalve.Minnex.Node.Client",
 	"source": "https://github.com/ZarK/minnex.node",
 	"path": "src/Minnex.Node.Client",
-	"commit": "3be2a6bc8a79d287218b6b017f8cb1016978657e",
+	"commit": "dab536248850604076e21aca9a26d890cd4bf963",
 	"license": "MIT",
 	"files": {
 		"AppLauncher.cs": "52ff18390a5f36e11468eb26f17ab5c52c65c5d18999f4ba3b974526b1f109ee",

@@ -2,7 +2,7 @@
 	"package": "Tjalve.Minnex.User.Client",
 	"source": "https://github.com/ZarK/minnex.node",
 	"path": "src/Minnex.User.Client",
-	"commit": "3be2a6bc8a79d287218b6b017f8cb1016978657e",
+	"commit": "dab536248850604076e21aca9a26d890cd4bf963",
 	"license": "MIT",
 	"files": {
 		"Corrections.cs": "fea9342a1b06b9fbc91d13de0e6f41aba37db1dc68ed7e7f75e20b2b63f87f8b",
