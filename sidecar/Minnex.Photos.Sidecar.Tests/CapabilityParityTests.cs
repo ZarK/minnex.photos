@@ -820,18 +820,57 @@ internal static class CapabilityParityTests
       Require(routeAutoDry.Status == HttpStatusCode.OK && routeAutoDry.Body!["dryRun"]?.GetValue<bool>() == true,
           $"photos.backends.update route auto dryRun must succeed; got {routeAutoDry.Status} {routeAutoDry.Body?.ToJsonString()}.");
 
-      // Paired remote viewer bearer token must be refused on all admin capabilities and photos.networks.get (403 device_scope_forbidden).
+      // Single Node invite authority: when Minnex Node is offline, createPairing fails closed (503 unavailable)
+      // instead of minting an unreachable local QR code, and POST /api/app/network/pair/redeem requires host auth (401)
+      // and returns 410 Gone when authenticated.
       var createdPair = await ApiPostAsync(http, token, "photos.networks.update", new JsonObject { ["action"] = "createPairing" });
-      Require(createdPair.Status == HttpStatusCode.OK, $"photos.networks.update createPairing failed: {createdPair.Body?.ToJsonString()}.");
-      var pairCode = createdPair.Body!["pairing"]!["code"]!.GetValue<string>();
-      using var redeemReq = new HttpRequestMessage(HttpMethod.Post, "/api/app/network/pair/redeem")
+      Require(createdPair.Status == HttpStatusCode.ServiceUnavailable,
+          $"photos.networks.update createPairing must return 503 when Minnex Node is offline; got {createdPair.Status} {createdPair.Body?.ToJsonString()}.");
+      using (var unauthRedeemReq = new HttpRequestMessage(HttpMethod.Post, "/api/app/network/pair/redeem")
       {
-        Content = new StringContent(new JsonObject { ["code"] = pairCode, ["deviceName"] = "Remote Tablet", ["deviceKind"] = "tablet-browser" }.ToJsonString(), Encoding.UTF8, "application/json"),
-      };
-      redeemReq.Headers.Add("Origin", authority);
-      using var redeemResp = await http.SendAsync(redeemReq);
-      var redeemedJson = JsonNode.Parse(await redeemResp.Content.ReadAsStringAsync())!;
-      var pairedToken = redeemedJson["token"]!.GetValue<string>();
+        Content = new StringContent(new JsonObject { ["code"] = "ABCD-EFGH", ["deviceName"] = "Remote Tablet", ["deviceKind"] = "tablet-browser" }.ToJsonString(), Encoding.UTF8, "application/json"),
+      })
+      {
+        unauthRedeemReq.Headers.Add("Origin", authority);
+        using var unauthRedeemResp = await http.SendAsync(unauthRedeemReq);
+        Require(unauthRedeemResp.StatusCode == HttpStatusCode.Unauthorized,
+            $"Unauthenticated POST /api/app/network/pair/redeem must return 401; got {unauthRedeemResp.StatusCode}.");
+      }
+
+      using (var redeemReq = new HttpRequestMessage(HttpMethod.Post, "/api/app/network/pair/redeem")
+      {
+        Content = new StringContent(new JsonObject { ["code"] = "ABCD-EFGH", ["deviceName"] = "Remote Tablet", ["deviceKind"] = "tablet-browser" }.ToJsonString(), Encoding.UTF8, "application/json"),
+      })
+      {
+        redeemReq.Headers.Add("Cookie", $"{EngineLaunch.TokenCookie}={token}");
+        redeemReq.Headers.Add("Origin", authority);
+        using var redeemResp = await http.SendAsync(redeemReq);
+        Require(redeemResp.StatusCode == HttpStatusCode.Gone,
+            $"Retired POST /api/app/network/pair/redeem must return 410 Gone; got {redeemResp.StatusCode}.");
+      }
+
+      // Gateway remote viewer is blocked with 403 library_sharing_disabled while sharing is off.
+      using (var offReq = new HttpRequestMessage(HttpMethod.Get, "/photos/api/v1/photos.networks.get"))
+      {
+        offReq.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+        offReq.Headers.Add("X-Forwarded-Prefix", "/photos");
+        offReq.Headers.Add("X-Forwarded-Proto", "https");
+        offReq.Headers.Add("X-Forwarded-Host", new Uri(authority).Authority);
+        offReq.Headers.Add("X-Minnex-Gateway-Device", "dev_0000000000000001");
+        offReq.Headers.Add("X-Minnex-Gateway-Grant-Mode", "edit");
+        using var offResp = await http.SendAsync(offReq);
+        var offBody = JsonNode.Parse(await offResp.Content.ReadAsStringAsync());
+        Require(offResp.StatusCode == HttpStatusCode.Forbidden
+            && offBody?["error"]?["code"]?.GetValue<string>() == "library_sharing_disabled",
+            $"Gateway remote viewer must receive 403 library_sharing_disabled while sharing is off; got {offResp.StatusCode} {offBody?.ToJsonString()}.");
+      }
+
+      // Enable library sharing + edits in live state, then verify gateway remote viewer is still refused on all /api/v1/* capabilities (403 device_scope_forbidden) even with edit grant.
+      var parityNetworkStateDir = IntentSidecarProcess.StateFolderOf(library.DatabasePath);
+      Directory.CreateDirectory(parityNetworkStateDir);
+      var parityNetworkStateFile = Path.Combine(parityNetworkStateDir, "network-devices.json");
+      await File.WriteAllTextAsync(parityNetworkStateFile, """{"allowNetworkAccess":true,"allowEdits":true,"requireHttps":true}""");
+      File.SetLastWriteTimeUtc(parityNetworkStateFile, DateTime.UtcNow.AddSeconds(5));
 
       foreach (var (adminCap, adminPayload) in new (string, JsonObject?)[]
       {
@@ -843,19 +882,30 @@ internal static class CapabilityParityTests
         ("photos.backends.update", new JsonObject { ["action"] = "discover" }),
       })
       {
-        var pairedRes = adminPayload is null
-            ? await ApiGetAsync(http, pairedToken, adminCap)
-            : await ApiPostAsync(http, pairedToken, adminCap, adminPayload);
-        Require(pairedRes.Status == HttpStatusCode.Forbidden
-            && pairedRes.Code == "device_scope_forbidden"
-            && pairedRes.Body!["error"]!["field"]?.GetValue<string>() == "permission",
-            $"Paired viewer token must receive 403 device_scope_forbidden on '{adminCap}'; got {pairedRes.Status} {pairedRes.Body?.ToJsonString()}.");
+        using var gwReq = new HttpRequestMessage(
+            adminPayload is null ? HttpMethod.Get : HttpMethod.Post,
+            $"/photos/api/v1/{adminCap}");
+        gwReq.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+        gwReq.Headers.Add("X-Forwarded-Prefix", "/photos");
+        gwReq.Headers.Add("X-Forwarded-Proto", "https");
+        gwReq.Headers.Add("X-Forwarded-Host", new Uri(authority).Authority);
+        gwReq.Headers.Add("X-Minnex-Gateway-Device", "dev_0000000000000001");
+        gwReq.Headers.Add("X-Minnex-Gateway-Grant-Mode", "edit");
+        if (adminPayload is not null)
+        {
+          gwReq.Headers.Add("Origin", $"https://{new Uri(authority).Authority}");
+          gwReq.Content = new StringContent(adminPayload.ToJsonString(), Encoding.UTF8, "application/json");
+        }
+
+        using var gwResp = await http.SendAsync(gwReq);
+        var gwBody = JsonNode.Parse(await gwResp.Content.ReadAsStringAsync());
+        Require(gwResp.StatusCode == HttpStatusCode.Forbidden
+            && gwBody?["error"]?["code"]?.GetValue<string>() == "device_scope_forbidden",
+            $"Gateway remote viewer must receive 403 device_scope_forbidden on '{adminCap}'; got {gwResp.StatusCode} {gwBody?.ToJsonString()}.");
       }
 
       Require((await ApiGetAsync(http, token, "photos.summaries.get")).Body!["photosAndVideos"]!.GetValue<int>() == 2,
-          "Paired viewer resetLibrary attempt must leave host library intact.");
-      Require((await ApiPostAsync(http, token, "photos.networks.update", new JsonObject { ["action"] = "access", ["enabled"] = false })).Status == HttpStatusCode.OK,
-          "photos.networks.update access enabled:false succeeds.");
+          "Gateway remote viewer resetLibrary attempt must leave host library intact.");
 
       // Criterion 4: Destructive photos.storages.maintain operations reject non-dry-run calls unless confirm: true.
       var missingConfirmThumb = await ApiPostAsync(http, token, "photos.storages.maintain", new JsonObject

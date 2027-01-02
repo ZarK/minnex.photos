@@ -133,6 +133,43 @@ test("createPhotosUpdateManager verifies dual Ed25519 + ML-DSA-65 signed feeds, 
 			},
 			coldRoot,
 		);
+		const describeDoc = (doc, sequence) => {
+			const raw = JSON.stringify(doc);
+			const buf = Buffer.from(raw, "utf8");
+			return {
+				raw,
+				descriptor: {
+					sequence,
+					sha256: crypto.createHash("sha256").update(buf).digest("hex"),
+					sizeBytes: buf.length,
+				},
+			};
+		};
+		const buildSignedTimestamp = ({ timestampSequence, feed, revocations }) => {
+			const feedInfo = describeDoc(feed, feed.feedSequence);
+			const revInfo = describeDoc(revocations, revocations.sequence);
+			return mod.signUpdateTimestamp(
+				{
+					format: "minnex.update-timestamp/1",
+					app: "photos",
+					timestampSequence,
+					publishedAt: now.toISOString(),
+					expiresAt: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+					feed: feedInfo.descriptor,
+					revocations: revInfo.descriptor,
+					signingCert: cert,
+				},
+				releaseKey,
+			);
+		};
+		const stage1Policy = {
+			format: "minnex.update-policy/1",
+			app: "photos",
+			stage: 1,
+			feedUrl: "https://minnex.app/updates/photos/minnex-update.json",
+			revocationsUrl: "https://minnex.app/updates/revocations.json",
+			timestampUrl: "https://minnex.app/updates/timestamp.json",
+		};
 
 		const stateDir = path.join(tmp, "state");
 		const activePath = path.join(tmp, "MinnexPhotos.exe");
@@ -158,20 +195,37 @@ test("createPhotosUpdateManager verifies dual Ed25519 + ML-DSA-65 signed feeds, 
 		};
 
 		let currentFeed = buildSignedFeed({ feedSequence: 10, release: migrationRelease });
+		let tsSeq = 1;
+		let currentTimestamp = buildSignedTimestamp({
+			timestampSequence: tsSeq,
+			feed: currentFeed,
+			revocations: signedRevocations,
+		});
+		const jsonResp = (doc) =>
+			new Response(JSON.stringify(doc), {
+				status: 200,
+				headers: { "content-type": "application/json" },
+			});
 		const fakeFetch = async (url) => {
 			if (String(url).endsWith("revocations.json")) {
-				return { ok: true, status: 200, json: async () => signedRevocations };
+				return jsonResp(signedRevocations);
+			}
+			if (String(url).endsWith("timestamp.json")) {
+				return jsonResp(currentTimestamp);
 			}
 			if (String(url).endsWith("minnex-update.json")) {
-				return { ok: true, status: 200, json: async () => currentFeed };
+				return jsonResp(currentFeed);
 			}
-			return { ok: false, status: 404, json: async () => ({}) };
+			return new Response("{}", {
+				status: 404,
+				headers: { "content-type": "application/json" },
+			});
 		};
 
 		const relaunched = [];
 		const manager = createPhotosUpdateManager({
 			installedVersion: "0.9.8",
-			env: { MINNEX_RELEASE_STAGE: "1" },
+			policy: stage1Policy,
 			platform: "win32",
 			arch: "x64",
 			packaged: true,
@@ -206,6 +260,12 @@ test("createPhotosUpdateManager verifies dual Ed25519 + ML-DSA-65 signed feeds, 
 
 		// 3. Monotonic feedSequence anti-rollback check rejects sequence < 10.
 		currentFeed = buildSignedFeed({ feedSequence: 9, release: migrationRelease });
+		tsSeq += 1;
+		currentTimestamp = buildSignedTimestamp({
+			timestampSequence: tsSeq,
+			feed: currentFeed,
+			revocations: signedRevocations,
+		});
 		const replay = await manager.checkForUpdates();
 		assert.equal(replay.ok, false);
 		assert.equal(replay.status, "verification_failed");
@@ -228,6 +288,12 @@ test("createPhotosUpdateManager verifies dual Ed25519 + ML-DSA-65 signed feeds, 
 			},
 		};
 		currentFeed = buildSignedFeed({ feedSequence: 11, release: securityRelease });
+		tsSeq += 1;
+		currentTimestamp = buildSignedTimestamp({
+			timestampSequence: tsSeq,
+			feed: currentFeed,
+			revocations: signedRevocations,
+		});
 		const secCheck = await manager.checkForUpdates({
 			capabilities: { networkGatewayEnabled: true },
 		});
@@ -271,7 +337,8 @@ test("createPhotosUpdateManager verifies dual Ed25519 + ML-DSA-65 signed feeds, 
 		let fetchedWhileOffline = false;
 		const offlineManager = createPhotosUpdateManager({
 			installedVersion: "0.9.8",
-			env: { MINNEX_RELEASE_STAGE: "1", MINNEX_DISABLE_NETWORK: "1" },
+			policy: stage1Policy,
+			env: { MINNEX_DISABLE_NETWORK: "1" },
 			platform: "win32",
 			arch: "x64",
 			stateDir,

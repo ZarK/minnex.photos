@@ -16,6 +16,8 @@ import {
 	THEME_CHANGE_EVENT,
 	THEME_CHANNEL,
 	UPDATES_CHECK_CHANNEL,
+	UPDATES_DOWNLOAD_CHANNEL,
+	UPDATES_INSTALL_CHANNEL,
 	UPDATES_RESTORE_PREVIOUS_CHANNEL,
 	UPDATES_SET_PREFS_CHANNEL,
 	UPDATES_STATUS_CHANNEL,
@@ -25,16 +27,24 @@ import {
 	handleSetThemeRequest,
 	shellPreloadPath,
 } from "./folder-picker.mjs";
-import { createPhotosUpdateManager } from "./updates-manager.mjs";
 import {
+	createPhotosUpdateManager,
+	readBakedUpdatePolicyStage,
+} from "./updates-manager.mjs";
+import {
+	GATEWAY_SUITE_COOKIE_NAME,
 	RECONNECT_RETRY_MS,
 	RemoteConnectionController,
-	certificateFingerprintSha256,
+	archiveDamagedRemoteConnectionAndUseLocal,
+	emptyRemoteConnection,
+	exchangeRemoteGatewaySession,
+	gatewayAppCookieName,
 	parseRemoteGatewayUrl,
-	readRemoteConnection,
+	probeRemoteGateway,
+	readRemoteConnectionState,
 	remoteConnectionFilePath,
-	unsealRemoteToken,
 	verifyCertificatePin,
+	writeRemoteConnection,
 } from "./remote-connection.mjs";
 import {
 	installCarriedServices,
@@ -542,7 +552,12 @@ function formatDuration(ms) {
 	return `${seconds} second${seconds === 1 ? "" : "s"}`;
 }
 
-function resolveEffectiveRemoteConfig({ env, remoteConnectionFile }) {
+async function resolveEffectiveRemoteState({
+	env,
+	platform = process.platform,
+	remoteConnectionFile,
+	safeStorage = undefined,
+}) {
 	const explicitFile =
 		remoteConnectionFile ?? env.MINNEX_REMOTE_CONNECTION_FILE ?? null;
 	if (
@@ -550,17 +565,21 @@ function resolveEffectiveRemoteConfig({ env, remoteConnectionFile }) {
 		env.MINNEX_SIDECAR_URL &&
 		env.MINNEX_DISABLE_NETWORK === "1"
 	) {
-		return { file: null, record: { mode: "local", remote: null } };
+		return {
+			file: null,
+			state: {
+				status: "missing",
+				path: "",
+				record: emptyRemoteConnection(),
+			},
+		};
 	}
-	const file = explicitFile ?? remoteConnectionFilePath({ env });
-	if (!existsSync(file)) {
-		return { file, record: { mode: "local", remote: null } };
-	}
-	try {
-		return { file, record: readRemoteConnection(file, "photos") };
-	} catch {
-		return { file, record: { mode: "local", remote: null } };
-	}
+	const file = explicitFile ?? remoteConnectionFilePath({ env, platform });
+	const state = await readRemoteConnectionState(file, "photos", {
+		...(safeStorage ? { safeStorage } : {}),
+		platform,
+	});
+	return { file, state };
 }
 
 export function installPinnedCertificateVerifier(session, pinConfig) {
@@ -640,6 +659,35 @@ function localPortFromUrl(rawUrl) {
 	return null;
 }
 
+const STAGE_ONE_UPDATE_ENV_VARS = new Set([
+	"MINNEX_RELEASE_STAGE",
+	"MINNEX_UPDATE_FEED_URL",
+	"MINNEX_UPDATE_REVOCATIONS_URL",
+	"MINNEX_UPDATE_TIMESTAMP_URL",
+]);
+
+/**
+ * Resolves the active install artifact path for pre-migration `.prev` retention.
+ * On macOS, a packaged executable inside `<App>.app/Contents/MacOS/<Binary>` maps to the enclosing
+ * `.app` bundle so the full signed bundle (including Electron, asar, and sidecar) is backed up intact.
+ */
+export function resolveActiveBinaryPath(
+	execPath = process.execPath,
+	platformName = process.platform,
+) {
+	if (typeof execPath !== "string" || execPath.length === 0) {
+		return execPath;
+	}
+	if (platformName === "darwin") {
+		const normalized = execPath.replace(/\\/g, "/");
+		const match = normalized.match(/^(.*\.app)\/Contents\/MacOS\/[^/]+$/);
+		if (match) {
+			return match[1];
+		}
+	}
+	return execPath;
+}
+
 export async function launchElectronDesktop({
 	electron,
 	env = process.env,
@@ -653,9 +701,17 @@ export async function launchElectronDesktop({
 	spawnSyncImpl = spawnSync,
 	remoteConnectionFile = null,
 	remoteProbe = null,
+	remoteExchangeSession = null,
 	remoteRetryIntervalMs = RECONNECT_RETRY_MS,
 	remoteTimeoutMs = undefined,
 	onChangeConnection = null,
+	updatePolicy = undefined,
+	updatePolicyPath = undefined,
+	activeBinaryPath = undefined,
+	updater = null,
+	resolveDownloadedArtifactPath = undefined,
+	updateColdRootKeys = undefined,
+	updateNow = undefined,
 	resourcesDir = process.resourcesPath ?? null,
 	servicesDir = null,
 	installCarriedServicesImpl = installCarriedServices,
@@ -770,12 +826,21 @@ export async function launchElectronDesktop({
 		packaged: Boolean(loadedElectron.app?.isPackaged),
 	});
 
-	const { file: effectiveRemoteFile, record: initialConnection } =
-		resolveEffectiveRemoteConfig({
+	const { file: effectiveRemoteFile, state: initialRemoteState } =
+		await resolveEffectiveRemoteState({
 			env,
+			platform,
 			remoteConnectionFile,
 		});
-	const needsOsKeychain = Boolean(initialConnection.remote?.encryptedToken);
+	let initialConnection =
+		initialRemoteState.status === "damaged"
+			? emptyRemoteConnection()
+			: initialRemoteState.record;
+	let damagedRemoteState =
+		initialRemoteState.status === "damaged" ? initialRemoteState : null;
+	const needsOsKeychain =
+		damagedRemoteState !== null ||
+		Boolean(initialConnection.remote?.credential);
 
 	if (typeof loadedElectron.app?.setName === "function") {
 		loadedElectron.app.setName("Minnex Photos");
@@ -839,7 +904,10 @@ export async function launchElectronDesktop({
 		platform,
 	});
 	let isRemoteMode =
-		initialConnection.mode === "remote" && initialConnection.remote !== null;
+		damagedRemoteState === null &&
+		initialConnection.mode === "remote" &&
+		initialConnection.remote !== null;
+	const skipInitialLocalEngine = isRemoteMode || damagedRemoteState !== null;
 
 	let hasCarriedServicesBundle = false;
 	if (resourcesDir) {
@@ -851,10 +919,15 @@ export async function launchElectronDesktop({
 	}
 	let carriedServicesReady = !hasCarriedServicesBundle;
 
+	const bakedUpdatePolicyStage = readBakedUpdatePolicyStage({
+		policy: updatePolicy,
+		policyPath: updatePolicyPath,
+	});
+	const stripStageOneUpdateEnv = bakedUpdatePolicyStage === 0;
 	let activeEngineEnv = { ...env };
 	let clearCustomLibraryEnv = false;
 	let latestStartupStep =
-		!isRemoteMode && hasCarriedServicesBundle
+		!skipInitialLocalEngine && hasCarriedServicesBundle
 			? { phase: "services", label: "Updating shared services…" }
 			: null;
 	let onStartupStepReceived = (step) => {
@@ -898,11 +971,12 @@ export async function launchElectronDesktop({
 	// while Electron initializes. When carried services are bundled, show the startup window first
 	// with live progress, finish carried-service upgrade/drain, and then launch the sidecar.
 	let engine =
-		!isRemoteMode && startsEngine && carriedServicesReady
+		!skipInitialLocalEngine && startsEngine && carriedServicesReady
 			? startEngineProcess({
 					env: activeEngineEnv,
 					childProcess,
 					clearCustomLibraryEnv,
+					stripStageOneUpdateEnv,
 					launchSpec: engineLaunchSpec,
 					platform,
 					spawnSyncImpl,
@@ -1039,21 +1113,54 @@ export async function launchElectronDesktop({
 		loadedElectron.app?.quit?.();
 	};
 
+	const shutDownEngineForInstall = async () => {
+		const running = engine;
+		if (running === null || running.adopted || running.osExited) {
+			return;
+		}
+		await shutDownEngine();
+		if (!running.osExited && running.exited) {
+			await Promise.race([
+				running.exited,
+				new Promise((resolveWait) => setTimeout(resolveWait, shutdownTimeoutMs)),
+			]);
+		}
+		if (!running.osExited && running.exit === null) {
+			const error = new Error(
+				"Refusing to install update because the Minnex Photos engine did not exit cleanly.",
+			);
+			error.code = "engine_stop_unconfirmed";
+			throw error;
+		}
+	};
+
+	const resolvedActiveBinaryPath =
+		activeBinaryPath ?? resolveActiveBinaryPath(process.execPath, platform);
 	const updatesManager = createPhotosUpdateManager({
 		installedVersion: appVersion,
 		env: activeEngineEnv,
 		platform,
 		arch: process.arch,
 		packaged: isPackaged,
-		activeBinaryPath: process.execPath,
+		activeBinaryPath: resolvedActiveBinaryPath,
 		fetchImpl,
+		...(updatePolicy !== undefined ? { policy: updatePolicy } : {}),
+		...(updatePolicyPath !== undefined ? { policyPath: updatePolicyPath } : {}),
+		...(updater !== null ? { updater } : {}),
+		...(resolveDownloadedArtifactPath ? { resolveDownloadedArtifactPath } : {}),
+		...(updateColdRootKeys ? { coldRootKeys: updateColdRootKeys } : {}),
+		...(updateNow ? { now: updateNow } : {}),
+		beforeInstall: shutDownEngineForInstall,
 		relaunchApp: async () => {
-			await shutDownEngine();
+			await shutDownEngineForInstall();
 			loadedElectron.app?.relaunch?.();
 			loadedElectron.app?.exit?.(0);
 		},
 		log: (line) => debug(`updates ${line}`),
 	});
+	await updatesManager.initialize().catch((error) =>
+		debug(`updates-init-failed ${describeError(error)}`),
+	);
 
 	const registerFolderPicker = () => {
 		if (typeof loadedElectron.ipcMain?.handle !== "function") {
@@ -1069,6 +1176,8 @@ export async function launchElectronDesktop({
 					runAction: async (act, opts) => {
 						if (act === "status") return updatesManager.getStatus();
 						if (act === "check") return updatesManager.checkForUpdates();
+						if (act === "download") return updatesManager.downloadUpdate();
+						if (act === "install") return updatesManager.installNow();
 						if (act === "set-prefs") return updatesManager.setPreferences(opts);
 						if (act === "restore-previous") {
 							return updatesManager.restorePreviousVersion({ relaunch: true });
@@ -1089,6 +1198,8 @@ export async function launchElectronDesktop({
 		for (const [channel, action] of [
 			[UPDATES_STATUS_CHANNEL, "status"],
 			[UPDATES_CHECK_CHANNEL, "check"],
+			[UPDATES_DOWNLOAD_CHANNEL, "download"],
+			[UPDATES_INSTALL_CHANNEL, "install"],
 			[UPDATES_SET_PREFS_CHANNEL, "set-prefs"],
 			[UPDATES_RESTORE_PREVIOUS_CHANNEL, "restore-previous"],
 		]) {
@@ -1255,6 +1366,7 @@ export async function launchElectronDesktop({
 					env: activeEngineEnv,
 					childProcess,
 					clearCustomLibraryEnv,
+					stripStageOneUpdateEnv,
 					launchSpec: engineLaunchSpec,
 					platform,
 					spawnSyncImpl,
@@ -1434,6 +1546,7 @@ export async function launchElectronDesktop({
 				env: activeEngineEnv,
 				childProcess,
 				clearCustomLibraryEnv,
+				stripStageOneUpdateEnv,
 				launchSpec: engineLaunchSpec,
 				platform,
 				spawnSyncImpl,
@@ -1444,14 +1557,53 @@ export async function launchElectronDesktop({
 		await openLocal();
 	};
 
+	const showDamagedRemotePage = async (damaged) => {
+		damagedRemoteState = damaged;
+		isRemoteMode = false;
+		activeRemoteConfig = null;
+		activeLocalPort = null;
+		activeAppUrl = null;
+		await showStartPage({
+			state: "remote-damaged",
+			filePath: damaged.path ?? effectiveRemoteFile ?? "",
+			code: damaged.code ?? "invalid_schema",
+			reason:
+				damaged.reason ??
+				"The saved remote connection file could not be read.",
+		});
+		await finishSmokeAndQuit({
+			ok: false,
+			reason: `Damaged remote connection file: ${damaged.reason ?? "invalid"}`,
+		});
+	};
+
+	const clearRemoteGatewayCookies = async (targetWindow, remoteConfig) => {
+		const ses = targetWindow?.webContents?.session;
+		if (!remoteConfig || !ses?.cookies?.remove) {
+			return;
+		}
+		const parsed = parseRemoteGatewayUrl(remoteConfig.url, "photos");
+		if (!parsed) {
+			return;
+		}
+		await ses.cookies
+			.remove(remoteConfig.url, gatewayAppCookieName("photos"))
+			.catch(() => undefined);
+		await ses.cookies
+			.remove(`${parsed.origin}/`, GATEWAY_SUITE_COOKIE_NAME)
+			.catch(() => undefined);
+	};
+
 	const openRemote = async (remoteConfig) => {
 		const targetWindow = currentWindow;
 		if (!targetWindow || closed) {
 			return;
 		}
 		activeRemoteConfig = remoteConfig;
+		damagedRemoteState = null;
 		opening = true;
 		activeLocalPort = null;
+		let controller = null;
 		try {
 			await showStartPage({
 				state: "starting",
@@ -1462,68 +1614,79 @@ export async function launchElectronDesktop({
 				remoteConfig,
 			);
 			remoteController?.dispose();
-			remoteController = new RemoteConnectionController({
+			controller = new RemoteConnectionController({
 				file:
 					effectiveRemoteFile ??
-					remoteConnectionFilePath({ env: activeEngineEnv }),
+					remoteConnectionFilePath({ env: activeEngineEnv, platform }),
 				app: "photos",
 				productName: "Minnex Photos",
-				probe: remoteProbe,
+				safeStorage: loadedElectron.safeStorage,
+				platform,
+				probe:
+					remoteProbe ??
+					((cfg, probeOptions) =>
+						probeRemoteGateway(cfg, "photos", probeOptions)),
+				exchangeSession:
+					remoteExchangeSession ??
+					((cfg, bearerToken, exchangeOptions) =>
+						exchangeRemoteGatewaySession(
+							cfg,
+							"photos",
+							bearerToken,
+							exchangeOptions,
+						)),
 				retryIntervalMs: remoteRetryIntervalMs,
 				timeoutMs: remoteTimeoutMs,
-				onConnected: async ({ config }) => {
-					if (closed || currentWindow !== targetWindow) return;
-					activeLocalPort = null;
-					if (config.encryptedToken) {
-						let token;
-						try {
-							token = unsealRemoteToken(
-								config.encryptedToken,
-								loadedElectron.safeStorage,
-							);
-						} catch (error) {
-							await showStartPage({
-								state: "remote-offline",
-								friendlyName: config.friendlyName,
-								gatewayUrl: config.url,
-								gatewayPath: "/photos/",
-								lanIps: (config.lanIps ?? []).join(", "),
-								vpnIps: (config.vpnIps ?? []).join(", "),
-								hardwareSummary: config.hardwareSummary ?? "",
-								appVersion: config.appVersion ?? "",
-								itemCount:
-									config.itemCount === null || config.itemCount === undefined
-										? ""
-										: String(config.itemCount),
-								lastConnectedAt: config.lastConnectedAt ?? "",
-								reason: `Could not read the saved device credential: ${describeError(error)}`,
-								reasonCode: "cert_untrusted",
-								retrySeconds: String(
-									Math.max(1, Math.round(remoteRetryIntervalMs / 1000)),
-								),
-							});
-							await finishSmokeAndQuit({
-								ok: false,
-								reason: `Could not read the saved device credential: ${describeError(error)}`,
-							});
+				applySessionCookies: async (cookies, config, selectionId) => {
+					if (
+						closed ||
+						currentWindow !== targetWindow ||
+						!controller.isSelectionCurrent(selectionId)
+					) {
+						return;
+					}
+					const ses = targetWindow.webContents?.session;
+					for (const cookie of cookies) {
+						if (
+							closed ||
+							currentWindow !== targetWindow ||
+							!controller.isSelectionCurrent(selectionId)
+						) {
 							return;
 						}
-						await targetWindow.webContents?.session?.cookies?.set?.({
-							url: config.url,
-							name: tokenCookie,
-							value: token,
-							path: "/photos/",
-							httpOnly: true,
-							secure: true,
-							sameSite: "strict",
-						});
+						await ses?.cookies?.set?.(cookie);
 					}
+					if (
+						!cookies.some((c) => c.name === GATEWAY_SUITE_COOKIE_NAME) &&
+						ses?.cookies?.remove
+					) {
+						const parsed = parseRemoteGatewayUrl(config.url, "photos");
+						if (parsed) {
+							await ses.cookies
+								.remove(`${parsed.origin}/`, GATEWAY_SUITE_COOKIE_NAME)
+								.catch(() => undefined);
+						}
+					}
+				},
+				onConnected: async ({ config, selectionId }) => {
+					if (
+						closed ||
+						currentWindow !== targetWindow ||
+						!controller.isSelectionCurrent(selectionId)
+					) {
+						return;
+					}
+					activeLocalPort = null;
+					activeRemoteConfig = config;
 					if (!keptOnEngine) {
 						keptOnEngine = true;
 						keepWindowOnEngine(targetWindow, config.url, loadedElectron.shell);
 					}
 					lastMainFrameHttpStatus = null;
 					activeAppUrl = config.url;
+					if (!controller.isSelectionCurrent(selectionId)) {
+						return;
+					}
 					await targetWindow.loadURL(config.url);
 					debug("remote-window-loaded");
 					await finishSmokeAndQuit(pageOutcome(lastMainFrameHttpStatus ?? 200));
@@ -1534,28 +1697,37 @@ export async function launchElectronDesktop({
 						state: "remote-offline",
 						friendlyName: reconnect.friendlyName,
 						gatewayUrl: reconnect.gatewayUrl,
-						gatewayPath: reconnect.gatewayPath,
-						lanIps: reconnect.lanIps.join(", "),
-						vpnIps: reconnect.vpnIps.join(", "),
-						hardwareSummary: reconnect.hardwareSummary,
-						appVersion: reconnect.appVersion,
+						gatewayPath: "/photos/",
+						lanIps: (reconnect.lanIps ?? []).join(", "),
+						vpnIps: (reconnect.vpnIps ?? []).join(", "),
+						hardwareSummary: reconnect.hardwareSummary ?? "",
+						appVersion: reconnect.appVersion ?? "",
 						itemCount:
-							reconnect.itemCount === null ? "" : String(reconnect.itemCount),
+							reconnect.itemCount === null || reconnect.itemCount === undefined
+								? ""
+								: String(reconnect.itemCount),
 						lastConnectedAt: reconnect.lastConnectedAt ?? "",
 						reason: reconnect.reason,
 						reasonCode: reconnect.reasonCode ?? "",
+						hostErrorCode: reconnect.hostErrorCode ?? "",
 						retrySeconds: String(reconnect.retryIntervalSeconds),
 					});
 					await finishSmokeAndQuit({ ok: false, reason: reconnect.reason });
 				},
 				onUseLocal: async () => {
 					if (closed || currentWindow !== targetWindow) return;
+					const previousRemote = activeRemoteConfig;
+					activeRemoteConfig = null;
+					await clearRemoteGatewayCookies(targetWindow, previousRemote);
 					await switchToLocalAndOpen();
 				},
 			});
-			await remoteController.connect(remoteConfig);
+			remoteController = controller;
+			await controller.connect(remoteConfig);
 		} finally {
-			opening = false;
+			if (controller === null || remoteController === controller) {
+				opening = false;
+			}
 		}
 	};
 
@@ -1610,7 +1782,80 @@ export async function launchElectronDesktop({
 				return;
 			}
 			event.preventDefault?.();
-			if (opening || closed || currentWindow !== win) {
+			if (closed || currentWindow !== win) {
+				return;
+			}
+			const isRemoteOverrideAction =
+				action === "remote-use-local" ||
+				action === "remote-change" ||
+				action === "remote-retry" ||
+				action === "remote-damaged-retry" ||
+				action === "remote-archive-use-local";
+			if (opening && !isRemoteOverrideAction) {
+				return;
+			}
+			if (action === "remote-damaged-retry") {
+				const targetFile =
+					effectiveRemoteFile ??
+					remoteConnectionFilePath({ env: activeEngineEnv, platform });
+				readRemoteConnectionState(targetFile, "photos", {
+					...(loadedElectron.safeStorage
+						? { safeStorage: loadedElectron.safeStorage }
+						: {}),
+					platform,
+				})
+					.then(async (nextState) => {
+						if (closed || currentWindow !== win) return;
+						if (nextState.status === "damaged") {
+							await showDamagedRemotePage(nextState);
+							return;
+						}
+						damagedRemoteState = null;
+						initialConnection = nextState.record;
+						if (
+							nextState.status === "ok" &&
+							nextState.migratedFrom === "minnex.remote-connection/1"
+						) {
+							await writeRemoteConnection(
+								targetFile,
+								nextState.record,
+								"photos",
+							).catch(() => undefined);
+						}
+						if (
+							nextState.record.mode === "remote" &&
+							nextState.record.remote
+						) {
+							isRemoteMode = true;
+							await openRemote(nextState.record.remote);
+						} else {
+							await switchToLocalAndOpen();
+						}
+					})
+					.catch((error) =>
+						debug(`remote-damaged-retry-failed ${describeError(error)}`),
+					);
+				return;
+			}
+			if (action === "remote-archive-use-local") {
+				const targetFile =
+					effectiveRemoteFile ??
+					remoteConnectionFilePath({ env: activeEngineEnv, platform });
+				archiveDamagedRemoteConnectionAndUseLocal(targetFile, "photos")
+					.then(async () => {
+						if (closed || currentWindow !== win) return;
+						damagedRemoteState = null;
+						await switchToLocalAndOpen();
+					})
+					.catch((error) => {
+						debug(`remote-archive-use-local-failed ${describeError(error)}`);
+						void showStartPage({
+							state: "remote-damaged",
+							filePath: targetFile,
+							code: "archive_failed",
+							reason: `Could not archive the damaged file: ${describeError(error)}`,
+						});
+					});
 				return;
 			}
 			if (action === "remote-retry") {
@@ -1637,7 +1882,7 @@ export async function launchElectronDesktop({
 						debug(`remote-change-failed ${describeError(error)}`),
 					);
 				} else {
-					remoteController.cancelRetry();
+					remoteController.cancelSelection();
 					switchToLocalAndOpen("/settings#network").catch((error) =>
 						debug(`remote-change-failed ${describeError(error)}`),
 					);
@@ -1728,6 +1973,7 @@ export async function launchElectronDesktop({
 					env: activeEngineEnv,
 					childProcess,
 					clearCustomLibraryEnv,
+					stripStageOneUpdateEnv,
 					launchSpec: engineLaunchSpec,
 					platform,
 					spawnSyncImpl,
@@ -1752,6 +1998,8 @@ export async function launchElectronDesktop({
 				loadedElectron.ipcMain?.removeHandler?.(API_REFERENCE_CHANNEL);
 				loadedElectron.ipcMain?.removeHandler?.(UPDATES_STATUS_CHANNEL);
 				loadedElectron.ipcMain?.removeHandler?.(UPDATES_CHECK_CHANNEL);
+				loadedElectron.ipcMain?.removeHandler?.(UPDATES_DOWNLOAD_CHANNEL);
+				loadedElectron.ipcMain?.removeHandler?.(UPDATES_INSTALL_CHANNEL);
 				loadedElectron.ipcMain?.removeHandler?.(UPDATES_SET_PREFS_CHANNEL);
 				loadedElectron.ipcMain?.removeHandler?.(UPDATES_RESTORE_PREVIOUS_CHANNEL);
 			}
@@ -1782,6 +2030,12 @@ export async function launchElectronDesktop({
 		if (platform === "darwin") {
 			loadedElectron.app?.focus?.({ steal: true });
 		}
+		if (damagedRemoteState !== null) {
+			void showDamagedRemotePage(damagedRemoteState).catch((error) =>
+				debug(`reopen-damaged-remote-failed ${describeError(error)}`),
+			);
+			return;
+		}
 		if (isRemoteMode && activeRemoteConfig) {
 			void openRemote(activeRemoteConfig).catch((error) =>
 				debug(`reopen-remote-failed ${describeError(error)}`),
@@ -1802,6 +2056,7 @@ export async function launchElectronDesktop({
 				env: activeEngineEnv,
 				childProcess,
 				clearCustomLibraryEnv,
+				stripStageOneUpdateEnv,
 				launchSpec: engineLaunchSpec,
 				platform,
 				spawnSyncImpl,
@@ -1835,14 +2090,36 @@ export async function launchElectronDesktop({
 		updatesManager.stopPolling();
 		remoteController?.dispose();
 		helpActions.closeLocalApiReference();
-		if (quitting || engine === null || engine.stopped || engine.exit) {
-			quitting = true;
+		if (quitting) {
 			return;
 		}
-		// Quit once the engine has saved its state and exited.
+		if (engine === null || engine.stopped || engine.adopted || engine.osExited || engine.exit) {
+			quitting = true;
+			updatesManager.handleBeforeQuit();
+			return;
+		}
+		// Quit once the engine has saved its state and exited; never arm auto-install if stop is unconfirmed.
 		quitting = true;
 		event?.preventDefault?.();
-		void shutDownEngine().finally(() => loadedElectron.app.quit());
+		const running = engine;
+		void shutDownEngine()
+			.then(async () => {
+				if (!running.osExited && running.exit === null && running.exited) {
+					await Promise.race([
+						running.exited,
+						new Promise((resolveWait) => setTimeout(resolveWait, shutdownTimeoutMs)),
+					]);
+				}
+				if (!running.osExited && running.exit === null) {
+					updatesManager.disarmAutoInstall("engine_stop_unconfirmed");
+				} else {
+					updatesManager.handleBeforeQuit();
+				}
+			})
+			.catch(() => {
+				updatesManager.disarmAutoInstall("engine_stop_unconfirmed");
+			})
+			.finally(() => loadedElectron.app.quit());
 	});
 
 	window.show?.();
@@ -1850,9 +2127,49 @@ export async function launchElectronDesktop({
 	window.focus?.();
 	debug("window-focused");
 	try {
-		if (isRemoteMode) {
+		if (damagedRemoteState !== null) {
+			await showDamagedRemotePage(damagedRemoteState);
+		} else if (isRemoteMode) {
+			if (effectiveRemoteFile && loadedElectron.safeStorage) {
+				const postReadyState = await readRemoteConnectionState(
+					effectiveRemoteFile,
+					"photos",
+					{ safeStorage: loadedElectron.safeStorage, platform },
+				);
+				if (postReadyState.status === "damaged") {
+					await showDamagedRemotePage(postReadyState);
+					return {
+						window: currentWindow,
+						sidecarProcess: engine?.child ?? null,
+						remoteController,
+						updatesManager,
+					};
+				}
+			}
+			if (
+				effectiveRemoteFile &&
+				initialRemoteState.status === "ok" &&
+				initialRemoteState.migratedFrom === "minnex.remote-connection/1"
+			) {
+				await writeRemoteConnection(
+					effectiveRemoteFile,
+					initialConnection,
+					"photos",
+				).catch(() => undefined);
+			}
 			await openRemote(initialConnection.remote);
 		} else {
+			if (
+				effectiveRemoteFile &&
+				initialRemoteState.status === "ok" &&
+				initialRemoteState.migratedFrom === "minnex.remote-connection/1"
+			) {
+				await writeRemoteConnection(
+					effectiveRemoteFile,
+					initialConnection,
+					"photos",
+				).catch(() => undefined);
+			}
 			await openLocal();
 		}
 	} catch (error) {
@@ -1863,7 +2180,12 @@ export async function launchElectronDesktop({
 		engine?.stop();
 		throw error;
 	}
-	return { window: currentWindow, sidecarProcess: engine?.child ?? null, remoteController };
+	return {
+		window: currentWindow,
+		sidecarProcess: engine?.child ?? null,
+		remoteController,
+		updatesManager,
+	};
 }
 
 export function buildDesktopMcpSetupSnippet({
@@ -2440,7 +2762,9 @@ function startPageAction(url) {
 			action === "use-default-library" ||
 			action === "remote-retry" ||
 			action === "remote-change" ||
-			action === "remote-use-local"
+			action === "remote-use-local" ||
+			action === "remote-damaged-retry" ||
+			action === "remote-archive-use-local"
 			? action
 			: null;
 	} catch {
@@ -2617,6 +2941,7 @@ function startEngineProcess({
 	env,
 	childProcess,
 	clearCustomLibraryEnv = false,
+	stripStageOneUpdateEnv = false,
 	launchSpec = null,
 	platform = process.platform,
 	spawnSyncImpl = spawnSync,
@@ -2630,13 +2955,17 @@ function startEngineProcess({
 		// ONNX Runtime reads this before the engine can switch its telemetry off.
 		ORT_DISABLE_TELEMETRY: "1",
 	};
-	const engineEnv = clearCustomLibraryEnv
-		? Object.fromEntries(
-				Object.entries(combinedEnv).filter(
-					([key]) => key !== "MINNEX_PHOTOS_HOME",
-				),
-			)
-		: combinedEnv;
+	const engineEnv = Object.fromEntries(
+		Object.entries(combinedEnv).filter(([key]) => {
+			if (clearCustomLibraryEnv && key === "MINNEX_PHOTOS_HOME") {
+				return false;
+			}
+			if (stripStageOneUpdateEnv && STAGE_ONE_UPDATE_ENV_VARS.has(key)) {
+				return false;
+			}
+			return true;
+		}),
+	);
 	const resolvedSpec = launchSpec ?? {
 		kind: "repo",
 		command: resolveNodeBinary(engineEnv),

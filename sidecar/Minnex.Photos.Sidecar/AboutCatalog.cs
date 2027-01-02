@@ -157,7 +157,12 @@ public sealed class AboutCatalog
   }
 
   /// <summary>Records a rolled-back version in <c>updates.json</c> (<c>minnex.updates/2</c>) so the same broken release is not automatically re-installed.</summary>
-  public static void RecordRolledBackVersion(string? stateDir, string? version, string? reason, string? rollbackLogPath)
+  public static void RecordRolledBackVersion(
+      string? stateDir,
+      string? version,
+      string? reason,
+      string? rollbackLogPath,
+      string? fromVersion = null)
   {
     if (string.IsNullOrWhiteSpace(stateDir) || string.IsNullOrWhiteSpace(version))
     {
@@ -175,6 +180,7 @@ public sealed class AboutCatalog
 
       rolledBack[version.Trim()] = new JsonObject
       {
+        ["fromVersion"] = string.IsNullOrWhiteSpace(fromVersion) ? EngineLaunch.Version : fromVersion.Trim(),
         ["rolledBackAt"] = DateTimeOffset.UtcNow.ToString("O"),
         ["reason"] = string.IsNullOrWhiteSpace(reason) ? "migration_failed" : reason.Trim(),
         ["rollbackLogPath"] = string.IsNullOrWhiteSpace(rollbackLogPath) ? null : rollbackLogPath,

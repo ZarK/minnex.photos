@@ -32,11 +32,6 @@ internal static class AboutCatalogTests
     Directory.CreateDirectory(tempDir);
     try
     {
-      var network = new NetworkDevicesService(tempDir);
-      var session = network.CreatePairingSession(enableGatewayIfOff: true);
-      var paired = network.RedeemPairingCode(session.Code, "Remote Viewer", "desktop");
-      Assert(paired.Ok && !string.IsNullOrEmpty(paired.DeviceToken), "Pairing should succeed for About parity test.");
-
       var catalog = new AboutCatalog(dataFolderProvider: () => tempDir, appsDirProvider: () => tempDir);
       var builder = WebApplication.CreateBuilder();
       builder.Logging.ClearProviders();
@@ -45,7 +40,7 @@ internal static class AboutCatalogTests
       var launch = EngineLaunch.Unpublished();
       app.UseGatewayPathBase();
       app.UseRouting();
-      app.UseRequestGuard(launch, () => true, network.ValidateDeviceToken);
+      app.UseRequestGuard(launch, () => true, isPairedDeviceToken: null);
       app.MapAboutEndpoints(catalog);
       await app.StartAsync();
       try
@@ -62,11 +57,15 @@ internal static class AboutCatalogTests
           hostBody = await resp.Content.ReadAsStringAsync();
         }
 
-        // 2. Paired remote device reads /photos/api/app/about
+        // 2. Gateway-forwarded remote viewer reads /photos/api/app/about over authenticated HTTPS
         string remoteBody;
         using (var req = new HttpRequestMessage(HttpMethod.Get, "/photos/api/app/about"))
         {
-          req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", paired.DeviceToken);
+          req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", launch.Token);
+          req.Headers.Add("X-Forwarded-Prefix", "/photos");
+          req.Headers.Add("X-Forwarded-Proto", "https");
+          req.Headers.Add("X-Minnex-Gateway-Device", "dev_0000000000000001");
+          req.Headers.Add("X-Minnex-Gateway-Grant-Mode", "view");
           using var resp = await http.SendAsync(req);
           Assert(resp.StatusCode == HttpStatusCode.OK, $"Remote paired /photos/api/app/about must return 200, got {resp.StatusCode}.");
           remoteBody = await resp.Content.ReadAsStringAsync();
@@ -123,7 +122,11 @@ internal static class AboutCatalogTests
         // 3. Notices markdown download endpoint
         using (var req = new HttpRequestMessage(HttpMethod.Get, "/photos/api/app/about/notices?download=1"))
         {
-          req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", paired.DeviceToken);
+          req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", launch.Token);
+          req.Headers.Add("X-Forwarded-Prefix", "/photos");
+          req.Headers.Add("X-Forwarded-Proto", "https");
+          req.Headers.Add("X-Minnex-Gateway-Device", "dev_0000000000000001");
+          req.Headers.Add("X-Minnex-Gateway-Grant-Mode", "view");
           using var resp = await http.SendAsync(req);
           Assert(resp.StatusCode == HttpStatusCode.OK, $"Notices download must return 200, got {resp.StatusCode}.");
           Assert(resp.Content.Headers.ContentDisposition?.DispositionType == "attachment", "Download query must set Content-Disposition attachment.");

@@ -18,13 +18,15 @@ internal sealed class SiglipFaceAttributeEncoder : IFaceAttributeEncoder
   private readonly SiglipTextEncoder texts;
   private readonly CancellationToken cancellationToken;
   private readonly INodeComputePool? computePool;
+  private readonly IAiExecutionPolicy? aiPolicy;
 
-  public SiglipFaceAttributeEncoder(ModelRuntime runtime, SiglipModel model, CancellationToken cancellationToken, INodeComputePool? computePool = null)
+  public SiglipFaceAttributeEncoder(ModelRuntime runtime, SiglipModel model, CancellationToken cancellationToken, INodeComputePool? computePool = null, IAiExecutionPolicy? aiPolicy = null)
   {
     images = new SiglipImageEncoder(runtime, model);
     texts = new SiglipTextEncoder(runtime, model);
     this.cancellationToken = cancellationToken;
     this.computePool = computePool;
+    this.aiPolicy = aiPolicy;
     ModelVersion = model.Id;
     LogitScale = (float)model.LogitScale;
   }
@@ -35,6 +37,11 @@ internal sealed class SiglipFaceAttributeEncoder : IFaceAttributeEncoder
 
   public IReadOnlyList<float[]> EmbedImages(IReadOnlyList<FacePicture> crops, ModelWorkPriority priority)
   {
+    if (aiPolicy?.IsLibraryAiPaused == true)
+    {
+      throw new InvalidOperationException(aiPolicy.LibraryAiPauseReason ?? "AI jobs are paused for this library.");
+    }
+
     if (crops.Count > 0 && computePool is { } pool && pool.IsRemotePoolActive(cancellationToken))
     {
       var poolItems = new List<PoolAnalyzeItem>(crops.Count);
@@ -47,7 +54,12 @@ internal sealed class SiglipFaceAttributeEncoder : IFaceAttributeEncoder
       }
 
       var outcome = pool.TryAnalyzeBatch(poolItems, new[] { "visual" }, "background", cancellationToken);
-      if (!outcome.FallbackToLocal && outcome.Batch is { } batch)
+      if (outcome.Paused)
+      {
+        throw new InvalidOperationException(outcome.FallbackReason ?? "AI jobs are paused for this library.");
+      }
+
+      if (!outcome.FallbackToLocal && !outcome.LocalWorkerDisabled && outcome.Batch is { } batch)
       {
         var byId = batch.Results.ToDictionary(r => r.Id, StringComparer.Ordinal);
         var vectors = new float[crops.Count][];
@@ -68,6 +80,11 @@ internal sealed class SiglipFaceAttributeEncoder : IFaceAttributeEncoder
           return vectors;
         }
       }
+    }
+
+    if (aiPolicy?.IsLocalWorkerEnabled == false)
+    {
+      throw new InvalidOperationException("This computer is turned off for AI jobs.");
     }
 
     return images.EmbedAsync(crops.Select(crop => images.Prepare(new RgbPixels(crop.Width, crop.Height, crop.Rgb))).ToList(), priority, cancellationToken)
@@ -178,6 +195,9 @@ public sealed class ReadFacesStageExecutor : IBatchStageExecutor
 
   /// <summary>Optional multi-Node compute pool; null or inactive keeps execution 100% local in-process.</summary>
   internal INodeComputePool? ComputePool { get; init; }
+
+  /// <summary>Optional live AI execution policy enforcing Scope 1 library pause and Scope 2 local worker toggle.</summary>
+  internal IAiExecutionPolicy? AiPolicy { get; init; }
 
   /// <summary>Test-only attribute encoder factory; null in production composition.</summary>
   internal Func<IFaceAttributeEncoder>? AttributeEncoderFactory { get; init; }
@@ -351,6 +371,16 @@ public sealed class ReadFacesStageExecutor : IBatchStageExecutor
     return new ItemLane(
         (item, cancellationToken) =>
         {
+          if (AiPolicy?.IsLibraryAiPaused == true)
+          {
+            return new ItemOutcome(new StageExecutionResult(Success: false, BlockedReason: AiPolicy.LibraryAiPauseReason ?? "AI jobs are paused for this library."));
+          }
+
+          if (AiPolicy?.IsLocalWorkerEnabled == false && ComputePool?.IsRemotePoolActive(cancellationToken) != true)
+          {
+            return new ItemOutcome(new StageExecutionResult(Success: false, BlockedReason: "This computer is turned off for AI jobs."));
+          }
+
           if (!Volatile.Read(ref initialized))
           {
             lock (opening)
@@ -372,7 +402,7 @@ public sealed class ReadFacesStageExecutor : IBatchStageExecutor
                       var model = SiglipModel.Load(runtime.Registry.Verify(runtime.Options.ImageModelId, cancellationToken));
                       var pair = readers.GetOrAdd(model.Id, _ => new Lazy<(FaceAttributeReader, IFaceAttributeEncoder)>(() =>
                       {
-                        var siglipEncoder = new SiglipFaceAttributeEncoder(runtime, model, CancellationToken.None, ComputePool);
+                        var siglipEncoder = new SiglipFaceAttributeEncoder(runtime, model, CancellationToken.None, ComputePool, AiPolicy);
                         return (new FaceAttributeReader(siglipEncoder), siglipEncoder);
                       })).Value;
                       reader = pair.Reader;

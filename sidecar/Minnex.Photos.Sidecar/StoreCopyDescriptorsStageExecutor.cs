@@ -42,6 +42,9 @@ public sealed class StoreCopyDescriptorsStageExecutor : IBatchStageExecutor, IPr
   /// <summary>Optional multi-Node compute pool; null or inactive keeps execution 100% local in-process.</summary>
   internal INodeComputePool? ComputePool { get; init; }
 
+  /// <summary>Optional live AI execution policy enforcing Scope 1 library pause and Scope 2 local worker toggle.</summary>
+  internal IAiExecutionPolicy? AiPolicy { get; init; }
+
   public IStageLane OpenLane(StageLaneContext context)
   {
     ArgumentNullException.ThrowIfNull(context);
@@ -97,6 +100,12 @@ public sealed class StoreCopyDescriptorsStageExecutor : IBatchStageExecutor, IPr
       }
     }
 
+    if (AiPolicy?.IsLibraryAiPaused == true)
+    {
+      var pausedReason = AiPolicy.LibraryAiPauseReason ?? "AI jobs are paused for this library.";
+      return StageBatch.Results(items.Select(item => new StageItemResult(item.ItemId, AiResults.Blocked(pausedReason))).ToList());
+    }
+
     if (pending.Count == 0)
     {
       return StageBatch.Results(results);
@@ -124,6 +133,19 @@ public sealed class StoreCopyDescriptorsStageExecutor : IBatchStageExecutor, IPr
       {
         return poolCommit;
       }
+    }
+
+    if (AiPolicy?.IsLibraryAiPaused == true)
+    {
+      var pausedReason = AiPolicy.LibraryAiPauseReason ?? "AI jobs are paused for this library.";
+      results.AddRange(pending.Select(entry => new StageItemResult(entry.Item.ItemId, AiResults.Blocked(pausedReason))));
+      return StageBatch.Results(results);
+    }
+
+    if (AiPolicy?.IsLocalWorkerEnabled == false)
+    {
+      results.AddRange(pending.Select(entry => new StageItemResult(entry.Item.ItemId, AiResults.Blocked("This computer is turned off for AI jobs."))));
+      return StageBatch.Results(results);
     }
 
     if (encoder.Unavailable is { } unavailable)

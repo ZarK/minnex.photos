@@ -267,6 +267,20 @@ function renderAddressSwitcher(options, activeOption, attrName, testIdPrefix, ar
 	}).join("")}</div>`;
 }
 
+function renderUsageModeSelector(selectedMode, attrName, testIdPrefix, ariaLabel, disabled) {
+	const current = selectedMode === "multi_device_window" ? "multi_device_window" : "single_use";
+	return `<div class="net-addr-pills" role="group" aria-label="${esc(ariaLabel)}" data-testid="${esc(testIdPrefix)}-mode-selector">`
+		+ `<button type="button" class="ev-chip${current === "single_use" ? " on" : ""}" ${attrName}="single_use" data-testid="${esc(testIdPrefix)}-mode-single" aria-pressed="${current === "single_use"}"${disabled ? " disabled" : ""}>Single device</button>`
+		+ `<button type="button" class="ev-chip${current === "multi_device_window" ? " on" : ""}" ${attrName}="multi_device_window" data-testid="${esc(testIdPrefix)}-mode-multi" aria-pressed="${current === "multi_device_window"}"${disabled ? " disabled" : ""}>Multiple devices (10 min)</button>`
+		+ "</div>";
+}
+
+function formatUsageModeLabel(usageMode) {
+	return usageMode === "multi_device_window"
+		? "Multiple devices until closed"
+		: "Single device (closes after first pair)";
+}
+
 /** Tab 1: Compute Pool (Outbound workers, Inbound compute sharing + invite code, Minnex Node service). */
 export function renderComputePoolSection(data, uiState) {
 	if (!data) {
@@ -316,7 +330,7 @@ export function renderComputePoolSection(data, uiState) {
 			+ (!node.isThisComputer
 				? `<button type="button" class="btn" data-node-sync-packs="${esc(node.id)}" data-testid="node-sync-packs-${esc(node.id)}" aria-label="Sync AI models to ${esc(node.computerName)}"${busy ? " disabled" : ""}>${syncingThis ? "Syncing…" : "Sync AI models"}</button>`
 				: "")
-			+ `<button type="button" role="switch" class="st-mini${node.enabled ? " on" : ""}" data-node-toggle="${esc(node.id)}" data-node-enabled="${node.enabled ? "1" : "0"}" data-testid="node-toggle-${esc(node.id)}" aria-label="Use ${esc(node.computerName)} for AI jobs" aria-checked="${node.enabled}"${busy ? " disabled" : ""}><span class="st-knob" aria-hidden="true"></span></button>`
+			+ `<button type="button" role="switch" class="st-mini${node.enabled ? " on" : ""}" data-node-toggle="${esc(node.id)}" data-node-enabled="${node.enabled ? "1" : "0"}" data-testid="node-toggle-${esc(node.id)}" aria-label="${node.isThisComputer ? "Use this computer for AI jobs" : `Use ${esc(node.computerName)} for AI jobs`}" aria-checked="${node.enabled}"${busy ? " disabled" : ""}><span class="st-knob" aria-hidden="true"></span></button>`
 			+ (!node.isThisComputer
 				? `<button type="button" class="btn st-danger" data-node-remove="${esc(node.id)}" data-testid="node-remove-${esc(node.id)}" aria-label="Remove compute Node ${esc(node.computerName)}"${busy ? " disabled" : ""}>Remove</button>`
 				: "")
@@ -329,6 +343,14 @@ export function renderComputePoolSection(data, uiState) {
 		: "Shares local GPU and CPU for encrypted thumbnail batches.";
 
 	const computeInvite = uiState.activeComputeInviteOverride ?? pool.activeInvite ?? null;
+	const computeInviteMode = uiState.computeInviteUsageMode ?? "single_use";
+	const computeInviteModeSelectorHtml = renderUsageModeSelector(
+		computeInviteMode,
+		"data-node-invite-mode",
+		"node-invite",
+		"Compute invite usage mode",
+		busy,
+	);
 	const inviteRemaining = computeInvite
 		? Math.max(0, Math.floor((Date.parse(computeInvite.expiresAt) - Date.now()) / 1000))
 		: 0;
@@ -345,21 +367,29 @@ export function renderComputePoolSection(data, uiState) {
 			"Compute invite address",
 		);
 		const inviteUrl = activeInviteOpt?.pairUrl || computeInvite.pairingUrl || "";
+		const inviteModeLabel = formatUsageModeLabel(computeInvite.usageMode);
 		computeInviteRowHtml = '<div class="st-card-row" data-testid="node-invite-card">'
 			+ '<div class="st-card-info net-pair-meta">'
-			+ '<div class="net-pair-label">Compute invite code</div>'
+			+ `<div class="net-pair-label">Compute invite code <span class="st-pill" data-testid="node-invite-mode-badge">${esc(inviteModeLabel)}</span></div>`
 			+ '<p class="st-card-sub">Paste this compute invite link or enter the code under Settings, Compute Pool on your other computer.</p>'
 			+ invitePillsHtml
 			+ `<div class="net-pair-code" data-testid="node-invite-code">${esc(computeInvite.formattedCode ?? computeInvite.code)}</div>`
 			+ `<div class="net-pair-timer" data-testid="node-invite-countdown">Expires in ${esc(formatCountdown(inviteRemaining))}</div>`
 			+ `<div class="net-pair-url" data-testid="node-invite-url">${esc(inviteUrl)}</div>`
+			+ computeInviteModeSelectorHtml
 			+ '<div class="net-pair-actions">'
 			+ `<button type="button" class="btn primary" data-node-copy-invite data-node-copy-url="${esc(inviteUrl)}" data-testid="node-copy-invite">Copy compute invite</button>`
 			+ `<button type="button" class="btn" data-node-invite-start data-testid="node-invite-generate"${busy ? " disabled" : ""}>New code</button>`
+			+ (computeInvite.id
+				? `<button type="button" class="btn st-danger" data-node-invite-close="${esc(computeInvite.id)}" data-testid="node-invite-close"${busy ? " disabled" : ""}>Close invite</button>`
+				: "")
 			+ "</div>"
 			+ "</div></div>";
 	} else {
 		computeInviteRowHtml = '<div class="st-card-row">'
+			+ '<div class="st-card-info">'
+			+ computeInviteModeSelectorHtml
+			+ "</div>"
 			+ '<div class="st-card-actions">'
 			+ `<button type="button" class="btn" data-node-invite-start data-testid="node-invite-generate"${busy ? " disabled" : ""}>${uiState.busy === "node-invite" ? "Generating…" : "Generate compute invite code…"}</button>`
 			+ "</div></div>";
@@ -414,7 +444,7 @@ export function renderComputePoolSection(data, uiState) {
 		+ renderSwitch(
 			"data-node-allow-remote",
 			pool.allowRemoteCompute === true,
-			"Accept AI jobs from my other computers",
+			"Allow my other computers to run AI jobs here",
 			inboundHardwareDesc,
 			"node-allow-remote-toggle",
 			busy,
@@ -430,7 +460,7 @@ export function renderComputePoolSection(data, uiState) {
 		+ "</div>"
 		+ pauseNotice
 		+ '<div class="net-pause-bar" data-testid="node-pause-controls">'
-		+ '<span class="net-pause-label">Pause AI jobs</span>'
+		+ '<span class="net-pause-label">Pause AI for this library</span>'
 		+ '<div class="net-pause-actions">'
 		+ `<button type="button" class="btn${pause.paused && pause.mode === "1h" ? " primary" : ""}" data-node-pause="1h" data-testid="node-pause-1h"${busy ? " disabled" : ""}>Pause for 1 hour</button>`
 		+ `<button type="button" class="btn${pause.paused && pause.mode === "until-resumed" ? " primary" : ""}" data-node-pause="until-resumed" data-testid="node-pause-indefinite"${busy ? " disabled" : ""}>Pause until resumed</button>`
@@ -489,26 +519,27 @@ export function renderLibrarySharingSection(data, uiState) {
 	const advancedOpen = uiState.advancedOpen === true;
 	const advancedHtml = advancedOpen
 		? '<div class="net-advanced" data-testid="network-advanced-panel">'
-			+ renderSwitch(
-				"data-net-require-https",
-				data.requireHttps === true,
-				"Require HTTPS on local network",
-				"Off by default so phones and browsers connect without local certificate warnings. Turn on for shared or untrusted Wi-Fi.",
-				"network-advanced-https",
-				busy,
-			)
+			+ '<p class="st-card-sub" data-testid="network-https-note">Authenticated HTTPS is always required for library sharing.</p>'
 			+ '<div class="net-advanced-grid">'
 			+ `<label class="net-field"><span>Gateway port</span><input type="number" min="1024" max="65535" value="${esc(String(data.gatewayPort ?? ""))}" data-net-port data-testid="network-advanced-port"></label>`
-			+ `<label class="net-field"><span>Bind address</span><input type="text" value="${esc(data.bindAddress ?? "0.0.0.0")}" data-net-bind data-testid="network-advanced-bind"></label>`
+			+ `<label class="net-field"><span>Bind address</span><input type="text" value="${esc(data.bindAddress ?? "")}" placeholder="Automatic" data-net-bind data-testid="network-advanced-bind"></label>`
 			+ "</div>"
 			+ '<div class="net-advanced-actions">'
 			+ `<button type="button" class="btn" data-net-save-advanced data-testid="network-advanced-save"${busy ? " disabled" : ""}>Save network override</button>`
 			+ "</div>"
-			+ '<p class="st-card-sub">Leave these at their automatic values unless your router or firewall requires a fixed port.</p>'
+			+ '<p class="st-card-sub">Leave Bind address blank for automatic interface selection unless your router or firewall requires a specific IP.</p>'
 			+ "</div>"
 		: "";
 
 	const pairing = uiState.activePairingOverride ?? data.activePairing ?? null;
+	const pairUsageMode = uiState.pairUsageMode ?? "single_use";
+	const pairModeSelectorHtml = renderUsageModeSelector(
+		pairUsageMode,
+		"data-net-pair-mode",
+		"network-pair",
+		"Viewer invite usage mode",
+		busy,
+	);
 	let pairingCardHtml = "";
 	if (data.allowNetworkAccess || pairing) {
 		const remaining = pairing ? Math.max(0, Math.floor((Date.parse(pairing.expiresAt) - Date.now()) / 1000)) : 0;
@@ -524,25 +555,31 @@ export function renderLibrarySharingSection(data, uiState) {
 		);
 		const qrSvg = activeOption?.qrSvg || pairing?.qrSvg || "";
 		const pairingUrl = activeOption?.pairUrl || pairing?.pairingUrl || "";
+		const activePairModeLabel = formatUsageModeLabel(pairing?.usageMode);
 		const qrBlock = pairing && remaining > 0
 			? '<div class="net-pair-body">'
 				+ `<div class="net-qr-box" role="img" aria-label="Library viewer QR code for ${esc(data.computerName ?? "this computer")}" data-testid="network-pair-qr">${qrSvg}</div>`
 				+ '<div class="net-pair-meta">'
-				+ '<div class="net-pair-label">Connect a phone, tablet, or browser</div>'
+				+ `<div class="net-pair-label">Connect a phone, tablet, or browser <span class="st-pill" data-testid="network-pair-mode-badge">${esc(activePairModeLabel)}</span></div>`
 				+ '<p class="st-card-sub">Scan this QR code or open the viewer link to browse this photo library from a phone, tablet, or web browser.</p>'
 				+ addrPillsHtml
 				+ `<div class="net-pair-code" data-testid="network-pair-code">${esc(pairing.formattedCode ?? pairing.code)}</div>`
 				+ `<div class="net-pair-timer" data-testid="network-pair-countdown">Expires in ${esc(formatCountdown(remaining))}</div>`
 				+ `<div class="net-pair-url" data-testid="network-pair-url">${esc(pairingUrl)}</div>`
+				+ pairModeSelectorHtml
 				+ '<div class="net-pair-actions">'
 				+ `<button type="button" class="btn primary" data-net-copy-link data-net-copy-url="${esc(pairingUrl)}" data-testid="network-copy-link">Copy viewer link</button>`
 				+ `<button type="button" class="btn" data-net-pair-start data-testid="network-pair-generate"${busy ? " disabled" : ""}>New code</button>`
+				+ (pairing.id
+					? `<button type="button" class="btn st-danger" data-net-pair-close="${esc(pairing.id)}" data-testid="network-pair-close"${busy ? " disabled" : ""}>Close invite</button>`
+					: "")
 				+ "</div>"
 				+ "</div></div>"
 			: '<div class="st-card-row">'
 				+ '<div class="st-card-info">'
 				+ '<div class="st-card-title"><b>Connect a phone, tablet, or browser</b></div>'
 				+ '<p class="st-card-sub">Create a QR code and 10-minute access link to open this photo library on a phone, tablet, or web browser.</p>'
+				+ pairModeSelectorHtml
 				+ "</div>"
 				+ '<div class="st-card-actions">'
 				+ `<button type="button" class="btn primary" data-net-pair-start data-testid="network-pair-generate"${busy ? " disabled" : ""}>Connect phone or browser</button>`
@@ -622,6 +659,20 @@ export function renderLibrarySharingSection(data, uiState) {
 		+ '<div class="st-card-actions">'
 		+ `<button type="button" class="btn" data-net-advanced-toggle data-testid="network-advanced-toggle" aria-expanded="${advancedOpen}">${advancedOpen ? "Hide advanced" : "Advanced…"}</button>`
 		+ "</div></div>"
+		+ (data.allowNetworkAccess
+			? '<div class="st-card-row"><div class="st-card-info">'
+				+ renderSwitch(
+					"data-net-allow-edits",
+					data.allowEdits === true,
+					"Allow paired viewers to edit this library",
+					data.allowEdits
+						? "Devices paired with edit access can organize, favorite, and edit photos in this library. Host management stays locked to this computer."
+						: "Off by default. Paired devices have view-only access until you allow edits here and pair with edit permission.",
+					"network-allow-edits-toggle",
+					busy,
+				)
+				+ "</div></div>"
+			: "")
 		+ advancedHtml
 		+ "</div>"
 		+ pairingCardHtml

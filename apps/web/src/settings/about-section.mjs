@@ -474,12 +474,20 @@ export function renderUpdatePlanSummary(updates, { forBanner = false } = {}) {
 			const cmd = updates.manualCommand
 				? `<pre class="ab-update-cmd" data-testid="updates-manual-command"><code>${esc(updates.manualCommand)}</code></pre>`
 				: "";
-			extra = `${reason}${cmd}`;
+			const manualHref = safeHref(updates.manualDownloadUrl);
+			const link = manualHref
+				? `<p class="st-card-sub"><a class="ab-link" href="${esc(manualHref)}" target="_blank" rel="noopener noreferrer" data-testid="updates-manual-link">Download Minnex Photos ${ver}</a></p>`
+				: "";
+			extra = `${reason}${cmd}${link}`;
 		}
+		const readyNote =
+			updates.downloadState === "ready"
+				? `<p class="st-card-sub" data-testid="about-updates-ready">Minnex Photos ${ver} is verified and ready to install.</p>`
+				: "";
 		parts.push(
 			`<div class="ab-update-plan ab-update-cat-${esc(category)}" data-testid="about-updates-plan" data-category="${esc(category)}">`
 				+ `<b>${esc(heading)}: Minnex Photos ${ver}</b>`
-				+ `${summaryText}${advisoryLine}${pausedList}${extra}`
+				+ `${summaryText}${advisoryLine}${pausedList}${extra}${readyNote}`
 				+ "</div>",
 		);
 	}
@@ -523,12 +531,35 @@ export function renderAboutSection(data, uiState) {
 		.join("");
 
 	const noticesDownloadUrl = safeDownloadHref(uiState.noticesDownloadUrl ?? "");
-	const updates = data.updates ?? null;
+	const updates = data.updates && data.updates.stage !== 0 ? data.updates : null;
 	const updatesBusy = uiState.updatesBusy === true;
 	const statusHtml = updates?.lastCheckMessage
 		? `<p class="st-card-sub" role="status" aria-live="polite" data-testid="about-updates-status">${esc(updates.lastCheckMessage)}</p>`
 		: "";
 	const planHtml = updates ? renderUpdatePlanSummary(updates) : "";
+	const updateActionBtnHtml = (() => {
+		if (!updates || updates.enabled === false) return "";
+		if (updates.downloadState === "ready" && updates.readyVersion) {
+			return `<button type="button" class="btn primary" data-updates-install data-testid="updates-install"${updatesBusy ? " disabled" : ""}>Restart to update</button>`;
+		}
+		if (updates.downloadState === "downloading") {
+			return '<button type="button" class="btn" data-testid="updates-downloading" disabled>Downloading…</button>';
+		}
+		if (
+			updates.availableVersion &&
+			updates.category &&
+			updates.category !== "manual" &&
+			updates.canSelfUpdate !== false &&
+			!updates.deferredForHost
+		) {
+			const label =
+				updates.category === "migration" || updates.requiresMigrationSnapshot
+					? "Back up and download"
+					: "Download update";
+			return `<button type="button" class="btn primary" data-updates-download data-testid="updates-download"${updatesBusy ? " disabled" : ""}>${esc(label)}</button>`;
+		}
+		return "";
+	})();
 	const restorePrevHtml = updates?.canRestorePrevious
 		? '<div class="st-card-row" data-testid="about-restore-previous-row">'
 			+ '<div class="st-card-info">'
@@ -540,7 +571,7 @@ export function renderAboutSection(data, uiState) {
 			+ "</div></div>"
 		: "";
 	const updatesCardHtml = updates
-		? `<div class="st-card" data-testid="about-updates-card"><div class="st-card-row"><div class="st-card-info"><button type="button" role="switch" class="st-toggle${updates.enabled ? " on" : ""}" data-about-updates-toggle data-testid="about-updates-toggle" aria-checked="${updates.enabled === true}"${updatesBusy ? " disabled" : ""}><span class="st-knob" aria-hidden="true"></span><span><b>Automatic updates</b><small>Checks minnex.app once a day for signed Minnex Photos releases. Only the app version, OS, and architecture are requested; turn off to disable all checks.</small></span></button></div><div class="st-card-actions"><button type="button" class="btn" data-about-check-updates data-testid="about-check-updates"${updatesBusy || !updates.enabled ? " disabled" : ""}>Check for updates</button></div></div><div class="st-card-row"><div class="st-card-info"><div class="st-card-title"><b>Update channel</b><span class="st-size">Current: ${esc(updates.currentVersion ?? data.version ?? "0.9.8")}</span></div><p class="st-card-sub">Choose stable releases (latest) or early pre-releases (beta).</p>${statusHtml}${planHtml}</div><div class="st-card-actions" role="radiogroup" aria-label="Update channel"><button type="button" role="radio" class="ev-chip${updates.channel !== "beta" ? " on" : ""}" data-about-update-channel="latest" data-testid="about-update-channel-latest" aria-checked="${updates.channel !== "beta"}"${updatesBusy || !updates.enabled ? " disabled" : ""}>Latest</button><button type="button" role="radio" class="ev-chip${updates.channel === "beta" ? " on" : ""}" data-about-update-channel="beta" data-testid="about-update-channel-beta" aria-checked="${updates.channel === "beta"}"${updatesBusy || !updates.enabled ? " disabled" : ""}>Beta</button></div></div>${restorePrevHtml}</div>`
+		? `<div class="st-card" data-testid="about-updates-card"><div class="st-card-row"><div class="st-card-info"><button type="button" role="switch" class="st-toggle${updates.enabled ? " on" : ""}" data-about-updates-toggle data-testid="about-updates-toggle" aria-checked="${updates.enabled === true}"${updatesBusy ? " disabled" : ""}><span class="st-knob" aria-hidden="true"></span><span><b>Automatic updates</b><small>Checks minnex.app once a day for signed Minnex Photos releases. Only the app version, OS, and architecture are requested; turn off to disable all checks.</small></span></button></div><div class="st-card-actions">${updateActionBtnHtml}<button type="button" class="btn" data-about-check-updates data-testid="about-check-updates"${updatesBusy || !updates.enabled ? " disabled" : ""}>Check for updates</button></div></div><div class="st-card-row"><div class="st-card-info"><div class="st-card-title"><b>Update channel</b><span class="st-size">Current: ${esc(updates.currentVersion ?? data.version ?? "0.9.8")}</span></div><p class="st-card-sub">Choose stable releases (latest) or early pre-releases (beta).</p>${statusHtml}${planHtml}</div><div class="st-card-actions" role="radiogroup" aria-label="Update channel"><button type="button" role="radio" class="ev-chip${updates.channel !== "beta" ? " on" : ""}" data-about-update-channel="latest" data-testid="about-update-channel-latest" aria-checked="${updates.channel !== "beta"}"${updatesBusy || !updates.enabled ? " disabled" : ""}>Latest</button><button type="button" role="radio" class="ev-chip${updates.channel === "beta" ? " on" : ""}" data-about-update-channel="beta" data-testid="about-update-channel-beta" aria-checked="${updates.channel === "beta"}"${updatesBusy || !updates.enabled ? " disabled" : ""}>Beta</button></div></div>${restorePrevHtml}</div>`
 		: "";
 
 	const downloadLinkHtml = noticesDownloadUrl

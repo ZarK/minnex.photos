@@ -10,7 +10,9 @@ public static class NetworkDevicesEndpoints
 {
   private sealed record RenameBody(string? Name);
 
-  private sealed record AccessBody(bool Enabled, int? Port = null, string? BindAddress = null, bool? RequireHttps = null);
+  private sealed record AccessBody(bool Enabled, int? Port = null, string? BindAddress = null, bool? RequireHttps = null, bool? AllowEdits = null);
+
+  private sealed record PairBody(string? UsageMode = null, bool? AllowEdits = null);
 
   private sealed record RedeemBody(string? Code, string? DeviceName = null, string? DeviceKind = null);
 
@@ -32,6 +34,14 @@ public static class NetworkDevicesEndpoints
     app.MapMethods("/api/app/network/status", new[] { HttpMethods.Get, HttpMethods.Head }, async (HttpContext context) =>
     {
       context.Response.Headers.CacheControl = "no-store";
+      if (context.Items.ContainsKey(RequestGuard.PairedViewerOnlyItem))
+      {
+        return Results.Json(new
+        {
+          error = new { code = "device_scope_forbidden", message = "Host management actions must be performed on the host computer." },
+        }, statusCode: StatusCodes.Status403Forbidden);
+      }
+
       return Results.Json(await service.GetStatusAsync(context.RequestAborted));
     });
 
@@ -64,10 +74,26 @@ public static class NetworkDevicesEndpoints
         return BadRequest("invalid_json", "Send a JSON body with enabled.");
       }
 
-      var (ok, error) = await service.SetNetworkAccessAsync(body.Enabled, body.Port, body.BindAddress, body.RequireHttps, context.RequestAborted);
+      if (body.RequireHttps == false)
+      {
+        return Results.Json(new
+        {
+          error = new { code = "https_required", message = "Authenticated HTTPS is mandatory for library sharing." },
+        }, statusCode: StatusCodes.Status400BadRequest);
+      }
+
+      var (ok, error) = await service.SetNetworkAccessAsync(body.Enabled, body.Port, body.BindAddress, body.RequireHttps, body.AllowEdits, context.RequestAborted);
       if (!ok)
       {
-        return BadRequest("invalid_network_access", error ?? "Network access could not be updated.");
+        var isNodeUnavailable = IsNodeUnavailableMessage(error);
+        return Results.Json(new
+        {
+          error = new
+          {
+            code = isNodeUnavailable ? "node_unavailable" : "invalid_network_access",
+            message = error ?? "Network access could not be updated.",
+          },
+        }, statusCode: isNodeUnavailable ? StatusCodes.Status503ServiceUnavailable : StatusCodes.Status400BadRequest);
       }
 
       return Results.Json(await service.GetStatusAsync(context.RequestAborted));
@@ -75,7 +101,30 @@ public static class NetworkDevicesEndpoints
 
     app.MapPost("/api/app/network/pair", async (HttpContext context) =>
     {
-      var session = await service.CreateViewerPairingSessionAsync(context.RequestAborted);
+      PairBody? body = null;
+      if (context.Request.ContentLength > 0 || context.Request.Headers.TransferEncoding.Count > 0)
+      {
+        body = await ReadJsonBodyAsync<PairBody>(context);
+        if (body is null)
+        {
+          return BadRequest("invalid_json", "Send a valid JSON body.");
+        }
+      }
+
+      var (ok, error, session) = await service.CreateViewerPairingSessionAsync(body?.UsageMode, body?.AllowEdits, context.RequestAborted);
+      if (!ok || session is null)
+      {
+        var isNodeUnavailable = IsNodeUnavailableMessage(error);
+        return Results.Json(new
+        {
+          error = new
+          {
+            code = isNodeUnavailable ? "node_unavailable" : "pairing_unavailable",
+            message = error ?? "Minnex Node is not running. Start Minnex Node to pair a device.",
+          },
+        }, statusCode: isNodeUnavailable ? StatusCodes.Status503ServiceUnavailable : StatusCodes.Status400BadRequest);
+      }
+
       return Results.Json(new
       {
         pairing = new
@@ -85,6 +134,7 @@ public static class NetworkDevicesEndpoints
           formattedCode = session.FormattedCode,
           pairingUrl = session.PairingUrl,
           gatewayUrl = session.GatewayUrl,
+          usageMode = session.UsageMode,
           createdAt = session.CreatedAt,
           expiresAt = session.ExpiresAt,
           remainingSeconds = session.RemainingSeconds,
@@ -104,55 +154,39 @@ public static class NetworkDevicesEndpoints
       });
     });
 
-    app.MapPost("/api/app/network/pair/redeem", async (HttpContext context) =>
+    app.MapPost("/api/app/network/pair/{inviteId}/close", async (string inviteId, HttpContext context) =>
     {
-      var body = await ReadJsonBodyAsync<RedeemBody>(context);
-      if (body is null)
+      var (ok, error) = await service.ClosePairingInviteAsync(inviteId, context.RequestAborted);
+      if (!ok)
       {
-        return BadRequest("invalid_json", "Send a JSON body with the 8-character pairing code.");
-      }
-
-      var result = service.RedeemPairingCode(body.Code, body.DeviceName, body.DeviceKind);
-      if (!result.Ok || result.Device is null || string.IsNullOrEmpty(result.DeviceToken))
-      {
-        var statusCode = result.ErrorCode is "pairing_expired" or "pairing_locked" or "no_active_pairing"
-            ? StatusCodes.Status401Unauthorized
-            : StatusCodes.Status400BadRequest;
+        var isNodeUnavailable = IsNodeUnavailableMessage(error);
         return Results.Json(new
         {
           error = new
           {
-            code = result.ErrorCode ?? "pairing_failed",
-            message = result.ErrorMessage ?? "Pairing failed.",
+            code = isNodeUnavailable ? "node_unavailable" : "invite_close_failed",
+            message = error ?? "Could not close pairing invite.",
           },
-        }, statusCode: statusCode);
+        }, statusCode: isNodeUnavailable ? StatusCodes.Status503ServiceUnavailable : StatusCodes.Status404NotFound);
       }
-
-      var cookiePath = context.Request.PathBase.HasValue ? $"{context.Request.PathBase.Value.TrimEnd('/')}/" : "/";
-      context.Response.Cookies.Append(NetworkDevicesService.DeviceCookieName, result.DeviceToken, new CookieOptions
-      {
-        HttpOnly = true,
-        SameSite = SameSiteMode.Strict,
-        Secure = context.Request.IsHttps,
-        Path = cookiePath,
-        MaxAge = TimeSpan.FromDays(400),
-      });
 
       return Results.Json(new
       {
-        device = new
-        {
-          id = result.Device.Id,
-          name = result.Device.Name,
-          kind = result.Device.Kind,
-          pairedAt = result.Device.PairedAt,
-          lastActiveAt = result.Device.LastActiveAt,
-        },
-        token = result.DeviceToken,
-        cookiePath,
-        redirectUrl = cookiePath,
+        closed = true,
+        inviteId,
+        status = await service.GetStatusAsync(context.RequestAborted),
       });
     });
+
+    app.MapPost("/api/app/network/pair/redeem", () =>
+        Results.Json(new
+        {
+          error = new
+          {
+            code = "pairing_authority_retired",
+            message = "Device pairing is managed exclusively by Minnex Node (/pair/redeem).",
+          },
+        }, statusCode: StatusCodes.Status410Gone));
 
     app.MapPatch("/api/app/network/devices/{deviceId}", async (string deviceId, HttpContext context) =>
     {
@@ -203,6 +237,14 @@ public static class NetworkDevicesEndpoints
     app.MapMethods("/api/app/network/discover", new[] { HttpMethods.Get, HttpMethods.Head }, async (HttpContext context) =>
     {
       context.Response.Headers.CacheControl = "no-store";
+      if (context.Items.ContainsKey(RequestGuard.PairedViewerOnlyItem))
+      {
+        return Results.Json(new
+        {
+          error = new { code = "device_scope_forbidden", message = "Host management actions must be performed on the host computer." },
+        }, statusCode: StatusCodes.Status403Forbidden);
+      }
+
       var computers = await service.DiscoverComputersAsync(context.RequestAborted);
       return Results.Json(new
       {
@@ -231,7 +273,10 @@ public static class NetworkDevicesEndpoints
       var (ok, error) = await service.ToggleComputeNodeAsync(nodeId, body.Enabled, context.RequestAborted);
       if (!ok)
       {
-        return Results.Json(new { error = new { code = "node_not_found", message = error } }, statusCode: StatusCodes.Status404NotFound);
+        var isNodeUnavailable = IsNodeUnavailableMessage(error);
+        return Results.Json(
+            new { error = new { code = isNodeUnavailable ? "node_unavailable" : "node_not_found", message = error } },
+            statusCode: isNodeUnavailable ? StatusCodes.Status503ServiceUnavailable : StatusCodes.Status404NotFound);
       }
 
       return Results.Json(await service.GetStatusAsync(context.RequestAborted));
@@ -239,17 +284,28 @@ public static class NetworkDevicesEndpoints
 
     app.MapPost("/api/app/network/nodes/pair-code", async (HttpContext context) =>
     {
-      var (ok, error, session) = await service.OpenLocalNodePairingWindowAsync(context.RequestAborted);
+      PairBody? body = null;
+      if (context.Request.ContentLength > 0 || context.Request.Headers.TransferEncoding.Count > 0)
+      {
+        body = await ReadJsonBodyAsync<PairBody>(context);
+        if (body is null)
+        {
+          return BadRequest("invalid_json", "Send a valid JSON body.");
+        }
+      }
+
+      var (ok, error, session) = await service.OpenLocalNodePairingWindowAsync(body?.UsageMode, context.RequestAborted);
       if (!ok || session is null)
       {
+        var isNodeUnavailable = IsNodeUnavailableMessage(error);
         return Results.Json(new
         {
           error = new
           {
-            code = "node_pairing_unavailable",
+            code = isNodeUnavailable ? "node_unavailable" : "node_pairing_unavailable",
             message = error ?? "Minnex Node could not open a pairing window.",
           },
-        }, statusCode: StatusCodes.Status503ServiceUnavailable);
+        }, statusCode: isNodeUnavailable ? StatusCodes.Status503ServiceUnavailable : StatusCodes.Status400BadRequest);
       }
 
       return Results.Json(new
@@ -261,6 +317,7 @@ public static class NetworkDevicesEndpoints
           formattedCode = session.FormattedCode,
           pairingUrl = session.PairingUrl,
           gatewayUrl = session.GatewayUrl,
+          usageMode = session.UsageMode,
           createdAt = session.CreatedAt,
           expiresAt = session.ExpiresAt,
           remainingSeconds = session.RemainingSeconds,
@@ -506,17 +563,23 @@ public static class NetworkDevicesEndpoints
 
     app.MapMethods("/pair", new[] { HttpMethods.Get, HttpMethods.Head }, (HttpContext context) =>
     {
-      var code = context.Request.Query["code"].ToString();
       var host = context.Request.Host.Value ?? string.Empty;
       var isTailscale = host.EndsWith(".ts.net", StringComparison.OrdinalIgnoreCase)
           || context.Request.Query["tailscale"].ToString() == "1";
-      var html = service.BuildMobileBootstrapHtml(code, host, isTailscale, context.Request.PathBase.Value ?? string.Empty);
+      var html = service.BuildMobileBootstrapHtml(prefilledCode: null, host, isTailscale, context.Request.PathBase.Value ?? string.Empty);
       context.Response.Headers.CacheControl = "no-store";
       return Results.Content(html, "text/html; charset=utf-8");
     });
 
     return app;
   }
+
+  private static bool IsNodeUnavailableMessage(string? message) =>
+      string.IsNullOrWhiteSpace(message)
+      || message.Contains("not running", StringComparison.OrdinalIgnoreCase)
+      || message.Contains("not available", StringComparison.OrdinalIgnoreCase)
+      || message.Contains("not reachable", StringComparison.OrdinalIgnoreCase)
+      || message.Contains("Could not reach", StringComparison.OrdinalIgnoreCase);
 
   private static IResult BadRequest(string code, string message) =>
       Results.Json(new { error = new { code, message } }, statusCode: StatusCodes.Status400BadRequest);

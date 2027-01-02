@@ -703,7 +703,7 @@ test("Settings separates Compute Pool (Outbound/Inbound split + compute invite +
 	assert.ok(computeSection.querySelector('[data-testid="node-inbound-card"]'), "Inbound compute card must render.");
 	assert.match(computeSection.querySelector('[data-testid="node-outbound-card"]').textContent, /Outbound compute/);
 	assert.match(computeSection.querySelector('[data-testid="node-inbound-card"]').textContent, /Inbound compute/);
-	assert.match(computeSection.querySelector('[data-testid="node-inbound-card"]').textContent, /Accept AI jobs from my other computers/);
+	assert.match(computeSection.querySelector('[data-testid="node-inbound-card"]').textContent, /Allow my other computers to run AI jobs here/);
 	assert.match(computeSection.querySelector('[data-testid="node-inbound-card"]').textContent, /NVIDIA RTX 4080/);
 	assert.match(computeSection.querySelector('[data-testid="node-pack-status-node-rig"]').textContent, /Compute sharing off/);
 	assert.match(computeSection.querySelector('[data-testid="node-pack-hint-node-rig"]').textContent, /Accept AI jobs from my other computers/);
@@ -844,11 +844,16 @@ test("Address switcher uses distinct labels from Minnex Node and disambiguates d
 	host.remove();
 });
 
-test("Library Sharing Advanced panel exposes Require HTTPS on local network toggle wired to setAccess", async () => {
+test("Library Sharing enforces mandatory HTTPS, exposes allowEdits, usageMode selector, and Close invite", async () => {
 	const setAccessCalls = [];
+	const startPairingCalls = [];
+	const closePairingCalls = [];
 	let networkState = makeNetworkStatus({
 		allowNetworkAccess: true,
-		requireHttps: false,
+		allowEdits: false,
+		requireHttps: true,
+		bindAddress: null,
+		activePairing: null,
 	});
 	const host = new Element("div");
 	body.append(host);
@@ -868,9 +873,33 @@ test("Library Sharing Advanced panel exposes Require HTTPS on local network togg
 					networkState = {
 						...networkState,
 						allowNetworkAccess: payload.enabled,
-						requireHttps: payload.requireHttps === true,
+						allowEdits: payload.allowEdits ?? networkState.allowEdits,
+						bindAddress: payload.bindAddress ? payload.bindAddress : null,
 					};
 					return structuredClone(networkState);
+				},
+				startPairing: async (opts) => {
+					startPairingCalls.push(opts);
+					networkState = {
+						...networkState,
+						activePairing: {
+							id: "inv-view-1",
+							code: "ABCD2345",
+							formattedCode: "ABCD-2345",
+							usageMode: opts?.usageMode ?? "single_use",
+							pairingUrl: "https://203.0.113.10:34500/pair?app=photos&invite=inv-view-1#code=ABCD-2345",
+							gatewayUrl: "https://203.0.113.10:34500",
+							expiresAt: new Date(Date.now() + 600_000).toISOString(),
+							remainingSeconds: 600,
+							qrSvg: "<svg></svg>",
+						},
+					};
+					return { pairing: networkState.activePairing, status: structuredClone(networkState) };
+				},
+				closePairing: async (inviteId) => {
+					closePairingCalls.push(inviteId);
+					networkState = { ...networkState, activePairing: null };
+					return { closed: true, inviteId, status: structuredClone(networkState) };
 				},
 			},
 		},
@@ -880,19 +909,37 @@ test("Library Sharing Advanced panel exposes Require HTTPS on local network togg
 	page.show({ params: new URLSearchParams() });
 	await settle();
 
+	// Advanced panel: HTTPS is mandatory (no disable toggle), Bind address defaults empty ("Automatic"), not "0.0.0.0".
 	click(host.querySelector('[data-testid="network-advanced-toggle"]'));
 	await settle();
+	assert.equal(host.querySelector('[data-testid="network-advanced-https"]'), null, "Plain-HTTP toggle must be retired.");
+	assert.match(host.querySelector('[data-testid="network-https-note"]').textContent, /Authenticated HTTPS is always required/i);
+	const bindInput = host.querySelector('[data-testid="network-advanced-bind"]');
+	assert.equal(bindInput.getAttribute("value"), "", "Bind address must default empty instead of 0.0.0.0.");
 
-	const httpsToggle = host.querySelector('[data-testid="network-advanced-https"]');
-	assert.ok(httpsToggle, "Require HTTPS on local network toggle must render inside Advanced panel.");
-	assert.equal(httpsToggle.getAttribute("aria-checked"), "false");
-	assert.match(host.querySelector('[data-testid="network-advanced-panel"]').textContent, /Require HTTPS on local network/);
-
-	click(httpsToggle);
+	// Allow edits switch toggles allowEdits cleanly via setAccess.
+	const allowEditsToggle = host.querySelector('[data-testid="network-allow-edits-toggle"]');
+	assert.ok(allowEditsToggle, "Allow paired viewers to edit switch must render when sharing is enabled.");
+	assert.equal(allowEditsToggle.getAttribute("aria-checked"), "false");
+	click(allowEditsToggle);
 	await settle();
-	assert.equal(setAccessCalls.length, 1);
-	assert.deepEqual(setAccessCalls[0], { enabled: true, requireHttps: true });
-	assert.equal(host.querySelector('[data-testid="network-advanced-https"]').getAttribute("aria-checked"), "true");
+	assert.deepEqual(setAccessCalls[0], { enabled: true, allowEdits: true });
+	assert.equal(host.querySelector('[data-testid="network-allow-edits-toggle"]').getAttribute("aria-checked"), "true");
+
+	// Select multi_device_window mode, generate viewer invite, verify #code= URL and Close invite.
+	click(host.querySelector('[data-testid="network-pair-mode-multi"]'));
+	await settle();
+	click(host.querySelector('[data-testid="network-pair-generate"]'));
+	await settle();
+	assert.deepEqual(startPairingCalls[0], { usageMode: "multi_device_window", allowEdits: true });
+	const pairUrlText = host.querySelector('[data-testid="network-pair-url"]').textContent;
+	assert.ok(pairUrlText.includes("#code=ABCD-2345") && !pairUrlText.includes("?code="), "Viewer invite URL must use #code= fragment.");
+	assert.match(host.querySelector('[data-testid="network-pair-mode-badge"]').textContent, /Multiple devices until closed/);
+
+	click(host.querySelector('[data-testid="network-pair-close"]'));
+	await settle();
+	assert.deepEqual(closePairingCalls, ["inv-view-1"]);
+	assert.equal(host.querySelector('[data-testid="network-pair-close"]'), null);
 
 	page.hide?.();
 	host.remove();

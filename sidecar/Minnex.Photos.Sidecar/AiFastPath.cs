@@ -123,14 +123,15 @@ internal sealed class AiFastPath
       Func<DateTimeOffset>? utcNow = null,
       EngineDerivationRequests? derivations = null,
       string? textVectorsFolder = null,
-      INodeComputePool? computePool = null)
+      INodeComputePool? computePool = null,
+      IAiExecutionPolicy? aiPolicy = null)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(databasePath);
     ArgumentNullException.ThrowIfNull(runtime);
     var get = getEnvironmentVariable ?? Environment.GetEnvironmentVariable;
     var vocabularies = ImageReadingVocabularies.Load(runtime.Options.PacksRoot, get);
     var setups = new SiglipReadingSetup(runtime, vocabularies, new TextVectorCache(textVectorsFolder ?? TextVectorCache.ResolveDirectory()));
-    return Create(databasePath, runtime, setups, vocabularies, changes, signals, utcNow, derivations: derivations, computePool: computePool);
+    return Create(databasePath, runtime, setups, vocabularies, changes, signals, utcNow, derivations: derivations, computePool: computePool, aiPolicy: aiPolicy);
   }
 
   /// <summary>
@@ -148,7 +149,8 @@ internal sealed class AiFastPath
       Func<DateTimeOffset>? utcNow = null,
       IReadOnlyDictionary<string, ReferenceStatisticsSnapshot>? priors = null,
       EngineDerivationRequests? derivations = null,
-      INodeComputePool? computePool = null)
+      INodeComputePool? computePool = null,
+      IAiExecutionPolicy? aiPolicy = null)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(databasePath);
     ArgumentNullException.ThrowIfNull(runtime);
@@ -162,12 +164,12 @@ internal sealed class AiFastPath
     var sensitivity = new SensitivityDerivation(vocabularies, () => DetectSensitivityStageExecutor.IsInstalled(runtime), itemSignals, pickScores, utcNow, new StoredItemReadings(statistics));
     // A pack's title says what it holds in brackets; the filters name the model alone.
     string? ModelName(string modelId) => ModelCatalog.Models.FirstOrDefault(model => model.Id == modelId)?.DisplayName.Split(" (")[0];
-    var readText = new ReadTextStageExecutor(databasePath, runtime, publisher, utcNow) { ComputePool = computePool };
+    var readText = new ReadTextStageExecutor(databasePath, runtime, publisher, utcNow) { ComputePool = computePool, AiPolicy = aiPolicy };
     var executors = new IPipelineStageExecutor[]
     {
-      new EmbedImageStageExecutor(databasePath, runtime, sensitivity, publisher, utcNow) { ComputePool = computePool },
+      new EmbedImageStageExecutor(databasePath, runtime, sensitivity, publisher, utcNow) { ComputePool = computePool, AiPolicy = aiPolicy },
       new ReadImageStageExecutor(databasePath, setups, vocabularies, statistics, publisher, utcNow) { Derivations = derivations },
-      new DetectSensitivityStageExecutor(databasePath, runtime, sensitivity, publisher, utcNow) { ComputePool = computePool },
+      new DetectSensitivityStageExecutor(databasePath, runtime, sensitivity, publisher, utcNow) { ComputePool = computePool, AiPolicy = aiPolicy },
       new AssessSensitivityStageExecutor(databasePath, sensitivity, publisher),
       new ScoreItemsStageExecutor(databasePath, sensitivity, pickScores, publisher),
       readText,

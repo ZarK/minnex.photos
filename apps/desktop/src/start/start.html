@@ -37,7 +37,11 @@
         font-size: 0.8125rem; line-height: 1.5; color: var(--ink);
       }
       body[data-reason-code="cert_mismatch"] .remote-reason,
-      body[data-reason-code="cert_untrusted"] .remote-reason {
+      body[data-reason-code="cert_untrusted"] .remote-reason,
+      body[data-reason-code="auth_revoked"] .remote-reason,
+      body[data-reason-code="permission_denied"] .remote-reason,
+      body[data-reason-code="insecure_storage_backend"] .remote-reason,
+      body[data-state="remote-damaged"] .remote-reason {
         border-color: rgba(164, 52, 34, 0.35);
         background: rgba(164, 52, 34, 0.06);
       }
@@ -132,31 +136,46 @@
         <button type="button" class="remote-use-local secondary" data-testid="remote-offline-use-local">Use local library…</button>
       </div>
     </section>
+    <section class="remote-damaged" data-testid="remote-damaged-card" role="alert" aria-labelledby="remote-damaged-heading" hidden>
+      <h1 id="remote-damaged-heading">Saved remote connection cannot be read</h1>
+      <p class="remote-damaged-lead">Minnex Photos found a damaged remote connection file. The file was left untouched on disk so you can inspect or repair it before switching to your local library.</p>
+      <p class="folder-path remote-damaged-path" data-testid="remote-damaged-path" hidden></p>
+      <p class="remote-reason remote-damaged-reason" data-testid="remote-damaged-reason" hidden></p>
+      <div class="actions">
+        <button type="button" class="remote-damaged-retry" data-testid="remote-damaged-retry">Try again</button>
+        <button type="button" class="remote-archive-local secondary" data-testid="remote-archive-use-local">Archive file and open local library</button>
+      </div>
+    </section>
   </main>
   <script>
     // The desktop names the state in the address: starting, failed (including missing-folder recovery),
-    // or remote-offline with machine diagnostics for a paired remote computer.
+    // remote-offline (with machine diagnostics), or remote-damaged (preserving damaged remote-connection.json).
     const params = new URLSearchParams(location.search);
     const state = params.get("state") ?? "starting";
     const failed = state === "failed";
     const remoteOffline = state === "remote-offline";
+    const remoteDamaged = state === "remote-damaged";
     const dataFolderCode = params.get("dataFolderCode") ?? "";
     const dataFolderPath = params.get("dataFolderPath") ?? "";
     const isDataFolderRecovery = failed && (dataFolderCode === "missing" || dataFolderCode === "not-a-folder");
     const isMigrationRecovery = failed && params.get("migrationRecovery") === "1";
     const canRestorePrevious = failed && params.get("canRestorePrevious") === "1";
-    document.body.dataset.state = remoteOffline
-      ? "remote-offline"
-      : failed
-        ? (isDataFolderRecovery || isMigrationRecovery ? "recovery" : "failed")
-        : "starting";
+    document.body.dataset.state = remoteDamaged
+      ? "remote-damaged"
+      : remoteOffline
+        ? "remote-offline"
+        : failed
+          ? (isDataFolderRecovery || isMigrationRecovery ? "recovery" : "failed")
+          : "starting";
     const reasonCode = params.get("reasonCode") ?? "";
     if (reasonCode) document.body.dataset.reasonCode = reasonCode;
 
-    document.querySelector(".starting").hidden = failed || remoteOffline;
+    document.querySelector(".starting").hidden = failed || remoteOffline || remoteDamaged;
     document.querySelector(".failed").hidden = !failed;
     const remoteSection = document.querySelector(".remote-offline");
     if (remoteSection) remoteSection.hidden = !remoteOffline;
+    const damagedSection = document.querySelector(".remote-damaged");
+    if (damagedSection) damagedSection.hidden = !remoteDamaged;
 
     const engine = params.get("engine");
     const stepLabel = params.get("stepLabel");
@@ -244,6 +263,7 @@
         : "Unknown";
       const lastConnected = params.get("lastConnectedAt") || "Never connected";
       const remoteReason = params.get("reason") || "";
+      const hostErrorCode = params.get("hostErrorCode") || "";
       const retrySeconds = Number(params.get("retrySeconds") || "10");
 
       const setText = (selector, text) => {
@@ -258,12 +278,25 @@
         remoteReasonEl.hidden = remoteReason.trim().length === 0;
       }
       const isCertError = reasonCode === "cert_mismatch" || reasonCode === "cert_untrusted";
-      setText(
-        ".remote-retry-note",
-        isCertError
-          ? "Automatic retry is paused until the certificate issue is resolved."
-          : `Checking again automatically every ${Number.isFinite(retrySeconds) && retrySeconds > 0 ? retrySeconds : 10} seconds.`,
-      );
+      const isAuthRevoked = reasonCode === "auth_revoked";
+      const isPermissionDenied = reasonCode === "permission_denied";
+      const isInsecureStorage = reasonCode === "insecure_storage_backend";
+      const isRetryable = reasonCode === "" || reasonCode === "timeout" || reasonCode === "unreachable";
+      let retryNote = `Checking again automatically every ${Number.isFinite(retrySeconds) && retrySeconds > 0 ? retrySeconds : 10} seconds.`;
+      if (isCertError) {
+        retryNote = "Automatic retry is paused until the certificate issue is resolved.";
+      } else if (isAuthRevoked) {
+        retryNote = "Automatic retry is paused because this device is no longer authorized. Pair again to reconnect.";
+      } else if (isPermissionDenied) {
+        retryNote = hostErrorCode === "library_sharing_disabled"
+          ? "Automatic retry is paused because library sharing is turned off on the remote computer."
+          : "Automatic retry is paused because the remote computer denied access.";
+      } else if (isInsecureStorage) {
+        retryNote = "Automatic retry is paused because an OS keyring is required to read the saved credential.";
+      } else if (!isRetryable) {
+        retryNote = "Automatic retry is paused until you try again or change the connection.";
+      }
+      setText(".remote-retry-note", retryNote);
       setText(".remote-gateway", gatewayUrl ? `${gatewayUrl} (${gatewayPath})` : gatewayPath);
       setText(".remote-lan-ips", lanIps);
       setText(".remote-vpn-ips", vpnIps);
@@ -299,6 +332,40 @@
         });
       }
       if (remoteRetry) remoteRetry.focus();
+    }
+
+    if (remoteDamaged && damagedSection) {
+      const filePath = params.get("filePath") || "";
+      const damagedReason = params.get("reason") || "";
+      const pathEl = document.querySelector(".remote-damaged-path");
+      if (pathEl) {
+        pathEl.textContent = filePath;
+        pathEl.hidden = filePath.trim().length === 0;
+      }
+      const reasonEl = document.querySelector(".remote-damaged-reason");
+      if (reasonEl) {
+        reasonEl.textContent = damagedReason;
+        reasonEl.hidden = damagedReason.trim().length === 0;
+      }
+      const retryBtn = document.querySelector(".remote-damaged-retry");
+      const archiveBtn = document.querySelector(".remote-archive-local");
+      const disableDamagedActions = () => {
+        if (retryBtn) retryBtn.disabled = true;
+        if (archiveBtn) archiveBtn.disabled = true;
+      };
+      if (retryBtn) {
+        retryBtn.addEventListener("click", () => {
+          disableDamagedActions();
+          location.search = "?action=remote-damaged-retry";
+        });
+      }
+      if (archiveBtn) {
+        archiveBtn.addEventListener("click", () => {
+          disableDamagedActions();
+          location.search = "?action=remote-archive-use-local";
+        });
+      }
+      if (retryBtn) retryBtn.focus();
     }
 
     if (failed) again.focus();

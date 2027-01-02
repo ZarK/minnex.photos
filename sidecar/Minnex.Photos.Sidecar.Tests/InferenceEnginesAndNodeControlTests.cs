@@ -664,9 +664,6 @@ internal static class InferenceEnginesAndNodeControlTests
     var networkService = new NetworkDevicesService(
         tempDir,
         new SystemNetworkDevicesBackend(connectNode: _ => Task.FromResult<NodeEndpoint?>(null)));
-    var session = networkService.CreatePairingSession(enableGatewayIfOff: true);
-    var redeemed = networkService.RedeemPairingCode(session.Code, "Remote Viewer", "browser");
-    Assert(redeemed.Ok && !string.IsNullOrEmpty(redeemed.DeviceToken), "Redeeming viewer pairing code must succeed.");
 
     var builder = WebApplication.CreateBuilder();
     builder.Logging.ClearProviders();
@@ -675,7 +672,7 @@ internal static class InferenceEnginesAndNodeControlTests
     var launch = EngineLaunch.Unpublished();
     app.UseGatewayPathBase();
     app.UseRouting();
-    app.UseRequestGuard(launch, () => true, networkService.ValidateDeviceToken);
+    app.UseRequestGuard(launch, () => true, isPairedDeviceToken: null, allowEdits: () => true, activeLibraryId: null);
     app.MapInferenceEngineEndpoints(new NodeInferenceEngineManager(_ => Task.FromResult<NodeEndpoint?>(null)));
     app.MapNetworkDevicesEndpoints(networkService);
     await app.StartAsync();
@@ -683,22 +680,28 @@ internal static class InferenceEnginesAndNodeControlTests
     try
     {
       var baseUri = new Uri(app.Urls.First());
-      var origin = baseUri.GetLeftPart(UriPartial.Authority);
+      var hostHeader = baseUri.Authority;
+      var origin = $"https://{hostHeader}";
       using var http = new HttpClient { BaseAddress = baseUri };
 
       foreach (var (method, path, hasBody) in new (HttpMethod, string, bool)[]
       {
-        (HttpMethod.Get, "/api/app/setup/backends", false),
-        (HttpMethod.Post, "/api/app/setup/backends/discover", true),
-        (HttpMethod.Post, "/api/app/setup/backends", true),
-        (HttpMethod.Put, "/api/app/setup/routes", true),
-        (HttpMethod.Post, "/api/app/network/nodes/peer-1/sync-packs", true),
-        (HttpMethod.Post, "/api/app/network/compute/tray", true),
-        (HttpMethod.Post, "/api/app/network/compute/dashboard", true),
+        (HttpMethod.Get, "/photos/api/app/setup/backends", false),
+        (HttpMethod.Post, "/photos/api/app/setup/backends/discover", true),
+        (HttpMethod.Post, "/photos/api/app/setup/backends", true),
+        (HttpMethod.Put, "/photos/api/app/setup/routes", true),
+        (HttpMethod.Post, "/photos/api/app/network/nodes/peer-1/sync-packs", true),
+        (HttpMethod.Post, "/photos/api/app/network/compute/tray", true),
+        (HttpMethod.Post, "/photos/api/app/network/compute/dashboard", true),
       })
       {
         using var req = new HttpRequestMessage(method, path);
-        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", redeemed.DeviceToken);
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", launch.Token);
+        req.Headers.Add("X-Forwarded-Prefix", "/photos");
+        req.Headers.Add("X-Forwarded-Proto", "https");
+        req.Headers.Add("X-Forwarded-Host", hostHeader);
+        req.Headers.Add("X-Minnex-Gateway-Device", "dev_0000000000000002");
+        req.Headers.Add("X-Minnex-Gateway-Grant-Mode", "edit");
         req.Headers.Add("Origin", origin);
         if (hasBody)
         {
@@ -708,7 +711,7 @@ internal static class InferenceEnginesAndNodeControlTests
         using var resp = await http.SendAsync(req);
         var body = JsonNode.Parse(await resp.Content.ReadAsStringAsync())!;
         Assert(resp.StatusCode == HttpStatusCode.Forbidden && (string?)body["error"]?["code"] == "device_scope_forbidden",
-            $"Paired viewer token must receive 403 device_scope_forbidden on {method} {path}, got {resp.StatusCode}: {body}");
+            $"Gateway remote viewer must receive 403 device_scope_forbidden on {method} {path}, got {resp.StatusCode}: {body}");
       }
     }
     finally

@@ -801,7 +801,11 @@ export function mount(host, context) {
 			state.remoteUrl = target.value;
 			try {
 				const parsed = new URL(target.value.trim());
-				const codeParam = parsed.searchParams.get("code");
+				const hashParams = parsed.hash
+					? new URLSearchParams(parsed.hash.slice(1))
+					: null;
+				const codeParam =
+					hashParams?.get("code") || parsed.searchParams.get("code");
 				if (codeParam && !state.remoteCode.trim()) {
 					state.remoteCode = codeParam.trim();
 					const codeEl = host.querySelector("[data-remote-code]");

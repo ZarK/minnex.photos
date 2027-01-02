@@ -227,6 +227,8 @@ export function mount(host, context) {
 		network: null,
 		networkBusy: null,
 		networkAdvancedOpen: false,
+		networkPairUsageMode: "single_use",
+		networkComputeInviteUsageMode: "single_use",
 		networkSelectedPairingAddress: "",
 		networkSelectedComputeInviteAddress: "",
 		networkComputeInviteOverride: null,
@@ -387,9 +389,25 @@ export function mount(host, context) {
 			state.network = null;
 			drawNetwork();
 		}
-		// Version summary, component licenses, and third-party notices.
+		// Version summary, component licenses, third-party notices, and desktop update status.
 		if (typeof engine.about === "function") {
-			engine.about().then((answer) => { state.about = answer; drawAbout(); }, () => { state.about = null; drawAbout(); });
+			engine.about().then(async (answer) => {
+				let merged = answer;
+				if (typeof window !== "undefined" && typeof window.minnexDesktop?.getUpdateStatus === "function") {
+					try {
+						const desktopUpdates = await window.minnexDesktop.getUpdateStatus();
+						merged = {
+							...answer,
+							updates: desktopUpdates && desktopUpdates.stage !== 0 ? desktopUpdates : null,
+							updateFeedEnabled: Boolean(desktopUpdates && desktopUpdates.stage !== 0),
+						};
+					} catch {
+						// Keep sidecar about snapshot if desktop bridge is unavailable.
+					}
+				}
+				state.about = merged;
+				drawAbout();
+			}, () => { state.about = null; drawAbout(); });
 		} else {
 			state.about = null;
 			drawAbout();
@@ -547,11 +565,21 @@ export function mount(host, context) {
 	}
 
 	async function updateAboutAutoUpdates(payload, message, focusSelector) {
-		if (state.aboutUpdatesBusy || typeof engine.setAboutUpdates !== "function") return;
+		if (state.aboutUpdatesBusy) return;
+		const useDesktop = typeof window !== "undefined" && typeof window.minnexDesktop?.setUpdatePreferences === "function";
+		if (!useDesktop && typeof engine.setAboutUpdates !== "function") return;
 		state.aboutUpdatesBusy = true;
 		drawAbout();
 		try {
-			state.about = await engine.setAboutUpdates(payload);
+			if (useDesktop) {
+				const desktopUpdates = await window.minnexDesktop.setUpdatePreferences(payload);
+				state.about = {
+					...(state.about ?? {}),
+					updates: desktopUpdates && desktopUpdates.stage !== 0 ? desktopUpdates : null,
+				};
+			} else {
+				state.about = await engine.setAboutUpdates(payload);
+			}
 			state.aboutUpdatesBusy = false;
 			drawAbout();
 			context.status(message);
@@ -576,6 +604,8 @@ export function mount(host, context) {
 		const uiState = {
 			busy: state.networkBusy,
 			advancedOpen: state.networkAdvancedOpen,
+			pairUsageMode: state.networkPairUsageMode,
+			computeInviteUsageMode: state.networkComputeInviteUsageMode,
 			selectedPairingAddress: state.networkSelectedPairingAddress,
 			selectedComputeInviteAddress: state.networkSelectedComputeInviteAddress,
 			activeComputeInviteOverride: state.networkComputeInviteOverride,
@@ -1599,35 +1629,49 @@ export function mount(host, context) {
 		} else if (d.netAdvancedToggle !== undefined) {
 			state.networkAdvancedOpen = !state.networkAdvancedOpen;
 			drawNetwork();
-		} else if (d.netRequireHttps !== undefined && state.network) {
-			const next = !(state.network.requireHttps === true);
+		} else if (d.netAllowEdits !== undefined && state.network) {
+			const next = state.network.allowEdits !== true;
 			void runNetworkAction(
-				"require-https",
-				() => engine.network.setAccess({ enabled: state.network.allowNetworkAccess === true, requireHttps: next }),
-				next ? "Local network connections now require HTTPS." : "Local network browsers can now connect without certificate warnings.",
-				"[data-net-require-https]",
+				"allow-edits",
+				() => engine.network.setAccess({ enabled: state.network.allowNetworkAccess === true, allowEdits: next }),
+				next ? "Paired viewers with edit grants can now edit this library." : "Remote edits disabled; paired viewers are now view-only.",
+				"[data-net-allow-edits]",
 			);
 		} else if (d.netSaveAdvanced !== undefined && state.network) {
 			const portInput = part("network")?.querySelector("[data-net-port]");
 			const bindInput = part("network")?.querySelector("[data-net-bind]");
 			const portVal = Number(portInput?.value);
-			const bindVal = bindInput?.value?.trim() || "0.0.0.0";
+			const bindVal = bindInput?.value?.trim() ?? "";
 			void runNetworkAction(
 				"advanced",
-				() => engine.network.setAccess({ enabled: state.network.allowNetworkAccess === true, port: Number.isFinite(portVal) ? portVal : undefined, bindAddress: bindVal, requireHttps: state.network.requireHttps === true }),
+				() => engine.network.setAccess({ enabled: state.network.allowNetworkAccess === true, port: Number.isFinite(portVal) ? portVal : undefined, bindAddress: bindVal }),
 				"Network gateway override saved.",
 			);
+		} else if (d.netPairMode && state.network) {
+			state.networkPairUsageMode = d.netPairMode === "multi_device_window" ? "multi_device_window" : "single_use";
+			drawNetwork();
+			focusNetworkControl(`[data-net-pair-mode="${state.networkPairUsageMode}"]`);
 		} else if (d.netPairStart !== undefined && state.network) {
 			state.networkSelectedPairingAddress = "";
 			state.networkComputeInviteOverride = null;
 			void runNetworkAction(
 				"pair",
 				async () => {
-					const answer = await engine.network.startPairing();
+					const answer = await engine.network.startPairing({
+						usageMode: state.networkPairUsageMode,
+						allowEdits: state.network.allowEdits === true,
+					});
 					return answer;
 				},
 				"Viewer access link ready for 10 minutes.",
 				'[data-testid="network-copy-link"]',
+			);
+		} else if (d.netPairClose && state.network && typeof engine.network?.closePairing === "function") {
+			void runNetworkAction(
+				"pair-close",
+				() => engine.network.closePairing(d.netPairClose),
+				"Viewer pairing invite closed.",
+				'[data-testid="network-pair-generate"]',
 			);
 		} else if (d.netPairAddress !== undefined && state.network) {
 			state.networkSelectedPairingAddress = d.netPairAddress;
@@ -1644,17 +1688,34 @@ export function mount(host, context) {
 			} else {
 				context.status("Copy the viewer link shown in the card.");
 			}
+		} else if (d.nodeInviteMode && state.network) {
+			state.networkComputeInviteUsageMode = d.nodeInviteMode === "multi_device_window" ? "multi_device_window" : "single_use";
+			drawNetwork();
+			focusNetworkControl(`[data-node-invite-mode="${state.networkComputeInviteUsageMode}"]`);
 		} else if (d.nodeInviteStart !== undefined && state.network && typeof engine.network?.openNodePairing === "function") {
 			state.networkSelectedComputeInviteAddress = "";
 			void runNetworkAction(
 				"node-invite",
 				async () => {
-					const answer = await engine.network.openNodePairing();
+					const answer = await engine.network.openNodePairing({
+						usageMode: state.networkComputeInviteUsageMode,
+					});
 					state.networkComputeInviteOverride = answer?.pairing ?? null;
 					return answer;
 				},
 				"Compute invite ready for 10 minutes. AI compute sharing is on.",
 				'[data-testid="node-copy-invite"]',
+			);
+		} else if (d.nodeInviteClose && state.network && typeof engine.network?.closePairing === "function") {
+			void runNetworkAction(
+				"node-invite-close",
+				async () => {
+					const answer = await engine.network.closePairing(d.nodeInviteClose);
+					state.networkComputeInviteOverride = null;
+					return answer;
+				},
+				"Compute invite closed.",
+				'[data-testid="node-invite-generate"]',
 			);
 		} else if (d.nodeInviteAddress !== undefined && state.network) {
 			state.networkSelectedComputeInviteAddress = d.nodeInviteAddress;
@@ -1837,8 +1898,11 @@ export function mount(host, context) {
 					drawAbout();
 					try {
 						const res = await window.minnexDesktop.checkForUpdates();
-						if (typeof engine.about === "function") {
-							state.about = await engine.about().catch(() => state.about);
+						if (res?.state) {
+							state.about = {
+								...(state.about ?? {}),
+								updates: res.state.stage !== 0 ? res.state : null,
+							};
 						}
 						context.status(res?.message || "Update check finished.");
 					} catch (err) {
@@ -1866,6 +1930,54 @@ export function mount(host, context) {
 					state.aboutUpdatesBusy = false;
 					drawAbout();
 					part("about")?.querySelector("[data-about-check-updates]")?.focus({ preventScroll: true });
+				}
+			})();
+		} else if (d.updatesDownload !== undefined) {
+			void (async () => {
+				if (typeof window === "undefined" || typeof window.minnexDesktop?.downloadUpdate !== "function") {
+					context.status("Downloading updates is only available in the desktop app.");
+					return;
+				}
+				state.aboutUpdatesBusy = true;
+				drawAbout();
+				try {
+					const res = await window.minnexDesktop.downloadUpdate();
+					if (res?.state) {
+						state.about = {
+							...(state.about ?? {}),
+							updates: res.state.stage !== 0 ? res.state : null,
+						};
+					}
+					context.status(res?.message || (res?.ok ? "Update downloaded and verified." : "Could not download update."));
+				} catch (err) {
+					context.status(err?.message || "Could not download update.");
+				} finally {
+					state.aboutUpdatesBusy = false;
+					drawAbout();
+				}
+			})();
+		} else if (d.updatesInstall !== undefined) {
+			void (async () => {
+				if (typeof window === "undefined" || typeof window.minnexDesktop?.installUpdate !== "function") {
+					context.status("Installing updates is only available in the desktop app.");
+					return;
+				}
+				state.aboutUpdatesBusy = true;
+				drawAbout();
+				try {
+					const res = await window.minnexDesktop.installUpdate();
+					if (res?.state) {
+						state.about = {
+							...(state.about ?? {}),
+							updates: res.state.stage !== 0 ? res.state : null,
+						};
+					}
+					context.status(res?.message || (res?.ok ? "Restarting to install update…" : "No verified update is ready to install."));
+				} catch (err) {
+					context.status(err?.message || "Could not install update.");
+				} finally {
+					state.aboutUpdatesBusy = false;
+					drawAbout();
 				}
 			})();
 		} else if (d.updatesRestorePrevious !== undefined) {
