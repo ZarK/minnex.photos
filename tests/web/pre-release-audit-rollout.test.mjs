@@ -562,9 +562,14 @@ test("Track A: packaged builder.files layout loads updates-manager without minne
 		{ cwd: REPO_ROOT, encoding: "utf8", timeout: 30_000 },
 	);
 	assert.equal(
+		storageLibCheck.error,
+		undefined,
+		`storage-library.mjs check failed to run: ${storageLibCheck.error?.message ?? ""}`,
+	);
+	assert.equal(
 		storageLibCheck.status,
 		0,
-		`storage-library.mjs check failed: ${storageLibCheck.stderr || storageLibCheck.stdout}`,
+		`storage-library.mjs check failed (signal=${storageLibCheck.signal ?? "none"}): ${storageLibCheck.stderr || storageLibCheck.stdout}`,
 	);
 
 	// 5. macOS active binary path resolves enclosing .app bundle (never raw Contents/MacOS executable).
