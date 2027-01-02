@@ -2,7 +2,7 @@
 	"package": "Tjalve.Minnex.Node.Client",
 	"source": "https://github.com/ZarK/minnex.node",
 	"path": "src/Minnex.Node.Client",
-	"commit": "238eecaebe4d71d40cf4fa3595ac9bd3e96987de",
+	"commit": "3be2a6bc8a79d287218b6b017f8cb1016978657e",
 	"license": "MIT",
 	"files": {
 		"AppLauncher.cs": "52ff18390a5f36e11468eb26f17ab5c52c65c5d18999f4ba3b974526b1f109ee",
@@ -15,6 +15,6 @@
 		"NodeUpdateStatus.cs": "227d890164db9eaaa997a25777cbd02161d62f32fa4c0162017f953472dadfb3",
 		"README.md": "64590164959d9ae6995fb9979f72601c3bf037f3b4ed602583aeb7e9bafdf84b",
 		"ServiceLauncher.cs": "50ff0b4eb296925eb8fb5ac7661ef32cd1c27beae46c3f88ee4e184e0582bc84",
-		"ZeroTrustNetworkClient.cs": "9f925391bfac40d3da5686c480552ebfb2a30904c7c87c3c4f6a0874c8db95e4"
+		"ZeroTrustNetworkClient.cs": "0812ad3c9f5bfcf53d796ef7375133c7af9ae8dd674d7979af550ea41589e67c"
 	}
 }

@@ -11,7 +11,7 @@
 		"desktop:contract": "npm run --silent --prefix apps/desktop contract --",
 		"electron:install": "node scripts/desktop/ensure-electron.mjs",
 		"desktop:launch": "npm run --silent --prefix apps/desktop launch --",
-		"desktop:typecheck": "npm run --silent --prefix apps/desktop typecheck -- && node --check scripts/desktop/ensure-electron.mjs && node --check scripts/desktop/render-brand-icons.mjs && node --check scripts/release/release-version.mjs && node --check scripts/release/stage-carried-services.mjs",
+		"desktop:typecheck": "npm run --silent --prefix apps/desktop typecheck -- && node --check scripts/desktop/ensure-electron.mjs && node --check scripts/desktop/render-brand-icons.mjs && node --check scripts/release/release-version.mjs && node --check scripts/release/merge-update-files.mjs && node --check scripts/release/stage-carried-services.mjs",
 		"deps:install": "npm run --silent sidecar:restore --",
 		"doctor": "node scripts/doctor.mjs",
 		"licenses:check": "node scripts/licenses/run-licenses.mjs check",

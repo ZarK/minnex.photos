@@ -2,7 +2,7 @@
 	"package": "Tjalve.Minnex.Storage",
 	"source": "https://github.com/ZarK/minnex.node",
 	"path": "src/Minnex.Storage",
-	"commit": "238eecaebe4d71d40cf4fa3595ac9bd3e96987de",
+	"commit": "3be2a6bc8a79d287218b6b017f8cb1016978657e",
 	"license": "MIT",
 	"files": {
 		"AppFolders.cs": "5985c878ee47b9c843927c2a14b7483fec58342de227220cb280333233244e7d",
@@ -25,7 +25,7 @@
 		"PlatformPath.cs": "6c0b7306bd6787204fba991c73478abf8664f0790cc7264dc3d25c06b11ed1b5",
 		"README.md": "8f3f46f91adeec88c2b9a53e20d0de49852c2fb1ed7607c31376c589bd446ce0",
 		"RealPaths.cs": "83c500bb8de4f76db0be6674afbc5d3a19f5f0b3e2e54c97d2f0b59e89b4a4f5",
-		"Security/ZeroTrustPolicy.cs": "2389421967b2b98892dbe31dcadd603b6890a1fa406e91018cc835667e5e8813",
+		"Security/ZeroTrustPolicy.cs": "79bd6994398a9accd6452b85981ba3417bc60126f7e9713737a4b843b6c5af50",
 		"StorageContract.cs": "2a27d2def7ff8df4fa406586d584cab85cf0b2e5524574644d1880d19ec7464b",
 		"StorageFiles.cs": "51e54dba0ffe9553bd38b6ecefcfb58edf729319b8f82b8882d1b0258c6bd079",
 		"Surfaces/AppRecord.cs": "e06aadf5338e4671e8b35741ba404b3ebcf8e50ce680f1da1413e5547115abeb",

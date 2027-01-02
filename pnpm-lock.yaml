@@ -143,7 +143,7 @@ packages:
     engines: {node: '>=10'}
 
   '@tjalve/minnex-desktop@file:vendor/tjalve-minnex-desktop-0.1.0.tgz':
-    resolution: {integrity: sha512-cQZxTnXOyoddQeIydZe592zS/F3SeeJTTc1kzzILPt82ueX+n2awrD6DjwSwnpYqNw4OoyuI/Sa5S3gnfs8qfw==, tarball: file:vendor/tjalve-minnex-desktop-0.1.0.tgz}
+    resolution: {integrity: sha512-gq1Ki4gxfMY+5iwU7Jkwf0jadC5k7RQhZDanO3IpjBfl/wzvxMLd9sPK8JFxqcngKTh/hcun3ODYqjskIvDMfw==, tarball: file:vendor/tjalve-minnex-desktop-0.1.0.tgz}
     version: 0.1.0
     engines: {node: '>=22.13'}
     hasBin: true
