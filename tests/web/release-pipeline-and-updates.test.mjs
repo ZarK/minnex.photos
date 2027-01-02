@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -732,11 +732,11 @@ test(".github/workflows/release.yml pins every action by SHA and runs real six-t
 	assert.doesNotMatch(yml, /^\s*version="1\.0\.0"$/m);
 	const coreRefs = [...yml.matchAll(/ref:\s*([0-9a-f]{40})/g)].map((m) => m[1]);
 	assert.deepEqual(coreRefs, [
-		"e1542981d521f64f79d110cf7873b1e36208b425",
-		"e1542981d521f64f79d110cf7873b1e36208b425",
-		"238eecaebe4d71d40cf4fa3595ac9bd3e96987de",
-		"2cd49426239b7c18978812dd36cbbdbb051e35d7",
-		"e1542981d521f64f79d110cf7873b1e36208b425",
+		"1eb062c80fd3bb82d15282fd5804004bd20854c6",
+		"1eb062c80fd3bb82d15282fd5804004bd20854c6",
+		"3be2a6bc8a79d287218b6b017f8cb1016978657e",
+		"07135a13349f2f1ad93817e221a9328a496ed00c",
+		"1eb062c80fd3bb82d15282fd5804004bd20854c6",
 	]);
 	assert.match(yml, /dep-check\s+--repo\s+\./);
 	assert.match(yml, /release-check\s+--repo\s+\.\s+--tag\s+"v\$\{RELEASE_VERSION\}"\s+--app-dir\s+apps\/desktop/);
@@ -756,7 +756,7 @@ test(".github/workflows/release.yml pins every action by SHA and runs real six-t
 	);
 	assert.match(
 		ciYml,
-		/reusable-ci\.yml@e1542981d521f64f79d110cf7873b1e36208b425/,
+		/reusable-ci\.yml@1eb062c80fd3bb82d15282fd5804004bd20854c6/,
 	);
 	assert.match(ciYml, /dep-check:\s*true/);
 	const desktopPkg = JSON.parse(
@@ -1575,4 +1575,188 @@ test("release-version.mjs resolves automatic patch versions from v<Major>.<Minor
 	} finally {
 		fs.rmSync(scratch, { recursive: true, force: true });
 	}
+});
+
+test("Stage 1 multi-arch latest*.yml merging and annotated-tag dereferencing in release.yml", async () => {
+	const {
+		isUpdaterYamlFilename,
+		mergeUpdateFiles,
+		writeMergedUpdateFile,
+	} = await import("../../scripts/release/merge-update-files.mjs");
+
+	for (const okName of ["latest.yml", "beta.yml", "rc.yml", "latest-mac.yml", "beta-mac.yml", "rc-mac.yml"]) {
+		assert.equal(isUpdaterYamlFilename(okName), true, `Expected '${okName}' to match updater YAML pattern.`);
+	}
+	for (const badName of ["latest-linux.yml", "SHA256SUMS.txt", "Minnex.Photos-0.9.8-macos-arm64.dmg", "other.yml"]) {
+		assert.equal(isUpdaterYamlFilename(badName), false, `Expected '${badName}' not to match multi-arch collision pattern.`);
+	}
+
+	// 1. Multi-arch macOS latest-mac.yml (.dmg + .zip across arm64 + x64) deterministically prefers .zip over .dmg for top-level path:
+	const macArm64Yml = [
+		"version: 0.9.8",
+		"files:",
+		"  - url: Minnex.Photos-0.9.8-macos-arm64.dmg",
+		"    sha512: ARM64_DMG_SHA512",
+		"    size: 145000000",
+		"  - url: Minnex.Photos-0.9.8-macos-arm64.zip",
+		"    sha512: ARM64_ZIP_SHA512",
+		"    size: 139000000",
+		"    blockMapSize: 142000",
+		"path: Minnex.Photos-0.9.8-macos-arm64.dmg",
+		"sha512: ARM64_DMG_SHA512",
+		"releaseDate: '2027-01-02T10:00:00.000Z'",
+		"",
+	].join("\n");
+	const macX64Yml = [
+		"version: 0.9.8",
+		"files:",
+		"  - url: Minnex.Photos-0.9.8-macos-x64.dmg",
+		"    sha512: X64_DMG_SHA512",
+		"    size: 148000000",
+		"  - url: Minnex.Photos-0.9.8-macos-x64.zip",
+		"    sha512: X64_ZIP_SHA512",
+		"    size: 141000000",
+		"    blockMapSize: 145000",
+		"path: Minnex.Photos-0.9.8-macos-x64.zip",
+		"sha512: X64_ZIP_SHA512",
+		"releaseDate: '2027-01-02T10:05:00.000Z'",
+		"",
+	].join("\n");
+
+	const mergedMac = mergeUpdateFiles([macArm64Yml, macX64Yml], "0.9.8");
+	assert.equal(
+		mergedMac,
+		mergeUpdateFiles([macX64Yml, macArm64Yml], "0.9.8"),
+		"mergeUpdateFiles must produce identical output regardless of input architecture order.",
+	);
+	assert.match(mergedMac, /url: Minnex\.Photos-0\.9\.8-macos-arm64\.dmg/);
+	assert.match(mergedMac, /url: Minnex\.Photos-0\.9\.8-macos-arm64\.zip/);
+	assert.match(mergedMac, /url: Minnex\.Photos-0\.9\.8-macos-x64\.dmg/);
+	assert.match(mergedMac, /url: Minnex\.Photos-0\.9\.8-macos-x64\.zip/);
+	assert.match(mergedMac, /blockMapSize: 145000/);
+	assert.match(
+		mergedMac,
+		/\npath: Minnex\.Photos-0\.9\.8-macos-x64\.zip\nsha512: X64_ZIP_SHA512\nreleaseDate: '2027-01-02T10:05:00\.000Z'\n$/,
+		"Merged latest-mac.yml must select .zip (not .dmg) for top-level path:.",
+	);
+
+	// Single-arch arm64 macOS (.dmg + .zip where input had .dmg as path:) also promotes .zip to top-level path:!
+	const mergedSingleArmMac = mergeUpdateFiles([macArm64Yml], "0.9.8");
+	assert.match(
+		mergedSingleArmMac,
+		/\npath: Minnex\.Photos-0\.9\.8-macos-arm64\.zip\nsha512: ARM64_ZIP_SHA512\n/,
+	);
+
+	// 2. Multi-arch Windows latest.yml (win-x64 + win-arm64) merges and sorts files deterministically:
+	const winArm64Yml = [
+		"version: 0.9.8",
+		"files:",
+		"  - url: Minnex.Photos-0.9.8-windows-arm64.exe",
+		"    sha512: WIN_ARM64_SHA512",
+		"    size: 132000000",
+		"    blockMapSize: 138000",
+		"path: Minnex.Photos-0.9.8-windows-arm64.exe",
+		"sha512: WIN_ARM64_SHA512",
+		"releaseDate: '2027-01-02T10:01:00.000Z'",
+		"",
+	].join("\n");
+	const winX64Yml = [
+		"version: 0.9.8",
+		"files:",
+		"  - url: Minnex.Photos-0.9.8-windows-x64.exe",
+		"    sha512: WIN_X64_SHA512",
+		"    size: 136000000",
+		"    blockMapSize: 141000",
+		"path: Minnex.Photos-0.9.8-windows-x64.exe",
+		"sha512: WIN_X64_SHA512",
+		"releaseDate: '2027-01-02T10:03:00.000Z'",
+		"",
+	].join("\n");
+
+	const mergedWin = mergeUpdateFiles([winArm64Yml, winX64Yml], "0.9.8");
+	assert.equal(mergedWin, mergeUpdateFiles([winX64Yml, winArm64Yml], "0.9.8"));
+	assert.ok(
+		mergedWin.indexOf("windows-arm64.exe") < mergedWin.indexOf("windows-x64.exe"),
+		"files: entries must be sorted deterministically by filename.",
+	);
+	assert.match(
+		mergedWin,
+		/\npath: Minnex\.Photos-0\.9\.8-windows-x64\.exe\nsha512: WIN_X64_SHA512\n/,
+	);
+
+	// 3. Fail-closed rejections on version mismatch, conflicting sha512, or path traversal, and atomic CLI preservation:
+	assert.throws(
+		() => mergeUpdateFiles([winX64Yml, winArm64Yml.replace("0.9.8", "0.9.9")]),
+		/disagree on version/,
+	);
+	assert.throws(
+		() => mergeUpdateFiles([winX64Yml], "1.0.0"),
+		/disagree on version/,
+	);
+	assert.throws(
+		() => mergeUpdateFiles([winX64Yml, winX64Yml.replace(/WIN_X64_SHA512/g, "OTHER_SHA512")], "0.9.8"),
+		/Conflicting sha512/,
+	);
+	assert.throws(
+		() => mergeUpdateFiles([winX64Yml.replace("Minnex.Photos-0.9.8-windows-x64.exe", "../escape.exe")], "0.9.8"),
+		/outside the release/,
+	);
+
+	const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "minnex-merge-yml-"));
+	try {
+		const armPath = path.join(scratch, "arm64-latest-mac.yml");
+		const x64Path = path.join(scratch, "x64-latest-mac.yml");
+		const outPath = path.join(scratch, "bundle", "latest-mac.yml");
+		fs.writeFileSync(armPath, macArm64Yml, "utf8");
+		fs.writeFileSync(x64Path, macX64Yml, "utf8");
+
+		writeMergedUpdateFile(outPath, [macArm64Yml], "0.9.8");
+		execFileSync(
+			process.execPath,
+			[
+				path.join(REPO_ROOT, "scripts", "release", "merge-update-files.mjs"),
+				"--out",
+				outPath,
+				"--version",
+				"0.9.8",
+				outPath,
+				x64Path,
+			],
+			{ stdio: "pipe" },
+		);
+		assert.equal(fs.readFileSync(outPath, "utf8"), mergedMac);
+
+		// Failing CLI invocation preserves existing outPath and leaves zero .tmp files behind.
+		assert.throws(() =>
+			execFileSync(
+				process.execPath,
+				[
+					path.join(REPO_ROOT, "scripts", "release", "merge-update-files.mjs"),
+					"--out",
+					outPath,
+					"--version",
+					"9.9.9",
+					armPath,
+					x64Path,
+				],
+				{ stdio: "pipe" },
+			),
+		);
+		assert.equal(fs.readFileSync(outPath, "utf8"), mergedMac);
+		assert.deepEqual(fs.readdirSync(path.dirname(outPath)), ["latest-mac.yml"]);
+	} finally {
+		fs.rmSync(scratch, { recursive: true, force: true });
+	}
+
+	// 4. Verify release.yml wiring for updater YAML collision merge, macOS .zip staging, strict non-YAML collision error,
+	//    and annotated signed tag dereferencing (repos/${REPO_SLUG}/git/tags/${obj_sha}).
+	const yml = fs.readFileSync(path.join(REPO_ROOT, ".github", "workflows", "release.yml"), "utf8");
+	assert.match(yml, /\^\(latest\|beta\|rc\)\(-mac\)\?\\\.yml\$/);
+	assert.match(yml, /scripts\/release\/merge-update-files\.mjs/);
+	assert.match(yml, /Artifact filename collision while staging release bundle/);
+	assert.match(yml, /Minnex\.Photos-\$\{RELEASE_VERSION\}-macos-\$\{TARGET_ARCH\}\.zip/);
+	assert.match(yml, /repos\/\$\{REPO_SLUG\}\/git\/ref\/tags\/\$\{RELEASE_TAG\}/);
+	assert.match(yml, /while \[ "\$obj_type" = "tag" \]; do/);
+	assert.match(yml, /repos\/\$\{REPO_SLUG\}\/git\/tags\/\$\{obj_sha\}/);
+	assert.match(yml, /if \[ "\$obj_type" != "commit" \]; then/);
 });

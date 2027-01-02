@@ -19,6 +19,7 @@ internal static class ZeroTrustAndLifecycleTests
     await RequestGuardDualBoundaryAndEncodingEnforcementAsync();
     await LiveNodePolicyDualBoundaryAndScopedLibraryEnforcementAsync();
     await DecoupledPolicySingleAuthorityAndFileMode0600Async();
+    await ConcurrentScopedPolicyPatchAndPutConflictRetryAsync();
     await ThreeHonestAiScopesAndMediaVisionPrivacyTagAsync();
     await AboutCatalogPreservesUpdatesV2SecurityFieldsAsync();
     Console.WriteLine("ZeroTrustAndLifecycleTests passed.");
@@ -715,13 +716,310 @@ internal static class ZeroTrustAndLifecycleTests
       Assert(localOffDispatch.LocalWorkerDisabled && !localOffDispatch.FallbackToLocal,
           $"Scope 2 off without remote pool must return LocalWorkerDisabled (not FallbackToLocal), got LocalWorkerDisabled={localOffDispatch.LocalWorkerDisabled} Fallback={localOffDispatch.FallbackToLocal}.");
 
-      // Scope 3 toggles ONLY capabilities.acceptCompute.enabled independently of sharing & Scope 1/2.
+      // Enabling Scope 3 toggles ONLY capabilities.acceptCompute.enabled independently of sharing & Scope 1/2.
       var (rcOk, rcErr, rcVal) = await restarted.SetAllowRemoteComputeAsync(true, CancellationToken.None);
       Assert(rcOk && rcErr is null && rcVal && currentPolicy.Capabilities.AcceptCompute.Enabled,
           "Scope 3 must enable capabilities.acceptCompute.enabled via /v1/network/policy.");
       Assert(!currentPolicy.Capabilities.ShareApps.ContainsKey("photos"),
           "Enabling Scope 3 acceptCompute must not enable Photos library sharing.");
       Assert(!restarted.IsLocalWorkerEnabled, "Enabling Scope 3 must not flip Scope 2 IsLocalWorkerEnabled.");
+    }
+    finally
+    {
+      await nodeApp.StopAsync();
+      await nodeApp.DisposeAsync();
+      try { Directory.Delete(tempDir, recursive: true); } catch { }
+    }
+  }
+
+  private static async Task ConcurrentScopedPolicyPatchAndPutConflictRetryAsync()
+  {
+    const string scopedLibraryId = "lib_atomic_patch_01";
+    var tempDir = Path.Combine(Path.GetTempPath(), $"minnex-zt-atomic-patch-{Guid.NewGuid():N}");
+    Directory.CreateDirectory(tempDir);
+
+    var policyGate = new object();
+    var shareFloors = new Dictionary<string, long>(StringComparer.Ordinal);
+    var peerFloors = new Dictionary<string, long>(StringComparer.Ordinal);
+    var currentPolicy = SecurityPolicy.CreateDefault() with
+    {
+      PolicyVersion = 2,
+      Capabilities = SecurityCapabilities.Default() with
+      {
+        ShareApps = new Dictionary<string, ShareAppEntry>(StringComparer.Ordinal)
+        {
+          ["study"] = new ShareAppEntry(true, "study", null, AllowEdits: true, ShareGeneration: 3),
+          [$"photos:{scopedLibraryId}"] = new ShareAppEntry(true, "photos", scopedLibraryId, AllowEdits: false, ShareGeneration: 5),
+        },
+        SendCompute = new SendComputeCapability(true, [DataCategories.HealthMedical]),
+      },
+    };
+    string? committedComputerName = "Initial Studio";
+    var patchBodies = new List<JsonObject>();
+    var putAttempts = 0;
+    var patchEnabled = true;
+    var injectConcurrentStudyMutationOnGet = false;
+    var forceAllPutsConflict = false;
+
+    void RecordFloors(SecurityPolicy policy)
+    {
+      foreach (var (k, v) in policy.Capabilities.ShareApps)
+      {
+        if (!shareFloors.TryGetValue(k, out var prev) || v.ShareGeneration > prev) shareFloors[k] = v.ShareGeneration;
+      }
+      foreach (var (k, v) in policy.OutboundPeers)
+      {
+        if (!peerFloors.TryGetValue(k, out var prev) || v.PeerGeneration > prev) peerFloors[k] = v.PeerGeneration;
+      }
+    }
+
+    var nodeBuilder = WebApplication.CreateBuilder();
+    nodeBuilder.Logging.ClearProviders();
+    nodeBuilder.WebHost.UseUrls("http://127.0.0.1:0");
+    var nodeApp = nodeBuilder.Build();
+
+    nodeApp.MapGet("/v1/network/policy", () =>
+    {
+      SecurityPolicy snapshot;
+      lock (policyGate)
+      {
+        snapshot = currentPolicy;
+        if (injectConcurrentStudyMutationOnGet)
+        {
+          injectConcurrentStudyMutationOnGet = false;
+          // Simulate Study concurrently mutating shareApps["study"] AFTER Photos took its GET snapshot!
+          RecordFloors(currentPolicy);
+          var studyPatch = new JsonObject
+          {
+            ["capabilities"] = new JsonObject
+            {
+              ["shareApps"] = new JsonObject
+              {
+                ["study"] = new JsonObject
+                {
+                  ["enabled"] = false,
+                  ["app"] = "study",
+                  ["libraryId"] = null,
+                  ["allowEdits"] = false,
+                },
+              },
+            },
+          };
+          currentPolicy = ZeroTrustPolicy.ApplyPatch(currentPolicy, studyPatch, shareFloors, peerFloors);
+          RecordFloors(currentPolicy);
+        }
+      }
+
+      return Results.Content(snapshot.ToJson().ToJsonString(), "application/json");
+    });
+
+    nodeApp.MapPatch("/v1/network/policy", async (HttpContext ctx) =>
+    {
+      if (!patchEnabled)
+      {
+        return Results.StatusCode(StatusCodes.Status405MethodNotAllowed);
+      }
+
+      using var reader = new StreamReader(ctx.Request.Body);
+      var patchObj = (JsonObject)JsonNode.Parse(await reader.ReadToEndAsync())!;
+      lock (policyGate)
+      {
+        patchBodies.Add((JsonObject)JsonNode.Parse(patchObj.ToJsonString())!);
+        RecordFloors(currentPolicy);
+        currentPolicy = ZeroTrustPolicy.ApplyPatch(currentPolicy, patchObj, shareFloors, peerFloors);
+        RecordFloors(currentPolicy);
+        if (patchObj.TryGetPropertyValue("computerName", out var cn) && cn is not null && cn.GetValueKind() == JsonValueKind.String)
+        {
+          committedComputerName = cn.GetValue<string>().Trim();
+        }
+
+        return Results.Content(currentPolicy.ToJson().ToJsonString(), "application/json");
+      }
+    });
+
+    nodeApp.MapPut("/v1/network/policy", async (HttpContext ctx) =>
+    {
+      using var reader = new StreamReader(ctx.Request.Body);
+      var parsed = SecurityPolicy.FromJson((JsonObject)JsonNode.Parse(await reader.ReadToEndAsync())!);
+      lock (policyGate)
+      {
+        putAttempts++;
+        if (forceAllPutsConflict || parsed.PolicyVersion != currentPolicy.PolicyVersion)
+        {
+          return Results.Json(
+              new
+              {
+                error = new
+                {
+                  code = "policy_version_conflict",
+                  message = $"Stale policyVersion {parsed.PolicyVersion}; current is {currentPolicy.PolicyVersion}.",
+                },
+              },
+              statusCode: StatusCodes.Status409Conflict);
+        }
+
+        RecordFloors(currentPolicy);
+        currentPolicy = ZeroTrustPolicy.NormalizeGenerations(currentPolicy, parsed, shareFloors, peerFloors);
+        RecordFloors(currentPolicy);
+        return Results.Content(currentPolicy.ToJson().ToJsonString(), "application/json");
+      }
+    });
+
+    nodeApp.MapPut("/v1/network/computer-name", async (HttpContext ctx) =>
+    {
+      using var doc = await JsonDocument.ParseAsync(ctx.Request.Body);
+      if (doc.RootElement.TryGetProperty("computerName", out var cn))
+      {
+        lock (policyGate) committedComputerName = cn.GetString();
+      }
+      return Results.Json(new { ok = true });
+    });
+
+    nodeApp.MapGet("/v1/network/status", () =>
+    {
+      lock (policyGate)
+      {
+        return Results.Json(new
+        {
+          enabled = ZeroTrustPolicy.ShouldRunHttpsListener(currentPolicy),
+          listening = ZeroTrustPolicy.ShouldRunHttpsListener(currentPolicy),
+          port = currentPolicy.Transport.Port ?? 34500,
+          requireHttps = true,
+          bindAddress = currentPolicy.Transport.BindAddress,
+          gatewayUrl = "https://203.0.113.10:34500",
+          remoteCompute = currentPolicy.Capabilities.AcceptCompute.Enabled,
+          devices = Array.Empty<object>(),
+        });
+      }
+    });
+
+    await nodeApp.StartAsync();
+    try
+    {
+      var endpoint = NodeEndpoint.ForUrl(new Uri(nodeApp.Urls.First()), "node-token");
+      var backend = new SystemNetworkDevicesBackend(connectNode: _ => Task.FromResult<NodeEndpoint?>(endpoint));
+      var service = new NetworkDevicesService(tempDir, backend, activeLibraryId: scopedLibraryId);
+
+      // 1. Concurrent Study + Photos PATCH: inject a concurrent Study disable right after Photos reads GET (to detect
+      //    scoped "photos:<libraryId>") and before Photos sends PATCH. Photos' strictly scoped PATCH must NEVER resend
+      //    "study" (keeping study.enabled == false!) while disabling photos:<libraryId> cleanly with zero 409 conflicts!
+      injectConcurrentStudyMutationOnGet = true;
+      var (offOk, offErr) = await service.SetNetworkAccessAsync(false, 35500, null, requireHttps: true, allowEdits: false, CancellationToken.None);
+      Assert(offOk && offErr is null, $"Scoped PATCH disable must succeed cleanly under concurrent Study mutation: {offErr}");
+      Assert(putAttempts == 0 && patchBodies.Count == 1,
+          $"Expected 1 PATCH and 0 PUT calls on primary path, got PATCH={patchBodies.Count}, PUT={putAttempts}.");
+
+      var firstPatch = patchBodies[0];
+      var patchedShares = (JsonObject)firstPatch["capabilities"]!["shareApps"]!;
+      Assert(patchedShares.Count == 1 && patchedShares.ContainsKey($"photos:{scopedLibraryId}") && !patchedShares.ContainsKey("study"),
+          $"Photos PATCH payload must contain ONLY 'photos:{scopedLibraryId}' and never sibling 'study'; got {patchedShares.ToJsonString()}");
+      var patchedCaps = (JsonObject)firstPatch["capabilities"]!;
+      Assert(patchedCaps.Count == 1,
+          $"Photos SyncGatewayAsync PATCH capabilities must contain ONLY shareApps; got {patchedCaps.ToJsonString()}");
+      Assert(!currentPolicy.Capabilities.ShareApps[$"photos:{scopedLibraryId}"].Enabled
+          && currentPolicy.Capabilities.ShareApps[$"photos:{scopedLibraryId}"].ShareGeneration == 6,
+          "Disabling scoped Photos share via PATCH must flip enabled=false and bump shareGeneration 5 -> 6.");
+      Assert(!currentPolicy.Capabilities.ShareApps["study"].Enabled
+          && currentPolicy.Capabilities.ShareApps["study"].ShareGeneration == 4,
+          "Concurrent Study disable must NOT be overwritten by Photos PATCH.");
+      Assert(currentPolicy.Capabilities.SendCompute.Enabled && currentPolicy.Transport.Port == 35500,
+          "Unmentioned sendCompute must stay intact while requested transport port updates.");
+      Assert(!string.IsNullOrWhiteSpace(committedComputerName) && committedComputerName != "Initial Studio",
+          "SyncGatewayAsync PATCH must update computerName.");
+
+      // Reverse direction: while Photos sharing is disabled (enabled == false), Study patches shareApps["study"] back ON;
+      // disabled shareApps["photos:<libraryId>"].enabled MUST stay false!
+      lock (policyGate)
+      {
+        var studyEnablePatch = new JsonObject
+        {
+          ["capabilities"] = new JsonObject
+          {
+            ["shareApps"] = new JsonObject
+            {
+              ["study"] = new JsonObject
+              {
+                ["enabled"] = true,
+                ["app"] = "study",
+                ["libraryId"] = null,
+                ["allowEdits"] = true,
+              },
+            },
+          },
+        };
+        currentPolicy = ZeroTrustPolicy.ApplyPatch(currentPolicy, studyEnablePatch, shareFloors, peerFloors);
+      }
+      Assert(!currentPolicy.Capabilities.ShareApps[$"photos:{scopedLibraryId}"].Enabled
+          && currentPolicy.Capabilities.ShareApps["study"].Enabled,
+          "Study PATCH must preserve disabled Photos shareApps entry (enabled == false).");
+
+      // 2. SetRemoteComputeAsync atomic PATCH: mutates ONLY capabilities.acceptCompute (populating default scopes when empty,
+      //    preserving custom scopes when already set, and omitting transport/shareApps/sendCompute/allowRemoteAdmin).
+      var (rcOnOk, rcOnErr, rcOnVal) = await service.SetAllowRemoteComputeAsync(true, CancellationToken.None);
+      Assert(rcOnOk && rcOnErr is null && rcOnVal && patchBodies.Count == 2 && putAttempts == 0,
+          $"SetAllowRemoteComputeAsync(true) must use PATCH: {rcOnErr}");
+      var rcOnPatch = patchBodies[1];
+      Assert(rcOnPatch.Count == 1
+          && ((JsonObject)rcOnPatch["capabilities"]!).Count == 1
+          && rcOnPatch["capabilities"]!["acceptCompute"] is JsonObject,
+          $"SetRemoteComputeAsync PATCH must mutate ONLY capabilities.acceptCompute; got {rcOnPatch.ToJsonString()}");
+      Assert(currentPolicy.Capabilities.AcceptCompute.Enabled
+          && currentPolicy.Capabilities.AcceptCompute.AllowedApps.Values.SequenceEqual(["photos"])
+          && currentPolicy.Capabilities.AcceptCompute.AllowedDataCategories.Values.SequenceEqual([DataCategories.MediaVision]),
+          "SetRemoteComputeAsync(true) must populate default photos + media_vision scopes when allowlists were empty.");
+      Assert(!currentPolicy.Capabilities.ShareApps[$"photos:{scopedLibraryId}"].Enabled
+          && currentPolicy.Capabilities.ShareApps["study"].Enabled,
+          "SetRemoteComputeAsync PATCH must leave shareApps 100% untouched.");
+
+      // Customize acceptCompute.allowedApps on Node to ["photos", "study"], disable via PATCH, then re-enable via PATCH:
+      // custom allowlist MUST be preserved!
+      lock (policyGate)
+      {
+        currentPolicy = currentPolicy with
+        {
+          Capabilities = currentPolicy.Capabilities with
+          {
+            AcceptCompute = currentPolicy.Capabilities.AcceptCompute with
+            {
+              AllowedApps = ScopeAllowList.Of(["photos", "study"]),
+            },
+          },
+        };
+      }
+      var (rcOffOk, rcOffErr, rcOffVal) = await service.SetAllowRemoteComputeAsync(false, CancellationToken.None);
+      Assert(rcOffOk && rcOffErr is null && !rcOffVal && patchBodies.Count == 3,
+          $"SetAllowRemoteComputeAsync(false) must use PATCH: {rcOffErr}");
+      var rcOffAccept = (JsonObject)patchBodies[2]["capabilities"]!["acceptCompute"]!;
+      Assert(rcOffAccept.Count == 1 && (bool?)rcOffAccept["enabled"] == false,
+          $"SetRemoteComputeAsync(false) PATCH must send ONLY enabled=false; got {rcOffAccept.ToJsonString()}");
+      var (rcReOnOk, _, _) = await service.SetAllowRemoteComputeAsync(true, CancellationToken.None);
+      Assert(rcReOnOk && currentPolicy.Capabilities.AcceptCompute.AllowedApps.Values.SequenceEqual(["photos", "study"]),
+          "SetRemoteComputeAsync(true) must preserve non-empty custom allowedApps.");
+
+      // 3. Fallback PUT /v1/network/policy with 409 Conflict retry when PATCH returns 405 MethodNotAllowed:
+      patchEnabled = false;
+      putAttempts = 0;
+      injectConcurrentStudyMutationOnGet = true; // Causes first PUT to hit 409 policy_version_conflict!
+      var (fbSyncOk, fbSyncErr) = await service.SetNetworkAccessAsync(true, 35500, null, requireHttps: true, allowEdits: true, CancellationToken.None);
+      Assert(fbSyncOk && fbSyncErr is null && putAttempts == 2,
+          $"Fallback PUT must retry cleanly after 409 Conflict (expected 2 PUT attempts, got {putAttempts}; err={fbSyncErr}).");
+      Assert(currentPolicy.Capabilities.ShareApps[$"photos:{scopedLibraryId}"].Enabled
+          && currentPolicy.Capabilities.ShareApps[$"photos:{scopedLibraryId}"].AllowEdits
+          && !currentPolicy.Capabilities.ShareApps["study"].Enabled,
+          "409 retry on SyncGatewayAsync fallback PUT must re-read latest policy and preserve concurrent Study disable.");
+
+      putAttempts = 0;
+      injectConcurrentStudyMutationOnGet = true; // Causes first PUT in SetRemoteComputeAsync(true) fallback to hit 409!
+      var (fbRcOk, fbRcErr, fbRcVal) = await service.SetAllowRemoteComputeAsync(true, CancellationToken.None);
+      Assert(fbRcOk && fbRcErr is null && fbRcVal && putAttempts == 2,
+          $"SetRemoteComputeAsync fallback PUT must retry cleanly after 409 Conflict (expected 2 PUT attempts, got {putAttempts}; err={fbRcErr}).");
+
+      // Exhausted 409 retries (3 consecutive 409 responses: initial + 2 retries) must fail cleanly without infinite loop.
+      putAttempts = 0;
+      forceAllPutsConflict = true;
+      var (exhaustOk, exhaustErr) = await service.SetNetworkAccessAsync(false, 35500, null, requireHttps: true, allowEdits: false, CancellationToken.None);
+      Assert(!exhaustOk && putAttempts == 3 && exhaustErr?.Contains("Stale policyVersion", StringComparison.Ordinal) == true,
+          $"Exhausted 409 retries must stop after 3 PUT attempts and surface Node error (attempts={putAttempts}, err='{exhaustErr}').");
     }
     finally
     {
