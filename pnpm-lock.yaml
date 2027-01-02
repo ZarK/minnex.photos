@@ -23,8 +23,8 @@ importers:
   .:
     devDependencies:
       electron:
-        specifier: 45.6.1
-        version: 45.6.1
+        specifier: 45.8.2
+        version: 45.8.2
       electron-builder:
         specifier: 26.18.1
         version: 26.18.1(electron-builder-squirrel-windows@26.18.1)
@@ -33,7 +33,7 @@ importers:
     dependencies:
       '@tjalve/minnex-desktop':
         specifier: file:../../vendor/tjalve-minnex-desktop-0.1.0.tgz
-        version: file:vendor/tjalve-minnex-desktop-0.1.0.tgz(electron@45.6.1)(zod@4.6.7)
+        version: file:vendor/tjalve-minnex-desktop-0.1.0.tgz(electron@45.8.2)(zod@4.6.7)
       '@tjalve/minnex-storage':
         specifier: file:../../vendor/tjalve-minnex-storage-1.0.0.tgz
         version: file:vendor/tjalve-minnex-storage-1.0.0.tgz
@@ -493,8 +493,8 @@ packages:
     resolution: {integrity: sha512-bO3y10YikuUwUuDUQRM4KfwNkKhnpVO7IPdbsrejwN9/AABJzzTQ4GeHwyzNSrVO+tEH3/Np255a3sVZpZDjvg==}
     engines: {node: '>=8.0.0'}
 
-  electron@45.6.1:
-    resolution: {integrity: sha512-HgOQLBBGC7adDbgrU/d75XczdR/MFledQootE+nLeXieizOCKaY32LmSb5yzz8MD7R4ILv8FF4ygkl8YmXk8Lw==}
+  electron@45.8.2:
+    resolution: {integrity: sha512-m8Nk0X0bvjDBzMiFaOAW55ZuL/Bd8E76RpWfKCLDnQSNck+pVjAVybLfSAd5ju6boPpZsetOKpTs/7/RND9mTQ==}
     engines: {node: '>= 22.12.0'}
     hasBin: true
 
@@ -1509,13 +1509,13 @@ snapshots:
     dependencies:
       defer-to-connect: 2.0.1
 
-  '@tjalve/minnex-desktop@file:vendor/tjalve-minnex-desktop-0.1.0.tgz(electron@45.6.1)(zod@4.6.7)':
+  '@tjalve/minnex-desktop@file:vendor/tjalve-minnex-desktop-0.1.0.tgz(electron@45.8.2)(zod@4.6.7)':
     dependencies:
       '@tjalve/minnex-node-client': file:vendor/tjalve-minnex-node-client-0.1.0.tgz(zod@4.6.7)
       '@tjalve/minnex-storage': file:vendor/tjalve-minnex-storage-1.0.0.tgz
       electron-updater: 6.8.12
     optionalDependencies:
-      electron: 45.6.1
+      electron: 45.8.2
     transitivePeerDependencies:
       - '@cfworker/json-schema'
       - supports-color
@@ -1961,7 +1961,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  electron@45.6.1:
+  electron@45.8.2:
     dependencies:
       '@electron-internal/extract-zip': 1.0.11
       '@electron/get': 5.1.1
