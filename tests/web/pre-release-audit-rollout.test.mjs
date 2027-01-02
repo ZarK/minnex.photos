@@ -514,14 +514,38 @@ test("Track A: packaged builder.files layout loads updates-manager without minne
 	const vendorReadme = fs.readFileSync(path.join(REPO_ROOT, "vendor", "README.md"), "utf8");
 	assert.ok(!releaseWorkflow.includes("b68f263cf090a02c93e8c09350697e2d7f82add7"), "release.yml must not pin stale minnex.core SHA");
 	assert.ok(!releaseWorkflow.includes("e1542981d521f64f79d110cf7873b1e36208b425"), "release.yml must not pin pre-header minnex.core SHA");
+	assert.ok(!releaseWorkflow.includes("1eb062c80fd3bb82d15282fd5804004bd20854c6"), "release.yml must not pin pre-lgpl-archive minnex.core SHA");
 	assert.ok(!releaseWorkflow.includes("88f0506ab8a0de8f79baa64406cbf29f179872ea"), "release.yml must not pin stale minnex.node SHA");
 	assert.ok(!releaseWorkflow.includes("238eecaebe4d71d40cf4fa3595ac9bd3e96987de"), "release.yml must not pin pre-patch minnex.node SHA");
+	assert.ok(!releaseWorkflow.includes("3be2a6bc8a79d287218b6b017f8cb1016978657e"), "release.yml must not pin pre-final minnex.node SHA");
 	assert.ok(!releaseWorkflow.includes("2cd49426239b7c18978812dd36cbbdbb051e35d7"), "release.yml must not pin stale minnex.user SHA");
-	assert.ok(releaseWorkflow.includes("1eb062c80fd3bb82d15282fd5804004bd20854c6"), "release.yml must pin minnex.core 1eb062c8");
-	assert.ok(releaseWorkflow.includes("3be2a6bc8a79d287218b6b017f8cb1016978657e"), "release.yml must pin minnex.node 3be2a6bc");
-	assert.ok(releaseWorkflow.includes("07135a13349f2f1ad93817e221a9328a496ed00c"), "release.yml must pin minnex.user 07135a13");
-	assert.ok(ciWorkflow.includes("1eb062c80fd3bb82d15282fd5804004bd20854c6"), "ci.yml must pin minnex.core 1eb062c8");
-	assert.ok(vendorReadme.includes("1eb062c80fd3bb82d15282fd5804004bd20854c6"), "vendor/README.md must document minnex.core 1eb062c8");
+	assert.ok(!releaseWorkflow.includes("07135a13349f2f1ad93817e221a9328a496ed00c"), "release.yml must not pin pre-final minnex.user SHA");
+	assert.ok(releaseWorkflow.includes("92452cc87c8b1f2b2eb474db57c63a9e1bed96ad"), "release.yml must pin minnex.core 92452cc8");
+	assert.ok(releaseWorkflow.includes("dab536248850604076e21aca9a26d890cd4bf963"), "release.yml must pin minnex.node dab53624");
+	assert.ok(releaseWorkflow.includes("19d37c5a96669143843a2e251f9f2da9910fe6d9"), "release.yml must pin minnex.user 19d37c5a");
+	assert.ok(ciWorkflow.includes("92452cc87c8b1f2b2eb474db57c63a9e1bed96ad"), "ci.yml must pin minnex.core 92452cc8");
+	assert.ok(vendorReadme.includes("92452cc87c8b1f2b2eb474db57c63a9e1bed96ad"), "vendor/README.md must document minnex.core 92452cc8");
+	const desktopTarballSha256 = crypto
+		.createHash("sha256")
+		.update(fs.readFileSync(path.join(REPO_ROOT, "vendor", "tjalve-minnex-desktop-0.1.0.tgz")))
+		.digest("hex");
+	assert.ok(
+		vendorReadme.includes(desktopTarballSha256),
+		"vendor/README.md must record the exact SHA-256 of vendor/tjalve-minnex-desktop-0.1.0.tgz",
+	);
+	for (const sidecarLib of [
+		"Tjalve.Minnex.Storage",
+		"Tjalve.Minnex.Node.Client",
+		"Tjalve.Minnex.User.Client",
+		"Minnex.Node.Runtime",
+	]) {
+		const pinDoc = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "sidecar", sidecarLib, "PIN.json"), "utf8"));
+		assert.equal(
+			pinDoc.commit,
+			"dab536248850604076e21aca9a26d890cd4bf963",
+			`sidecar/${sidecarLib}/PIN.json must match pinned minnex.node commit`,
+		);
+	}
 
 	// 5. macOS active binary path resolves enclosing .app bundle (never raw Contents/MacOS executable).
 	assert.equal(

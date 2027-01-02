@@ -732,11 +732,11 @@ test(".github/workflows/release.yml pins every action by SHA and runs real six-t
 	assert.doesNotMatch(yml, /^\s*version="1\.0\.0"$/m);
 	const coreRefs = [...yml.matchAll(/ref:\s*([0-9a-f]{40})/g)].map((m) => m[1]);
 	assert.deepEqual(coreRefs, [
-		"1eb062c80fd3bb82d15282fd5804004bd20854c6",
-		"1eb062c80fd3bb82d15282fd5804004bd20854c6",
-		"3be2a6bc8a79d287218b6b017f8cb1016978657e",
-		"07135a13349f2f1ad93817e221a9328a496ed00c",
-		"1eb062c80fd3bb82d15282fd5804004bd20854c6",
+		"92452cc87c8b1f2b2eb474db57c63a9e1bed96ad",
+		"92452cc87c8b1f2b2eb474db57c63a9e1bed96ad",
+		"dab536248850604076e21aca9a26d890cd4bf963",
+		"19d37c5a96669143843a2e251f9f2da9910fe6d9",
+		"92452cc87c8b1f2b2eb474db57c63a9e1bed96ad",
 	]);
 	assert.match(yml, /dep-check\s+--repo\s+\./);
 	assert.match(yml, /release-check\s+--repo\s+\.\s+--tag\s+"v\$\{RELEASE_VERSION\}"\s+--app-dir\s+apps\/desktop/);
@@ -756,7 +756,7 @@ test(".github/workflows/release.yml pins every action by SHA and runs real six-t
 	);
 	assert.match(
 		ciYml,
-		/reusable-ci\.yml@1eb062c80fd3bb82d15282fd5804004bd20854c6/,
+		/reusable-ci\.yml@92452cc87c8b1f2b2eb474db57c63a9e1bed96ad/,
 	);
 	assert.match(ciYml, /dep-check:\s*true/);
 	const desktopPkg = JSON.parse(
