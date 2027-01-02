@@ -1581,8 +1581,10 @@ test("Stage 1 multi-arch latest*.yml merging and annotated-tag dereferencing in 
 	const {
 		isUpdaterYamlFilename,
 		mergeUpdateFiles,
+		stageReleaseBundle,
 		writeMergedUpdateFile,
 	} = await import("../../scripts/release/merge-update-files.mjs");
+	const cryptoMod = await import("node:crypto");
 
 	for (const okName of ["latest.yml", "beta.yml", "rc.yml", "latest-mac.yml", "beta-mac.yml", "rc-mac.yml"]) {
 		assert.equal(isUpdaterYamlFilename(okName), true, `Expected '${okName}' to match updater YAML pattern.`);
@@ -1748,15 +1750,214 @@ test("Stage 1 multi-arch latest*.yml merging and annotated-tag dereferencing in 
 		fs.rmSync(scratch, { recursive: true, force: true });
 	}
 
-	// 4. Verify release.yml wiring for updater YAML collision merge, macOS .zip staging, strict non-YAML collision error,
-	//    and annotated signed tag dereferencing (repos/${REPO_SLUG}/git/tags/${obj_sha}).
+	// 4. Execute stageReleaseBundle (the exact `merge-update-files.mjs stage` pipeline invoked by finalize-release)
+	//    on a real multi-arch artifact tree: verifies SHA-512 digest parity against staged files, skips per-target
+	//    SHA256SUMS-*/UPDATE-FILES-* scratch lists, and fails closed on non-YAML collisions, missing files, or tampered bytes.
+	const stageScratch = fs.mkdtempSync(path.join(os.tmpdir(), "minnex-stage-bundle-"));
+	try {
+		const collected = path.join(stageScratch, "collected-artifacts");
+		const bundle = path.join(stageScratch, "release-bundle");
+		const sha512B64 = (buf) => cryptoMod.createHash("sha512").update(buf).digest("base64");
+		const writeTargetFile = (subDir, name, content) => {
+			const dir = path.join(collected, subDir);
+			fs.mkdirSync(dir, { recursive: true });
+			const buf = Buffer.from(content, "utf8");
+			fs.writeFileSync(path.join(dir, name), buf);
+			return { sha512: sha512B64(buf), size: buf.length };
+		};
+
+		const winX64Exe = writeTargetFile("desktop-windows-x64", "Minnex.Photos-0.9.8-windows-x64.exe", "win-x64-exe-bytes");
+		const winArmExe = writeTargetFile("desktop-windows-arm64", "Minnex.Photos-0.9.8-windows-arm64.exe", "win-arm64-exe-bytes");
+		const macArmDmg = writeTargetFile("desktop-macos-arm64", "Minnex.Photos-0.9.8-macos-arm64.dmg", "mac-arm64-dmg-bytes");
+		const macArmZip = writeTargetFile("desktop-macos-arm64", "Minnex.Photos-0.9.8-macos-arm64.zip", "mac-arm64-zip-bytes");
+		const macX64Dmg = writeTargetFile("desktop-macos-x64", "Minnex.Photos-0.9.8-macos-x64.dmg", "mac-x64-dmg-bytes");
+		const macX64Zip = writeTargetFile("desktop-macos-x64", "Minnex.Photos-0.9.8-macos-x64.zip", "mac-x64-zip-bytes");
+		writeTargetFile("desktop-windows-x64", "SHA256SUMS-windows-x64.txt", "ignored");
+		writeTargetFile("desktop-windows-x64", "UPDATE-FILES-windows-x64.txt", "latest.yml\n");
+
+		writeTargetFile(
+			"desktop-windows-x64",
+			"latest.yml",
+			`version: 0.9.8\nfiles:\n  - url: Minnex.Photos-0.9.8-windows-x64.exe\n    sha512: ${winX64Exe.sha512}\n    size: ${winX64Exe.size}\npath: Minnex.Photos-0.9.8-windows-x64.exe\nsha512: ${winX64Exe.sha512}\n`,
+		);
+		writeTargetFile(
+			"desktop-windows-arm64",
+			"latest.yml",
+			`version: 0.9.8\nfiles:\n  - url: Minnex.Photos-0.9.8-windows-arm64.exe\n    sha512: ${winArmExe.sha512}\n    size: ${winArmExe.size}\npath: Minnex.Photos-0.9.8-windows-arm64.exe\nsha512: ${winArmExe.sha512}\n`,
+		);
+		writeTargetFile(
+			"desktop-macos-arm64",
+			"latest-mac.yml",
+			`version: 0.9.8\nfiles:\n  - url: Minnex.Photos-0.9.8-macos-arm64.dmg\n    sha512: ${macArmDmg.sha512}\n    size: ${macArmDmg.size}\n  - url: Minnex.Photos-0.9.8-macos-arm64.zip\n    sha512: ${macArmZip.sha512}\n    size: ${macArmZip.size}\npath: Minnex.Photos-0.9.8-macos-arm64.dmg\nsha512: ${macArmDmg.sha512}\n`,
+		);
+		writeTargetFile(
+			"desktop-macos-x64",
+			"latest-mac.yml",
+			`version: 0.9.8\nfiles:\n  - url: Minnex.Photos-0.9.8-macos-x64.dmg\n    sha512: ${macX64Dmg.sha512}\n    size: ${macX64Dmg.size}\n  - url: Minnex.Photos-0.9.8-macos-x64.zip\n    sha512: ${macX64Zip.sha512}\n    size: ${macX64Zip.size}\npath: Minnex.Photos-0.9.8-macos-x64.zip\nsha512: ${macX64Zip.sha512}\n`,
+		);
+
+		execFileSync(
+			process.execPath,
+			[
+				path.join(REPO_ROOT, "scripts", "release", "merge-update-files.mjs"),
+				"stage",
+				collected,
+				bundle,
+				"--version",
+				"0.9.8",
+			],
+			{ stdio: "pipe" },
+		);
+		assert.equal(fs.existsSync(path.join(bundle, "SHA256SUMS-windows-x64.txt")), false);
+		assert.equal(fs.existsSync(path.join(bundle, "UPDATE-FILES-windows-x64.txt")), false);
+		assert.match(fs.readFileSync(path.join(bundle, "latest-mac.yml"), "utf8"), /\npath: Minnex\.Photos-0\.9\.8-macos-x64\.zip\n/);
+
+		// Negative case A: non-YAML filename collision fails closed.
+		writeTargetFile("desktop-windows-arm64", "Minnex.Photos-0.9.8-windows-x64.exe", "colliding-exe");
+		assert.throws(
+			() => stageReleaseBundle(collected, path.join(stageScratch, "bundle-collision"), { expectedVersion: "0.9.8" }),
+			/Artifact filename collision while staging release bundle: Minnex\.Photos-0\.9\.8-windows-x64\.exe/,
+		);
+		fs.rmSync(path.join(collected, "desktop-windows-arm64", "Minnex.Photos-0.9.8-windows-x64.exe"));
+
+		// Negative case B: tampered binary bytes mismatching latest.yml sha512 fails closed.
+		fs.writeFileSync(path.join(collected, "desktop-windows-x64", "Minnex.Photos-0.9.8-windows-x64.exe"), "tampered-exe-bytes");
+		assert.throws(
+			() => stageReleaseBundle(collected, path.join(stageScratch, "bundle-tampered"), { expectedVersion: "0.9.8" }),
+			/latest\.yml sha512 mismatch/,
+		);
+		writeTargetFile("desktop-windows-x64", "Minnex.Photos-0.9.8-windows-x64.exe", "win-x64-exe-bytes");
+
+		// Negative case C: missing .zip referenced by latest-mac.yml fails closed.
+		fs.rmSync(path.join(collected, "desktop-macos-x64", "Minnex.Photos-0.9.8-macos-x64.zip"));
+		assert.throws(
+			() => stageReleaseBundle(collected, path.join(stageScratch, "bundle-missing"), { expectedVersion: "0.9.8" }),
+			/Updater manifest references missing release artifact 'Minnex\.Photos-0\.9\.8-macos-x64\.zip'/,
+		);
+	} finally {
+		fs.rmSync(stageScratch, { recursive: true, force: true });
+	}
+
+	// 5. Verify release.yml wiring and execute the real extracted annotated-tag dereference shell step
+	//    against a stub `gh` CLI across lightweight, annotated, nested, overflow, non-commit, mismatch, and missing tags.
 	const yml = fs.readFileSync(path.join(REPO_ROOT, ".github", "workflows", "release.yml"), "utf8");
-	assert.match(yml, /\^\(latest\|beta\|rc\)\(-mac\)\?\\\.yml\$/);
-	assert.match(yml, /scripts\/release\/merge-update-files\.mjs/);
-	assert.match(yml, /Artifact filename collision while staging release bundle/);
+	assert.match(yml, /node scripts\/release\/merge-update-files\.mjs stage collected-artifacts release-bundle/);
 	assert.match(yml, /Minnex\.Photos-\$\{RELEASE_VERSION\}-macos-\$\{TARGET_ARCH\}\.zip/);
 	assert.match(yml, /repos\/\$\{REPO_SLUG\}\/git\/ref\/tags\/\$\{RELEASE_TAG\}/);
 	assert.match(yml, /while \[ "\$obj_type" = "tag" \]; do/);
 	assert.match(yml, /repos\/\$\{REPO_SLUG\}\/git\/tags\/\$\{obj_sha\}/);
 	assert.match(yml, /if \[ "\$obj_type" != "commit" \]; then/);
+
+	if (process.platform !== "win32") {
+		const stepStart = yml.indexOf("- name: Claim or verify release tag ref before provenance attestation");
+		const stepEnd = yml.indexOf("- name: Attest build provenance on public releases", stepStart);
+		assert.ok(stepStart > 0 && stepEnd > stepStart, "Could not locate tag claim step in release.yml");
+		const stepBlock = yml.slice(stepStart, stepEnd);
+		const runIdx = stepBlock.indexOf("run: |\n");
+		assert.ok(runIdx > 0, "Could not locate run: | block in tag claim step");
+		const shellLines = stepBlock
+			.slice(runIdx + "run: |\n".length)
+			.split("\n")
+			.filter((line) => line.trim().length > 0)
+			.map((line) => line.replace(/^ {10}/, ""));
+		const extractedScript = `${shellLines.join("\n")}\n`;
+
+		const ghScratch = fs.mkdtempSync(path.join(os.tmpdir(), "minnex-tag-deref-"));
+		try {
+			const stubGh = path.join(ghScratch, "gh");
+			const callsFile = path.join(ghScratch, "calls.log");
+			fs.writeFileSync(
+				stubGh,
+				[
+					"#!/usr/bin/env node",
+					'const fs = require("node:fs");',
+					"const args = process.argv.slice(2);",
+					"fs.appendFileSync(process.env.STUB_GH_LOG, JSON.stringify(args) + '\\n');",
+					"const table = JSON.parse(process.env.STUB_GH_RESPONSES || '{}');",
+					"const endpoint = args[1];",
+					"if (args.includes('-f')) {",
+					"  if (table.createError) process.exit(1);",
+					"  process.stdout.write('{}');",
+					"  process.exit(0);",
+					"}",
+					"const hit = table[endpoint];",
+					"if (!hit) process.exit(1);",
+					"process.stdout.write(`${hit.type}\\t${hit.sha}\\n`);",
+					"",
+				].join("\n"),
+				{ mode: 0o755 },
+			);
+
+			const targetSha = "a".repeat(40);
+			const otherSha = "b".repeat(40);
+			const tagSha1 = "1".repeat(40);
+			const tagSha2 = "2".repeat(40);
+			const runTagStep = (responses) => {
+				fs.writeFileSync(callsFile, "", "utf8");
+				return spawnSync("bash", ["-c", extractedScript], {
+					encoding: "utf8",
+					env: {
+						...process.env,
+						PATH: `${ghScratch}:${process.env.PATH}`,
+						REPO_SLUG: "ZarK/minnex.photos",
+						RELEASE_TAG: "v0.9.8",
+						TARGET_SHA: targetSha,
+						STUB_GH_LOG: callsFile,
+						STUB_GH_RESPONSES: JSON.stringify(responses),
+					},
+				});
+			};
+
+			// (a) Lightweight tag pointing directly at TARGET_SHA -> exit 0
+			assert.equal(
+				runTagStep({ "repos/ZarK/minnex.photos/git/ref/tags/v0.9.8": { type: "commit", sha: targetSha } }).status,
+				0,
+			);
+			// (b) Annotated signed tag -> commit matching TARGET_SHA -> exit 0
+			assert.equal(
+				runTagStep({
+					"repos/ZarK/minnex.photos/git/ref/tags/v0.9.8": { type: "tag", sha: tagSha1 },
+					[`repos/ZarK/minnex.photos/git/tags/${tagSha1}`]: { type: "commit", sha: targetSha },
+				}).status,
+				0,
+			);
+			// (c) Chained annotated tag (tag -> tag -> commit) -> exit 0
+			assert.equal(
+				runTagStep({
+					"repos/ZarK/minnex.photos/git/ref/tags/v0.9.8": { type: "tag", sha: tagSha1 },
+					[`repos/ZarK/minnex.photos/git/tags/${tagSha1}`]: { type: "tag", sha: tagSha2 },
+					[`repos/ZarK/minnex.photos/git/tags/${tagSha2}`]: { type: "commit", sha: targetSha },
+				}).status,
+				0,
+			);
+			// (d) Cyclic / >8 hop tag chain -> fails closed (exit 1)
+			const cycleRes = runTagStep({
+				"repos/ZarK/minnex.photos/git/ref/tags/v0.9.8": { type: "tag", sha: tagSha1 },
+				[`repos/ZarK/minnex.photos/git/tags/${tagSha1}`]: { type: "tag", sha: tagSha1 },
+			});
+			assert.notEqual(cycleRes.status, 0);
+			assert.match(cycleRes.stdout + cycleRes.stderr, /Exceeded maximum tag dereference depth/);
+			// (e) Annotated tag pointing at a different commit -> fails closed (exit 1)
+			const mismatchRes = runTagStep({
+				"repos/ZarK/minnex.photos/git/ref/tags/v0.9.8": { type: "tag", sha: tagSha1 },
+				[`repos/ZarK/minnex.photos/git/tags/${tagSha1}`]: { type: "commit", sha: otherSha },
+			});
+			assert.notEqual(mismatchRes.status, 0);
+			assert.match(mismatchRes.stdout + mismatchRes.stderr, /already exists at/);
+			// (f) Tag resolving to tree instead of commit -> fails closed (exit 1)
+			const treeRes = runTagStep({
+				"repos/ZarK/minnex.photos/git/ref/tags/v0.9.8": { type: "tag", sha: tagSha1 },
+				[`repos/ZarK/minnex.photos/git/tags/${tagSha1}`]: { type: "tree", sha: targetSha },
+			});
+			assert.notEqual(treeRes.status, 0);
+			assert.match(treeRes.stdout + treeRes.stderr, /expected commit/);
+			// (g) Missing tag (404) -> creates refs/tags/v0.9.8 at TARGET_SHA -> exit 0
+			assert.equal(runTagStep({}).status, 0);
+			const loggedCalls = fs.readFileSync(callsFile, "utf8");
+			assert.match(loggedCalls, /refs\/tags\/v0\.9\.8/);
+			assert.ok(loggedCalls.includes(targetSha));
+		} finally {
+			fs.rmSync(ghScratch, { recursive: true, force: true });
+		}
+	}
 });

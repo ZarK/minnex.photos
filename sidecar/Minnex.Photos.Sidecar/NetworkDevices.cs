@@ -489,176 +489,96 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
     {
       using var http = NodeJobs.CreateHttpClient(endpoint, NodeTimeout);
       var scopedKey = !string.IsNullOrWhiteSpace(config.LibraryId) ? $"photos:{config.LibraryId.Trim()}" : null;
-      SecurityPolicy? prefetchedPolicy = null;
-      var useScopedKey = false;
-      var policyEndpointUnsupported = false;
+      var trimmedComputerName = string.IsNullOrWhiteSpace(config.ComputerName) ? null : config.ComputerName.Trim();
+      var includeComputerNameInPatch = trimmedComputerName is { Length: >= 1 and <= 120 } && !trimmedComputerName.Any(char.IsControl);
 
-      // When an active libraryId is known, inspect GET /v1/network/policy solely to determine whether a scoped
-      // "photos:<libraryId>" share entry is already configured on Minnex.Node — never resending sibling entries.
-      if (scopedKey is not null)
+      var policyOutcome = await ApplyScopedPolicyUpdateAsync(
+          http,
+          needsPrefetch: scopedKey is not null,
+          buildPatch: prefetched =>
+          {
+            var useScopedKey = scopedKey is not null && prefetched?.Capabilities.ShareApps.ContainsKey(scopedKey) == true;
+            var shareKey = useScopedKey ? scopedKey! : "photos";
+            var shareLibraryId = useScopedKey ? config.LibraryId!.Trim() : null;
+            var shareEntryPatch = new JsonObject
+            {
+              ["enabled"] = config.Enabled,
+              ["app"] = "photos",
+              ["libraryId"] = shareLibraryId,
+              ["allowEdits"] = config.AllowEdits,
+            };
+            var transportPatch = new JsonObject
+            {
+              ["requireHttps"] = true,
+              ["bindAddress"] = string.IsNullOrWhiteSpace(config.BindAddress) ? null : config.BindAddress.Trim(),
+            };
+            if (config.Port >= 1024)
+            {
+              transportPatch["port"] = config.Port;
+            }
+
+            var patchPayload = new JsonObject
+            {
+              ["capabilities"] = new JsonObject
+              {
+                ["shareApps"] = new JsonObject
+                {
+                  [shareKey] = shareEntryPatch,
+                },
+              },
+              ["transport"] = transportPatch,
+            };
+            if (includeComputerNameInPatch)
+            {
+              patchPayload["computerName"] = trimmedComputerName;
+            }
+
+            return patchPayload;
+          },
+          applyFallbackDelta: currentPolicy =>
+          {
+            var nextShareApps = new Dictionary<string, ShareAppEntry>(currentPolicy.Capabilities.ShareApps, StringComparer.Ordinal);
+            var fallbackShareKey = scopedKey is not null && nextShareApps.ContainsKey(scopedKey) ? scopedKey : "photos";
+            var fallbackLibraryId = string.Equals(fallbackShareKey, scopedKey, StringComparison.Ordinal) ? config.LibraryId!.Trim() : null;
+            var previousEntry = nextShareApps.TryGetValue(fallbackShareKey, out var existing) ? existing : null;
+            var nextGen = previousEntry is not null && (previousEntry.Enabled != config.Enabled || previousEntry.AllowEdits != config.AllowEdits)
+                ? previousEntry.ShareGeneration + 1
+                : (previousEntry?.ShareGeneration ?? 1);
+            nextShareApps[fallbackShareKey] = new ShareAppEntry(
+                Enabled: config.Enabled,
+                App: "photos",
+                LibraryId: fallbackLibraryId,
+                AllowEdits: config.AllowEdits,
+                ShareGeneration: nextGen);
+            var nextTransport = currentPolicy.Transport with
+            {
+              RequireHttps = true,
+              Port = config.Port >= 1024 ? config.Port : currentPolicy.Transport.Port,
+              BindAddress = string.IsNullOrWhiteSpace(config.BindAddress) ? null : config.BindAddress.Trim(),
+            };
+            return currentPolicy with
+            {
+              Capabilities = currentPolicy.Capabilities with { ShareApps = nextShareApps },
+              Transport = nextTransport,
+            };
+          },
+          rejectErrorPrefix: "Minnex Node rejected network security policy",
+          cancellationToken).ConfigureAwait(false);
+
+      if (policyOutcome.Applied)
       {
-        using var getPolicyReq = new HttpRequestMessage(HttpMethod.Get, "/v1/network/policy");
-        getPolicyReq.Headers.Accept.ParseAdd("application/json");
-        using var getPolicyResp = await http.SendAsync(getPolicyReq, cancellationToken).ConfigureAwait(false);
-        if (getPolicyResp.IsSuccessStatusCode)
+        if ((!policyOutcome.UsedPatch || !includeComputerNameInPatch) && !string.IsNullOrWhiteSpace(config.ComputerName))
         {
-          var policyText = await getPolicyResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-          prefetchedPolicy = SecurityPolicy.FromJson(TryParseJsonObject(policyText));
-          useScopedKey = prefetchedPolicy.Capabilities.ShareApps.ContainsKey(scopedKey);
+          await TrySyncComputerNameBestEffortAsync(http, config.ComputerName, cancellationToken).ConfigureAwait(false);
         }
-        else if (getPolicyResp.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed)
-        {
-          policyEndpointUnsupported = true;
-        }
-        else
-        {
-          var errText = await getPolicyResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-          return new GatewaySyncResult(false, TryReadErrorMessage(errText) ?? $"Minnex Node policy read failed ({(int)getPolicyResp.StatusCode}).");
-        }
+
+        var statusAfter = await TryGetJsonAsync(http, "/v1/network/status", cancellationToken).ConfigureAwait(false);
+        return new GatewaySyncResult(true, GatewayBaseUrl: TryReadString(statusAfter?["gatewayUrl"]));
       }
 
-      if (!policyEndpointUnsupported)
+      if (!policyOutcome.EndpointUnsupported)
       {
-        var shareKey = useScopedKey ? scopedKey! : "photos";
-        var shareLibraryId = useScopedKey ? config.LibraryId!.Trim() : null;
-        var shareEntryPatch = new JsonObject
-        {
-          ["enabled"] = config.Enabled,
-          ["app"] = "photos",
-          ["libraryId"] = shareLibraryId,
-          ["allowEdits"] = config.AllowEdits,
-        };
-        var transportPatch = new JsonObject
-        {
-          ["requireHttps"] = true,
-          ["bindAddress"] = string.IsNullOrWhiteSpace(config.BindAddress) ? null : config.BindAddress.Trim(),
-        };
-        if (config.Port >= 1024)
-        {
-          transportPatch["port"] = config.Port;
-        }
-
-        var patchPayload = new JsonObject
-        {
-          ["capabilities"] = new JsonObject
-          {
-            ["shareApps"] = new JsonObject
-            {
-              [shareKey] = shareEntryPatch,
-            },
-          },
-          ["transport"] = transportPatch,
-        };
-        var trimmedComputerName = string.IsNullOrWhiteSpace(config.ComputerName) ? null : config.ComputerName.Trim();
-        var includedComputerNameInPatch = trimmedComputerName is { Length: >= 1 and <= 120 } && !trimmedComputerName.Any(char.IsControl);
-        if (includedComputerNameInPatch)
-        {
-          patchPayload["computerName"] = trimmedComputerName;
-        }
-
-        using var patchReq = new HttpRequestMessage(HttpMethod.Patch, "/v1/network/policy")
-        {
-          Content = new StringContent(patchPayload.ToJsonString(), Encoding.UTF8, "application/json"),
-        };
-        using var patchResp = await http.SendAsync(patchReq, cancellationToken).ConfigureAwait(false);
-        if (patchResp.IsSuccessStatusCode)
-        {
-          if (!includedComputerNameInPatch && !string.IsNullOrWhiteSpace(config.ComputerName))
-          {
-            await TrySyncComputerNameBestEffortAsync(http, config.ComputerName, cancellationToken).ConfigureAwait(false);
-          }
-
-          var statusAfter = await TryGetJsonAsync(http, "/v1/network/status", cancellationToken).ConfigureAwait(false);
-          return new GatewaySyncResult(true, GatewayBaseUrl: TryReadString(statusAfter?["gatewayUrl"]));
-        }
-
-        if (patchResp.StatusCode is not (HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed))
-        {
-          var patchErrText = await patchResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-          var msg = TryReadErrorMessage(patchErrText) ?? $"Minnex Node rejected network security policy ({(int)patchResp.StatusCode}).";
-          return new GatewaySyncResult(false, msg);
-        }
-
-        // Compatibility fallback for servers that expose GET + PUT /v1/network/policy without PATCH,
-        // retrying up to 2 times on 409 Conflict (policy_version_conflict).
-        for (var attempt = 0; attempt <= 2; attempt++)
-        {
-          SecurityPolicy currentPolicy;
-          if (attempt == 0 && prefetchedPolicy is not null)
-          {
-            currentPolicy = prefetchedPolicy;
-            prefetchedPolicy = null;
-          }
-          else
-          {
-            using var getPolicyReq = new HttpRequestMessage(HttpMethod.Get, "/v1/network/policy");
-            getPolicyReq.Headers.Accept.ParseAdd("application/json");
-            using var getPolicyResp = await http.SendAsync(getPolicyReq, cancellationToken).ConfigureAwait(false);
-            if (getPolicyResp.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed)
-            {
-              policyEndpointUnsupported = true;
-              break;
-            }
-
-            if (!getPolicyResp.IsSuccessStatusCode)
-            {
-              var errText = await getPolicyResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-              return new GatewaySyncResult(false, TryReadErrorMessage(errText) ?? $"Minnex Node policy read failed ({(int)getPolicyResp.StatusCode}).");
-            }
-
-            var policyText = await getPolicyResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-            currentPolicy = SecurityPolicy.FromJson(TryParseJsonObject(policyText));
-          }
-
-          var nextShareApps = new Dictionary<string, ShareAppEntry>(currentPolicy.Capabilities.ShareApps, StringComparer.Ordinal);
-          var fallbackShareKey = scopedKey is not null && nextShareApps.ContainsKey(scopedKey) ? scopedKey : "photos";
-          var fallbackLibraryId = string.Equals(fallbackShareKey, scopedKey, StringComparison.Ordinal) ? config.LibraryId!.Trim() : null;
-          var previousEntry = nextShareApps.TryGetValue(fallbackShareKey, out var existing) ? existing : null;
-          var nextGen = previousEntry is not null && (previousEntry.Enabled != config.Enabled || previousEntry.AllowEdits != config.AllowEdits)
-              ? previousEntry.ShareGeneration + 1
-              : (previousEntry?.ShareGeneration ?? 1);
-          nextShareApps[fallbackShareKey] = new ShareAppEntry(
-              Enabled: config.Enabled,
-              App: "photos",
-              LibraryId: fallbackLibraryId,
-              AllowEdits: config.AllowEdits,
-              ShareGeneration: nextGen);
-          var nextTransport = currentPolicy.Transport with
-          {
-            RequireHttps = true,
-            Port = config.Port >= 1024 ? config.Port : currentPolicy.Transport.Port,
-            BindAddress = string.IsNullOrWhiteSpace(config.BindAddress) ? null : config.BindAddress.Trim(),
-          };
-          var updatedPolicy = currentPolicy with
-          {
-            Capabilities = currentPolicy.Capabilities with { ShareApps = nextShareApps },
-            Transport = nextTransport,
-          };
-          using var putPolicyReq = new HttpRequestMessage(HttpMethod.Put, "/v1/network/policy")
-          {
-            Content = new StringContent(updatedPolicy.ToJson().ToJsonString(), Encoding.UTF8, "application/json"),
-          };
-          using var putPolicyResp = await http.SendAsync(putPolicyReq, cancellationToken).ConfigureAwait(false);
-          if (putPolicyResp.IsSuccessStatusCode)
-          {
-            if (!string.IsNullOrWhiteSpace(config.ComputerName))
-            {
-              await TrySyncComputerNameBestEffortAsync(http, config.ComputerName, cancellationToken).ConfigureAwait(false);
-            }
-
-            var statusAfter = await TryGetJsonAsync(http, "/v1/network/status", cancellationToken).ConfigureAwait(false);
-            return new GatewaySyncResult(true, GatewayBaseUrl: TryReadString(statusAfter?["gatewayUrl"]));
-          }
-
-          if (putPolicyResp.StatusCode == HttpStatusCode.Conflict && attempt < 2)
-          {
-            continue;
-          }
-
-          var putText = await putPolicyResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-          var msg = TryReadErrorMessage(putText) ?? $"Minnex Node rejected network security policy ({(int)putPolicyResp.StatusCode}).";
-          return new GatewaySyncResult(false, msg);
-        }
+        return new GatewaySyncResult(false, policyOutcome.Error ?? "Minnex Node rejected network security policy.");
       }
 
       // Compatibility fallback for older Minnex Node builds without /v1/network/policy (still enforces requireHttps: true).
@@ -694,6 +614,169 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
     {
       return new GatewaySyncResult(false, $"Could not reach Minnex Node gateway: {ex.Message}");
     }
+  }
+
+  private readonly record struct ScopedPolicyOutcome(
+      bool Applied,
+      bool UsedPatch,
+      bool EndpointUnsupported,
+      string? Error = null);
+
+  private static async Task<(SecurityPolicy? Policy, bool Unsupported, string? Error)> TryFetchCurrentPolicyAsync(
+      HttpClient http,
+      CancellationToken cancellationToken)
+  {
+    using var getPolicyReq = new HttpRequestMessage(HttpMethod.Get, "/v1/network/policy");
+    getPolicyReq.Headers.Accept.ParseAdd("application/json");
+    using var getPolicyResp = await http.SendAsync(getPolicyReq, cancellationToken).ConfigureAwait(false);
+    if (getPolicyResp.IsSuccessStatusCode)
+    {
+      var policyText = await getPolicyResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+      return (SecurityPolicy.FromJson(TryParseJsonObject(policyText)), false, null);
+    }
+
+    if (getPolicyResp.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed)
+    {
+      return (null, true, null);
+    }
+
+    var errText = await getPolicyResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+    return (null, false, TryReadErrorMessage(errText) ?? $"Minnex Node policy read failed ({(int)getPolicyResp.StatusCode}).");
+  }
+
+  /// <summary>
+  /// Applies a scoped <c>PATCH /v1/network/policy</c> mutation (retrying up to 2 times if the caller supplied
+  /// an <c>expectedPolicyVersion</c> precondition that hits <c>409 Conflict</c>), and falls back on <c>404</c>/<c>405</c>
+  /// to <c>GET</c> + <c>PUT /v1/network/policy</c> with up to 2 <c>409 Conflict</c> retries.
+  /// </summary>
+  private static async Task<ScopedPolicyOutcome> ApplyScopedPolicyUpdateAsync(
+      HttpClient http,
+      bool needsPrefetch,
+      Func<SecurityPolicy?, JsonObject> buildPatch,
+      Func<SecurityPolicy, SecurityPolicy> applyFallbackDelta,
+      string rejectErrorPrefix,
+      CancellationToken cancellationToken)
+  {
+    SecurityPolicy? prefetchedPolicy = null;
+    if (needsPrefetch)
+    {
+      var (policy, unsupported, error) = await TryFetchCurrentPolicyAsync(http, cancellationToken).ConfigureAwait(false);
+      if (unsupported)
+      {
+        return new ScopedPolicyOutcome(Applied: false, UsedPatch: false, EndpointUnsupported: true);
+      }
+
+      if (error is not null)
+      {
+        return new ScopedPolicyOutcome(Applied: false, UsedPatch: false, EndpointUnsupported: false, Error: error);
+      }
+
+      prefetchedPolicy = policy;
+    }
+
+    for (var patchAttempt = 0; patchAttempt <= 2; patchAttempt++)
+    {
+      if (patchAttempt > 0)
+      {
+        var (refetched, unsupported, error) = await TryFetchCurrentPolicyAsync(http, cancellationToken).ConfigureAwait(false);
+        if (unsupported)
+        {
+          return new ScopedPolicyOutcome(Applied: false, UsedPatch: false, EndpointUnsupported: true);
+        }
+
+        if (error is not null)
+        {
+          return new ScopedPolicyOutcome(Applied: false, UsedPatch: false, EndpointUnsupported: false, Error: error);
+        }
+
+        prefetchedPolicy = refetched;
+      }
+
+      var patchPayload = buildPatch(prefetchedPolicy);
+      using var patchReq = new HttpRequestMessage(HttpMethod.Patch, "/v1/network/policy")
+      {
+        Content = new StringContent(patchPayload.ToJsonString(), Encoding.UTF8, "application/json"),
+      };
+      using var patchResp = await http.SendAsync(patchReq, cancellationToken).ConfigureAwait(false);
+      if (patchResp.IsSuccessStatusCode)
+      {
+        return new ScopedPolicyOutcome(Applied: true, UsedPatch: true, EndpointUnsupported: false);
+      }
+
+      if (patchResp.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed)
+      {
+        break;
+      }
+
+      if (patchResp.StatusCode == HttpStatusCode.Conflict
+          && patchPayload.ContainsKey("expectedPolicyVersion")
+          && patchAttempt < 2)
+      {
+        continue;
+      }
+
+      var patchErrText = await patchResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+      var msg = TryReadErrorMessage(patchErrText) ?? $"{rejectErrorPrefix} ({(int)patchResp.StatusCode}).";
+      return new ScopedPolicyOutcome(Applied: false, UsedPatch: false, EndpointUnsupported: false, Error: msg);
+    }
+
+    for (var putAttempt = 0; putAttempt <= 2; putAttempt++)
+    {
+      SecurityPolicy currentPolicy;
+      if (putAttempt == 0 && prefetchedPolicy is not null)
+      {
+        currentPolicy = prefetchedPolicy;
+        prefetchedPolicy = null;
+      }
+      else
+      {
+        var (fetched, unsupported, error) = await TryFetchCurrentPolicyAsync(http, cancellationToken).ConfigureAwait(false);
+        if (unsupported)
+        {
+          return new ScopedPolicyOutcome(Applied: false, UsedPatch: false, EndpointUnsupported: true);
+        }
+
+        if (error is not null || fetched is null)
+        {
+          return new ScopedPolicyOutcome(Applied: false, UsedPatch: false, EndpointUnsupported: false, Error: error);
+        }
+
+        currentPolicy = fetched;
+      }
+
+      var updatedPolicy = applyFallbackDelta(currentPolicy);
+      using var putPolicyReq = new HttpRequestMessage(HttpMethod.Put, "/v1/network/policy")
+      {
+        Content = new StringContent(updatedPolicy.ToJson().ToJsonString(), Encoding.UTF8, "application/json"),
+      };
+      using var putPolicyResp = await http.SendAsync(putPolicyReq, cancellationToken).ConfigureAwait(false);
+      if (putPolicyResp.IsSuccessStatusCode)
+      {
+        return new ScopedPolicyOutcome(Applied: true, UsedPatch: false, EndpointUnsupported: false);
+      }
+
+      if (putPolicyResp.StatusCode == HttpStatusCode.Conflict && putAttempt < 2)
+      {
+        continue;
+      }
+
+      var putText = await putPolicyResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+      var msg = TryReadErrorMessage(putText) ?? $"{rejectErrorPrefix} ({(int)putPolicyResp.StatusCode}).";
+      return new ScopedPolicyOutcome(Applied: false, UsedPatch: false, EndpointUnsupported: false, Error: msg);
+    }
+
+    return new ScopedPolicyOutcome(Applied: false, UsedPatch: false, EndpointUnsupported: false, Error: $"{rejectErrorPrefix}.");
+  }
+
+  private static AcceptComputeCapability BuildUpdatedAcceptCompute(AcceptComputeCapability currentAccept, bool enabled)
+  {
+    var nextApps = enabled && !currentAccept.AllowedApps.IsWildcard && currentAccept.AllowedApps.Values.Count == 0
+        ? ScopeAllowList.Of(["photos"])
+        : currentAccept.AllowedApps;
+    var nextCategories = enabled && !currentAccept.AllowedDataCategories.IsWildcard && currentAccept.AllowedDataCategories.Values.Count == 0
+        ? ScopeAllowList.Of([DataCategories.MediaVision])
+        : currentAccept.AllowedDataCategories;
+    return new AcceptComputeCapability(enabled, nextApps, nextCategories);
   }
 
   private static async Task TrySyncComputerNameBestEffortAsync(HttpClient http, string computerName, CancellationToken cancellationToken)
@@ -1146,144 +1229,64 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
     try
     {
       using var http = NodeJobs.CreateHttpClient(endpoint, NodeTimeout);
-      SecurityPolicy? prefetchedPolicy = null;
-      var policyEndpointUnsupported = false;
-      var needsDefaultApps = false;
-      var needsDefaultCategories = false;
-
-      // When enabling acceptCompute, inspect GET /v1/network/policy solely to determine whether default
-      // Photos/media_vision scopes are needed when allowlists are empty — never resending shareApps or transport.
-      if (enabled)
-      {
-        using var getPolicyReq = new HttpRequestMessage(HttpMethod.Get, "/v1/network/policy");
-        getPolicyReq.Headers.Accept.ParseAdd("application/json");
-        using var getPolicyResp = await http.SendAsync(getPolicyReq, cancellationToken).ConfigureAwait(false);
-        if (getPolicyResp.IsSuccessStatusCode)
-        {
-          var policyText = await getPolicyResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-          prefetchedPolicy = SecurityPolicy.FromJson(TryParseJsonObject(policyText));
-          var currentAccept = prefetchedPolicy.Capabilities.AcceptCompute;
-          needsDefaultApps = !currentAccept.AllowedApps.IsWildcard && currentAccept.AllowedApps.Values.Count == 0;
-          needsDefaultCategories = !currentAccept.AllowedDataCategories.IsWildcard && currentAccept.AllowedDataCategories.Values.Count == 0;
-        }
-        else if (getPolicyResp.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed)
-        {
-          policyEndpointUnsupported = true;
-        }
-        else
-        {
-          var errText = await getPolicyResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-          return (false, TryReadErrorMessage(errText) ?? $"Minnex Node policy read failed ({(int)getPolicyResp.StatusCode}).", false);
-        }
-      }
-
-      if (!policyEndpointUnsupported)
-      {
-        var acceptPatch = new JsonObject
-        {
-          ["enabled"] = enabled,
-        };
-        if (enabled)
-        {
-          if (needsDefaultApps)
+      var policyOutcome = await ApplyScopedPolicyUpdateAsync(
+          http,
+          needsPrefetch: enabled,
+          buildPatch: prefetched =>
           {
-            acceptPatch["allowedApps"] = new JsonArray("photos");
-          }
+            var acceptPatch = new JsonObject
+            {
+              ["enabled"] = enabled,
+            };
+            var guardWithVersion = false;
+            if (enabled && prefetched is not null)
+            {
+              var currentAccept = prefetched.Capabilities.AcceptCompute;
+              if (!currentAccept.AllowedApps.IsWildcard && currentAccept.AllowedApps.Values.Count == 0)
+              {
+                acceptPatch["allowedApps"] = new JsonArray("photos");
+                guardWithVersion = true;
+              }
 
-          if (needsDefaultCategories)
-          {
-            acceptPatch["allowedDataCategories"] = new JsonArray(DataCategories.MediaVision);
-          }
-        }
+              if (!currentAccept.AllowedDataCategories.IsWildcard && currentAccept.AllowedDataCategories.Values.Count == 0)
+              {
+                acceptPatch["allowedDataCategories"] = new JsonArray(DataCategories.MediaVision);
+                guardWithVersion = true;
+              }
+            }
 
-        var patchPayload = new JsonObject
-        {
-          ["capabilities"] = new JsonObject
-          {
-            ["acceptCompute"] = acceptPatch,
+            var patchPayload = new JsonObject
+            {
+              ["capabilities"] = new JsonObject
+              {
+                ["acceptCompute"] = acceptPatch,
+              },
+            };
+            if (guardWithVersion && prefetched is not null)
+            {
+              patchPayload["expectedPolicyVersion"] = prefetched.PolicyVersion;
+            }
+
+            return patchPayload;
           },
-        };
-        using var patchReq = new HttpRequestMessage(HttpMethod.Patch, "/v1/network/policy")
-        {
-          Content = new StringContent(patchPayload.ToJsonString(), Encoding.UTF8, "application/json"),
-        };
-        using var patchResp = await http.SendAsync(patchReq, cancellationToken).ConfigureAwait(false);
-        if (patchResp.IsSuccessStatusCode)
-        {
-          return (true, null, enabled);
-        }
-
-        if (patchResp.StatusCode is not (HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed))
-        {
-          var patchErrText = await patchResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-          var msg = TryReadErrorMessage(patchErrText) ?? $"Minnex Node rejected AI compute sharing update ({(int)patchResp.StatusCode}).";
-          return (false, msg, false);
-        }
-
-        // Compatibility fallback for servers exposing GET + PUT /v1/network/policy without PATCH,
-        // retrying up to 2 times on 409 Conflict (policy_version_conflict).
-        for (var attempt = 0; attempt <= 2; attempt++)
-        {
-          SecurityPolicy currentPolicy;
-          if (attempt == 0 && prefetchedPolicy is not null)
-          {
-            currentPolicy = prefetchedPolicy;
-            prefetchedPolicy = null;
-          }
-          else
-          {
-            using var getPolicyReq = new HttpRequestMessage(HttpMethod.Get, "/v1/network/policy");
-            getPolicyReq.Headers.Accept.ParseAdd("application/json");
-            using var getPolicyResp = await http.SendAsync(getPolicyReq, cancellationToken).ConfigureAwait(false);
-            if (getPolicyResp.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed)
-            {
-              policyEndpointUnsupported = true;
-              break;
-            }
-
-            if (!getPolicyResp.IsSuccessStatusCode)
-            {
-              var errText = await getPolicyResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-              return (false, TryReadErrorMessage(errText) ?? $"Minnex Node policy read failed ({(int)getPolicyResp.StatusCode}).", false);
-            }
-
-            var policyText = await getPolicyResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-            currentPolicy = SecurityPolicy.FromJson(TryParseJsonObject(policyText));
-          }
-
-          var currentAccept = currentPolicy.Capabilities.AcceptCompute;
-          var nextApps = enabled && !currentAccept.AllowedApps.IsWildcard && currentAccept.AllowedApps.Values.Count == 0
-              ? ScopeAllowList.Of(["photos"])
-              : currentAccept.AllowedApps;
-          var nextCategories = enabled && !currentAccept.AllowedDataCategories.IsWildcard && currentAccept.AllowedDataCategories.Values.Count == 0
-              ? ScopeAllowList.Of([DataCategories.MediaVision])
-              : currentAccept.AllowedDataCategories;
-          var updatedPolicy = currentPolicy with
+          applyFallbackDelta: currentPolicy => currentPolicy with
           {
             Capabilities = currentPolicy.Capabilities with
             {
-              AcceptCompute = new AcceptComputeCapability(enabled, nextApps, nextCategories),
+              AcceptCompute = BuildUpdatedAcceptCompute(currentPolicy.Capabilities.AcceptCompute, enabled),
             },
-          };
-          using var putPolicyReq = new HttpRequestMessage(HttpMethod.Put, "/v1/network/policy")
-          {
-            Content = new StringContent(updatedPolicy.ToJson().ToJsonString(), Encoding.UTF8, "application/json"),
-          };
-          using var putPolicyResp = await http.SendAsync(putPolicyReq, cancellationToken).ConfigureAwait(false);
-          if (putPolicyResp.IsSuccessStatusCode)
-          {
-            return (true, null, enabled);
-          }
+          },
+          rejectErrorPrefix: "Minnex Node rejected AI compute sharing update",
+          cancellationToken).ConfigureAwait(false);
 
-          if (putPolicyResp.StatusCode == HttpStatusCode.Conflict && attempt < 2)
-          {
-            continue;
-          }
+      if (policyOutcome.Applied)
+      {
+        return (true, null, enabled);
+      }
 
-          var putText = await putPolicyResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-          var msg = TryReadErrorMessage(putText) ?? $"Minnex Node rejected AI compute sharing update ({(int)putPolicyResp.StatusCode}).";
-          return (false, msg, false);
-        }
+      if (!policyOutcome.EndpointUnsupported)
+      {
+        return (false, policyOutcome.Error ?? "Minnex Node rejected AI compute sharing update.", false);
       }
 
       // Compatibility fallback for older Node builds without /v1/network/policy (never touches library sharing).

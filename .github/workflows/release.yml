@@ -783,30 +783,11 @@ jobs:
           SERVER_URL: ${{ github.server_url }}
         run: |
           set -euo pipefail
-          mkdir -p release-bundle
-          while IFS= read -r -d '' src; do
-            base="$(basename "$src")"
-            dest="release-bundle/$base"
-            if [ -e "$dest" ]; then
-              if [[ "$base" =~ ^(latest|beta|rc)(-mac)?\.yml$ ]]; then
-                node scripts/release/merge-update-files.mjs \
-                  --out "$dest" \
-                  --version "$RELEASE_VERSION" \
-                  "$dest" "$src"
-                continue
-              fi
-              echo "::error::Artifact filename collision while staging release bundle: $base ($src)"
-              exit 1
-            fi
-            if [[ "$base" =~ ^(latest|beta|rc)(-mac)?\.yml$ ]]; then
-              node scripts/release/merge-update-files.mjs \
-                --out "$dest" \
-                --version "$RELEASE_VERSION" \
-                "$src"
-            else
-              cp "$src" "$dest"
-            fi
-          done < <(find collected-artifacts -type f ! -name 'SHA256SUMS-*.txt' ! -name 'UPDATE-FILES-*.txt' -print0 | LC_ALL=C sort -z)
+          # Stage collected artifacts into release-bundle, deterministically merging colliding
+          # ^(latest|beta|rc)(-mac)?\.yml$ updater manifests, verifying every referenced artifact's
+          # SHA-512 digest, and failing closed on any non-YAML filename collision.
+          node scripts/release/merge-update-files.mjs stage collected-artifacts release-bundle \
+            --version "$RELEASE_VERSION"
           # Strictly require every desktop installer, server package, and LGPL source archive before PKGBUILD generation
           node scripts/release/merge-checksums.mjs build release-bundle \
             --version "$RELEASE_VERSION" \

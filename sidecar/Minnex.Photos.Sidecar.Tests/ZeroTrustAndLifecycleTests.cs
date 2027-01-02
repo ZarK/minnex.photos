@@ -757,8 +757,12 @@ internal static class ZeroTrustAndLifecycleTests
     string? committedComputerName = "Initial Studio";
     var patchBodies = new List<JsonObject>();
     var putAttempts = 0;
-    var patchEnabled = true;
+    var legacySettingsPuts = 0;
+    var legacyRemoteComputePuts = 0;
+    int? patchForcedStatus = null;
+    int? getForcedStatus = null;
     var injectConcurrentStudyMutationOnGet = false;
+    var injectConcurrentAcceptAppsMutationOnGet = false;
     var forceAllPutsConflict = false;
 
     void RecordFloors(SecurityPolicy policy)
@@ -780,6 +784,11 @@ internal static class ZeroTrustAndLifecycleTests
 
     nodeApp.MapGet("/v1/network/policy", () =>
     {
+      if (getForcedStatus is { } forcedGet)
+      {
+        return Results.StatusCode(forcedGet);
+      }
+
       SecurityPolicy snapshot;
       lock (policyGate)
       {
@@ -808,6 +817,25 @@ internal static class ZeroTrustAndLifecycleTests
           currentPolicy = ZeroTrustPolicy.ApplyPatch(currentPolicy, studyPatch, shareFloors, peerFloors);
           RecordFloors(currentPolicy);
         }
+
+        if (injectConcurrentAcceptAppsMutationOnGet)
+        {
+          injectConcurrentAcceptAppsMutationOnGet = false;
+          // Simulate another client setting acceptCompute.allowedApps = ["study"] between Photos' GET and PATCH!
+          RecordFloors(currentPolicy);
+          var acceptPatch = new JsonObject
+          {
+            ["capabilities"] = new JsonObject
+            {
+              ["acceptCompute"] = new JsonObject
+              {
+                ["allowedApps"] = new JsonArray("study"),
+              },
+            },
+          };
+          currentPolicy = ZeroTrustPolicy.ApplyPatch(currentPolicy, acceptPatch, shareFloors, peerFloors);
+          RecordFloors(currentPolicy);
+        }
       }
 
       return Results.Content(snapshot.ToJson().ToJsonString(), "application/json");
@@ -815,9 +843,16 @@ internal static class ZeroTrustAndLifecycleTests
 
     nodeApp.MapPatch("/v1/network/policy", async (HttpContext ctx) =>
     {
-      if (!patchEnabled)
+      if (patchForcedStatus is { } forcedPatch)
       {
-        return Results.StatusCode(StatusCodes.Status405MethodNotAllowed);
+        if (forcedPatch is StatusCodes.Status400BadRequest or StatusCodes.Status500InternalServerError)
+        {
+          return Results.Json(
+              new { error = new { code = "policy_rejected", message = $"Simulated PATCH rejection ({forcedPatch})." } },
+              statusCode: forcedPatch);
+        }
+
+        return Results.StatusCode(forcedPatch);
       }
 
       using var reader = new StreamReader(ctx.Request.Body);
@@ -826,7 +861,17 @@ internal static class ZeroTrustAndLifecycleTests
       {
         patchBodies.Add((JsonObject)JsonNode.Parse(patchObj.ToJsonString())!);
         RecordFloors(currentPolicy);
-        currentPolicy = ZeroTrustPolicy.ApplyPatch(currentPolicy, patchObj, shareFloors, peerFloors);
+        try
+        {
+          currentPolicy = ZeroTrustPolicy.ApplyPatch(currentPolicy, patchObj, shareFloors, peerFloors);
+        }
+        catch (ZeroTrustPolicyException ex)
+        {
+          return Results.Json(
+              new { error = new { code = ex.Code, message = ex.Message, field = ex.Field } },
+              statusCode: ex.Status);
+        }
+
         RecordFloors(currentPolicy);
         if (patchObj.TryGetPropertyValue("computerName", out var cn) && cn is not null && cn.GetValueKind() == JsonValueKind.String)
         {
@@ -873,6 +918,23 @@ internal static class ZeroTrustAndLifecycleTests
         lock (policyGate) committedComputerName = cn.GetString();
       }
       return Results.Json(new { ok = true });
+    });
+
+    nodeApp.MapPut("/v1/network/settings", async (HttpContext ctx) =>
+    {
+      using var doc = await JsonDocument.ParseAsync(ctx.Request.Body);
+      Assert(doc.RootElement.GetProperty("requireHttps").GetBoolean(),
+          "Legacy PUT /v1/network/settings fallback must still enforce requireHttps=true.");
+      lock (policyGate) legacySettingsPuts++;
+      return Results.Json(new { gatewayUrl = "https://203.0.113.10:34500" });
+    });
+
+    nodeApp.MapPut("/v1/controls/remote-compute", async (HttpContext ctx) =>
+    {
+      using var doc = await JsonDocument.ParseAsync(ctx.Request.Body);
+      var en = doc.RootElement.GetProperty("enabled").GetBoolean();
+      lock (policyGate) legacyRemoteComputePuts++;
+      return Results.Json(new { allowRemoteCompute = en });
     });
 
     nodeApp.MapGet("/v1/network/status", () =>
@@ -953,14 +1015,36 @@ internal static class ZeroTrustAndLifecycleTests
           && currentPolicy.Capabilities.ShareApps["study"].Enabled,
           "Study PATCH must preserve disabled Photos shareApps entry (enabled == false).");
 
-      // 2. SetRemoteComputeAsync atomic PATCH: mutates ONLY capabilities.acceptCompute (populating default scopes when empty,
-      //    preserving custom scopes when already set, and omitting transport/shareApps/sendCompute/allowRemoteAdmin).
+      // 2. SetRemoteComputeAsync atomic PATCH + expectedPolicyVersion TOCTOU guard on default allowlists:
+      //    First verify concurrent allowedApps=["study"] mutation between GET (empty allowlists) and PATCH hits 409 on
+      //    expectedPolicyVersion, retries GET, sees allowedApps is now non-empty, and preserves ["study"] while still
+      //    defaulting empty allowedDataCategories to ["media_vision"]!
+      injectConcurrentAcceptAppsMutationOnGet = true;
+      var (rcToctouOk, rcToctouErr, rcToctouVal) = await service.SetAllowRemoteComputeAsync(true, CancellationToken.None);
+      Assert(rcToctouOk && rcToctouErr is null && rcToctouVal && putAttempts == 0 && patchBodies.Count == 3,
+          $"SetAllowRemoteComputeAsync(true) must retry PATCH on expectedPolicyVersion 409 without falling back to PUT (PATCH={patchBodies.Count}, PUT={putAttempts}, err={rcToctouErr}).");
+      Assert(patchBodies[1].ContainsKey("expectedPolicyVersion")
+          && currentPolicy.Capabilities.AcceptCompute.Enabled
+          && currentPolicy.Capabilities.AcceptCompute.AllowedApps.Values.SequenceEqual(["study"])
+          && currentPolicy.Capabilities.AcceptCompute.AllowedDataCategories.Values.SequenceEqual([DataCategories.MediaVision]),
+          "Concurrent allowedApps=['study'] must not be clobbered by default ['photos'] when SetRemoteComputeAsync retries on 409.");
+
+      // Reset acceptCompute to cold-start empty defaults and verify normal default scope population (["photos"] + ["media_vision"]).
+      lock (policyGate)
+      {
+        currentPolicy = currentPolicy with
+        {
+          Capabilities = currentPolicy.Capabilities with
+          {
+            AcceptCompute = AcceptComputeCapability.Default(),
+          },
+        };
+      }
       var (rcOnOk, rcOnErr, rcOnVal) = await service.SetAllowRemoteComputeAsync(true, CancellationToken.None);
-      Assert(rcOnOk && rcOnErr is null && rcOnVal && patchBodies.Count == 2 && putAttempts == 0,
+      Assert(rcOnOk && rcOnErr is null && rcOnVal && putAttempts == 0,
           $"SetAllowRemoteComputeAsync(true) must use PATCH: {rcOnErr}");
-      var rcOnPatch = patchBodies[1];
-      Assert(rcOnPatch.Count == 1
-          && ((JsonObject)rcOnPatch["capabilities"]!).Count == 1
+      var rcOnPatch = patchBodies[^1];
+      Assert(((JsonObject)rcOnPatch["capabilities"]!).Count == 1
           && rcOnPatch["capabilities"]!["acceptCompute"] is JsonObject,
           $"SetRemoteComputeAsync PATCH must mutate ONLY capabilities.acceptCompute; got {rcOnPatch.ToJsonString()}");
       Assert(currentPolicy.Capabilities.AcceptCompute.Enabled
@@ -971,8 +1055,7 @@ internal static class ZeroTrustAndLifecycleTests
           && currentPolicy.Capabilities.ShareApps["study"].Enabled,
           "SetRemoteComputeAsync PATCH must leave shareApps 100% untouched.");
 
-      // Customize acceptCompute.allowedApps on Node to ["photos", "study"], disable via PATCH, then re-enable via PATCH:
-      // custom allowlist MUST be preserved!
+      // Customize acceptCompute.allowedApps on Node to ["photos", "study"], disable via PATCH, then verify PATCH rejection (400/500):
       lock (policyGate)
       {
         currentPolicy = currentPolicy with
@@ -987,39 +1070,114 @@ internal static class ZeroTrustAndLifecycleTests
         };
       }
       var (rcOffOk, rcOffErr, rcOffVal) = await service.SetAllowRemoteComputeAsync(false, CancellationToken.None);
-      Assert(rcOffOk && rcOffErr is null && !rcOffVal && patchBodies.Count == 3,
+      Assert(rcOffOk && rcOffErr is null && !rcOffVal,
           $"SetAllowRemoteComputeAsync(false) must use PATCH: {rcOffErr}");
-      var rcOffAccept = (JsonObject)patchBodies[2]["capabilities"]!["acceptCompute"]!;
+      var rcOffAccept = (JsonObject)patchBodies[^1]["capabilities"]!["acceptCompute"]!;
       Assert(rcOffAccept.Count == 1 && (bool?)rcOffAccept["enabled"] == false,
           $"SetRemoteComputeAsync(false) PATCH must send ONLY enabled=false; got {rcOffAccept.ToJsonString()}");
-      var (rcReOnOk, _, _) = await service.SetAllowRemoteComputeAsync(true, CancellationToken.None);
-      Assert(rcReOnOk && currentPolicy.Capabilities.AcceptCompute.AllowedApps.Values.SequenceEqual(["photos", "study"]),
-          "SetRemoteComputeAsync(true) must preserve non-empty custom allowedApps.");
 
-      // 3. Fallback PUT /v1/network/policy with 409 Conflict retry when PATCH returns 405 MethodNotAllowed:
-      patchEnabled = false;
-      putAttempts = 0;
-      injectConcurrentStudyMutationOnGet = true; // Causes first PUT to hit 409 policy_version_conflict!
-      var (fbSyncOk, fbSyncErr) = await service.SetNetworkAccessAsync(true, 35500, null, requireHttps: true, allowEdits: true, CancellationToken.None);
-      Assert(fbSyncOk && fbSyncErr is null && putAttempts == 2,
-          $"Fallback PUT must retry cleanly after 409 Conflict (expected 2 PUT attempts, got {putAttempts}; err={fbSyncErr}).");
-      Assert(currentPolicy.Capabilities.ShareApps[$"photos:{scopedLibraryId}"].Enabled
-          && currentPolicy.Capabilities.ShareApps[$"photos:{scopedLibraryId}"].AllowEdits
-          && !currentPolicy.Capabilities.ShareApps["study"].Enabled,
-          "409 retry on SyncGatewayAsync fallback PUT must re-read latest policy and preserve concurrent Study disable.");
+      // 3. Negative PATCH rejection (400 / 500): MUST surface Node error, perform ZERO PUT fallbacks, and leave local state unchanged!
+      foreach (var rejectStatus in new[] { StatusCodes.Status400BadRequest, StatusCodes.Status500InternalServerError })
+      {
+        patchForcedStatus = rejectStatus;
+        putAttempts = 0;
+        var (rejSyncOk, rejSyncErr) = await service.SetNetworkAccessAsync(true, 35500, null, requireHttps: true, allowEdits: true, CancellationToken.None);
+        Assert(!rejSyncOk && putAttempts == 0 && !service.AllowNetworkAccess
+            && rejSyncErr?.Contains($"Simulated PATCH rejection ({rejectStatus})", StringComparison.Ordinal) == true,
+            $"PATCH {rejectStatus} on SyncGatewayAsync must fail closed with 0 PUT attempts and unchanged AllowNetworkAccess (err='{rejSyncErr}').");
 
-      putAttempts = 0;
-      injectConcurrentStudyMutationOnGet = true; // Causes first PUT in SetRemoteComputeAsync(true) fallback to hit 409!
-      var (fbRcOk, fbRcErr, fbRcVal) = await service.SetAllowRemoteComputeAsync(true, CancellationToken.None);
-      Assert(fbRcOk && fbRcErr is null && fbRcVal && putAttempts == 2,
-          $"SetRemoteComputeAsync fallback PUT must retry cleanly after 409 Conflict (expected 2 PUT attempts, got {putAttempts}; err={fbRcErr}).");
+        var (rejRcOk, rejRcErr, _) = await service.SetAllowRemoteComputeAsync(true, CancellationToken.None);
+        Assert(!rejRcOk && putAttempts == 0
+            && rejRcErr?.Contains($"Simulated PATCH rejection ({rejectStatus})", StringComparison.Ordinal) == true,
+            $"PATCH {rejectStatus} on SetRemoteComputeAsync must fail closed with 0 PUT attempts (err='{rejRcErr}').");
+      }
+      patchForcedStatus = null;
+
+      // 4. Fallback PUT /v1/network/policy with 409 Conflict retry across BOTH 404 NotFound and 405 MethodNotAllowed:
+      foreach (var unsupportedStatus in new[] { StatusCodes.Status404NotFound, StatusCodes.Status405MethodNotAllowed })
+      {
+        patchForcedStatus = unsupportedStatus;
+        lock (policyGate)
+        {
+          currentPolicy = currentPolicy with
+          {
+            Capabilities = currentPolicy.Capabilities with
+            {
+              ShareApps = new Dictionary<string, ShareAppEntry>(StringComparer.Ordinal)
+              {
+                ["study"] = new ShareAppEntry(true, "study", null, AllowEdits: true, ShareGeneration: 10),
+                [$"photos:{scopedLibraryId}"] = new ShareAppEntry(false, "photos", scopedLibraryId, AllowEdits: false, ShareGeneration: 10),
+              },
+              AcceptCompute = new AcceptComputeCapability(
+                  Enabled: false,
+                  AllowedApps: ScopeAllowList.Of(["photos", "study"]),
+                  AllowedDataCategories: ScopeAllowList.Of([DataCategories.MediaVision])),
+            },
+          };
+        }
+
+        putAttempts = 0;
+        injectConcurrentStudyMutationOnGet = true; // Study flips true -> false between Photos' GET and first PUT!
+        var (fbSyncOk, fbSyncErr) = await service.SetNetworkAccessAsync(true, 35500, null, requireHttps: true, allowEdits: true, CancellationToken.None);
+        Assert(fbSyncOk && fbSyncErr is null && putAttempts == 2,
+            $"Fallback PUT (PATCH={unsupportedStatus}) must retry cleanly after 409 Conflict (expected 2 PUT attempts, got {putAttempts}; err={fbSyncErr}).");
+        Assert(currentPolicy.Capabilities.ShareApps[$"photos:{scopedLibraryId}"].Enabled
+            && currentPolicy.Capabilities.ShareApps[$"photos:{scopedLibraryId}"].AllowEdits
+            && !currentPolicy.Capabilities.ShareApps["study"].Enabled,
+            $"409 retry on SyncGatewayAsync fallback PUT (PATCH={unsupportedStatus}) must preserve concurrent Study disable.");
+
+        // Reset Study to enabled=true and acceptCompute to enabled=false (with custom ["photos", "study"] allowlist),
+        // then inject concurrent Study disable on GET so SetRemoteComputeAsync(true) fallback PUT must truly transition
+        // acceptCompute false -> true while preserving BOTH custom ["photos", "study"] AND concurrent Study disable!
+        lock (policyGate)
+        {
+          var resetShares = new Dictionary<string, ShareAppEntry>(currentPolicy.Capabilities.ShareApps, StringComparer.Ordinal)
+          {
+            ["study"] = new ShareAppEntry(true, "study", null, AllowEdits: true, ShareGeneration: 12),
+          };
+          currentPolicy = currentPolicy with
+          {
+            Capabilities = currentPolicy.Capabilities with { ShareApps = resetShares },
+          };
+        }
+        putAttempts = 0;
+        injectConcurrentStudyMutationOnGet = true;
+        var (fbRcOk, fbRcErr, fbRcVal) = await service.SetAllowRemoteComputeAsync(true, CancellationToken.None);
+        Assert(fbRcOk && fbRcErr is null && fbRcVal && putAttempts == 2,
+            $"SetRemoteComputeAsync fallback PUT (PATCH={unsupportedStatus}) must retry cleanly after 409 Conflict (expected 2 PUT attempts, got {putAttempts}; err={fbRcErr}).");
+        Assert(currentPolicy.Capabilities.AcceptCompute.Enabled
+            && currentPolicy.Capabilities.AcceptCompute.AllowedApps.Values.SequenceEqual(["photos", "study"])
+            && !currentPolicy.Capabilities.ShareApps["study"].Enabled,
+            $"SetRemoteComputeAsync 409 retry (PATCH={unsupportedStatus}) must transition acceptCompute to enabled, keep custom allowlist, and retain concurrent Study disable.");
+      }
 
       // Exhausted 409 retries (3 consecutive 409 responses: initial + 2 retries) must fail cleanly without infinite loop.
+      patchForcedStatus = StatusCodes.Status405MethodNotAllowed;
       putAttempts = 0;
       forceAllPutsConflict = true;
       var (exhaustOk, exhaustErr) = await service.SetNetworkAccessAsync(false, 35500, null, requireHttps: true, allowEdits: false, CancellationToken.None);
       Assert(!exhaustOk && putAttempts == 3 && exhaustErr?.Contains("Stale policyVersion", StringComparison.Ordinal) == true,
           $"Exhausted 409 retries must stop after 3 PUT attempts and surface Node error (attempts={putAttempts}, err='{exhaustErr}').");
+      forceAllPutsConflict = false;
+
+      // 5. Legacy Node without /v1/network/policy at all (both PATCH and GET return 404 or 405) falls through to
+      //    PUT /v1/network/settings and PUT /v1/controls/remote-compute cleanly!
+      foreach (var legacyStatus in new[] { StatusCodes.Status404NotFound, StatusCodes.Status405MethodNotAllowed })
+      {
+        patchForcedStatus = legacyStatus;
+        getForcedStatus = legacyStatus;
+        putAttempts = 0;
+        var prevSettingsPuts = legacySettingsPuts;
+        var prevRcPuts = legacyRemoteComputePuts;
+
+        var (legSyncOk, legSyncErr) = await service.SetNetworkAccessAsync(true, 35500, null, requireHttps: true, allowEdits: false, CancellationToken.None);
+        Assert(legSyncOk && legSyncErr is null && putAttempts == 0 && legacySettingsPuts == prevSettingsPuts + 1,
+            $"Legacy fallback ({legacyStatus}) must call PUT /v1/network/settings (err={legSyncErr}).");
+
+        var (legRcOk, legRcErr, legRcVal) = await service.SetAllowRemoteComputeAsync(false, CancellationToken.None);
+        Assert(legRcOk && legRcErr is null && !legRcVal && putAttempts == 0 && legacyRemoteComputePuts == prevRcPuts + 1,
+            $"Legacy fallback ({legacyStatus}) must call PUT /v1/controls/remote-compute (err={legRcErr}).");
+      }
     }
     finally
     {
