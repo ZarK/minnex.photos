@@ -63,6 +63,10 @@ if (isLocalLoopbackOrigin) {
 				ipcRenderer.invoke("minnex-desktop:updates-status", {}),
 			checkForUpdates: () =>
 				ipcRenderer.invoke("minnex-desktop:updates-check", {}),
+			downloadUpdate: () =>
+				ipcRenderer.invoke("minnex-desktop:updates-download", {}),
+			installUpdate: () =>
+				ipcRenderer.invoke("minnex-desktop:updates-install", {}),
 			setUpdatePreferences: (prefs) => {
 				const payload = {};
 				if (prefs && typeof prefs.enabled === "boolean") {

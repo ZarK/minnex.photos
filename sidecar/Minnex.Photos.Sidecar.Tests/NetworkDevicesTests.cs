@@ -193,6 +193,26 @@ internal static class NetworkDevicesTests
     public bool? LastOpenPairingEnableRemoteCompute { get; private set; }
     public Func<PersistedComputeNode, NodePackSyncOutcome>? OnSyncNodePacks { get; set; }
 
+    public Task<(bool Ok, string? Error)> ToggleLocalWorkerAsync(bool enabled, CancellationToken cancellationToken)
+    {
+      if (!NodeOnline)
+      {
+        return Task.FromResult<(bool, string?)>((false, "Minnex Node is not running. Start Minnex Node to change local AI worker settings."));
+      }
+
+      return Task.FromResult<(bool, string?)>((true, null));
+    }
+
+    public Task<(bool Ok, string? Error)> ClosePairingInviteAsync(string inviteId, CancellationToken cancellationToken)
+    {
+      if (!NodeOnline)
+      {
+        return Task.FromResult<(bool, string?)>((false, "Minnex Node is not running. Start Minnex Node to close pairing invites."));
+      }
+
+      return Task.FromResult<(bool, string?)>((true, null));
+    }
+
     public Task<(bool Ok, string? Error, PairingSessionView? Session)> OpenNodePairingWindowAsync(
         bool enableRemoteCompute,
         CancellationToken cancellationToken)
@@ -207,12 +227,12 @@ internal static class NetworkDevicesTests
 
       const string code = "NODE2345";
       const string formatted = "NODE-2345";
-      var lanUrl = $"http://203.0.113.10:34501/pair?app=photos&code={formatted}";
-      var tsUrl = $"https://198.51.100.42:34500/pair?app=photos&code={formatted}";
+      var lanUrl = $"https://203.0.113.10:34500/pair?app=photos&invite=node-win-1#code={formatted}";
+      var tsUrl = $"https://198.51.100.42:34500/pair?app=photos&invite=node-win-1#code={formatted}";
       var now = DateTimeOffset.UtcNow;
       var addresses = new PairingAddressOptionView[]
       {
-        new("203.0.113.10", "lan", "Home network", false, "http://203.0.113.10:34501", lanUrl, QrCodeEncoder.RenderSvg(lanUrl)),
+        new("203.0.113.10", "lan", "Home network", false, "https://203.0.113.10:34500", lanUrl, QrCodeEncoder.RenderSvg(lanUrl)),
         new("198.51.100.42", "vpn", "Tailscale / VPN", true, "https://198.51.100.42:34500", tsUrl, QrCodeEncoder.RenderSvg(tsUrl)),
       };
       var session = new PairingSessionView(
@@ -220,7 +240,7 @@ internal static class NetworkDevicesTests
           code,
           formatted,
           lanUrl,
-          "http://203.0.113.10:34501",
+          "https://203.0.113.10:34500",
           now.ToString("O"),
           now.AddMinutes(10).ToString("O"),
           600,
@@ -361,7 +381,8 @@ internal static class NetworkDevicesTests
           "CLI pair must delegate to Minnex Node gateway pairing without forcing enableRemoteCompute.");
       var text = stdout.ToString();
       Assert(text.Contains("Pairing code: NODE-2345", StringComparison.Ordinal), $"CLI output must include gateway Pairing code; got:\n{text}");
-      Assert(text.Contains("/pair?app=photos&code=NODE-2345", StringComparison.Ordinal), $"CLI output must include real gateway /pair?app=photos URL; got:\n{text}");
+      Assert(text.Contains("https://", StringComparison.Ordinal) && text.Contains("/pair?app=photos&invite=node-win-1#code=NODE-2345", StringComparison.Ordinal), $"CLI output must include HTTPS #code= gateway /pair?app=photos URL; got:\n{text}");
+      Assert(!text.Contains("?code=", StringComparison.Ordinal) && !text.Contains("&code=", StringComparison.Ordinal), "CLI output must never emit pairing code in URL query strings.");
       Assert(!text.Contains("/photos/pair?code=", StringComparison.Ordinal), "CLI output must not mint an isolated /photos/pair code.");
       Assert(text.Contains('\u2588') || text.Contains('\u2580') || text.Contains('\u2584'), "CLI output must contain UTF-8 block ASCII QR.");
 
@@ -373,8 +394,8 @@ internal static class NetworkDevicesTests
       var root = doc.RootElement;
       Assert(root.GetProperty("allowNetworkAccess").GetBoolean(), "CLI pair must enable persisted network access.");
       Assert(root.GetProperty("code").GetString() == "NODE2345", "CLI pair must return the Node gateway 8-character code.");
-      Assert(root.GetProperty("pairingUrl").GetString()?.Contains("/pair?app=photos&code=NODE-2345", StringComparison.Ordinal) == true,
-          "CLI pair JSON must output the Node gateway pairing URL.");
+      Assert(root.GetProperty("pairingUrl").GetString()?.Contains("/pair?app=photos&invite=node-win-1#code=NODE-2345", StringComparison.Ordinal) == true,
+          "CLI pair JSON must output the HTTPS #code= Node gateway pairing URL.");
       Assert(root.GetProperty("asciiQr").GetString()?.Length > 100, "CLI pair JSON must include ASCII QR.");
       Assert(root.GetProperty("addresses").GetArrayLength() == 2, "CLI pair JSON must include reachable gateway addresses.");
 
@@ -429,13 +450,19 @@ internal static class NetworkDevicesTests
       var service1 = new NetworkDevicesService(tempDir, backend);
       var (accOk, accErr) = await service1.SetNetworkAccessAsync(true, null, null, CancellationToken.None);
       Assert(accOk && accErr is null, "Enabling network access should succeed.");
-      var session = service1.CreatePairingSession();
-      Assert(session.Code.Length == 8 && session.QrSvg.Contains("<svg", StringComparison.Ordinal), "Pairing session must produce 8-char code and inline SVG QR.");
+      var (pairOk, pairErr, session) = await service1.CreateViewerPairingSessionAsync(null, null, CancellationToken.None);
+      Assert(pairOk && pairErr is null && session is not null && session.Code.Length == 8 && session.QrSvg.Contains("<svg", StringComparison.Ordinal),
+          "Node-backed viewer pairing session must produce 8-char code and inline SVG QR.");
+      Assert(session!.PairingUrl.StartsWith("https://", StringComparison.Ordinal)
+          && session.PairingUrl.Contains("#code=", StringComparison.Ordinal)
+          && !session.PairingUrl.Contains("?code=", StringComparison.Ordinal)
+          && !session.PairingUrl.Contains("&code=", StringComparison.Ordinal),
+          $"Pairing URL must use HTTPS and #code= fragment only (got '{session.PairingUrl}').");
 
-      var desktopPair = service1.RedeemPairingCode(session.FormattedCode, "Travel Laptop", "desktop");
-      var mobilePair = service1.RedeemPairingCode(session.Code, "Pocket Phone", "mobile-browser");
-      Assert(desktopPair.Ok && desktopPair.Device is not null && !string.IsNullOrEmpty(desktopPair.DeviceToken), "Desktop pairing must succeed.");
-      Assert(mobilePair.Ok && mobilePair.Device is not null && !string.IsNullOrEmpty(mobilePair.DeviceToken), "Mobile pairing must succeed.");
+      // Local secondary pairing redemption is retired (Minnex.Node is the sole pairing authority).
+      var retired = service1.RedeemPairingCode(session.FormattedCode, "Travel Laptop", "desktop");
+      Assert(!retired.Ok && retired.ErrorCode == "pairing_authority_retired",
+          "Sidecar-local RedeemPairingCode must return pairing_authority_retired.");
 
       // Simulate engine restart with a fresh NetworkDevicesService reading the persisted state directory.
       var restarted = new NetworkDevicesService(tempDir, backend);
@@ -444,19 +471,17 @@ internal static class NetworkDevicesTests
       await using var host = await StartGuardTestHostAsync(restarted);
       using var http = new HttpClient { BaseAddress = host.BaseUri };
 
-      // Both paired devices authenticate cleanly after restart.
-      using (var reqDesktop = new HttpRequestMessage(HttpMethod.Get, "/api/app/network/status"))
+      // Retired HTTP endpoint POST /api/app/network/pair/redeem returns 410 Gone.
+      using (var redeemReq = new HttpRequestMessage(HttpMethod.Post, "/api/app/network/pair/redeem")
       {
-        reqDesktop.Headers.Authorization = new AuthenticationHeaderValue("Bearer", desktopPair.DeviceToken);
-        using var respDesktop = await http.SendAsync(reqDesktop);
-        Assert(respDesktop.StatusCode == HttpStatusCode.OK, $"Desktop paired credential should return 200, got {respDesktop.StatusCode}.");
-      }
-
-      using (var reqMobile = new HttpRequestMessage(HttpMethod.Get, "/api/app/network/status"))
+        Content = new StringContent("""{"code":"NODE-2345","deviceName":"Phone"}""", Encoding.UTF8, "application/json"),
+      })
       {
-        reqMobile.Headers.Add("Cookie", $"{NetworkDevicesService.DeviceCookieName}={mobilePair.DeviceToken}");
-        using var respMobile = await http.SendAsync(reqMobile);
-        Assert(respMobile.StatusCode == HttpStatusCode.OK, $"Mobile paired cookie should return 200, got {respMobile.StatusCode}.");
+        redeemReq.Headers.Add("Cookie", $"{EngineLaunch.TokenCookie}={host.HostToken}");
+        redeemReq.Headers.Add("Origin", host.BaseUri.GetLeftPart(UriPartial.Authority));
+        using var redeemResp = await http.SendAsync(redeemReq);
+        Assert(redeemResp.StatusCode == HttpStatusCode.Gone,
+            $"POST /api/app/network/pair/redeem must return 410 Gone, got {redeemResp.StatusCode}.");
       }
 
       // Verify non-loopback Host header is rejected with 421 while AllowNetworkAccess is false,
@@ -479,40 +504,17 @@ internal static class NetworkDevicesTests
             $"Non-loopback Host must succeed without restart once network access is enabled, got {okHostResp.StatusCode}.");
       }
 
-      // Paired remote device cannot invoke host-admin revocation (403 device_scope_forbidden).
-      using (var forbiddenReq = new HttpRequestMessage(HttpMethod.Delete, $"/api/app/network/devices/{mobilePair.Device!.Id}"))
+      // Gateway remote viewer cannot invoke host-admin revocation (403 device_scope_forbidden).
+      using (var forbiddenReq = new HttpRequestMessage(HttpMethod.Delete, "/photos/api/app/network/devices/dev_1234567890abcdef"))
       {
-        forbiddenReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", desktopPair.DeviceToken);
+        forbiddenReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", host.HostToken);
+        forbiddenReq.Headers.Add("X-Forwarded-Prefix", "/photos");
+        forbiddenReq.Headers.Add("X-Forwarded-Proto", "https");
+        forbiddenReq.Headers.Add("X-Minnex-Gateway-Device", "dev_0000000000000001");
+        forbiddenReq.Headers.Add("X-Minnex-Gateway-Grant-Mode", "edit");
         using var forbiddenResp = await http.SendAsync(forbiddenReq);
         Assert(forbiddenResp.StatusCode == HttpStatusCode.Forbidden,
-            $"Paired remote device must get 403 on host-admin device removal, got {forbiddenResp.StatusCode}.");
-      }
-
-      // Host session revokes ONLY the mobile browser via DELETE /api/app/network/devices/{deviceId}.
-      using (var revokeReq = new HttpRequestMessage(HttpMethod.Delete, $"/api/app/network/devices/{mobilePair.Device!.Id}"))
-      {
-        revokeReq.Headers.Add("Cookie", $"{EngineLaunch.TokenCookie}={host.HostToken}");
-        revokeReq.Headers.Add("Origin", host.BaseUri.GetLeftPart(UriPartial.Authority));
-        using var revokeResp = await http.SendAsync(revokeReq);
-        Assert(revokeResp.StatusCode == HttpStatusCode.OK, $"Host device revoke should return 200, got {revokeResp.StatusCode}.");
-      }
-
-      // NEGATIVE CASE: Revoked mobile credential MUST immediately return 401 Unauthorized.
-      using (var revokedReq = new HttpRequestMessage(HttpMethod.Get, "/api/app/network/status"))
-      {
-        revokedReq.Headers.Add("Cookie", $"{NetworkDevicesService.DeviceCookieName}={mobilePair.DeviceToken}");
-        using var revokedResp = await http.SendAsync(revokedReq);
-        Assert(revokedResp.StatusCode == HttpStatusCode.Unauthorized,
-            $"Revoked mobile credential must immediately return 401, got {revokedResp.StatusCode}.");
-      }
-
-      // Unrevoked desktop viewer MUST continue working uninterrupted.
-      using (var stillValidReq = new HttpRequestMessage(HttpMethod.Get, "/api/app/network/status"))
-      {
-        stillValidReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", desktopPair.DeviceToken);
-        using var stillValidResp = await http.SendAsync(stillValidReq);
-        Assert(stillValidResp.StatusCode == HttpStatusCode.OK,
-            $"Unrevoked desktop credential must remain 200 after revoking another device, got {stillValidResp.StatusCode}.");
+            $"Gateway remote viewer must get 403 on host-admin device removal, got {forbiddenResp.StatusCode}.");
       }
     }
     finally
@@ -521,28 +523,30 @@ internal static class NetworkDevicesTests
     }
   }
 
-  private static Task PairingLockoutAfterFiveWrongAttemptsAsync()
+  private static async Task PairingLockoutAfterFiveWrongAttemptsAsync()
   {
-    var tempDir = CreateTempDir("net-lockout");
+    // Single Node invite authority: when Minnex.Node is offline, CreateViewerPairingSessionAsync returns factual error and ZERO QR codes.
+    var tempDir = CreateTempDir("net-node-offline");
     try
     {
-      var service = new NetworkDevicesService(tempDir, new StubNetworkBackend());
-      var session = service.CreatePairingSession(enableGatewayIfOff: true);
-      var wrong = session.Code == "AAAAAAAA" ? "BBBBBBBB" : "AAAAAAAA";
+      var offlineBackend = new StubNetworkBackend { NodeOnline = false };
+      var service = new NetworkDevicesService(tempDir, offlineBackend);
+      var (ok, err, session) = await service.CreateViewerPairingSessionAsync(null, null, CancellationToken.None);
+      Assert(!ok && session is null && !string.IsNullOrWhiteSpace(err),
+          "Offline Minnex.Node must fail closed and never synthesize a local pairing session or QR code.");
 
-      for (var i = 0; i < 4; i++)
+      await using var host = await StartGuardTestHostAsync(service);
+      using var http = new HttpClient { BaseAddress = host.BaseUri };
+      using var req = new HttpRequestMessage(HttpMethod.Post, "/api/app/network/pair")
       {
-        var bad = service.RedeemPairingCode(wrong, "Guest", "browser");
-        Assert(!bad.Ok && bad.ErrorCode == "invalid_code", $"Attempt {i + 1} should return invalid_code.");
-      }
-
-      var locked = service.RedeemPairingCode(wrong, "Guest", "browser");
-      Assert(!locked.Ok && locked.ErrorCode == "pairing_locked", "5th wrong attempt must lock and invalidate the pairing session.");
-
-      var afterLock = service.RedeemPairingCode(session.Code, "Owner", "desktop");
-      Assert(!afterLock.Ok && afterLock.ErrorCode == "no_active_pairing",
-          "Previously valid code must be rejected after 5 failed attempts invalidated the session.");
-      return Task.CompletedTask;
+        Content = new StringContent("{}", Encoding.UTF8, "application/json"),
+      };
+      req.Headers.Add("Cookie", $"{EngineLaunch.TokenCookie}={host.HostToken}");
+      req.Headers.Add("Origin", host.BaseUri.GetLeftPart(UriPartial.Authority));
+      using var resp = await http.SendAsync(req);
+      var body = await resp.Content.ReadAsStringAsync();
+      Assert(resp.StatusCode == HttpStatusCode.ServiceUnavailable && body.Contains("node_unavailable", StringComparison.Ordinal),
+          $"POST /api/app/network/pair must return 503 node_unavailable when Node is offline, got {resp.StatusCode}: {body}");
     }
     finally
     {
@@ -557,13 +561,12 @@ internal static class NetworkDevicesTests
     {
       var service = new NetworkDevicesService(tempDir, new StubNetworkBackend());
       await service.SetNetworkAccessAsync(true, null, null, CancellationToken.None);
-      var session = service.CreatePairingSession();
 
       await using var host = await StartGuardTestHostAsync(service);
       using var http = new HttpClient { BaseAddress = host.BaseUri };
 
-      // Unauthenticated mobile browser opens /photos/pair?code=...
-      using var pairPageResp = await http.GetAsync($"/photos/pair?code={session.Code}");
+      // Unauthenticated mobile browser opens /photos/pair (never reflecting query-string secrets).
+      using var pairPageResp = await http.GetAsync("/photos/pair");
       Assert(pairPageResp.StatusCode == HttpStatusCode.OK, $"GET /photos/pair should return 200, got {pairPageResp.StatusCode}.");
       var html = await pairPageResp.Content.ReadAsStringAsync();
       Assert(html.Contains("Enable trusted HTTPS", StringComparison.Ordinal), "Bootstrap page must show Enable trusted HTTPS.");
@@ -657,28 +660,30 @@ internal static class NetworkDevicesTests
     var tempDir = CreateTempDir("net-rename-dev");
     try
     {
-      // 1. Local paired device rename via PATCH /api/app/network/devices/{deviceId} + validation + host-only scope.
+      // 1. Validation + host-only scope for PATCH /api/app/network/devices/{deviceId}.
       var backend = new StubNetworkBackend();
       var service = new NetworkDevicesService(tempDir, backend);
       await service.SetNetworkAccessAsync(true, null, null, CancellationToken.None);
-      var session = service.CreatePairingSession();
-      var paired = service.RedeemPairingCode(session.Code, "iPhone", "mobile-browser");
-      Assert(paired.Ok && paired.Device is not null && !string.IsNullOrEmpty(paired.DeviceToken), "Initial device pairing must succeed.");
-      var deviceId = paired.Device!.Id;
+      const string deviceId = "dev_1234567890abcdef";
 
       await using (var host = await StartGuardTestHostAsync(service))
       {
         using var http = new HttpClient { BaseAddress = host.BaseUri };
         var origin = host.BaseUri.GetLeftPart(UriPartial.Authority);
 
-        // Remote viewer cannot rename devices (host-only admin route -> 403 device_scope_forbidden).
-        using (var forbiddenReq = new HttpRequestMessage(HttpMethod.Patch, $"/api/app/network/devices/{deviceId}")
+        // Remote gateway viewer cannot rename devices (host-only admin route -> 403 device_scope_forbidden).
+        using (var forbiddenReq = new HttpRequestMessage(HttpMethod.Patch, $"/photos/api/app/network/devices/{deviceId}")
         {
           Content = new StringContent("""{"name":"Hacked Phone"}""", Encoding.UTF8, "application/json"),
         })
         {
-          forbiddenReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", paired.DeviceToken);
-          forbiddenReq.Headers.Add("Origin", origin);
+          forbiddenReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", host.HostToken);
+          forbiddenReq.Headers.Add("X-Forwarded-Prefix", "/photos");
+          forbiddenReq.Headers.Add("X-Forwarded-Proto", "https");
+          forbiddenReq.Headers.Add("X-Forwarded-Host", host.BaseUri.Authority);
+          forbiddenReq.Headers.Add("X-Minnex-Gateway-Device", "dev_0000000000000001");
+          forbiddenReq.Headers.Add("X-Minnex-Gateway-Grant-Mode", "edit");
+          forbiddenReq.Headers.Add("Origin", $"https://{host.BaseUri.Authority}");
           using var forbiddenResp = await http.SendAsync(forbiddenReq);
           var forbiddenBody = await forbiddenResp.Content.ReadAsStringAsync();
           Assert(forbiddenResp.StatusCode == HttpStatusCode.Forbidden && forbiddenBody.Contains("device_scope_forbidden", StringComparison.Ordinal),
@@ -699,29 +704,6 @@ internal static class NetworkDevicesTests
           Assert(badResp.StatusCode == HttpStatusCode.BadRequest && badBody.Contains("invalid_device_name", StringComparison.Ordinal),
               $"Invalid device name '{badName}' must return 400 invalid_device_name, got {badResp.StatusCode}: {badBody}");
         }
-
-        // Host session renames local paired device -> 200 OK with refreshed status and persistence across restart.
-        using (var okReq = new HttpRequestMessage(HttpMethod.Patch, $"/api/app/network/devices/{deviceId}")
-        {
-          Content = new StringContent("""{"name":"Emma's iPhone"}""", Encoding.UTF8, "application/json"),
-        })
-        {
-          okReq.Headers.Add("Cookie", $"{EngineLaunch.TokenCookie}={host.HostToken}");
-          okReq.Headers.Add("Origin", origin);
-          using var okResp = await http.SendAsync(okReq);
-          var okBody = await okResp.Content.ReadAsStringAsync();
-          Assert(okResp.StatusCode == HttpStatusCode.OK, $"Host PATCH device rename should succeed, got {okResp.StatusCode}: {okBody}");
-          using var doc = JsonDocument.Parse(okBody);
-          Assert(doc.RootElement.GetProperty("device").GetProperty("name").GetString() == "Emma's iPhone", "Response device must contain updated name.");
-          var statusDevice = doc.RootElement.GetProperty("status").GetProperty("pairedDevices").EnumerateArray().Single(d => d.GetProperty("id").GetString() == deviceId);
-          Assert(statusDevice.GetProperty("name").GetString() == "Emma's iPhone", "Refreshed status must reflect renamed device.");
-        }
-
-        var reloaded = new NetworkDevicesService(tempDir, backend);
-        var reloadedJson = JsonSerializer.Serialize(await reloaded.GetStatusAsync(CancellationToken.None));
-        using var reloadedDoc = JsonDocument.Parse(reloadedJson);
-        Assert(reloadedDoc.RootElement.GetProperty("pairedDevices").EnumerateArray().Any(d => d.GetProperty("id").GetString() == deviceId && d.GetProperty("name").GetString() == "Emma's iPhone"),
-            "Renamed local device must persist across restart.");
       }
 
       // 2. Node-backed PATCH delegation: graceful 501 when Node returns 405 Method Not Allowed, and 200 OK when Node supports PATCH.
@@ -895,57 +877,39 @@ internal static class NetworkDevicesTests
     Assert(!peerWhenDown.Online && peerWhenDown.State == "offline" && peerWhenDown.PhotosPerSecond == 0.0,
         "Unreachable peer must be reported offline with 0.0 photos/s.");
 
-    // 2. When Minnex Node HTTP API is reachable, SystemNetworkDevicesBackend forwards PUT /v1/network/settings,
+    // 2. When Minnex Node HTTP API is reachable, SystemNetworkDevicesBackend uses GET/PUT /v1/network/policy,
+    // POST /v1/network/pair, POST /v1/network/pair/{id}/close, PATCH /v1/pool/nodes/local,
     // PUT /v1/controls/autostart, and reads live /v1/pool + /v1/backends + /v1/status telemetry.
-    var sawGatewayPut = false;
+    var sawPolicyPut = false;
     var sawAutostartPut = false;
-    var sawRemoteComputePut = false;
     var sawPairNodePost = false;
     var sawOpenPairPost = false;
+    var sawClosePairPost = false;
     var sawRevokeDeviceDelete = false;
     var sawPatchPeer = false;
+    var sawPatchLocalWorker = false;
     var sawDeletePeer = false;
     bool? receivedOpenPairEnableRemote = null;
+    var nodePolicy = Tjalve.Minnex.Storage.Security.SecurityPolicy.CreateDefault();
     var nodeRemoteComputeEnabled = false;
     var nodeGatewayEnabled = false;
-    var nodeRequireHttps = false;
     string? receivedPairCode = null;
     string? receivedPairName = null;
-    string? receivedGatewayPayload = null;
     var builder = WebApplication.CreateBuilder();
     builder.Logging.ClearProviders();
     builder.WebHost.UseUrls("http://127.0.0.1:0");
     var nodeApp = builder.Build();
-    nodeApp.MapPut("/v1/network/settings", async (HttpContext ctx) =>
+    nodeApp.MapGet("/v1/network/policy", () => Results.Content(nodePolicy.ToJson().ToJsonString(), "application/json"));
+    nodeApp.MapPut("/v1/network/policy", async (HttpContext ctx) =>
     {
-      sawGatewayPut = true;
+      sawPolicyPut = true;
       using var reader = new StreamReader(ctx.Request.Body);
-      receivedGatewayPayload = await reader.ReadToEndAsync();
-      using var doc = JsonDocument.Parse(receivedGatewayPayload);
-      if (doc.RootElement.TryGetProperty("enabled", out var en) && en.ValueKind is JsonValueKind.True or JsonValueKind.False)
-      {
-        nodeGatewayEnabled = en.GetBoolean();
-      }
-      if (doc.RootElement.TryGetProperty("remoteCompute", out var rc) && rc.ValueKind is JsonValueKind.True or JsonValueKind.False)
-      {
-        nodeRemoteComputeEnabled = rc.GetBoolean();
-      }
-      if (doc.RootElement.TryGetProperty("requireHttps", out var rh) && rh.ValueKind is JsonValueKind.True or JsonValueKind.False)
-      {
-        nodeRequireHttps = rh.GetBoolean();
-      }
-      return Results.Json(new { enabled = nodeGatewayEnabled, remoteCompute = nodeRemoteComputeEnabled, requireHttps = nodeRequireHttps, httpPort = nodeRequireHttps ? (int?)null : 34501, gatewayUrl = "https://203.0.113.10:34500/photos/" });
-    });
-    nodeApp.MapPut("/v1/controls/remote-compute", async (HttpContext ctx) =>
-    {
-      sawRemoteComputePut = true;
-      using var doc = await JsonDocument.ParseAsync(ctx.Request.Body);
-      nodeRemoteComputeEnabled = doc.RootElement.GetProperty("enabled").GetBoolean();
-      if (nodeRemoteComputeEnabled)
-      {
-        nodeGatewayEnabled = true;
-      }
-      return Results.Json(new { allowRemoteCompute = nodeRemoteComputeEnabled });
+      var body = await reader.ReadToEndAsync();
+      var parsed = System.Text.Json.Nodes.JsonNode.Parse(body) as System.Text.Json.Nodes.JsonObject;
+      nodePolicy = Tjalve.Minnex.Storage.Security.SecurityPolicy.FromJson(parsed!);
+      nodeRemoteComputeEnabled = nodePolicy.Capabilities.AcceptCompute.Enabled;
+      nodeGatewayEnabled = Tjalve.Minnex.Storage.Security.ZeroTrustPolicy.ShouldRunHttpsListener(nodePolicy);
+      return Results.Content(nodePolicy.ToJson().ToJsonString(), "application/json");
     });
     nodeApp.MapPut("/v1/controls/autostart", () =>
     {
@@ -956,11 +920,12 @@ internal static class NetworkDevicesTests
     var tsHost = string.Concat("peer", ".tailnet", ".ts", ".net");
     var pairSessionPayload = () => new
     {
-      windowId = "win-1",
+      inviteId = "win-1",
       code = "NODE-2345",
+      usageMode = "single_use",
       expiresAt = DateTimeOffset.UtcNow.AddMinutes(10).ToString("O"),
       gatewayUrl = $"https://{tsHost}:34500",
-      pairUrl = $"https://{tsHost}:34500/pair?code=NODE-2345",
+      pairUrl = $"https://{tsHost}:34500/pair?invite=win-1#code=NODE-2345",
       remoteCompute = nodeRemoteComputeEnabled,
       qrSvg = "<svg data-ts></svg>",
       addresses = new object[]
@@ -971,9 +936,7 @@ internal static class NetworkDevicesTests
           kind = "tailscale",
           label = "Tailscale",
           gatewayUrl = $"https://{tsHost}:34500",
-          pairUrl = $"https://{tsHost}:34500/pair?code=NODE-2345",
-          viewerUrl = $"https://{tsHost}:34500",
-          viewerPairUrl = $"https://{tsHost}:34500/pair?code=NODE-2345",
+          pairUrl = $"https://{tsHost}:34500/pair?invite=win-1#code=NODE-2345",
           qrSvg = "<svg data-ts></svg>",
         },
         new
@@ -982,9 +945,7 @@ internal static class NetworkDevicesTests
           kind = "lan",
           label = "Home network",
           gatewayUrl = $"https://{lanIp}:34500",
-          pairUrl = $"https://{lanIp}:34500/pair?code=NODE-2345",
-          viewerUrl = nodeRequireHttps ? $"https://{lanIp}:34500" : $"http://{lanIp}:34501",
-          viewerPairUrl = nodeRequireHttps ? $"https://{lanIp}:34500/pair?code=NODE-2345" : $"http://{lanIp}:34501/pair?code=NODE-2345",
+          pairUrl = $"https://{lanIp}:34500/pair?invite=win-1#code=NODE-2345",
           qrSvg = "<svg data-lan></svg>",
         },
       },
@@ -993,11 +954,10 @@ internal static class NetworkDevicesTests
     {
       enabled = nodeGatewayEnabled,
       listening = nodeGatewayEnabled,
-      port = 34500,
-      httpPort = nodeRequireHttps ? (int?)null : 34501,
-      requireHttps = nodeRequireHttps,
-      bindAddress = "0.0.0.0",
-      gatewayUrl = $"https://{lanIp}:34500",
+      port = nodePolicy.Transport.Port ?? 34500,
+      requireHttps = true,
+      bindAddress = nodePolicy.Transport.BindAddress,
+      gatewayUrl = $"https://{lanIp}:{nodePolicy.Transport.Port ?? 34500}",
       remoteCompute = nodeRemoteComputeEnabled,
       devices = new object[]
       {
@@ -1016,17 +976,18 @@ internal static class NetworkDevicesTests
     });
     nodeApp.MapGet("/v1/network/pair", () => Results.Json(new
     {
-      active = sawOpenPairPost,
-      session = sawOpenPairPost ? pairSessionPayload() : null,
+      active = sawOpenPairPost && !sawClosePairPost,
+      session = sawOpenPairPost && !sawClosePairPost ? pairSessionPayload() : null,
       addresses = new object[]
       {
-        new { address = tsHost, kind = "tailscale", gatewayUrl = $"https://{tsHost}:34500", pairUrl = $"https://{tsHost}:34500/pair?code=NODE-2345", qrSvg = "<svg data-ts></svg>" },
-        new { address = lanIp, kind = "lan", gatewayUrl = $"https://{lanIp}:34500", pairUrl = $"https://{lanIp}:34500/pair?code=NODE-2345", qrSvg = "<svg data-lan></svg>" },
+        new { address = tsHost, kind = "tailscale", gatewayUrl = $"https://{tsHost}:34500", pairUrl = $"https://{tsHost}:34500/pair#code=NODE-2345", qrSvg = "<svg data-ts></svg>" },
+        new { address = lanIp, kind = "lan", gatewayUrl = $"https://{lanIp}:34500", pairUrl = $"https://{lanIp}:34500/pair#code=NODE-2345", qrSvg = "<svg data-lan></svg>" },
       },
     }));
     nodeApp.MapPost("/v1/network/pair", async (HttpContext ctx) =>
     {
       sawOpenPairPost = true;
+      sawClosePairPost = false;
       using var doc = await JsonDocument.ParseAsync(ctx.Request.Body);
       receivedOpenPairEnableRemote = doc.RootElement.TryGetProperty("enableRemoteCompute", out var er) && er.ValueKind is JsonValueKind.True or JsonValueKind.False
           ? er.GetBoolean()
@@ -1037,6 +998,16 @@ internal static class NetworkDevicesTests
         nodeRemoteComputeEnabled = true;
       }
       return Results.Json(pairSessionPayload());
+    });
+    nodeApp.MapPost("/v1/network/pair/{inviteId}/close", (string inviteId) =>
+    {
+      sawClosePairPost = inviteId == "win-1";
+      return Results.Json(new { closed = true, inviteId, active = false });
+    });
+    nodeApp.MapPatch("/v1/pool/nodes/local", () =>
+    {
+      sawPatchLocalWorker = true;
+      return Results.Json(new { id = "local", enabled = false });
     });
     nodeApp.MapPatch("/v1/pool/nodes/{id}", (string id) =>
     {
@@ -1093,9 +1064,13 @@ internal static class NetworkDevicesTests
       var endpoint = NodeEndpoint.ForUrl(nodeUri, "test-token");
       var liveBackend = new SystemNetworkDevicesBackend(connectNode: _ => Task.FromResult<NodeEndpoint?>(endpoint));
 
-      var syncRes = await liveBackend.SyncGatewayAsync(new NetworkGatewayConfig(true, 34500, "0.0.0.0", "Studio"), CancellationToken.None);
-      Assert(syncRes.Ok && sawGatewayPut && receivedGatewayPayload?.Contains("\"port\":34500", StringComparison.Ordinal) == true && syncRes.GatewayBaseUrl == "https://203.0.113.10:34500/photos/",
-          "SyncGatewayAsync must forward settings payload to Minnex.Node PUT /v1/network/settings.");
+      var syncRes = await liveBackend.SyncGatewayAsync(new NetworkGatewayConfig(true, 34500, null, "Studio", RequireHttps: true, AllowEdits: false), CancellationToken.None);
+      Assert(syncRes.Ok && sawPolicyPut
+          && nodePolicy.Capabilities.ShareApps.TryGetValue("photos", out var photosShare) && photosShare.Enabled && !photosShare.AllowEdits
+          && !nodePolicy.Capabilities.AcceptCompute.Enabled
+          && !nodePolicy.Capabilities.SendCompute.Enabled
+          && !nodePolicy.Capabilities.AllowRemoteAdmin.Enabled,
+          "SyncGatewayAsync must update ONLY capabilities.shareApps[\"photos\"] via GET/PUT /v1/network/policy.");
       var autoRes = await liveBackend.SetAutostartAsync(true, CancellationToken.None);
       Assert(autoRes && sawAutostartPut, "SetAutostartAsync must call Minnex.Node PUT /v1/controls/autostart.");
       var badPair = await liveBackend.PairRemoteNodeAsync("Render Rig", "203.0.113.20:34500", "BADCODE1", null, null, CancellationToken.None);
@@ -1110,9 +1085,9 @@ internal static class NetworkDevicesTests
           && goodPair.Node.IpAddress == "203.0.113.20"
           && goodPair.Node.HardwareModel == "RTX 4090",
           "PairRemoteNodeAsync must redeem pairing code through Minnex.Node POST /v1/pool/pair and map PoolNodeView fields.");
-      var urlPair = await liveBackend.PairRemoteNodeAsync("Render Rig", "https://203.0.113.20:34500/pair?code=WXYZ-2345", "", null, null, CancellationToken.None);
+      var urlPair = await liveBackend.PairRemoteNodeAsync("Render Rig", "https://203.0.113.20:34500/pair#code=WXYZ-2345", "", null, null, CancellationToken.None);
       Assert(urlPair.Ok && receivedPairCode == "WXYZ-2345" && urlPair.Node?.Id == "peer-1",
-          "PairRemoteNodeAsync must accept a full pasted pairing URL with ?code=.");
+          "PairRemoteNodeAsync must accept a full pasted pairing URL with #code= fragment.");
       var missingPort = await liveBackend.PairRemoteNodeAsync("Render Rig", "203.0.113.20", "ABCDEFGH", null, null, CancellationToken.None);
       Assert(!missingPort.Ok && missingPort.Error?.Contains("port", StringComparison.OrdinalIgnoreCase) == true,
           "PairRemoteNodeAsync must require an explicit HTTPS port when not pasting a full URL.");
@@ -1122,8 +1097,8 @@ internal static class NetworkDevicesTests
       Assert(openPair.Session?.Addresses is { Count: 2 } && !openPair.Session.Addresses[0].IsTailscale && openPair.Session.Addresses[1].IsTailscale,
           "Pairing addresses must rank LAN first and Tailscale second.");
       var rcSetRes = await liveBackend.SetRemoteComputeAsync(true, CancellationToken.None);
-      Assert(rcSetRes.Ok && sawRemoteComputePut && rcSetRes.Enabled && nodeRemoteComputeEnabled && nodeGatewayEnabled,
-          "SetRemoteComputeAsync must call Minnex.Node PUT /v1/controls/remote-compute and enable gateway.");
+      Assert(rcSetRes.Ok && rcSetRes.Enabled && nodeRemoteComputeEnabled && nodeGatewayEnabled,
+          "SetRemoteComputeAsync must update capabilities.acceptCompute.enabled via PUT /v1/network/policy.");
       var revokedRes = await liveBackend.RevokeNodeDeviceAsync("dev-browser-1", CancellationToken.None);
       Assert(revokedRes && sawRevokeDeviceDelete, "RevokeNodeDeviceAsync must call DELETE /v1/network/devices/{id} on Minnex.Node.");
       var hostAddrs = await liveBackend.ReadHostAddressesAsync(CancellationToken.None);
@@ -1139,51 +1114,57 @@ internal static class NetworkDevicesTests
       try
       {
         var svc = new NetworkDevicesService(tempSvcDir, liveBackend);
-        var pastedOnly = await svc.PairRemoteNodeAsync("", "https://203.0.113.20:34500/pair?code=JKLM-6789", "", null, null, CancellationToken.None);
+        var pastedOnly = await svc.PairRemoteNodeAsync("", "https://203.0.113.20:34500/pair#code=JKLM-6789", "", null, null, CancellationToken.None);
         Assert(pastedOnly.Ok && receivedPairCode == "JKLM-6789" && receivedPairName == "203.0.113.20",
-            "NetworkDevicesService.PairRemoteNodeAsync must accept a pasted pairing URL with empty code and empty name.");
+            "NetworkDevicesService.PairRemoteNodeAsync must accept a pasted #code= pairing URL with empty code and empty name.");
 
         // Viewer pairing must call Minnex.Node POST /v1/network/pair WITHOUT forcing enableRemoteCompute: true,
-        // and build http://<lanIp>:<httpPort>/pair?app=photos&code=... for LAN + https://<tsHost>:<httpsPort>/pair?app=photos&code=... for trusted Tailscale.
+        // and emit strictly HTTPS #code= fragment URLs (zero ?code=, zero http://).
         nodeRemoteComputeEnabled = false;
-        nodeRequireHttps = false;
         receivedOpenPairEnableRemote = null;
-        var viewerSession = await svc.CreateViewerPairingSessionAsync(CancellationToken.None);
-        Assert(receivedOpenPairEnableRemote != true
+        var (vOk, vErr, viewerSession) = await svc.CreateViewerPairingSessionAsync(null, null, CancellationToken.None);
+        Assert(vOk && vErr is null && viewerSession is not null
+                && receivedOpenPairEnableRemote != true
                 && !nodeRemoteComputeEnabled
-                && viewerSession.PairingUrl == $"http://{lanIp}:34501/pair?app=photos&code=NODE-2345"
-                && !viewerSession.PairingUrl.Contains("/photos/pair", StringComparison.Ordinal),
-            $"CreateViewerPairingSessionAsync must use http://<lanIp>:<httpPort>/pair?app=photos&code=... (got '{viewerSession.PairingUrl}').");
-        Assert(viewerSession.Addresses is { Count: 2 }
-                && viewerSession.Addresses[0].PairUrl == $"http://{lanIp}:34501/pair?app=photos&code=NODE-2345"
-                && viewerSession.Addresses[1].PairUrl == $"https://{tsHost}:34500/pair?app=photos&code=NODE-2345",
-            "Viewer pairing must use http:// for LAN and https:// for trusted Tailscale *.ts.net.");
+                && viewerSession.PairingUrl == $"https://{lanIp}:34500/pair?app=photos&invite=win-1#code=NODE-2345"
+                && !viewerSession.PairingUrl.Contains("?code=", StringComparison.Ordinal)
+                && !viewerSession.PairingUrl.Contains("&code=", StringComparison.Ordinal),
+            $"CreateViewerPairingSessionAsync must use HTTPS #code= fragment (got '{viewerSession?.PairingUrl}').");
+        Assert(viewerSession!.Addresses is { Count: 2 }
+                && viewerSession.Addresses[0].PairUrl == $"https://{lanIp}:34500/pair?app=photos&invite=win-1#code=NODE-2345"
+                && viewerSession.Addresses[1].PairUrl == $"https://{tsHost}:34500/pair?app=photos&invite=win-1#code=NODE-2345",
+            "Viewer pairing must use HTTPS #code= fragments for both LAN and Tailscale.");
 
-        // Compute invite must enable remoteCompute and keep https:// for LAN and Tailscale,
-        // while GetStatusAsync exposes requireHttps and httpGatewayPort and excludes kind == 'node' from pairedDevices.
+        // Closing an active invite calls POST /v1/network/pair/{inviteId}/close cleanly.
+        var (closeOk, closeErr) = await svc.ClosePairingInviteAsync("win-1", CancellationToken.None);
+        Assert(closeOk && closeErr is null && sawClosePairPost, "ClosePairingInviteAsync must call POST /v1/network/pair/win-1/close.");
+
+        // Scope 2 local worker toggle calls PATCH /v1/pool/nodes/local and updates state only after 200 OK.
+        var (localToggleOk, localToggleErr) = await svc.ToggleComputeNodeAsync(NetworkDevicesService.ThisComputerNodeId, false, CancellationToken.None);
+        Assert(localToggleOk && localToggleErr is null && sawPatchLocalWorker && !svc.IsLocalWorkerEnabled,
+            "ToggleComputeNodeAsync(this-computer) must call PATCH /v1/pool/nodes/local and update IsLocalWorkerEnabled.");
+
+        // Plain HTTP sharing is retired: SetNetworkAccessAsync(requireHttps: false) must be rejected.
+        var (httpRefusedOk, httpRefusedErr) = await svc.SetNetworkAccessAsync(true, null, null, requireHttps: false, CancellationToken.None);
+        Assert(!httpRefusedOk && httpRefusedErr?.Contains("HTTPS", StringComparison.OrdinalIgnoreCase) == true,
+            "SetNetworkAccessAsync(requireHttps: false) must be rejected.");
+
+        // Compute invite enables remoteCompute, uses HTTPS #code= fragment, and reconciles live status.
         var (invOk, invErr, invSession) = await svc.OpenLocalNodePairingWindowAsync(CancellationToken.None);
         Assert(invOk && invErr is null && invSession is not null
                 && receivedOpenPairEnableRemote == true
                 && nodeRemoteComputeEnabled
-                && invSession.PairingUrl == $"https://{lanIp}:34500/pair?code=NODE-2345",
-            $"OpenLocalNodePairingWindowAsync must keep https:// for Compute Pool invites (got '{invSession?.PairingUrl}').");
+                && invSession.PairingUrl == $"https://{lanIp}:34500/pair?invite=win-1#code=NODE-2345",
+            $"OpenLocalNodePairingWindowAsync must emit HTTPS #code= fragment (got '{invSession?.PairingUrl}').");
         var liveStatusJson = JsonSerializer.Serialize(await svc.GetStatusAsync(CancellationToken.None));
         using var liveDoc = JsonDocument.Parse(liveStatusJson);
-        Assert(liveDoc.RootElement.GetProperty("httpGatewayPort").GetInt32() == 34501
-                && !liveDoc.RootElement.GetProperty("requireHttps").GetBoolean(),
-            "GetStatusAsync must expose live httpGatewayPort and requireHttps from Minnex.Node.");
+        Assert(liveDoc.RootElement.GetProperty("requireHttps").GetBoolean(),
+            "GetStatusAsync must always report requireHttps=true.");
         Assert(liveDoc.RootElement.GetProperty("computePool").GetProperty("startNodeOnSignIn").GetBoolean(),
             "GetStatusAsync must reconcile startNodeOnSignIn from live Minnex.Node /v1/status controls.autostart.enabled even when local state defaulted to false.");
         var persistedAfterSync = File.ReadAllText(Path.Combine(tempSvcDir, "network-devices.json"));
         Assert(persistedAfterSync.Contains("\"startNodeOnSignIn\": true", StringComparison.OrdinalIgnoreCase),
             "Reconciled startNodeOnSignIn value must be persisted to network-devices.json for offline reads.");
-        var (httpsToggleOk, httpsToggleErr) = await svc.SetNetworkAccessAsync(true, null, null, requireHttps: true, CancellationToken.None);
-        Assert(httpsToggleOk && httpsToggleErr is null && nodeRequireHttps,
-            "SetNetworkAccessAsync(requireHttps: true) must forward requireHttps to Minnex.Node.");
-        var httpsOnlyViewer = await svc.CreateViewerPairingSessionAsync(CancellationToken.None);
-        Assert(httpsOnlyViewer.PairingUrl == $"https://{lanIp}:34500/pair?app=photos&code=NODE-2345",
-            $"RequireHttps=true must switch LAN viewer pairing URL to https:// (got '{httpsOnlyViewer.PairingUrl}').");
-        nodeRequireHttps = false;
         Assert(liveDoc.RootElement.GetProperty("computePool").GetProperty("allowRemoteCompute").GetBoolean(),
             "GetStatusAsync must reflect live allowRemoteCompute from Minnex.Node.");
         Assert(liveDoc.RootElement.GetProperty("computePool").GetProperty("activeInvite").GetProperty("formattedCode").GetString() == "NODE-2345",
@@ -1192,7 +1173,7 @@ internal static class NetworkDevicesTests
         Assert(viewerDevices.Count == 1 && viewerDevices[0].GetProperty("id").GetString() == "dev-browser-1",
             "GetStatusAsync pairedDevices must include browser/phone viewers and exclude kind == 'node' compute peers.");
 
-        // End-to-end RunPairCliAsync against live Minnex Node HTTP API produces real gateway /pair?app=photos link.
+        // End-to-end RunPairCliAsync against live Minnex Node HTTP API produces real HTTPS #code= gateway link.
         receivedOpenPairEnableRemote = null;
         using var cliOut = new StringWriter();
         using var cliErr = new StringWriter();
@@ -1200,8 +1181,8 @@ internal static class NetworkDevicesTests
         Assert(cliExit == 0, $"Live Node RunPairCliAsync must exit 0, got {cliExit}: {cliErr}");
         Assert(receivedOpenPairEnableRemote != true, "Live Node CLI pair must not force enableRemoteCompute.");
         using var cliDoc = JsonDocument.Parse(cliOut.ToString());
-        Assert(cliDoc.RootElement.GetProperty("pairingUrl").GetString() == $"http://{lanIp}:34501/pair?app=photos&code=NODE-2345",
-            $"Live Node CLI pair must output real gateway URL; got '{cliDoc.RootElement.GetProperty("pairingUrl").GetString()}'.");
+        Assert(cliDoc.RootElement.GetProperty("pairingUrl").GetString() == $"https://{lanIp}:34500/pair?app=photos&invite=win-1#code=NODE-2345",
+            $"Live Node CLI pair must output HTTPS #code= gateway URL; got '{cliDoc.RootElement.GetProperty("pairingUrl").GetString()}'.");
       }
       finally
       {
@@ -1292,7 +1273,7 @@ internal static class NetworkDevicesTests
       const string gatewayHost = "203.0.113.44:32187";
       const string gatewayOrigin = "https://203.0.113.44:32187";
 
-      HttpRequestMessage GatewayRequest(HttpMethod method, string path, string? origin = null, string? bodyJson = null, bool includeToken = true, string proto = "https", string hostHeader = gatewayHost)
+      HttpRequestMessage GatewayRequest(HttpMethod method, string path, string? origin = null, string? bodyJson = null, bool includeToken = true, string proto = "https", string hostHeader = gatewayHost, string? grantMode = "view")
       {
         var req = new HttpRequestMessage(method, path);
         if (includeToken)
@@ -1301,9 +1282,18 @@ internal static class NetworkDevicesTests
         }
 
         req.Headers.TryAddWithoutValidation("X-Forwarded-Prefix", "/photos");
-        req.Headers.TryAddWithoutValidation("X-Forwarded-Proto", proto);
+        if (!string.IsNullOrEmpty(proto))
+        {
+          req.Headers.TryAddWithoutValidation("X-Forwarded-Proto", proto);
+        }
+
         req.Headers.TryAddWithoutValidation("X-Forwarded-Host", hostHeader);
-        req.Headers.TryAddWithoutValidation("X-Minnex-Gateway-Device", "dev_abc");
+        req.Headers.TryAddWithoutValidation("X-Minnex-Gateway-Device", "dev_0000000000000001");
+        if (!string.IsNullOrEmpty(grantMode))
+        {
+          req.Headers.TryAddWithoutValidation("X-Minnex-Gateway-Grant-Mode", grantMode);
+        }
+
         if (origin is not null)
         {
           req.Headers.TryAddWithoutValidation("Origin", origin);
@@ -1317,7 +1307,19 @@ internal static class NetworkDevicesTests
         return req;
       }
 
-      // 1. GET / mounted via X-Forwarded-Prefix: /photos succeeds with launch Bearer + gateway headers.
+      // 0. Dual-boundary check: while AllowNetworkAccess is false, loopback gatewayViewer MUST get 403 library_sharing_disabled.
+      using (var req = GatewayRequest(HttpMethod.Get, "/"))
+      using (var resp = await http.SendAsync(req))
+      {
+        var body = await resp.Content.ReadAsStringAsync();
+        Assert(resp.StatusCode == HttpStatusCode.Forbidden && body.Contains("library_sharing_disabled", StringComparison.Ordinal),
+            $"Gateway viewer must receive 403 library_sharing_disabled when sharing is off, got {resp.StatusCode}: {body}");
+      }
+
+      // Enable library sharing (view-only by default).
+      await service.SetNetworkAccessAsync(true, null, null, requireHttps: true, allowEdits: false, CancellationToken.None);
+
+      // 1. GET / mounted via X-Forwarded-Prefix: /photos succeeds with launch Bearer + gateway HTTPS headers.
       using (var req = GatewayRequest(HttpMethod.Get, "/"))
       using (var resp = await http.SendAsync(req))
       {
@@ -1327,8 +1329,27 @@ internal static class NetworkDevicesTests
             $"Gateway GET / must serve app HTML under /photos/, got '{html}'.");
       }
 
-      // 2. Non-admin POST with matching external gateway Origin succeeds (no false 403 invalid_origin or FOREIGN_ORIGIN).
-      using (var req = GatewayRequest(HttpMethod.Post, "/api/app/viewer-echo", origin: gatewayOrigin, bodyJson: "{}"))
+      // 2a. Mutating POST when host allowEdits=false -> 403 app_edit_disabled.
+      using (var req = GatewayRequest(HttpMethod.Post, "/api/app/viewer-echo", origin: gatewayOrigin, bodyJson: "{}", grantMode: "edit"))
+      using (var resp = await http.SendAsync(req))
+      {
+        var body = await resp.Content.ReadAsStringAsync();
+        Assert(resp.StatusCode == HttpStatusCode.Forbidden && body.Contains("app_edit_disabled", StringComparison.Ordinal),
+            $"Gateway POST while host allowEdits=false must fail 403 app_edit_disabled, got {resp.StatusCode}: {body}");
+      }
+
+      // 2b. Enable host allowEdits=true; view-only grant still gets 403 edit_grant_required.
+      await service.SetNetworkAccessAsync(true, null, null, requireHttps: true, allowEdits: true, CancellationToken.None);
+      using (var req = GatewayRequest(HttpMethod.Post, "/api/app/viewer-echo", origin: gatewayOrigin, bodyJson: "{}", grantMode: "view"))
+      using (var resp = await http.SendAsync(req))
+      {
+        var body = await resp.Content.ReadAsStringAsync();
+        Assert(resp.StatusCode == HttpStatusCode.Forbidden && body.Contains("edit_grant_required", StringComparison.Ordinal),
+            $"View-only gateway POST must fail 403 edit_grant_required, got {resp.StatusCode}: {body}");
+      }
+
+      // 2c. Non-admin POST with BOTH host allowEdits=true AND grantMode=edit succeeds.
+      using (var req = GatewayRequest(HttpMethod.Post, "/api/app/viewer-echo", origin: gatewayOrigin, bodyJson: "{}", grantMode: "edit"))
       using (var resp = await http.SendAsync(req))
       {
         var body = await resp.Content.ReadAsStringAsync();
@@ -1338,15 +1359,17 @@ internal static class NetworkDevicesTests
         Assert(!doc.RootElement.GetProperty("foreignOrigin").GetBoolean(), "IntentEndpoints.IsForeignOrigin must trust validated gateway forwarded host.");
       }
 
-      // 3. POST /api/v1/viewer-probe with matching gateway Origin succeeds.
-      using (var req = GatewayRequest(HttpMethod.Post, "/api/v1/viewer-probe", origin: gatewayOrigin, bodyJson: "{}"))
+      // 3. /api/v1/* and /auth are strictly host-local surfaces and MUST return 403 device_scope_forbidden for remote viewers.
+      using (var req = GatewayRequest(HttpMethod.Post, "/api/v1/viewer-probe", origin: gatewayOrigin, bodyJson: "{}", grantMode: "edit"))
       using (var resp = await http.SendAsync(req))
       {
-        Assert(resp.StatusCode == HttpStatusCode.OK, $"Gateway POST /api/v1/viewer-probe should return 200, got {resp.StatusCode}.");
+        var body = await resp.Content.ReadAsStringAsync();
+        Assert(resp.StatusCode == HttpStatusCode.Forbidden && body.Contains("device_scope_forbidden", StringComparison.Ordinal),
+            $"Gateway POST /api/v1/viewer-probe must fail 403 device_scope_forbidden, got {resp.StatusCode}: {body}");
       }
 
       // 4. Cross-site Origin is still refused with 403 invalid_origin.
-      using (var req = GatewayRequest(HttpMethod.Post, "/api/app/viewer-echo", origin: "https://evil.example", bodyJson: "{}"))
+      using (var req = GatewayRequest(HttpMethod.Post, "/api/app/viewer-echo", origin: "https://evil.example", bodyJson: "{}", grantMode: "edit"))
       using (var resp = await http.SendAsync(req))
       {
         var body = await resp.Content.ReadAsStringAsync();
@@ -1354,24 +1377,15 @@ internal static class NetworkDevicesTests
             $"Cross-site Origin through gateway must fail 403 invalid_origin, got {resp.StatusCode}: {body}");
       }
 
-      // 4b. Plain HTTP gateway forwarding (X-Forwarded-Proto: http) accepts matching http:// Origin and rejects mismatched https:// or foreign Origin.
+      // 4b. Plain HTTP gateway forwarding (X-Forwarded-Proto: http or missing) MUST be refused 403 https_required.
       const string httpGatewayHost = "203.0.113.44:32188";
-      using (var req = GatewayRequest(HttpMethod.Post, "/api/app/viewer-echo", origin: $"http://{httpGatewayHost}", bodyJson: "{}", proto: "http", hostHeader: httpGatewayHost))
-      using (var resp = await http.SendAsync(req))
+      foreach (var badProto in new[] { "http", "" })
       {
-        var body = await resp.Content.ReadAsStringAsync();
-        Assert(resp.StatusCode == HttpStatusCode.OK, $"HTTP gateway POST /api/app/viewer-echo should return 200, got {resp.StatusCode}: {body}");
-        using var doc = JsonDocument.Parse(body);
-        Assert(!doc.RootElement.GetProperty("foreignOrigin").GetBoolean(), "IntentEndpoints.IsForeignOrigin must trust validated http:// forwarded origin.");
-      }
-
-      foreach (var badHttpOrigin in new[] { $"https://{httpGatewayHost}", "http://evil.example" })
-      {
-        using var req = GatewayRequest(HttpMethod.Post, "/api/app/viewer-echo", origin: badHttpOrigin, bodyJson: "{}", proto: "http", hostHeader: httpGatewayHost);
+        using var req = GatewayRequest(HttpMethod.Get, "/", proto: badProto, hostHeader: httpGatewayHost);
         using var resp = await http.SendAsync(req);
         var body = await resp.Content.ReadAsStringAsync();
-        Assert(resp.StatusCode == HttpStatusCode.Forbidden && body.Contains("invalid_origin", StringComparison.Ordinal),
-            $"Mismatched Origin '{badHttpOrigin}' on HTTP gateway must fail 403 invalid_origin, got {resp.StatusCode}: {body}");
+        Assert(resp.StatusCode == HttpStatusCode.Forbidden && body.Contains("https_required", StringComparison.Ordinal),
+            $"Non-HTTPS gateway proto '{badProto}' must fail 403 https_required, got {resp.StatusCode}: {body}");
       }
 
       // 5. Host admin paths (including host filesystem enumeration and library-folder mutations) are refused 403 device_scope_forbidden,
@@ -1421,7 +1435,7 @@ internal static class NetworkDevicesTests
     var launch = EngineLaunch.Unpublished();
     app.UseGatewayPathBase();
     app.UseRouting();
-    app.UseRequestGuard(launch, () => service.AllowNetworkAccess, service.ValidateDeviceToken);
+    app.UseRequestGuard(launch, () => service.AllowNetworkAccess, service.ValidateDeviceToken, allowEdits: () => service.AllowEdits, activeLibraryId: null);
     app.MapGet("/", (HttpContext ctx) =>
         Results.Content($"<!doctype html><html><head><base href=\"{AppHosting.CookiePath(ctx)}\"></head><body><script type=\"module\" src=\"./app.mjs\"></script></body></html>", "text/html; charset=utf-8"));
     app.MapGet("/health", () => Results.Ok(new { ok = true }));

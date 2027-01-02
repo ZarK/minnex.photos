@@ -4,8 +4,28 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Minnex.Node.Client;
 using Minnex.Node.Runtime;
+using Tjalve.Minnex.Storage.Security;
 
 namespace Minnex.Photos.Sidecar;
+
+/// <summary>
+/// Live AI execution policy governing Scope 1 ("Pause AI for this library") and Scope 2
+/// ("Use this computer for AI jobs") across both Minnex.Node dispatch and local in-process executors.
+/// </summary>
+public interface IAiExecutionPolicy
+{
+  /// <summary>Scope 1: true when AI work for this library is paused (1 hour or until resumed).</summary>
+  bool IsLibraryAiPaused { get; }
+
+  /// <summary>Scope 2: true when this computer is enabled to run local AI jobs.</summary>
+  bool IsLocalWorkerEnabled { get; }
+
+  /// <summary>Human-readable reason when Scope 1 pause is active, or null.</summary>
+  string? LibraryAiPauseReason { get; }
+
+  /// <summary>Raised whenever Scope 1 pause or Scope 2 local-worker state changes.</summary>
+  event Action? Changed;
+}
 
 /// <summary>
 /// Raised when a compute pool Node rejects or returns a model digest that disagrees with the pinned
@@ -46,11 +66,17 @@ public sealed record PoolAnalyzeBatchResult(
 public sealed record PoolDispatchOutcome(
     PoolAnalyzeBatchResult? Batch,
     bool FallbackToLocal,
-    string? FallbackReason = null)
+    string? FallbackReason = null,
+    bool Paused = false,
+    bool LocalWorkerDisabled = false)
 {
-  public static PoolDispatchOutcome Succeeded(PoolAnalyzeBatchResult batch) => new(batch, false, null);
+  public static PoolDispatchOutcome Succeeded(PoolAnalyzeBatchResult batch) => new(batch, false, null, false, false);
 
-  public static PoolDispatchOutcome Fallback(string reason) => new(null, true, reason);
+  public static PoolDispatchOutcome Fallback(string reason) => new(null, true, reason, false, false);
+
+  public static PoolDispatchOutcome PausedOutcome(string reason) => new(null, false, reason, true, false);
+
+  public static PoolDispatchOutcome LocalWorkerDisabledOutcome(string reason) => new(null, false, reason, false, true);
 }
 
 /// <summary>Public status summary of one Node in the compute pool.</summary>
@@ -110,16 +136,22 @@ internal sealed class NodeComputePool : INodeComputePool
   private readonly Action<string> lost;
   private readonly TimeSpan statusCacheTtl;
   private readonly TimeSpan requestTimeout;
+  private readonly IAiExecutionPolicy? executionPolicy;
   private readonly object statusGate = new();
   private long statusValidUntilTicks;
   private bool cachedRemoteActive;
 
-  public NodeComputePool(NodeLink link, TimeSpan? statusCacheTtl = null, TimeSpan? requestTimeout = null)
+  public NodeComputePool(
+      NodeLink link,
+      TimeSpan? statusCacheTtl = null,
+      TimeSpan? requestTimeout = null,
+      IAiExecutionPolicy? executionPolicy = null)
       : this(
           async ct => (await link.ConnectAsync(ct).ConfigureAwait(false))?.Endpoint,
           link.Lost,
           statusCacheTtl,
-          requestTimeout)
+          requestTimeout,
+          executionPolicy)
   {
     ArgumentNullException.ThrowIfNull(link);
   }
@@ -128,12 +160,14 @@ internal sealed class NodeComputePool : INodeComputePool
       Func<CancellationToken, Task<NodeEndpoint?>> connect,
       Action<string>? lost = null,
       TimeSpan? statusCacheTtl = null,
-      TimeSpan? requestTimeout = null)
+      TimeSpan? requestTimeout = null,
+      IAiExecutionPolicy? executionPolicy = null)
   {
     this.connect = connect ?? throw new ArgumentNullException(nameof(connect));
     this.lost = lost ?? (_ => { });
     this.statusCacheTtl = statusCacheTtl ?? DefaultStatusCacheTtl;
     this.requestTimeout = requestTimeout ?? DefaultRequestTimeout;
+    this.executionPolicy = executionPolicy;
   }
 
   /// <summary>Maps each <c>library.analyze</c> stage name to its pinned <see cref="ModelCatalog"/> model ids.</summary>
@@ -232,6 +266,11 @@ internal sealed class NodeComputePool : INodeComputePool
 
   public bool IsRemotePoolActive(CancellationToken cancellationToken = default)
   {
+    if (executionPolicy?.IsLibraryAiPaused == true)
+    {
+      return false;
+    }
+
     var now = DateTime.UtcNow.Ticks;
     lock (statusGate)
     {
@@ -305,6 +344,21 @@ internal sealed class NodeComputePool : INodeComputePool
       CancellationToken cancellationToken) =>
       TryAnalyzeBatchAsync(items, stages, lane, cancellationToken).GetAwaiter().GetResult();
 
+  private PoolDispatchOutcome FallbackOrStop(string reason)
+  {
+    if (executionPolicy?.IsLibraryAiPaused == true)
+    {
+      return PoolDispatchOutcome.PausedOutcome(executionPolicy.LibraryAiPauseReason ?? "AI jobs are paused for this library.");
+    }
+
+    if (executionPolicy?.IsLocalWorkerEnabled == false)
+    {
+      return PoolDispatchOutcome.LocalWorkerDisabledOutcome("This computer is turned off for AI jobs; refusing local fallback.");
+    }
+
+    return PoolDispatchOutcome.Fallback(reason);
+  }
+
   public async Task<PoolDispatchOutcome> TryAnalyzeBatchAsync(
       IReadOnlyList<PoolAnalyzeItem> items,
       IReadOnlyList<string> stages,
@@ -313,6 +367,11 @@ internal sealed class NodeComputePool : INodeComputePool
   {
     ArgumentNullException.ThrowIfNull(items);
     ArgumentNullException.ThrowIfNull(stages);
+    if (executionPolicy?.IsLibraryAiPaused == true)
+    {
+      return PoolDispatchOutcome.PausedOutcome(executionPolicy.LibraryAiPauseReason ?? "AI jobs are paused for this library.");
+    }
+
     if (items.Count == 0)
     {
       return PoolDispatchOutcome.Succeeded(new PoolAnalyzeBatchResult(
@@ -333,7 +392,7 @@ internal sealed class NodeComputePool : INodeComputePool
     if (endpoint is null)
     {
       InvalidateStatusCache();
-      return PoolDispatchOutcome.Fallback("Minnex Node is not reachable.");
+      return FallbackOrStop("Minnex Node is not reachable.");
     }
 
     var allResults = new List<PoolAnalyzeItemResult>(items.Count);
@@ -346,6 +405,11 @@ internal sealed class NodeComputePool : INodeComputePool
       using var http = NodeJobs.CreateHttpClient(endpoint, requestTimeout);
       for (var offset = 0; offset < items.Count; offset += MaxBatchItems)
       {
+        if (executionPolicy?.IsLibraryAiPaused == true)
+        {
+          return PoolDispatchOutcome.PausedOutcome(executionPolicy.LibraryAiPauseReason ?? "AI jobs are paused for this library.");
+        }
+
         var count = Math.Min(MaxBatchItems, items.Count - offset);
         var chunk = items.Skip(offset).Take(count).ToArray();
         var payload = SerializeRequest(chunk, stages, pins, lane);
@@ -377,7 +441,7 @@ internal sealed class NodeComputePool : INodeComputePool
           }
 
           InvalidateStatusCache();
-          return PoolDispatchOutcome.Fallback(message);
+          return FallbackOrStop(message);
         }
 
         var parsed = ParseBatchResponse(body);
@@ -386,7 +450,7 @@ internal sealed class NodeComputePool : INodeComputePool
         if (parsed.Results.Count != chunk.Length)
         {
           InvalidateStatusCache();
-          return PoolDispatchOutcome.Fallback(
+          return FallbackOrStop(
               $"Minnex Node returned {parsed.Results.Count} results for {chunk.Length} items.");
         }
 
@@ -422,7 +486,7 @@ internal sealed class NodeComputePool : INodeComputePool
     {
       InvalidateStatusCache();
       lost($"Minnex Node compute pool call failed: {ex.Message}");
-      return PoolDispatchOutcome.Fallback(ex.Message);
+      return FallbackOrStop(ex.Message);
     }
   }
 
@@ -481,6 +545,8 @@ internal sealed class NodeComputePool : INodeComputePool
 
     return new JsonObject
     {
+      ["sourceApp"] = "photos",
+      ["dataCategory"] = DataCategories.MediaVision,
       ["items"] = itemsArr,
       ["stages"] = new JsonArray(stages.Select(stage => (JsonNode?)JsonValue.Create(stage)).ToArray()),
       ["modelPins"] = pinsObj,

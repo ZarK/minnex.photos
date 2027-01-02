@@ -74,6 +74,9 @@ public sealed class ReadTextStageExecutor : IBatchStageExecutor
   /// <summary>Optional multi-Node compute pool; null or inactive keeps execution 100% local in-process.</summary>
   internal INodeComputePool? ComputePool { get; init; }
 
+  /// <summary>Optional live AI execution policy enforcing Scope 1 library pause and Scope 2 local worker toggle.</summary>
+  internal IAiExecutionPolicy? AiPolicy { get; init; }
+
   /// <summary>Whether the text reading models can be used; it reads file sizes only.</summary>
   public StageAvailabilityStatus Availability() => TextReaders.Availability(runtime.Registry);
 
@@ -81,7 +84,7 @@ public sealed class ReadTextStageExecutor : IBatchStageExecutor
   {
     ArgumentNullException.ThrowIfNull(context);
     var priority = ModelWorkPriority.Background(ReadTextStageId.Value, context.Priority ?? AiStages.ReadTextPriority);
-    if (ComputePool is null)
+    if (ComputePool is null && AiPolicy is null)
     {
       var opening = openReader(priority);
       return opening.Reader is { } reader
@@ -279,9 +282,26 @@ public sealed class ReadTextStageExecutor : IBatchStageExecutor
 
     public StageBatchCommit ExecuteBatch(IReadOnlyList<PipelineWorkItem> items, CancellationToken cancellationToken)
     {
+      if (owner.AiPolicy?.IsLibraryAiPaused == true)
+      {
+        var pausedReason = owner.AiPolicy.LibraryAiPauseReason ?? "AI jobs are paused for this library.";
+        return StageBatch.Results(items.Select(item => new StageItemResult(item.ItemId, Blocked(pausedReason))).ToList());
+      }
+
       if (owner.TryExecuteOnPool(items, cancellationToken) is { } poolCommit)
       {
         return poolCommit;
+      }
+
+      if (owner.AiPolicy?.IsLibraryAiPaused == true)
+      {
+        var pausedReason = owner.AiPolicy.LibraryAiPauseReason ?? "AI jobs are paused for this library.";
+        return StageBatch.Results(items.Select(item => new StageItemResult(item.ItemId, Blocked(pausedReason))).ToList());
+      }
+
+      if (owner.AiPolicy?.IsLocalWorkerEnabled == false)
+      {
+        return StageBatch.Results(items.Select(item => new StageItemResult(item.ItemId, Blocked("This computer is turned off for AI jobs."))).ToList());
       }
 
       return GetLocal().ExecuteBatch(items, cancellationToken);

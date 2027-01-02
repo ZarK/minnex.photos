@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, lstatSync, readFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -15,6 +15,107 @@ import {
 } from "./src/main/shell-config.mjs";
 
 const DESKTOP_DIR = path.dirname(fileURLToPath(import.meta.url));
+export const UPDATE_POLICY_FORMAT = "minnex.update-policy/1";
+export const DEFAULT_UPDATE_POLICY_PATH = path.resolve(
+	DESKTOP_DIR,
+	"src",
+	"main",
+	"update-policy.json",
+);
+export const DEFAULT_PHOTOS_FEED_BASE_URL = "https://minnex.app/updates/photos";
+export const DEFAULT_PHOTOS_FEED_MANIFEST_URL = `${DEFAULT_PHOTOS_FEED_BASE_URL}/minnex-update.json`;
+export const DEFAULT_PHOTOS_REVOCATIONS_URL = "https://minnex.app/updates/revocations.json";
+export const DEFAULT_PHOTOS_TIMESTAMP_URL = "https://minnex.app/updates/timestamp.json";
+
+function assertHttpsUri(raw, label) {
+	if (typeof raw !== "string" || raw.trim().length === 0) {
+		throw new Error(`${label} must be a valid HTTPS URL.`);
+	}
+	const parsed = new URL(raw.trim());
+	if (parsed.protocol !== "https:") {
+		throw new Error(`${label} must use https:// (got ${parsed.protocol}).`);
+	}
+	if (parsed.username || parsed.password) {
+		throw new Error(`${label} must not embed credentials.`);
+	}
+	return parsed;
+}
+
+/**
+ * Builds a validated `minnex.update-policy/1` document to bake into `src/main/update-policy.json`
+ * at build time. Packaged desktop code reads ONLY that baked file and never inspects `MINNEX_RELEASE_STAGE`.
+ */
+export function buildPhotosUpdatePolicy(env = process.env) {
+	const stageRaw = String(env?.MINNEX_RELEASE_STAGE ?? "0").trim();
+	const envFeedRaw = String(env?.MINNEX_UPDATE_FEED_URL ?? "").trim();
+	const stage = stageRaw === "1" || envFeedRaw.length > 0 ? 1 : 0;
+
+	let feedUrl = DEFAULT_PHOTOS_FEED_MANIFEST_URL;
+	if (envFeedRaw.length > 0) {
+		const trimmed = envFeedRaw.replace(/\/+$/, "");
+		feedUrl = trimmed.endsWith("/minnex-update.json")
+			? trimmed
+			: `${trimmed}/minnex-update.json`;
+	}
+	const feedParsed = assertHttpsUri(feedUrl, "updatePolicy.feedUrl");
+	const revocationsUrl =
+		String(env?.MINNEX_UPDATE_REVOCATIONS_URL ?? "").trim() ||
+		(envFeedRaw.length > 0
+			? `${feedParsed.origin}/updates/revocations.json`
+			: DEFAULT_PHOTOS_REVOCATIONS_URL);
+	const timestampUrl =
+		String(env?.MINNEX_UPDATE_TIMESTAMP_URL ?? "").trim() ||
+		(envFeedRaw.length > 0
+			? `${feedParsed.origin}/updates/timestamp.json`
+			: DEFAULT_PHOTOS_TIMESTAMP_URL);
+
+	const revParsed = assertHttpsUri(revocationsUrl, "updatePolicy.revocationsUrl");
+	const tsParsed = assertHttpsUri(timestampUrl, "updatePolicy.timestampUrl");
+	if (revParsed.origin !== feedParsed.origin) {
+		throw new Error(
+			`updatePolicy.revocationsUrl origin (${revParsed.origin}) must match updatePolicy.feedUrl origin (${feedParsed.origin}).`,
+		);
+	}
+	if (tsParsed.origin !== feedParsed.origin) {
+		throw new Error(
+			`updatePolicy.timestampUrl origin (${tsParsed.origin}) must match updatePolicy.feedUrl origin (${feedParsed.origin}).`,
+		);
+	}
+
+	return {
+		format: UPDATE_POLICY_FORMAT,
+		app: "photos",
+		stage,
+		feedUrl: feedParsed.href,
+		revocationsUrl: revParsed.href,
+		timestampUrl: tsParsed.href,
+	};
+}
+
+/**
+ * Atomically bakes `apps/desktop/src/main/update-policy.json` for desktop packaging.
+ */
+export function writePhotosUpdatePolicyFile(
+	env = process.env,
+	policyPath = DEFAULT_UPDATE_POLICY_PATH,
+) {
+	const policy = buildPhotosUpdatePolicy(env);
+	const serialized = `${JSON.stringify(policy, null, 2)}\n`;
+	if (existsSync(policyPath)) {
+		try {
+			if (readFileSync(policyPath, "utf8") === serialized) {
+				return policy;
+			}
+		} catch {
+			// Rewrite if unreadable.
+		}
+	}
+	mkdirSync(path.dirname(policyPath), { recursive: true });
+	const tmp = `${policyPath}.tmp-${process.pid}-${Date.now()}`;
+	writeFileSync(tmp, serialized, "utf8");
+	renameSync(tmp, policyPath);
+	return policy;
+}
 
 function parseRequireCarriedServicesFlag(env) {
 	const raw = env?.MINNEX_REQUIRE_CARRIED_SERVICES;
@@ -61,11 +162,15 @@ export function resolveDesktopUpdatesConfig(env = process.env) {
 	if (stage !== "1" && !feedUrl) {
 		return null;
 	}
+	const policy = buildPhotosUpdatePolicy(env);
 	const owner =
 		String(env.MINNEX_UPDATE_REPO_OWNER ?? "ZarK").trim() || "ZarK";
 	const repo =
 		String(env.MINNEX_UPDATE_REPO_NAME ?? "minnex.photos").trim() ||
 		"minnex.photos";
+	const feedBase = policy.feedUrl.endsWith("/minnex-update.json")
+		? policy.feedUrl.slice(0, -"/minnex-update.json".length)
+		: policy.feedUrl;
 	return {
 		stage: 1,
 		owner,
@@ -73,7 +178,7 @@ export function resolveDesktopUpdatesConfig(env = process.env) {
 		channels: ["latest", "beta"],
 		defaultChannel: "latest",
 		allowDisable: true,
-		feedUrl: feedUrl || "https://minnex.app/updates/photos",
+		feedUrl: feedBase,
 	};
 }
 
@@ -304,6 +409,7 @@ export function createDesktopReleaseConfig(
 			required: [
 				"src/main/electron-entry.cjs",
 				"src/main/shell-preload.cjs",
+				"src/main/update-policy.json",
 				"src/start/start.html",
 			],
 			forbiddenPrefixes: ["build/", "release/"],

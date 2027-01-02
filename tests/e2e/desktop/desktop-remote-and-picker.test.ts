@@ -23,9 +23,9 @@ import {
 	certificateFingerprintSha256,
 	probeRemoteGateway,
 	readRemoteConnection,
-	sealRemoteToken,
+	sealRemoteCredential,
 	switchConnectionMode,
-	unsealRemoteToken,
+	unsealRemoteCredential,
 	writeRemoteConnection,
 } from "../../../apps/desktop/src/main/remote-connection.mjs";
 import {
@@ -137,13 +137,15 @@ function createSelfSignedCert(commonName = "127.0.0.1") {
 }
 
 function fakeSafeStorage(available = true) {
+	const xor = (buf: Buffer) => Buffer.from(buf.map((b) => b ^ 0x5a));
 	return {
 		isEncryptionAvailable: () => available,
-		encryptString: (text: string) => Buffer.from(`sealed:${text}`, "utf8"),
+		getSelectedStorageBackend: () => (available ? "gnome_libsecret" : "basic_text"),
+		encryptString: (text: string) => xor(Buffer.from(`v2:${text}`, "utf8")),
 		decryptString: (buf: Buffer) => {
-			const text = buf.toString("utf8");
-			if (!text.startsWith("sealed:")) throw new Error("Corrupted ciphertext");
-			return text.slice("sealed:".length);
+			const text = xor(buf).toString("utf8");
+			if (!text.startsWith("v2:")) throw new Error("Corrupted ciphertext");
+			return text.slice("v2:".length);
 		},
 	};
 }
@@ -283,16 +285,17 @@ test("packaging config enforces zero-space install paths, production fuses, Wayl
 		[...LINUX_FORMATS],
 	);
 
-	// Verify services.json pins node and user at 0.9.0 across all 6 targets.
+	// Verify services.json pins node and user at current app version across all 6 targets.
+	const pkgVersion = JSON.parse(readFileSync(resolve(repositoryRoot, "package.json"), "utf8")).version;
 	const pins = readServicesPins(resolve(repositoryRoot, "apps", "desktop", "services.json"));
 	for (const serviceName of ["node", "user"]) {
 		assert.ok(pins.services[serviceName], `services.json must pin ${serviceName}`);
-		assert.equal(pins.services[serviceName].version, "0.9.0", `${serviceName} version must be 0.9.0`);
+		assert.equal(pins.services[serviceName].version, pkgVersion, `${serviceName} version must match ${pkgVersion}`);
 		for (const target of DESKTOP_TARGETS) {
 			assert.ok(pins.services[serviceName].targets[target], `${serviceName} must pin ${target}`);
 			assert.equal(
 				pins.services[serviceName].targets[target].archive,
-				`minnex-${serviceName}-0.9.0-${target}.tar.gz`,
+				`minnex-${serviceName}-${pkgVersion}-${target}.tar.gz`,
 			);
 		}
 	}
@@ -442,12 +445,28 @@ test("paired remote mode starts zero local sidecars, verifies TLS 1.3 cert pinni
 	const scratch = mkdtempSync(join(tmpdir(), "minnex-desktop-remote-"));
 	const goodCert = createSelfSignedCert("127.0.0.1");
 	const wrongCert = createSelfSignedCert("127.0.0.1");
+	const validToken = "paired-device-secret-token-0123456789abcdef";
 	const server = https.createServer(
 		{ key: goodCert.keyPem, cert: goodCert.certPem, minVersion: "TLSv1.3" },
 		(req, res) => {
 			if (req.url === "/photos/health") {
 				res.writeHead(200, { "content-type": "application/json" });
-				res.end(JSON.stringify({ status: "ok", app: "photos", version: "0.4.2", itemCount: 12480 }));
+				res.end(JSON.stringify({ status: "ok", app: "photos", version: "0.9.8", itemCount: 12480 }));
+				return;
+			}
+			if (req.url === "/pair/session" && req.method === "POST") {
+				if (req.headers.authorization !== `Bearer ${validToken}`) {
+					res.writeHead(401, { "content-type": "application/json" });
+					res.end(JSON.stringify({ error: { code: "unauthorized", message: "Device revoked" } }));
+					return;
+				}
+				res.writeHead(200, {
+					"content-type": "application/json",
+					"set-cookie": [
+						"minnex_photos_gw=scoped-session-cookie-value; Path=/photos/; Secure; HttpOnly; SameSite=Lax",
+					],
+				});
+				res.end(JSON.stringify({ ok: true }));
 				return;
 			}
 			res.writeHead(200, { "content-type": "text/html" });
@@ -463,35 +482,35 @@ test("paired remote mode starts zero local sidecars, verifies TLS 1.3 cert pinni
 
 		// Token sealing requires safeStorage encryption; plaintext/unavailable safeStorage is refused.
 		const storage = fakeSafeStorage(true);
-		const sealed = sealRemoteToken("paired-device-secret-token", storage);
-		assert.equal(unsealRemoteToken(sealed, storage), "paired-device-secret-token");
-		assert.throws(() => sealRemoteToken("secret", fakeSafeStorage(false)), /safeStorage/);
-		assert.throws(() => unsealRemoteToken({ scheme: "plaintext", ciphertextBase64: "abc" }, storage), /safeStorage/);
+		const sealed = await sealRemoteCredential(storage, validToken, { platform: "darwin" });
+		assert.equal(await unsealRemoteCredential(storage, sealed), validToken);
+		await assert.rejects(() => sealRemoteCredential(fakeSafeStorage(false), validToken, { platform: "darwin" }), /safeStorage|encryption|storage/i);
+		await assert.rejects(() => unsealRemoteCredential(storage, { scheme: "plaintext", ciphertextBase64: "abc" } as never), /scheme|unsupported|safeStorage/i);
 
 		// 1. Direct TLS 1.3 probe succeeds with matching SHA-256 pin and refuses wrong pin (negative case).
 		const okProbe = await probeRemoteGateway({ url: gatewayUrl, certPinSha256: goodCert.pin }, "photos");
 		assert.equal(okProbe.ok, true);
 		assert.equal(okProbe.negotiatedProtocol, "TLSv1.3");
-		assert.equal(okProbe.version, "0.4.2");
+		assert.equal(okProbe.version, "0.9.8");
 
 		const badProbe = await probeRemoteGateway({ url: gatewayUrl, certPinSha256: wrongCert.pin }, "photos");
 		assert.equal(badProbe.ok, false);
 		assert.equal(badProbe.reasonCode, "cert_mismatch");
 
-		// 2. Launch desktop in remote mode with matching pin: zero local sidecars spawned, Path=/photos/ Secure cookie set, remote URL loaded.
+		// 2. Launch desktop in remote mode with matching pin: zero local sidecars spawned, POST /pair/session sets scoped minnex_photos_gw cookie, remote URL loaded.
 		const remoteFile = join(scratch, "remote-connection.json");
-		writeRemoteConnection(remoteFile, {
+		await writeRemoteConnection(remoteFile, {
 			format: REMOTE_CONNECTION_FORMAT,
 			mode: "remote",
 			remote: {
 				url: gatewayUrl,
 				certPinSha256: goodCert.pin,
-				encryptedToken: sealed,
-				friendlyName: "Studio Mac",
+				credential: sealed,
+				friendlyName: "Home Server",
 				lanIps: ["203.0.113.10"],
 				vpnIps: ["198.51.100.42"],
-				hardwareSummary: "Apple M3 Max · 64 GB RAM · macOS 15",
-				appVersion: "0.4.1",
+				hardwareSummary: "Apple M3 Max, 64 GB RAM, macOS 15",
+				appVersion: "0.9.7",
 				itemCount: 12480,
 				lastConnectedAt: "2026-12-16T20:15:00Z",
 			},
@@ -503,6 +522,7 @@ test("paired remote mode starts zero local sidecars, verifies TLS 1.3 cert pinni
 			electron: connectedDesktop.electron as never,
 			env: { MINNEX_DESKTOP_START_SIDECAR: "1", MINNEX_DISABLE_NETWORK: "1" },
 			remoteConnectionFile: remoteFile,
+			platform: "darwin",
 			childProcess: {
 				spawn() {
 					spawnCount += 1;
@@ -514,11 +534,13 @@ test("paired remote mode starts zero local sidecars, verifies TLS 1.3 cert pinni
 		assert.equal(connectedLaunch.sidecarProcess, null);
 		assert.deepEqual(connectedDesktop.shown.appUrls, [gatewayUrl]);
 		assert.equal(connectedDesktop.shown.cookies.length, 1);
+		assert.equal(connectedDesktop.shown.cookies[0].name, "minnex_photos_gw");
 		assert.equal(connectedDesktop.shown.cookies[0].path, "/photos/");
 		assert.equal(connectedDesktop.shown.cookies[0].httpOnly, true);
 		assert.equal(connectedDesktop.shown.cookies[0].secure, true);
-		assert.equal(connectedDesktop.shown.cookies[0].sameSite, "strict");
-		assert.equal(connectedDesktop.shown.cookies[0].value, "paired-device-secret-token");
+		assert.equal(connectedDesktop.shown.cookies[0].sameSite, "lax");
+		assert.equal(connectedDesktop.shown.cookies[0].value, "scoped-session-cookie-value");
+		assert.equal(connectedDesktop.shown.cookies.some((c) => c.name === "minnex_photos_token"), false, "remote origin must never receive local minnex_photos_token");
 
 		// Folder picker IPC MUST be refused in remote mode!
 		const ipcHandler = connectedDesktop.shown.ipcHandlers.get(FOLDER_PICKER_CHANNEL);
@@ -535,18 +557,18 @@ test("paired remote mode starts zero local sidecars, verifies TLS 1.3 cert pinni
 
 		// 3. Negative case: mismatched certificate pauses auto-retry and shows cert_mismatch diagnostics.
 		const mismatchFile = join(scratch, "remote-mismatch.json");
-		writeRemoteConnection(mismatchFile, {
+		await writeRemoteConnection(mismatchFile, {
 			format: REMOTE_CONNECTION_FORMAT,
 			mode: "remote",
 			remote: {
 				url: gatewayUrl,
 				certPinSha256: wrongCert.pin,
-				encryptedToken: sealed,
-				friendlyName: "Studio Mac",
+				credential: sealed,
+				friendlyName: "Home Server",
 				lanIps: ["203.0.113.10"],
 				vpnIps: ["198.51.100.42"],
-				hardwareSummary: "Apple M3 Max · 64 GB RAM · macOS 15",
-				appVersion: "0.4.2",
+				hardwareSummary: "Apple M3 Max, 64 GB RAM, macOS 15",
+				appVersion: "0.9.8",
 				itemCount: 12480,
 				lastConnectedAt: "2026-12-16T20:15:00Z",
 			},
@@ -557,6 +579,7 @@ test("paired remote mode starts zero local sidecars, verifies TLS 1.3 cert pinni
 			env: { MINNEX_DESKTOP_START_SIDECAR: "1", MINNEX_DISABLE_NETWORK: "1" },
 			remoteConnectionFile: mismatchFile,
 			remoteRetryIntervalMs: 40,
+			platform: "darwin",
 			childProcess: {
 				spawn() {
 					spawnCount += 1;
@@ -579,6 +602,7 @@ test("paired remote mode starts zero local sidecars, verifies TLS 1.3 cert pinni
 			env: { MINNEX_DESKTOP_START_SIDECAR: "0", MINNEX_DISABLE_NETWORK: "1" },
 			remoteConnectionFile: remoteFile,
 			remoteRetryIntervalMs: 50,
+			platform: "darwin",
 			remoteProbe: async (cfg) => {
 				if (!serverOnline) {
 					return { ok: false, reasonCode: "unreachable", reason: "connect ECONNREFUSED 203.0.113.10:8443" };
@@ -589,11 +613,11 @@ test("paired remote mode starts zero local sidecars, verifies TLS 1.3 cert pinni
 		const offlineQuery = offlineDesktop.shown.pages.at(-1);
 		assert.ok(offlineQuery);
 		assert.equal(offlineQuery.state, "remote-offline");
-		assert.equal(offlineQuery.friendlyName, "Studio Mac");
+		assert.equal(offlineQuery.friendlyName, "Home Server");
 		assert.equal(offlineQuery.lanIps, "203.0.113.10");
 		assert.equal(offlineQuery.vpnIps, "198.51.100.42");
 		assert.equal(offlineQuery.gatewayPath, "/photos/");
-		assert.equal(offlineQuery.hardwareSummary, "Apple M3 Max · 64 GB RAM · macOS 15");
+		assert.equal(offlineQuery.hardwareSummary, "Apple M3 Max, 64 GB RAM, macOS 15");
 		assert.equal(offlineQuery.itemCount, "12480");
 		assert.ok(offlineQuery.lastConnectedAt);
 
@@ -604,18 +628,18 @@ test("paired remote mode starts zero local sidecars, verifies TLS 1.3 cert pinni
 
 		// 5. Clicking "Use local library…" switches mode to "local" while preserving the saved remote record, and starts local sidecar.
 		const switchFile = join(scratch, "remote-switch.json");
-		writeRemoteConnection(switchFile, {
+		await writeRemoteConnection(switchFile, {
 			format: REMOTE_CONNECTION_FORMAT,
 			mode: "remote",
 			remote: {
 				url: gatewayUrl,
 				certPinSha256: goodCert.pin,
-				encryptedToken: sealed,
-				friendlyName: "Studio Mac",
+				credential: sealed,
+				friendlyName: "Home Server",
 				lanIps: ["203.0.113.10"],
 				vpnIps: [],
 				hardwareSummary: "Linux x64",
-				appVersion: "0.4.2",
+				appVersion: "0.9.8",
 				itemCount: 420,
 				lastConnectedAt: "2026-12-16T20:15:00Z",
 			},
@@ -630,6 +654,7 @@ test("paired remote mode starts zero local sidecars, verifies TLS 1.3 cert pinni
 			env: { MINNEX_DESKTOP_START_SIDECAR: "1", MINNEX_DISABLE_NETWORK: "1", MINNEX_SIDECAR_URL: localEngineUrl },
 			remoteConnectionFile: switchFile,
 			remoteRetryIntervalMs: 60_000,
+			platform: "darwin",
 			remoteProbe: async () => ({ ok: false, reasonCode: "timeout", reason: "Connection timed out after 8 seconds." }),
 			childProcess: {
 				spawn() {
@@ -656,13 +681,13 @@ test("paired remote mode starts zero local sidecars, verifies TLS 1.3 cert pinni
 		await eventually(() => switchDesktop.shown.appUrls.includes(`${localEngineUrl}/`), "local library loads after Use local library");
 		assert.equal(localSpawned, 1, "local sidecar started cleanly after switching to local library");
 
-		const updatedRecord = readRemoteConnection(switchFile);
+		const updatedRecord = await readRemoteConnection(switchFile);
 		assert.equal(updatedRecord.mode, "local");
-		assert.equal(updatedRecord.remote?.friendlyName, "Studio Mac", "saved remote pairing record must stay preserved");
+		assert.equal(updatedRecord.remote?.friendlyName, "Home Server", "saved remote pairing record must stay preserved");
 		switchDesktop.closeWindow();
 
 		// switchConnectionMode helper also preserves remote pairing cleanly.
-		const backToRemote = switchConnectionMode(switchFile, "remote");
+		const backToRemote = await switchConnectionMode(switchFile, "remote");
 		assert.equal(backToRemote.mode, "remote");
 		assert.equal(backToRemote.remote?.url, gatewayUrl);
 	} finally {
@@ -698,14 +723,27 @@ test("folder-picker preload and IPC allow local 127.0.0.1 main frame only and re
 		return { exposed, invoked };
 	};
 
-	// Local loopback origin gets window.minnexDesktop.{pickFolder, openApiReference} ONLY.
+	// Local loopback origin gets window.minnexDesktop narrow local-only APIs (zero on remote HTTPS origins).
 	const localPreload = runPreload({ protocol: "http:", hostname: "127.0.0.1" });
 	assert.deepEqual(Object.keys(localPreload.exposed), ["minnexDesktop"]);
 	const bridge = localPreload.exposed.minnexDesktop as {
 		pickFolder: (opts?: { title?: string }) => Promise<string>;
 		openApiReference: (opts?: { target?: "window" | "browser" }) => Promise<unknown>;
+		downloadUpdate: () => Promise<unknown>;
+		installUpdate: () => Promise<unknown>;
 	};
-	assert.deepEqual(Object.keys(bridge).sort(), ["openApiReference", "pickFolder"]);
+	assert.deepEqual(Object.keys(bridge).sort(), [
+		"checkForUpdates",
+		"downloadUpdate",
+		"getUpdateStatus",
+		"installUpdate",
+		"onThemeChange",
+		"openApiReference",
+		"pickFolder",
+		"restorePreviousVersion",
+		"setTheme",
+		"setUpdatePreferences",
+	]);
 	const chosen = await bridge.pickFolder({ title: "Choose a folder" });
 	assert.equal(chosen, "/photos/library-root");
 	await bridge.openApiReference({ target: "window" });

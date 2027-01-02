@@ -65,8 +65,9 @@ public sealed class RecognizeMealStageExecutor : IBatchStageExecutor
   private readonly Func<DateTimeOffset> utcNow;
   private readonly MealRetries retries;
   private readonly Action<string> log;
+  private readonly IAiExecutionPolicy? aiPolicy;
 
-  internal RecognizeMealStageExecutor(string databasePath, IMealReader reader, ImageReadingVocabularies vocabularies, Func<DateTimeOffset>? utcNow = null, MealRetries? retries = null, Action<string>? log = null)
+  internal RecognizeMealStageExecutor(string databasePath, IMealReader reader, ImageReadingVocabularies vocabularies, Func<DateTimeOffset>? utcNow = null, MealRetries? retries = null, Action<string>? log = null, IAiExecutionPolicy? aiPolicy = null)
   {
     ArgumentException.ThrowIfNullOrWhiteSpace(databasePath);
     this.databasePath = databasePath;
@@ -75,6 +76,7 @@ public sealed class RecognizeMealStageExecutor : IBatchStageExecutor
     this.utcNow = utcNow ?? (() => DateTimeOffset.UtcNow);
     this.retries = retries ?? new MealRetries();
     this.log = log ?? Console.WriteLine;
+    this.aiPolicy = aiPolicy;
   }
 
   public StageId StageId => AiStages.RecognizeMealStageId;
@@ -89,6 +91,12 @@ public sealed class RecognizeMealStageExecutor : IBatchStageExecutor
 
   private StageBatchCommit Execute(IReadOnlyList<PipelineWorkItem> items, CancellationToken cancellationToken)
   {
+    if (aiPolicy?.IsLibraryAiPaused == true)
+    {
+      var pausedReason = aiPolicy.LibraryAiPauseReason ?? "AI jobs are paused for this library.";
+      return StageBatch.Results(items.Select(item => new StageItemResult(item.ItemId, AiResults.Blocked(pausedReason))).ToList());
+    }
+
     var (blocked, resolved) = AiItemResolution.Resolve(databasePath, items);
     var results = new List<StageItemResult>(blocked);
     var decided = new List<(string Id, MealPhoto? Photo)>();
@@ -123,7 +131,7 @@ public sealed class RecognizeMealStageExecutor : IBatchStageExecutor
     var failed = new List<(string Meal, string Problem)>();
     foreach (var meal in waiting.Take(MostMeals))
     {
-      if (retries.Paused(utcNow()) || !StillOn())
+      if (aiPolicy?.IsLibraryAiPaused == true || retries.Paused(utcNow()) || !StillOn())
       {
         break;
       }
@@ -380,9 +388,10 @@ internal sealed class NodeMealReader : IMealReader
   private readonly Func<string?> problem;
   private readonly Action<string> lost;
   private readonly TimeSpan poll;
+  private readonly IAiExecutionPolicy? aiPolicy;
 
-  public NodeMealReader(NodeLink link)
-      : this(async cancellationToken => (await link.ConnectAsync(cancellationToken).ConfigureAwait(false))?.Endpoint, () => link.Problem, link.Lost)
+  public NodeMealReader(NodeLink link, IAiExecutionPolicy? aiPolicy = null)
+      : this(async cancellationToken => (await link.ConnectAsync(cancellationToken).ConfigureAwait(false))?.Endpoint, () => link.Problem, link.Lost, poll: null, aiPolicy: aiPolicy)
   {
   }
 
@@ -390,16 +399,22 @@ internal sealed class NodeMealReader : IMealReader
   /// <param name="problem">Why Node cannot be reached.</param>
   /// <param name="lost">Told when a call did not get through, so Node is looked for again.</param>
   /// <param name="poll">The time between two looks at a job.</param>
-  internal NodeMealReader(Func<CancellationToken, Task<Minnex.Node.Client.NodeEndpoint?>> connect, Func<string?> problem, Action<string> lost, TimeSpan? poll = null)
+  internal NodeMealReader(Func<CancellationToken, Task<Minnex.Node.Client.NodeEndpoint?>> connect, Func<string?> problem, Action<string> lost, TimeSpan? poll = null, IAiExecutionPolicy? aiPolicy = null)
   {
     this.connect = connect;
     this.problem = problem;
     this.lost = lost;
     this.poll = poll ?? TimeSpan.FromSeconds(1);
+    this.aiPolicy = aiPolicy;
   }
 
   public async Task<MealRead> ReadAsync(IReadOnlyList<byte[]> jpegs, DateTimeOffset takenAt, string batchKey, CancellationToken cancellationToken)
   {
+    if (aiPolicy?.IsLibraryAiPaused == true)
+    {
+      return MealRead.Unable(aiPolicy.LibraryAiPauseReason ?? "AI jobs are paused for this library.");
+    }
+
     if (await connect(cancellationToken).ConfigureAwait(false) is not { } endpoint)
     {
       return MealRead.Unable(problem() ?? "Minnex Node cannot be reached.");
@@ -579,18 +594,20 @@ internal sealed class MealBackfill
   private readonly EngineDerivationRequests derivations;
   private readonly Action<string> log;
   private readonly MealRetries retries;
+  private readonly IAiExecutionPolicy? aiPolicy;
   private string? lastSight;
   private string? nothingLeftAt;
   private string? lastRequestSight;
   private IReadOnlyList<string> lastStep = Array.Empty<string>();
   private long newSince = long.MaxValue;
 
-  public MealBackfill(string databasePath, EngineDerivationRequests derivations, Action<string> log, MealRetries? retries = null)
+  public MealBackfill(string databasePath, EngineDerivationRequests derivations, Action<string> log, MealRetries? retries = null, IAiExecutionPolicy? aiPolicy = null)
   {
     this.databasePath = databasePath;
     this.derivations = derivations;
     this.log = log;
     this.retries = retries ?? new MealRetries();
+    this.aiPolicy = aiPolicy;
   }
 
   public async Task RunAsync(CancellationToken stopping)
@@ -648,6 +665,11 @@ internal sealed class MealBackfill
   /// <summary>The photos of the next step; none while there is nothing to do.</summary>
   internal IReadOnlyList<string> NextStep()
   {
+    if (aiPolicy?.IsLibraryAiPaused == true)
+    {
+      return Array.Empty<string>();
+    }
+
     string sight;
     using (var connection = PipelineSqlite.OpenRead(databasePath))
     {

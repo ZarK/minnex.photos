@@ -195,7 +195,10 @@ internal sealed partial class PhotoCapabilities
         "Enable or disable LAN access, rename this computer, create or redeem device pairing codes, revoke a paired viewer device, pair/toggle/remove/sync a remote compute Node, toggle Minnex Node tray visibility, open the Minnex Node dashboard, or update remote compute pause and autostart settings.",
         new JsonObject
         {
-          ["action"] = EnumSchema("Network or compute management action.", "access", "computerName", "createPairing", "redeemPairing", "revokeDevice", "pairNode", "toggleNode", "removeNode", "syncNodePacks", "computePause", "remoteJobs", "autostart", "tray", "openDashboard"),
+          ["action"] = EnumSchema("Network or compute management action.", "access", "computerName", "createPairing", "closePairing", "redeemPairing", "revokeDevice", "pairNode", "toggleNode", "removeNode", "syncNodePacks", "computePause", "remoteJobs", "autostart", "tray", "openDashboard"),
+          ["usageMode"] = EnumSchema("Invite usage mode when action is createPairing.", "single_use", "multi_device_window"),
+          ["inviteId"] = String("Active invite identifier when action is closePairing."),
+          ["allowEdits"] = ScalarSchema("boolean", "Whether paired viewers may make edits when action is access or createPairing."),
           ["enabled"] = ScalarSchema("boolean", "Boolean state for access, toggleNode, remoteJobs, autostart, or tray."),
           ["port"] = Integer("Optional HTTPS gateway port when action is access.", 1024, 65535),
           ["bindAddress"] = String("Optional bind address when action is access."),
@@ -754,6 +757,7 @@ internal sealed partial class PhotoCapabilities
             var enabled = OptionalBool(arguments, "enabled") ?? throw new CapabilityProblem("enabled (true or false) is required when action is access.", field: "enabled");
             int? port = arguments["port"] is not null ? Number(arguments, "port", 0, 1024, 65535) : null;
             var bind = Optional(arguments, "bindAddress");
+            var allowEdits = OptionalBool(arguments, "allowEdits");
             if (dryRun)
             {
               return new JsonObject { ["changeId"] = null, ["summary"] = $"Dry run: network access would be {(enabled ? "enabled" : "disabled")}.", ["dryRun"] = true };
@@ -768,6 +772,11 @@ internal sealed partial class PhotoCapabilities
             if (bind is not null)
             {
               body["bindAddress"] = bind;
+            }
+
+            if (allowEdits is { } ae)
+            {
+              body["allowEdits"] = ae;
             }
 
             await PostAsync("/api/app/network/access", body, ct).ConfigureAwait(false);
@@ -792,12 +801,25 @@ internal sealed partial class PhotoCapabilities
           }
           case "createPairing":
           {
+            var usageMode = Optional(arguments, "usageMode");
+            var allowEdits = OptionalBool(arguments, "allowEdits");
             if (dryRun)
             {
               return new JsonObject { ["changeId"] = null, ["summary"] = "Dry run: a new 8-character viewer pairing session would be created.", ["dryRun"] = true };
             }
 
-            var session = await PostAsync("/api/app/network/pair", new JsonObject(), ct).ConfigureAwait(false);
+            var body = new JsonObject();
+            if (!string.IsNullOrWhiteSpace(usageMode))
+            {
+              body["usageMode"] = usageMode;
+            }
+
+            if (allowEdits is { } ae)
+            {
+              body["allowEdits"] = ae;
+            }
+
+            var session = await PostAsync("/api/app/network/pair", body, ct).ConfigureAwait(false);
             var pairId = session["pairing"]?["id"]?.GetValue<string>() ?? "pair_session";
             return new JsonObject
             {
@@ -807,6 +829,17 @@ internal sealed partial class PhotoCapabilities
               ["pairing"] = session["pairing"]?.DeepClone(),
             };
           }
+          case "closePairing":
+          {
+            var inviteId = Optional(arguments, "inviteId") ?? throw new CapabilityProblem("inviteId is required when action is closePairing.", field: "inviteId");
+            if (dryRun)
+            {
+              return new JsonObject { ["changeId"] = null, ["summary"] = $"Dry run: pairing invite '{inviteId}' would be closed.", ["dryRun"] = true };
+            }
+
+            await PostAsync($"/api/app/network/pair/{Uri.EscapeDataString(inviteId)}/close", new JsonObject(), ct).ConfigureAwait(false);
+            return new JsonObject { ["changeId"] = inviteId, ["summary"] = $"Closed pairing invite '{inviteId}'.", ["dryRun"] = false };
+          }
           case "redeemPairing":
           {
             var code = Optional(arguments, "code") ?? throw new CapabilityProblem("code is required when action is redeemPairing.", field: "code");
@@ -815,31 +848,7 @@ internal sealed partial class PhotoCapabilities
               throw new CapabilityProblem("Enter the 8-character pairing code shown on the host computer.", field: "code");
             }
 
-            if (dryRun)
-            {
-              return new JsonObject { ["changeId"] = null, ["summary"] = "Dry run: pairing code redemption request is valid.", ["dryRun"] = true };
-            }
-
-            var body = new JsonObject { ["code"] = code };
-            if (Optional(arguments, "deviceName") is { } dn)
-            {
-              body["deviceName"] = dn;
-            }
-
-            if (Optional(arguments, "deviceKind") is { } dk)
-            {
-              body["deviceKind"] = dk;
-            }
-
-            var redeemed = await PostAsync("/api/app/network/pair/redeem", body, ct).ConfigureAwait(false);
-            var devId = redeemed["device"]?["id"]?.GetValue<string>() ?? "paired_device";
-            return new JsonObject
-            {
-              ["changeId"] = devId,
-              ["summary"] = $"Paired viewer device '{redeemed["device"]?["name"]?.GetValue<string>() ?? devId}'.",
-              ["dryRun"] = false,
-              ["device"] = redeemed["device"]?.DeepClone(),
-            };
+            throw new CapabilityProblem("Device pairing is managed exclusively by Minnex Node (/pair/redeem).", "pairing_authority_retired");
           }
           case "revokeDevice":
           {

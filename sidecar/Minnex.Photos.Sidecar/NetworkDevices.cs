@@ -10,6 +10,7 @@ using System.Text.Json.Serialization;
 using System.Xml.Linq;
 using Minnex.Node.Client;
 using Minnex.Photos.Pipeline;
+using Tjalve.Minnex.Storage.Security;
 
 namespace Minnex.Photos.Sidecar;
 
@@ -82,8 +83,10 @@ public sealed record NodeNetworkStatusSnapshot(
     PairingSessionView? ActivePairing,
     IReadOnlyList<NodePairedDeviceInfo> PairedDevices,
     int? HttpPort = null,
-    bool RequireHttps = false,
-    TransportSecuritySnapshot? TransportSecurity = null);
+    bool RequireHttps = true,
+    TransportSecuritySnapshot? TransportSecurity = null,
+    bool? PhotosShared = null,
+    bool? PhotosAllowEdits = null);
 
 /// <summary>Aggregate compute pool telemetry read from Minnex.Node or a test backend.</summary>
 public sealed record ComputePoolSnapshot(
@@ -103,9 +106,10 @@ public sealed record ComputePoolSnapshot(
 public sealed record NetworkGatewayConfig(
     bool Enabled,
     int Port,
-    string BindAddress,
+    string? BindAddress,
     string ComputerName,
-    bool RequireHttps = false);
+    bool RequireHttps = true,
+    bool AllowEdits = false);
 
 /// <summary>Result of synchronizing the shared HTTPS gateway with Minnex.Node.</summary>
 public sealed record GatewaySyncResult(
@@ -168,6 +172,21 @@ public interface INetworkDevicesBackend
       bool enableRemoteCompute,
       CancellationToken cancellationToken) =>
       OpenNodePairingWindowAsync(cancellationToken);
+
+  Task<(bool Ok, string? Error, PairingSessionView? Session)> OpenScopedPairingAsync(
+      ScopedPairRequest request,
+      CancellationToken cancellationToken) =>
+      OpenNodePairingWindowAsync(request.EnableRemoteCompute, cancellationToken);
+
+  Task<(bool Ok, string? Error)> ClosePairingInviteAsync(
+      string inviteId,
+      CancellationToken cancellationToken) =>
+      Task.FromResult<(bool Ok, string? Error)>((false, "Minnex Node is not available in this backend."));
+
+  Task<(bool Ok, string? Error)> ToggleLocalWorkerAsync(
+      bool enabled,
+      CancellationToken cancellationToken) =>
+      ToggleComputeNodeAsync("local", enabled, cancellationToken);
 
   Task<(bool Ok, string? Error, bool Enabled)> SetRemoteComputeAsync(
       bool enabled,
@@ -271,11 +290,13 @@ public sealed class NetworkDevicesState
 
   public int GatewayPort { get; set; }
 
-  public string BindAddress { get; set; } = "0.0.0.0";
+  public string? BindAddress { get; set; }
 
   public bool HasCustomGatewayOverride { get; set; }
 
-  public bool RequireHttps { get; set; }
+  public bool RequireHttps { get; set; } = true;
+
+  public bool AllowEdits { get; set; }
 
   public bool ThisComputerComputeEnabled { get; set; } = true;
 
@@ -430,6 +451,11 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
 
   public async Task<GatewaySyncResult> SyncGatewayAsync(NetworkGatewayConfig config, CancellationToken cancellationToken)
   {
+    if (!config.RequireHttps)
+    {
+      return new GatewaySyncResult(false, "Authenticated HTTPS is mandatory for library sharing.");
+    }
+
     var endpoint = await TryConnectNodeAsync(cancellationToken).ConfigureAwait(false);
     if (endpoint is null)
     {
@@ -444,14 +470,88 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
     try
     {
       using var http = NodeJobs.CreateHttpClient(endpoint, NodeTimeout);
+      // Prefer Zero-Trust decoupled policy endpoint (GET/PUT /v1/network/policy) so sharing Photos NEVER touches
+      // acceptCompute, sendCompute, allowRemoteAdmin, or other apps (such as Study).
+      using var getPolicyReq = new HttpRequestMessage(HttpMethod.Get, "/v1/network/policy");
+      getPolicyReq.Headers.Accept.ParseAdd("application/json");
+      using var getPolicyResp = await http.SendAsync(getPolicyReq, cancellationToken).ConfigureAwait(false);
+      if (getPolicyResp.IsSuccessStatusCode)
+      {
+        var policyText = await getPolicyResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+        var currentPolicy = SecurityPolicy.FromJson(TryParseJsonObject(policyText));
+        var nextShareApps = new Dictionary<string, ShareAppEntry>(currentPolicy.Capabilities.ShareApps, StringComparer.Ordinal);
+        var previousEntry = nextShareApps.TryGetValue("photos", out var existing) ? existing : null;
+        var nextGen = previousEntry is not null && (previousEntry.Enabled != config.Enabled || previousEntry.AllowEdits != config.AllowEdits)
+            ? previousEntry.ShareGeneration + 1
+            : (previousEntry?.ShareGeneration ?? 1);
+        nextShareApps["photos"] = new ShareAppEntry(
+            Enabled: config.Enabled,
+            App: "photos",
+            LibraryId: null,
+            AllowEdits: config.AllowEdits,
+            ShareGeneration: nextGen);
+        var nextTransport = currentPolicy.Transport with
+        {
+          RequireHttps = true,
+          Port = config.Port >= 1024 ? config.Port : currentPolicy.Transport.Port,
+          BindAddress = string.IsNullOrWhiteSpace(config.BindAddress) ? null : config.BindAddress.Trim(),
+        };
+        var updatedPolicy = currentPolicy with
+        {
+          Capabilities = currentPolicy.Capabilities with { ShareApps = nextShareApps },
+          Transport = nextTransport,
+        };
+        using var putPolicyReq = new HttpRequestMessage(HttpMethod.Put, "/v1/network/policy")
+        {
+          Content = new StringContent(updatedPolicy.ToJson().ToJsonString(), Encoding.UTF8, "application/json"),
+        };
+        using var putPolicyResp = await http.SendAsync(putPolicyReq, cancellationToken).ConfigureAwait(false);
+        var putText = await putPolicyResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+        if (!putPolicyResp.IsSuccessStatusCode)
+        {
+          var msg = TryReadErrorMessage(putText) ?? $"Minnex Node rejected network security policy ({(int)putPolicyResp.StatusCode}).";
+          return new GatewaySyncResult(false, msg);
+        }
+
+        if (!string.IsNullOrWhiteSpace(config.ComputerName))
+        {
+          try
+          {
+            using var nameReq = new HttpRequestMessage(HttpMethod.Put, "/v1/network/computer-name")
+            {
+              Content = new StringContent(new JsonObject { ["computerName"] = config.ComputerName }.ToJsonString(), Encoding.UTF8, "application/json"),
+            };
+            using var _ = await http.SendAsync(nameReq, cancellationToken).ConfigureAwait(false);
+          }
+          catch (Exception)
+          {
+            // Best-effort computer name sync.
+          }
+        }
+
+        var statusAfter = await TryGetJsonAsync(http, "/v1/network/status", cancellationToken).ConfigureAwait(false);
+        return new GatewaySyncResult(true, GatewayBaseUrl: TryReadString(statusAfter?["gatewayUrl"]));
+      }
+
+      if (getPolicyResp.StatusCode is not (HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed))
+      {
+        var errText = await getPolicyResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+        return new GatewaySyncResult(false, TryReadErrorMessage(errText) ?? $"Minnex Node policy read failed ({(int)getPolicyResp.StatusCode}).");
+      }
+
+      // Compatibility fallback for older Minnex Node builds without /v1/network/policy (still enforces requireHttps: true).
       var payload = new JsonObject
       {
         ["enabled"] = config.Enabled,
         ["port"] = config.Port,
-        ["bindAddress"] = config.BindAddress,
         ["computerName"] = config.ComputerName,
-        ["requireHttps"] = config.RequireHttps,
+        ["requireHttps"] = true,
       };
+      if (!string.IsNullOrWhiteSpace(config.BindAddress))
+      {
+        payload["bindAddress"] = config.BindAddress.Trim();
+      }
+
       using var request = new HttpRequestMessage(HttpMethod.Put, "/v1/network/settings")
       {
         Content = new StringContent(payload.ToJsonString(), Encoding.UTF8, "application/json"),
@@ -468,7 +568,7 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
       var gatewayUrl = (string?)body?["gatewayUrl"];
       return new GatewaySyncResult(true, GatewayBaseUrl: gatewayUrl);
     }
-    catch (Exception ex) when (ex is HttpRequestException or IOException or TimeoutException or TaskCanceledException)
+    catch (Exception ex) when (ex is HttpRequestException or IOException or TimeoutException or TaskCanceledException or ZeroTrustPolicyException)
     {
       return new GatewaySyncResult(false, $"Could not reach Minnex Node gateway: {ex.Message}");
     }
@@ -629,9 +729,9 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
       return false;
     }
 
-    if (!string.IsNullOrEmpty(uri.UserInfo) || !string.IsNullOrEmpty(uri.Fragment))
+    if (!string.IsNullOrEmpty(uri.UserInfo))
     {
-      error = "Pairing URL must not include credentials or a fragment.";
+      error = "Pairing URL must not include embedded credentials.";
       return false;
     }
 
@@ -642,6 +742,20 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
     }
 
     var codeCandidate = rawCode;
+    // Prefer secret-safe #code= fragment; fall back to legacy ?code= only when parsing pasted older links.
+    if (string.IsNullOrWhiteSpace(codeCandidate) && !string.IsNullOrEmpty(uri.Fragment))
+    {
+      foreach (var part in uri.Fragment.TrimStart('#').Split('&', StringSplitOptions.RemoveEmptyEntries))
+      {
+        var kv = part.Split('=', 2);
+        if (kv.Length == 2 && string.Equals(kv[0], "code", StringComparison.OrdinalIgnoreCase))
+        {
+          codeCandidate = Uri.UnescapeDataString(kv[1]);
+          break;
+        }
+      }
+    }
+
     if (string.IsNullOrWhiteSpace(codeCandidate) && !string.IsNullOrEmpty(uri.Query))
     {
       foreach (var part in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
@@ -662,13 +776,13 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
         .ToArray());
     if (cleanCode.Length != 8)
     {
-      error = "Enter the 8-character pairing code from that computer, or paste a pairing link containing ?code=.";
+      error = "Enter the 8-character pairing code from that computer, or paste a pairing link containing #code=.";
       return false;
     }
 
     formattedCode = $"{cleanCode[..4]}-{cleanCode[4..]}";
     var authority = uri.GetLeftPart(UriPartial.Authority);
-    pairUrl = $"{authority}/pair?code={Uri.EscapeDataString(formattedCode)}";
+    pairUrl = ZeroTrustPolicy.BuildBrowserPairUrl(authority, app: null, inviteId: null, formattedCode);
     return true;
   }
 
@@ -754,34 +868,44 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
       CancellationToken cancellationToken) =>
       OpenNodePairingWindowAsync(enableRemoteCompute: true, cancellationToken);
 
-  public async Task<(bool Ok, string? Error, PairingSessionView? Session)> OpenNodePairingWindowAsync(
+  public Task<(bool Ok, string? Error, PairingSessionView? Session)> OpenNodePairingWindowAsync(
       bool enableRemoteCompute,
+      CancellationToken cancellationToken)
+  {
+    var grants = enableRemoteCompute
+        ? new[] { ApprovedGrantTemplate.ComputeSubmit(ScopeAllowList.Of(["photos"]), ScopeAllowList.Of([DataCategories.MediaVision])) }
+        : new[] { ApprovedGrantTemplate.AppView("photos") };
+    var req = new ScopedPairRequest(
+        ApprovedGrants: grants,
+        UsageMode: InviteUsageModes.SingleUse,
+        TtlSeconds: 600,
+        App: enableRemoteCompute ? null : "photos",
+        EnableRemoteCompute: enableRemoteCompute);
+    return OpenScopedPairingAsync(req, cancellationToken);
+  }
+
+  public async Task<(bool Ok, string? Error, PairingSessionView? Session)> OpenScopedPairingAsync(
+      ScopedPairRequest pairRequest,
       CancellationToken cancellationToken)
   {
     var endpoint = await TryConnectNodeAsync(cancellationToken).ConfigureAwait(false);
     if (endpoint is null)
     {
-      return (false, "Minnex Node is not running. Start Minnex Node to open a pairing session.", null);
+      return (false, "Minnex Node is not running. Start Minnex Node to open a pairing invite.", null);
     }
 
     try
     {
       using var http = NodeJobs.CreateHttpClient(endpoint, NodeTimeout);
-      var payload = new JsonObject { ["ttlSeconds"] = 600 };
-      if (enableRemoteCompute)
-      {
-        payload["enableRemoteCompute"] = true;
-      }
-
       using var request = new HttpRequestMessage(HttpMethod.Post, "/v1/network/pair")
       {
-        Content = new StringContent(payload.ToJsonString(), Encoding.UTF8, "application/json"),
+        Content = new StringContent(pairRequest.ToJson().ToJsonString(), Encoding.UTF8, "application/json"),
       };
       using var response = await http.SendAsync(request, cancellationToken).ConfigureAwait(false);
       var text = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
       if (!response.IsSuccessStatusCode)
       {
-        var msg = TryReadErrorMessage(text) ?? $"Minnex Node could not open a pairing window ({(int)response.StatusCode}).";
+        var msg = TryReadErrorMessage(text) ?? $"Minnex Node could not open a pairing invite ({(int)response.StatusCode}).";
         return (false, msg, null);
       }
 
@@ -792,28 +916,78 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
         return (false, "Minnex Node returned an incomplete pairing session.", null);
       }
 
-      if (enableRemoteCompute && TryReadBool(body?["remoteCompute"]) == false)
-      {
-        // Older Minnex Node builds may ignore enableRemoteCompute on /v1/network/pair; enable it explicitly.
-        var rcPayload = new JsonObject { ["enabled"] = true };
-        using var rcReq = new HttpRequestMessage(HttpMethod.Put, "/v1/controls/remote-compute")
-        {
-          Content = new StringContent(rcPayload.ToJsonString(), Encoding.UTF8, "application/json"),
-        };
-        using var rcResp = await http.SendAsync(rcReq, cancellationToken).ConfigureAwait(false);
-        if (!rcResp.IsSuccessStatusCode)
-        {
-          var rcText = await rcResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-          var rcMsg = TryReadErrorMessage(rcText) ?? $"Minnex Node could not turn on AI compute sharing ({(int)rcResp.StatusCode}).";
-          return (false, rcMsg, null);
-        }
-      }
-
       return (true, null, session);
     }
     catch (Exception ex) when (ex is HttpRequestException or IOException or TimeoutException or TaskCanceledException)
     {
-      return (false, $"Could not reach Minnex Node to open a pairing window: {ex.Message}", null);
+      return (false, $"Could not reach Minnex Node to open a pairing invite: {ex.Message}", null);
+    }
+  }
+
+  public async Task<(bool Ok, string? Error)> ClosePairingInviteAsync(
+      string inviteId,
+      CancellationToken cancellationToken)
+  {
+    if (string.IsNullOrWhiteSpace(inviteId))
+    {
+      return (false, "Invite ID is required.");
+    }
+
+    var endpoint = await TryConnectNodeAsync(cancellationToken).ConfigureAwait(false);
+    if (endpoint is null)
+    {
+      return (false, "Minnex Node is not running. Start Minnex Node to close pairing invites.");
+    }
+
+    try
+    {
+      using var http = NodeJobs.CreateHttpClient(endpoint, NodeTimeout);
+      using var request = new HttpRequestMessage(HttpMethod.Post, $"/v1/network/pair/{Uri.EscapeDataString(inviteId.Trim())}/close");
+      using var response = await http.SendAsync(request, cancellationToken).ConfigureAwait(false);
+      if (response.IsSuccessStatusCode)
+      {
+        return (true, null);
+      }
+
+      var text = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+      return (false, TryReadErrorMessage(text) ?? $"Minnex Node could not close invite ({(int)response.StatusCode}).");
+    }
+    catch (Exception ex) when (ex is HttpRequestException or IOException or TimeoutException or TaskCanceledException)
+    {
+      return (false, $"Could not reach Minnex Node to close invite: {ex.Message}");
+    }
+  }
+
+  public async Task<(bool Ok, string? Error)> ToggleLocalWorkerAsync(
+      bool enabled,
+      CancellationToken cancellationToken)
+  {
+    var endpoint = await TryConnectNodeAsync(cancellationToken).ConfigureAwait(false);
+    if (endpoint is null)
+    {
+      return (false, "Minnex Node is not running. Start Minnex Node to change local AI worker settings.");
+    }
+
+    try
+    {
+      using var http = NodeJobs.CreateHttpClient(endpoint, NodeTimeout);
+      var payload = new JsonObject { ["enabled"] = enabled };
+      using var request = new HttpRequestMessage(HttpMethod.Patch, "/v1/pool/nodes/local")
+      {
+        Content = new StringContent(payload.ToJsonString(), Encoding.UTF8, "application/json"),
+      };
+      using var response = await http.SendAsync(request, cancellationToken).ConfigureAwait(false);
+      if (response.IsSuccessStatusCode)
+      {
+        return (true, null);
+      }
+
+      var text = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+      return (false, TryReadErrorMessage(text) ?? $"Minnex Node rejected local AI worker update ({(int)response.StatusCode}).");
+    }
+    catch (Exception ex) when (ex is HttpRequestException or IOException or TimeoutException or TaskCanceledException)
+    {
+      return (false, $"Could not reach Minnex Node to update local AI worker: {ex.Message}");
     }
   }
 
@@ -830,6 +1004,51 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
     try
     {
       using var http = NodeJobs.CreateHttpClient(endpoint, NodeTimeout);
+      // Prefer Zero-Trust decoupled policy endpoint (GET/PUT /v1/network/policy): toggles ONLY acceptCompute.enabled
+      // independently of shareApps, sendCompute, allowRemoteAdmin, and Scope 1/2.
+      using var getPolicyReq = new HttpRequestMessage(HttpMethod.Get, "/v1/network/policy");
+      getPolicyReq.Headers.Accept.ParseAdd("application/json");
+      using var getPolicyResp = await http.SendAsync(getPolicyReq, cancellationToken).ConfigureAwait(false);
+      if (getPolicyResp.IsSuccessStatusCode)
+      {
+        var policyText = await getPolicyResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+        var currentPolicy = SecurityPolicy.FromJson(TryParseJsonObject(policyText));
+        var currentAccept = currentPolicy.Capabilities.AcceptCompute;
+        var nextApps = enabled && !currentAccept.AllowedApps.IsWildcard && currentAccept.AllowedApps.Values.Count == 0
+            ? ScopeAllowList.Of(["photos"])
+            : currentAccept.AllowedApps;
+        var nextCategories = enabled && !currentAccept.AllowedDataCategories.IsWildcard && currentAccept.AllowedDataCategories.Values.Count == 0
+            ? ScopeAllowList.Of([DataCategories.MediaVision])
+            : currentAccept.AllowedDataCategories;
+        var updatedPolicy = currentPolicy with
+        {
+          Capabilities = currentPolicy.Capabilities with
+          {
+            AcceptCompute = new AcceptComputeCapability(enabled, nextApps, nextCategories),
+          },
+        };
+        using var putPolicyReq = new HttpRequestMessage(HttpMethod.Put, "/v1/network/policy")
+        {
+          Content = new StringContent(updatedPolicy.ToJson().ToJsonString(), Encoding.UTF8, "application/json"),
+        };
+        using var putPolicyResp = await http.SendAsync(putPolicyReq, cancellationToken).ConfigureAwait(false);
+        var putText = await putPolicyResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+        if (!putPolicyResp.IsSuccessStatusCode)
+        {
+          var msg = TryReadErrorMessage(putText) ?? $"Minnex Node rejected AI compute sharing update ({(int)putPolicyResp.StatusCode}).";
+          return (false, msg, false);
+        }
+
+        return (true, null, enabled);
+      }
+
+      if (getPolicyResp.StatusCode is not (HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed))
+      {
+        var errText = await getPolicyResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+        return (false, TryReadErrorMessage(errText) ?? $"Minnex Node policy read failed ({(int)getPolicyResp.StatusCode}).", false);
+      }
+
+      // Compatibility fallback for older Node builds without /v1/network/policy (never touches library sharing).
       var payload = new JsonObject { ["enabled"] = enabled };
       using var request = new HttpRequestMessage(HttpMethod.Put, "/v1/controls/remote-compute")
       {
@@ -845,34 +1064,9 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
 
       var body = TryParseJsonObject(text);
       var applied = TryReadBool(body?["allowRemoteCompute"]) ?? enabled;
-      if (applied)
-      {
-        // Ensure the HTTPS gateway is listening on older Node builds where remote-compute alone did not start it.
-        var netStatus = await TryGetJsonAsync(http, "/v1/network/status", cancellationToken).ConfigureAwait(false);
-        if (netStatus is not null && TryReadBool(netStatus["enabled"]) == false)
-        {
-          var settingsPayload = new JsonObject
-          {
-            ["enabled"] = true,
-            ["remoteCompute"] = true,
-          };
-          using var settingsReq = new HttpRequestMessage(HttpMethod.Put, "/v1/network/settings")
-          {
-            Content = new StringContent(settingsPayload.ToJsonString(), Encoding.UTF8, "application/json"),
-          };
-          using var settingsResp = await http.SendAsync(settingsReq, cancellationToken).ConfigureAwait(false);
-          if (!settingsResp.IsSuccessStatusCode)
-          {
-            var settingsText = await settingsResp.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-            var settingsMsg = TryReadErrorMessage(settingsText) ?? $"Minnex Node could not start its HTTPS gateway ({(int)settingsResp.StatusCode}).";
-            return (false, settingsMsg, false);
-          }
-        }
-      }
-
       return (true, null, applied);
     }
-    catch (Exception ex) when (ex is HttpRequestException or IOException or TimeoutException or TaskCanceledException)
+    catch (Exception ex) when (ex is HttpRequestException or IOException or TimeoutException or TaskCanceledException or ZeroTrustPolicyException)
     {
       return (false, $"Could not reach Minnex Node to update AI compute sharing: {ex.Message}", false);
     }
@@ -892,9 +1086,40 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
       using var http = NodeJobs.CreateHttpClient(endpoint, NodeTimeout);
       var statusObj = await TryGetJsonAsync(http, "/v1/network/status", cancellationToken).ConfigureAwait(false);
       var pairObj = await TryGetJsonAsync(http, "/v1/network/pair", cancellationToken).ConfigureAwait(false);
-      if (statusObj is null && pairObj is null)
+      var policyObj = await TryGetJsonAsync(http, "/v1/network/policy", cancellationToken).ConfigureAwait(false);
+      if (statusObj is null && pairObj is null && policyObj is null)
       {
         return null;
+      }
+
+      bool? photosShared = null;
+      bool? photosAllowEdits = null;
+      bool? policyAcceptCompute = null;
+      int? policyPort = null;
+      string? policyBind = null;
+      if (policyObj is not null)
+      {
+        try
+        {
+          var parsedPolicy = SecurityPolicy.FromJson(policyObj);
+          policyAcceptCompute = parsedPolicy.Capabilities.AcceptCompute.Enabled;
+          policyPort = parsedPolicy.Transport.Port;
+          policyBind = parsedPolicy.Transport.BindAddress;
+          if (parsedPolicy.Capabilities.ShareApps.TryGetValue("photos", out var photosEntry))
+          {
+            photosShared = photosEntry.Enabled;
+            photosAllowEdits = photosEntry.AllowEdits;
+          }
+          else
+          {
+            photosShared = false;
+            photosAllowEdits = false;
+          }
+        }
+        catch (ZeroTrustPolicyException)
+        {
+          // Ignore malformed optional policy response and rely on statusObj.
+        }
       }
 
       var devices = new List<NodePairedDeviceInfo>();
@@ -931,17 +1156,19 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
 
       return new NodeNetworkStatusSnapshot(
           Available: true,
-          GatewayEnabled: TryReadBool(statusObj?["enabled"]) ?? false,
+          GatewayEnabled: TryReadBool(statusObj?["enabled"]) ?? (photosShared == true || policyAcceptCompute == true),
           GatewayListening: TryReadBool(statusObj?["listening"]) ?? false,
-          Port: TryReadInt(statusObj?["port"]),
-          BindAddress: TryReadString(statusObj?["bindAddress"]),
+          Port: TryReadInt(statusObj?["port"]) ?? policyPort,
+          BindAddress: TryReadString(statusObj?["bindAddress"]) ?? policyBind,
           GatewayUrl: TryReadString(statusObj?["gatewayUrl"]),
-          RemoteCompute: TryReadBool(statusObj?["remoteCompute"]) ?? false,
+          RemoteCompute: policyAcceptCompute ?? TryReadBool(statusObj?["remoteCompute"]) ?? false,
           ActivePairing: activePairing,
           PairedDevices: devices,
-          HttpPort: TryReadInt(statusObj?["httpPort"]),
-          RequireHttps: TryReadBool(statusObj?["requireHttps"]) ?? false,
-          TransportSecurity: transportSecurity);
+          HttpPort: null,
+          RequireHttps: true,
+          TransportSecurity: transportSecurity,
+          PhotosShared: photosShared,
+          PhotosAllowEdits: photosAllowEdits);
     }
     catch (Exception ex) when (ex is HttpRequestException or IOException or TimeoutException or TaskCanceledException or JsonException && !cancellationToken.IsCancellationRequested)
     {
@@ -1101,8 +1328,9 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
         ? primaryOption.QrSvg
         : (string?)body["qrSvg"] ?? string.Empty;
     var qrAscii = (string?)body["qrAscii"] ?? string.Empty;
+    var usageMode = TryReadString(body["usageMode"]) ?? InviteUsageModes.SingleUse;
     return new PairingSessionView(
-        Id: (string?)body["windowId"] ?? (string?)body["id"] ?? "node-pair-" + Guid.NewGuid().ToString("N")[..10],
+        Id: (string?)body["inviteId"] ?? (string?)body["windowId"] ?? (string?)body["id"] ?? "node-pair-" + Guid.NewGuid().ToString("N")[..10],
         Code: cleanCode,
         FormattedCode: formattedCode,
         PairingUrl: pairUrl,
@@ -1112,7 +1340,8 @@ internal sealed class SystemNetworkDevicesBackend : INetworkDevicesBackend
         RemainingSeconds: remainingSeconds,
         QrSvg: qrSvg,
         QrAscii: qrAscii,
-        Addresses: addresses.Count > 0 ? addresses : null);
+        Addresses: addresses.Count > 0 ? addresses : null,
+        UsageMode: usageMode);
   }
 
   public async Task<(bool Ok, string? Error)> ToggleComputeNodeAsync(string nodeId, bool enabled, CancellationToken cancellationToken)
@@ -1978,21 +2207,20 @@ public sealed record PairingSessionView(
     int RemainingSeconds,
     string QrSvg,
     string QrAscii,
-    IReadOnlyList<PairingAddressOptionView>? Addresses = null);
+    IReadOnlyList<PairingAddressOptionView>? Addresses = null,
+    string UsageMode = InviteUsageModes.SingleUse);
 
 /// <summary>
-/// Manages editable computer name, shared gateway access (off by default), 10-minute 8-character QR pairing,
-/// per-device credentials with immediate revocation, mobile HTTPS bootstrap (.mobileconfig), on-demand discovery,
-/// and the embedded multi-Node compute pool monitor.
+/// Manages editable computer name, shared gateway access (off by default), Minnex.Node single-authority
+/// pairing invites, per-device credentials with immediate revocation, mobile HTTPS bootstrap (.mobileconfig),
+/// on-demand discovery, three honest AI execution scopes, and the embedded multi-Node compute pool monitor.
 /// </summary>
-public sealed class NetworkDevicesService
+public sealed class NetworkDevicesService : IAiExecutionPolicy
 {
   public const string DeviceCookieName = "minnex_photos_device";
   public const string ThisComputerNodeId = "this-computer";
   public const int MaxPairingFailedAttempts = 5;
   public static readonly TimeSpan PairingCodeLifetime = TimeSpan.FromMinutes(10);
-
-  private const string CodeAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
   private static readonly JsonSerializerOptions JsonOptions = new()
   {
@@ -2011,7 +2239,6 @@ public sealed class NetworkDevicesService
   private DateTime lastFileWriteUtc;
   private string? activeNodePairingWindowId;
   private string? activeNodePairingPurpose;
-  private PairingSessionView? cachedComputeInvite;
 
   public NetworkDevicesService(
       string stateDirectory,
@@ -2027,6 +2254,9 @@ public sealed class NetworkDevicesService
     state = LoadStateLocked();
   }
 
+  /// <summary>Raised when Scope 1 pause or Scope 2 local worker availability changes.</summary>
+  public event Action? Changed;
+
   /// <summary>Whether network access from other devices is currently enabled (false by default).</summary>
   public bool AllowNetworkAccess
   {
@@ -2036,6 +2266,69 @@ public sealed class NetworkDevicesService
       {
         ReloadIfChangedLocked();
         return state.AllowNetworkAccess;
+      }
+    }
+  }
+
+  /// <summary>Whether paired remote viewers are allowed to make non-admin edits to this library (false by default).</summary>
+  public bool AllowEdits
+  {
+    get
+    {
+      lock (gate)
+      {
+        ReloadIfChangedLocked();
+        return state.AllowEdits;
+      }
+    }
+  }
+
+  /// <inheritdoc />
+  public bool IsLibraryAiPaused
+  {
+    get
+    {
+      lock (gate)
+      {
+        ReloadIfChangedLocked();
+        return IsLibraryAiPausedLocked(clock());
+      }
+    }
+  }
+
+  /// <inheritdoc />
+  public bool IsLocalWorkerEnabled
+  {
+    get
+    {
+      lock (gate)
+      {
+        ReloadIfChangedLocked();
+        return state.ThisComputerComputeEnabled;
+      }
+    }
+  }
+
+  /// <inheritdoc />
+  public string? LibraryAiPauseReason
+  {
+    get
+    {
+      lock (gate)
+      {
+        ReloadIfChangedLocked();
+        var now = clock();
+        if (state.ComputePausedIndefinitely)
+        {
+          return "AI jobs are paused for this library until resumed.";
+        }
+
+        if (DateTimeOffset.TryParse(state.ComputePausedUntil, out var until) && until > now)
+        {
+          return $"AI jobs are paused for this library until {until:HH:mm} UTC.";
+        }
+
+        return null;
       }
     }
   }
@@ -2116,22 +2409,40 @@ public sealed class NetworkDevicesService
     }
   }
 
-  /// <summary>Enables or disables shared network access without requiring environment variables or restart.</summary>
+  /// <summary>Enables or disables shared library access without requiring environment variables or restart.</summary>
   public Task<(bool Ok, string? Error)> SetNetworkAccessAsync(
       bool enabled,
       int? customPort,
       string? bindAddress,
       CancellationToken cancellationToken) =>
-      SetNetworkAccessAsync(enabled, customPort, bindAddress, requireHttps: null, cancellationToken);
+      SetNetworkAccessAsync(enabled, customPort, bindAddress, requireHttps: null, allowEdits: null, cancellationToken);
 
-  /// <summary>Enables or disables shared network access and optional HTTPS-only mode without requiring a restart.</summary>
+  /// <summary>Enables or disables shared library access (authenticated HTTPS is mandatory).</summary>
+  public Task<(bool Ok, string? Error)> SetNetworkAccessAsync(
+      bool enabled,
+      int? customPort,
+      string? bindAddress,
+      bool? requireHttps,
+      CancellationToken cancellationToken) =>
+      SetNetworkAccessAsync(enabled, customPort, bindAddress, requireHttps, allowEdits: null, cancellationToken);
+
+  /// <summary>
+  /// Enables or disables Photos library sharing via Minnex.Node's decoupled <c>shareApps["photos"]</c> policy
+  /// without altering <c>acceptCompute</c>, <c>sendCompute</c>, <c>allowRemoteAdmin</c>, or other apps.
+  /// </summary>
   public async Task<(bool Ok, string? Error)> SetNetworkAccessAsync(
       bool enabled,
       int? customPort,
       string? bindAddress,
       bool? requireHttps,
+      bool? allowEdits,
       CancellationToken cancellationToken)
   {
+    if (requireHttps == false)
+    {
+      return (false, "Authenticated HTTPS is mandatory for library sharing.");
+    }
+
     NetworkGatewayConfig config;
     lock (gate)
     {
@@ -2142,32 +2453,32 @@ public sealed class NetworkDevicesService
       }
 
       var port = customPort ?? (state.GatewayPort >= 1024 ? state.GatewayPort : AllocateDefaultPort(stateDirectory));
-      var bind = string.IsNullOrWhiteSpace(bindAddress) ? (string.IsNullOrWhiteSpace(state.BindAddress) ? "0.0.0.0" : state.BindAddress) : bindAddress.Trim();
-      if (!IsValidBindAddress(bind))
+      string? bind;
+      if (bindAddress is null)
       {
-        return (false, "Enter a valid bind address such as 0.0.0.0, ::, or an IP address on this computer.");
+        bind = string.IsNullOrWhiteSpace(state.BindAddress) ? null : state.BindAddress.Trim();
+      }
+      else if (string.IsNullOrWhiteSpace(bindAddress))
+      {
+        bind = null;
+      }
+      else
+      {
+        bind = bindAddress.Trim();
+        if (!IsValidBindAddress(bind))
+        {
+          return (false, "Enter a valid bind address such as an IP address on this computer, or leave it blank for automatic selection.");
+        }
       }
 
-      var nextRequireHttps = requireHttps ?? state.RequireHttps;
-      config = new NetworkGatewayConfig(enabled, port, bind, EffectiveComputerNameLocked(), nextRequireHttps);
+      var nextAllowEdits = allowEdits ?? state.AllowEdits;
+      config = new NetworkGatewayConfig(enabled, port, bind, EffectiveComputerNameLocked(), RequireHttps: true, AllowEdits: nextAllowEdits);
     }
 
-    var gatewayEnabledForNode = enabled;
-    if (!enabled)
-    {
-      var liveNodeNet = await backend.ReadNodeNetworkStatusAsync(cancellationToken).ConfigureAwait(false);
-      var keepGatewayForCompute = liveNodeNet?.RemoteCompute ?? state.AllowRemoteCompute;
-      if (keepGatewayForCompute)
-      {
-        gatewayEnabledForNode = true;
-      }
-    }
-
-    var syncConfig = config with { Enabled = gatewayEnabledForNode };
-    var sync = await backend.SyncGatewayAsync(syncConfig, cancellationToken).ConfigureAwait(false);
+    var sync = await backend.SyncGatewayAsync(config, cancellationToken).ConfigureAwait(false);
     if (!sync.Ok)
     {
-      return (false, sync.Error ?? "Could not update the Minnex Node network gateway.");
+      return (false, sync.Error ?? "Could not update library sharing on Minnex Node.");
     }
 
     lock (gate)
@@ -2176,8 +2487,9 @@ public sealed class NetworkDevicesService
       state.AllowNetworkAccess = config.Enabled;
       state.GatewayPort = config.Port;
       state.BindAddress = config.BindAddress;
-      state.RequireHttps = config.RequireHttps;
-      state.HasCustomGatewayOverride = customPort.HasValue || !string.Equals(config.BindAddress, "0.0.0.0", StringComparison.Ordinal);
+      state.RequireHttps = true;
+      state.AllowEdits = config.AllowEdits;
+      state.HasCustomGatewayOverride = customPort.HasValue || !string.IsNullOrWhiteSpace(config.BindAddress);
       if (!config.Enabled)
       {
         state.ActivePairing = null;
@@ -2195,36 +2507,55 @@ public sealed class NetworkDevicesService
   }
 
   /// <summary>
-  /// Opens a 10-minute library viewer pairing session through Minnex.Node (<c>POST /v1/network/pair</c>, without
-  /// forcing remote AI compute on), falling back to a local sidecar session when no Minnex.Node is running.
+  /// Opens a scoped library viewer pairing invite strictly through Minnex.Node (<c>POST /v1/network/pair</c>).
+  /// Never generates a sidecar-local fallback QR code when Minnex.Node is offline.
   /// </summary>
-  public async Task<PairingSessionView> CreateViewerPairingSessionAsync(CancellationToken cancellationToken = default)
-  {
-    var (ok, _, nodeSession) = await TryCreateNodeViewerPairingSessionAsync(cancellationToken).ConfigureAwait(false);
-    if (ok && nodeSession is not null)
-    {
-      return nodeSession;
-    }
-
-    var local = CreatePairingSession(enableGatewayIfOff: false);
-    lock (gate)
-    {
-      activeNodePairingWindowId = local.Id;
-      activeNodePairingPurpose = "viewer";
-      cachedComputeInvite = null;
-    }
-
-    return local;
-  }
+  public Task<(bool Ok, string? Error, PairingSessionView? Session)> CreateViewerPairingSessionAsync(
+      string? usageMode = null,
+      bool? allowEdits = null,
+      CancellationToken cancellationToken = default) =>
+      TryCreateNodeViewerPairingSessionAsync(usageMode, allowEdits, cancellationToken);
 
   /// <summary>
-  /// Opens a 10-minute library viewer pairing session directly through Minnex.Node's gateway without
+  /// Opens a single-use library viewer pairing session directly through Minnex.Node's gateway.
+  /// </summary>
+  public Task<(bool Ok, string? Error, PairingSessionView? Session)> TryCreateNodeViewerPairingSessionAsync(
+      CancellationToken cancellationToken = default) =>
+      TryCreateNodeViewerPairingSessionAsync(InviteUsageModes.SingleUse, allowEdits: null, cancellationToken);
+
+  /// <summary>
+  /// Opens a scoped library viewer pairing session directly through Minnex.Node's gateway without
   /// falling back to a sidecar-local code that the gateway would reject.
   /// </summary>
   public async Task<(bool Ok, string? Error, PairingSessionView? Session)> TryCreateNodeViewerPairingSessionAsync(
+      string? usageMode,
+      bool? allowEdits,
       CancellationToken cancellationToken = default)
   {
-    var (ok, error, nodeSession) = await backend.OpenNodePairingWindowAsync(enableRemoteCompute: false, cancellationToken).ConfigureAwait(false);
+    var normalizedMode = string.IsNullOrWhiteSpace(usageMode) ? InviteUsageModes.SingleUse : usageMode.Trim();
+    if (!InviteUsageModes.IsValid(normalizedMode))
+    {
+      return (false, "Unsupported invite mode. Use single_use or multi_device_window.", null);
+    }
+
+    bool effectiveAllowEdits;
+    lock (gate)
+    {
+      ReloadIfChangedLocked();
+      effectiveAllowEdits = allowEdits ?? state.AllowEdits;
+    }
+
+    var grants = effectiveAllowEdits
+        ? new[] { ApprovedGrantTemplate.AppView("photos"), ApprovedGrantTemplate.AppEdit("photos") }
+        : new[] { ApprovedGrantTemplate.AppView("photos") };
+    var pairRequest = new ScopedPairRequest(
+        ApprovedGrants: grants,
+        UsageMode: normalizedMode,
+        TtlSeconds: (int)PairingCodeLifetime.TotalSeconds,
+        App: "photos",
+        EnableRemoteCompute: false);
+
+    var (ok, error, nodeSession) = await backend.OpenScopedPairingAsync(pairRequest, cancellationToken).ConfigureAwait(false);
     if (!ok || nodeSession is null)
     {
       return (false, error ?? "Minnex Node is not running. Start Minnex Node to pair a device.", null);
@@ -2237,7 +2568,6 @@ public sealed class NetworkDevicesService
       computerName = EffectiveComputerNameLocked();
       activeNodePairingWindowId = nodeSession.Id;
       activeNodePairingPurpose = "viewer";
-      cachedComputeInvite = null;
       state.ActivePairing = new PersistedPairingSession
       {
         Id = nodeSession.Id,
@@ -2250,108 +2580,48 @@ public sealed class NetworkDevicesService
       SaveStateLocked();
     }
 
-    return (true, null, WithPhotosViewerUrls(nodeSession, computerName));
+    return (true, null, WithPhotosViewerUrls(nodeSession with { UsageMode = normalizedMode }, computerName));
   }
 
-  /// <summary>Creates a fresh 10-minute 8-character pairing session (enabling the gateway if requested).</summary>
-  public PairingSessionView CreatePairingSession(bool enableGatewayIfOff = false)
+  /// <summary>Closes an active pairing invite immediately on Minnex.Node.</summary>
+  public async Task<(bool Ok, string? Error)> ClosePairingInviteAsync(
+      string inviteId,
+      CancellationToken cancellationToken = default)
   {
-    lock (gate)
+    if (string.IsNullOrWhiteSpace(inviteId))
     {
-      ReloadIfChangedLocked();
-      if (enableGatewayIfOff && !state.AllowNetworkAccess)
-      {
-        state.AllowNetworkAccess = true;
-      }
-
-      if (state.GatewayPort < 1024)
-      {
-        state.GatewayPort = AllocateDefaultPort(stateDirectory);
-      }
-
-      var now = clock();
-      var code = GeneratePairingCode();
-      state.ActivePairing = new PersistedPairingSession
-      {
-        Id = Guid.NewGuid().ToString("N")[..12],
-        Code = code,
-        CreatedAt = now.ToString("O"),
-        ExpiresAt = now.Add(PairingCodeLifetime).ToString("O"),
-        FailedAttempts = 0,
-        Invalidated = false,
-      };
-      SaveStateLocked();
-      return BuildPairingSessionViewLocked(state.ActivePairing, now)!;
+      return (false, "Invite ID is required.");
     }
-  }
 
-  /// <summary>Redeems an 8-character pairing code, issuing a per-device persisted token.</summary>
-  public PairingRedeemResult RedeemPairingCode(string? rawCode, string? deviceName, string? deviceKind)
-  {
-    var normalized = NormalizeCode(rawCode);
-    if (normalized.Length != 8)
+    var trimmedId = inviteId.Trim();
+    var (ok, error) = await backend.ClosePairingInviteAsync(trimmedId, cancellationToken).ConfigureAwait(false);
+    if (!ok)
     {
-      return new PairingRedeemResult(false, "invalid_code", "Enter the 8-character pairing code shown on the host computer.");
+      return (false, error ?? "Could not close pairing invite on Minnex Node.");
     }
 
     lock (gate)
     {
       ReloadIfChangedLocked();
-      var session = state.ActivePairing;
-      var now = clock();
-      if (session is null || session.Invalidated)
+      if (string.Equals(activeNodePairingWindowId, trimmedId, StringComparison.Ordinal))
       {
-        return new PairingRedeemResult(false, "no_active_pairing", "No active pairing code is open. Start pairing on the host computer and try again.");
+        activeNodePairingWindowId = null;
+        activeNodePairingPurpose = null;
       }
 
-      if (!DateTimeOffset.TryParse(session.ExpiresAt, out var expiresAt) || now > expiresAt)
+      if (string.Equals(state.ActivePairing?.Id, trimmedId, StringComparison.Ordinal))
       {
-        session.Invalidated = true;
+        state.ActivePairing = null;
         SaveStateLocked();
-        return new PairingRedeemResult(false, "pairing_expired", "This pairing code expired. Generate a new code on the host computer.");
       }
-
-      var expectedBytes = Encoding.UTF8.GetBytes(session.Code);
-      var providedBytes = Encoding.UTF8.GetBytes(normalized);
-      if (expectedBytes.Length != providedBytes.Length
-          || !CryptographicOperations.FixedTimeEquals(expectedBytes, providedBytes))
-      {
-        session.FailedAttempts++;
-        if (session.FailedAttempts >= MaxPairingFailedAttempts)
-        {
-          session.Invalidated = true;
-          SaveStateLocked();
-          return new PairingRedeemResult(false, "pairing_locked", "Too many incorrect pairing attempts. Generate a new code on the host computer.");
-        }
-
-        SaveStateLocked();
-        return new PairingRedeemResult(false, "invalid_code", "That pairing code does not match. Check the 8 characters and try again.");
-      }
-
-      var token = Base64Url(RandomNumberGenerator.GetBytes(32));
-      var safeKind = deviceKind is "desktop" or "mobile-browser" or "browser" ? deviceKind : "browser";
-      var safeName = string.IsNullOrWhiteSpace(deviceName)
-          ? (safeKind == "desktop" ? "Desktop app" : safeKind == "mobile-browser" ? "Mobile browser" : "Web browser")
-          : deviceName.Trim();
-      if (safeName.Length > 64)
-      {
-        safeName = safeName[..64];
-      }
-
-      var device = new PersistedPairedDevice
-      {
-        Id = "dev-" + Guid.NewGuid().ToString("N")[..10],
-        Name = safeName,
-        Kind = safeKind,
-        TokenHash = HashToken(token),
-        PairedAt = now.ToString("O"),
-        LastActiveAt = now.ToString("O"),
-      };
-      state.PairedDevices.Add(device);
-      SaveStateLocked();
-      return new PairingRedeemResult(true, Device: device, DeviceToken: token, RedirectUrl: "/photos/");
     }
+
+    return (true, null);
   }
+
+  /// <summary>Retired local pairing redemption endpoint; Minnex.Node is the sole pairing authority.</summary>
+  public PairingRedeemResult RedeemPairingCode(string? rawCode, string? deviceName, string? deviceKind) =>
+      new(false, "pairing_authority_retired", "Device pairing is managed exclusively by Minnex Node (/pair/redeem).");
 
   /// <summary>Renames one paired viewer device via Minnex.Node (or locally when paired directly to the sidecar).</summary>
   public async Task<RenameDeviceOutcome> RenameDeviceAsync(
@@ -2483,44 +2753,79 @@ public sealed class NetworkDevicesService
   public Task<IReadOnlyList<DiscoveredComputer>> DiscoverComputersAsync(CancellationToken cancellationToken) =>
       backend.DiscoverAsync(cancellationToken);
 
-  /// <summary>Toggles This computer locally or delegates a remote compute peer toggle to Minnex.Node.</summary>
+  /// <summary>Toggles Scope 2 local AI worker (confirmed by Minnex.Node) or a remote compute peer toggle.</summary>
   public async Task<(bool Ok, string? Error)> ToggleComputeNodeAsync(string nodeId, bool enabled, CancellationToken cancellationToken = default)
   {
     if (string.Equals(nodeId, ThisComputerNodeId, StringComparison.Ordinal))
     {
+      // Scope 2 honest control: call Minnex.Node PATCH /v1/pool/nodes/local first and update state ONLY on confirmed 200 OK.
+      var (ok, error) = await backend.ToggleLocalWorkerAsync(enabled, cancellationToken).ConfigureAwait(false);
+      if (!ok)
+      {
+        return (false, error ?? "Minnex Node is not running. Start Minnex Node to change local AI worker settings.");
+      }
+
       lock (gate)
       {
         ReloadIfChangedLocked();
         state.ThisComputerComputeEnabled = enabled;
         SaveStateLocked();
-        return (true, null);
       }
+
+      Changed?.Invoke();
+      return (true, null);
     }
 
     return await backend.ToggleComputeNodeAsync(nodeId, enabled, cancellationToken).ConfigureAwait(false);
   }
 
   /// <summary>Opens a 10-minute SPAKE2 compute worker invite on the local Minnex.Node, turning on AI compute sharing.</summary>
+  public Task<(bool Ok, string? Error, PairingSessionView? Session)> OpenLocalNodePairingWindowAsync(
+      CancellationToken cancellationToken = default) =>
+      OpenLocalNodePairingWindowAsync(InviteUsageModes.SingleUse, cancellationToken);
+
+  /// <summary>Opens a scoped compute worker invite (<c>compute:submit</c> for Photos <c>media_vision</c>) on Minnex.Node.</summary>
   public async Task<(bool Ok, string? Error, PairingSessionView? Session)> OpenLocalNodePairingWindowAsync(
+      string? usageMode,
       CancellationToken cancellationToken = default)
   {
-    var result = await backend.OpenNodePairingWindowAsync(enableRemoteCompute: true, cancellationToken).ConfigureAwait(false);
+    var normalizedMode = string.IsNullOrWhiteSpace(usageMode) ? InviteUsageModes.SingleUse : usageMode.Trim();
+    if (!InviteUsageModes.IsValid(normalizedMode))
+    {
+      return (false, "Unsupported invite mode. Use single_use or multi_device_window.", null);
+    }
+
+    var pairRequest = new ScopedPairRequest(
+        ApprovedGrants: new[]
+        {
+          ApprovedGrantTemplate.ComputeSubmit(
+              ScopeAllowList.Of(["photos"]),
+              ScopeAllowList.Of([DataCategories.MediaVision])),
+        },
+        UsageMode: normalizedMode,
+        TtlSeconds: (int)PairingCodeLifetime.TotalSeconds,
+        App: null,
+        EnableRemoteCompute: true);
+
+    var result = await backend.OpenScopedPairingAsync(pairRequest, cancellationToken).ConfigureAwait(false);
     if (!result.Ok || result.Session is null)
     {
       return result;
     }
 
+    string computerName;
     lock (gate)
     {
       ReloadIfChangedLocked();
+      computerName = EffectiveComputerNameLocked();
       activeNodePairingWindowId = result.Session.Id;
       activeNodePairingPurpose = "compute";
-      cachedComputeInvite = result.Session;
       state.AllowRemoteCompute = true;
       SaveStateLocked();
     }
 
-    return result;
+    var sanitized = WithHttpsFragmentUrls(result.Session with { UsageMode = normalizedMode }, computerName, app: null);
+    return (true, null, sanitized);
   }
 
   /// <summary>Pairs a remote Minnex.Node compute machine directly through Minnex.Node (no duplicate RemoteNodes storage).</summary>
@@ -2577,7 +2882,7 @@ public sealed class NetworkDevicesService
     return await backend.RemoveComputeNodeAsync(nodeId, cancellationToken).ConfigureAwait(false);
   }
 
-  /// <summary>Controls Pause AI jobs: "1h", "indefinite", or "resume".</summary>
+  /// <summary>Controls Scope 1 Pause AI for this library: "1h", "until-resumed", or "resume" (persisted across restarts).</summary>
   public (bool Ok, string? Error) SetComputePause(string? mode)
   {
     lock (gate)
@@ -2605,11 +2910,13 @@ public sealed class NetworkDevicesService
       }
 
       SaveStateLocked();
-      return (true, null);
     }
+
+    Changed?.Invoke();
+    return (true, null);
   }
 
-  /// <summary>Toggles whether paired computers may run AI jobs on this computer via Minnex.Node.</summary>
+  /// <summary>Toggles Scope 3 (whether paired computers may run AI jobs on this computer) via Minnex.Node.</summary>
   public async Task<(bool Ok, string? Error, bool Enabled)> SetAllowRemoteComputeAsync(
       bool enabled,
       CancellationToken cancellationToken = default)
@@ -2626,7 +2933,8 @@ public sealed class NetworkDevicesService
       state.AllowRemoteCompute = applied;
       if (!applied && string.Equals(activeNodePairingPurpose, "compute", StringComparison.Ordinal))
       {
-        cachedComputeInvite = null;
+        activeNodePairingWindowId = null;
+        activeNodePairingPurpose = null;
       }
 
       SaveStateLocked();
@@ -2702,20 +3010,19 @@ public sealed class NetworkDevicesService
   {
     string computerName;
     bool allowNetworkAccess;
+    bool allowEdits;
     int gatewayPort;
-    string bindAddress;
+    string? bindAddress;
     bool hasCustomGateway;
-    bool requireHttps;
+    const bool requireHttps = true;
     bool thisComputerEnabled;
     bool allowRemoteCompute;
     bool startNodeOnSignIn;
     bool paused;
     string pauseMode;
     string? pausedUntil;
-    PairingSessionView? localActivePairing;
     string? trackedWindowId;
     string? trackedPurpose;
-    PairingSessionView? localCachedComputeInvite;
     var localPairedDevices = new List<(string Id, string Name, string Kind, string PairedAt, string LastActiveAt)>();
     var addresses = (await backend.ReadHostAddressesAsync(cancellationToken).ConfigureAwait(false))
         .OrderBy(a => a.IsTailscale ? 1 : 0)
@@ -2728,22 +3035,15 @@ public sealed class NetworkDevicesService
       ReloadIfChangedLocked();
       computerName = EffectiveComputerNameLocked();
       allowNetworkAccess = state.AllowNetworkAccess;
+      allowEdits = state.AllowEdits;
       gatewayPort = state.GatewayPort >= 1024 ? state.GatewayPort : AllocateDefaultPort(stateDirectory);
-      bindAddress = string.IsNullOrWhiteSpace(state.BindAddress) ? "0.0.0.0" : state.BindAddress;
+      bindAddress = string.IsNullOrWhiteSpace(state.BindAddress) ? null : state.BindAddress;
       hasCustomGateway = state.HasCustomGatewayOverride;
-      requireHttps = state.RequireHttps;
       thisComputerEnabled = state.ThisComputerComputeEnabled;
       allowRemoteCompute = state.AllowRemoteCompute;
       startNodeOnSignIn = state.StartNodeOnSignIn;
       trackedWindowId = activeNodePairingWindowId;
       trackedPurpose = activeNodePairingPurpose;
-      localCachedComputeInvite = cachedComputeInvite;
-      if (localCachedComputeInvite is not null
-          && (!DateTimeOffset.TryParse(localCachedComputeInvite.ExpiresAt, out var cachedExp) || now >= cachedExp))
-      {
-        cachedComputeInvite = null;
-        localCachedComputeInvite = null;
-      }
 
       paused = false;
       pauseMode = "none";
@@ -2759,10 +3059,6 @@ public sealed class NetworkDevicesService
         pauseMode = "1h";
         pausedUntil = until.ToString("O");
       }
-
-      localActivePairing = allowNetworkAccess && state.ActivePairing is not null
-          ? BuildPairingSessionViewLocked(state.ActivePairing, now, addresses)
-          : null;
 
       foreach (var d in state.PairedDevices)
       {
@@ -2799,7 +3095,16 @@ public sealed class NetworkDevicesService
 
     if (nodeNetwork is { Available: true })
     {
-      requireHttps = nodeNetwork.RequireHttps;
+      if (nodeNetwork.PhotosShared is bool livePhotosShared)
+      {
+        allowNetworkAccess = livePhotosShared;
+      }
+
+      if (nodeNetwork.PhotosAllowEdits is bool livePhotosAllowEdits)
+      {
+        allowEdits = livePhotosAllowEdits;
+      }
+
       if (nodeNetwork.Port is >= 1024 && (!hasCustomGateway || nodeNetwork.GatewayListening))
       {
         gatewayPort = nodeNetwork.Port.Value;
@@ -2847,43 +3152,31 @@ public sealed class NetworkDevicesService
 
     var pairedDevices = viewersById.Values.ToList();
 
+    // Single invite authority: never emit local sidecar QR codes when Minnex.Node is offline.
     PairingSessionView? activePairing = null;
     PairingSessionView? activeComputeInvite = null;
-    if (nodeNetwork is { Available: true })
+    if (nodeNetwork is { Available: true } && nodeNetwork.ActivePairing is { } liveSession)
     {
-      if (nodeNetwork.ActivePairing is { } liveSession)
+      var purpose = string.Equals(trackedWindowId, liveSession.Id, StringComparison.Ordinal)
+          ? trackedPurpose
+          : allowNetworkAccess && !allowRemoteCompute
+              ? "viewer"
+              : allowRemoteCompute && !allowNetworkAccess
+                  ? "compute"
+                  : nodeNetwork.RemoteCompute ? "compute" : "viewer";
+      if (string.Equals(purpose, "compute", StringComparison.Ordinal))
       {
-        var purpose = string.Equals(trackedWindowId, liveSession.Id, StringComparison.Ordinal)
-            ? trackedPurpose
-            : allowNetworkAccess && !allowRemoteCompute
-                ? "viewer"
-                : allowRemoteCompute && !allowNetworkAccess
-                    ? "compute"
-                    : nodeNetwork.RemoteCompute ? "compute" : "viewer";
-        if (string.Equals(purpose, "compute", StringComparison.Ordinal))
-        {
-          activeComputeInvite = liveSession;
-        }
-        else if (allowNetworkAccess)
-        {
-          activePairing = WithPhotosViewerUrls(liveSession, computerName);
-        }
+        activeComputeInvite = WithHttpsFragmentUrls(liveSession, computerName, app: null);
       }
-    }
-    else
-    {
-      if (!string.Equals(trackedPurpose, "compute", StringComparison.Ordinal))
+      else if (allowNetworkAccess)
       {
-        activePairing = localActivePairing;
+        activePairing = WithPhotosViewerUrls(liveSession, computerName);
       }
-
-      activeComputeInvite = localCachedComputeInvite;
     }
 
     var remoteActive = !paused && pool.Nodes.Any(n => !n.IsThisComputer && n.Enabled && n.Online);
     var gatewayEnabled = nodeNetwork is { Available: true } ? nodeNetwork.GatewayEnabled : allowNetworkAccess;
     var gatewayListening = nodeNetwork is { Available: true } && nodeNetwork.GatewayListening;
-    var httpGatewayPort = nodeNetwork is { Available: true } ? nodeNetwork.HttpPort : null;
     var gatewayUrl = allowNetworkAccess
         ? (nodeNetwork?.GatewayUrl is { Length: > 0 } liveUrl ? $"{liveUrl.TrimEnd('/')}/photos/" : $"https://{primaryAddress}:{gatewayPort}/photos/")
         : null;
@@ -2908,11 +3201,11 @@ public sealed class NetworkDevicesService
         isTailscale = a.IsTailscale,
       }),
       allowNetworkAccess,
+      allowEdits,
       gatewayEnabled,
       gatewayListening,
       gatewayUrl,
       gatewayPort,
-      httpGatewayPort,
       requireHttps,
       bindAddress,
       hasCustomGateway,
@@ -3037,15 +3330,14 @@ public sealed class NetworkDevicesService
     return doc.Declaration + "\n" + doc.ToString();
   }
 
-  /// <summary>Builds the warm-linen mobile HTTPS bootstrap and pairing card HTML for GET /photos/pair.</summary>
+  /// <summary>Builds the warm-linen mobile HTTPS bootstrap card HTML for GET /photos/pair.</summary>
   public string BuildMobileBootstrapHtml(string? prefilledCode, string? requestHost, bool isTailscale, string pathBase)
   {
     var name = WebUtility.HtmlEncode(ComputerName);
     var cleanCode = NormalizeCode(prefilledCode);
-    var formatted = cleanCode.Length == 8 ? FormatCode(cleanCode) : WebUtility.HtmlEncode(prefilledCode ?? string.Empty);
+    var formatted = cleanCode.Length == 8 ? FormatCode(cleanCode) : string.Empty;
     var prefix = string.IsNullOrEmpty(pathBase) ? string.Empty : pathBase.TrimEnd('/');
     var profileUrl = $"{prefix}/api/app/network/local-ca.mobileconfig";
-    var redeemUrl = $"{prefix}/api/app/network/pair/redeem";
     var openUrl = string.IsNullOrEmpty(prefix) ? "/" : $"{prefix}/";
     var hostLabel = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(requestHost) ? ComputerName : requestHost);
     var tailscaleBanner = isTailscale
@@ -3120,12 +3412,17 @@ public sealed class NetworkDevicesService
       var err = document.getElementById("pair-err");
       var codeInput = document.getElementById("pair-code");
       var nameInput = document.getElementById("pair-name");
+      if (!codeInput.value && window.location.hash) {
+        var frag = new URLSearchParams(window.location.hash.slice(1));
+        var fragCode = frag.get("code");
+        if (fragCode) codeInput.value = fragCode;
+      }
       form.addEventListener("submit", async function (event) {
         event.preventDefault();
         err.hidden = true;
         err.textContent = "";
         try {
-          var response = await fetch("{{redeemUrl}}", {
+          var response = await fetch("/pair/redeem", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             credentials: "same-origin",
@@ -3232,6 +3529,7 @@ public sealed class NetworkDevicesService
         pairingUrl = session.PairingUrl,
         code = session.Code,
         formattedCode = session.FormattedCode,
+        usageMode = session.UsageMode,
         expiresAt = session.ExpiresAt,
         asciiQr = session.QrAscii,
         addresses = session.Addresses?.Select(a => new
@@ -3301,55 +3599,20 @@ public sealed class NetworkDevicesService
     }
   }
 
-  private PairingSessionView? BuildPairingSessionViewLocked(
-      PersistedPairingSession session,
-      DateTimeOffset now,
-      IReadOnlyList<NetworkAddressInfo>? knownAddresses = null)
+  private static string ToHttpsBaseUrl(string rawUrl)
   {
-    if (session.Invalidated || !DateTimeOffset.TryParse(session.ExpiresAt, out var expiresAt) || now >= expiresAt)
+    if (Uri.TryCreate(rawUrl, UriKind.Absolute, out var uri)
+        && (string.Equals(uri.Scheme, "https", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(uri.Scheme, "http", StringComparison.OrdinalIgnoreCase)))
     {
-      return null;
+      var authority = uri.IsDefaultPort ? uri.Host : $"{uri.Host}:{uri.Port}";
+      return $"https://{authority}";
     }
 
-    var addresses = (knownAddresses ?? backend.ReadHostAddresses())
-        .OrderBy(a => a.IsTailscale ? 1 : 0)
-        .ToList();
-    var primaryHost = addresses.FirstOrDefault()?.Address ?? "127.0.0.1";
-    var port = state.GatewayPort >= 1024 ? state.GatewayPort : AllocateDefaultPort(stateDirectory);
-    var gatewayUrl = $"https://{primaryHost}:{port}/photos/";
-    var pairingUrl = $"https://{primaryHost}:{port}/photos/pair?code={session.Code}";
-    var remainingSeconds = Math.Max(0, (int)Math.Ceiling((expiresAt - now).TotalSeconds));
-    var options = addresses.Count > 0
-        ? addresses.Select(a =>
-        {
-          var optGateway = $"https://{a.Address}:{port}/photos/";
-          var optPair = $"https://{a.Address}:{port}/photos/pair?code={session.Code}";
-          return new PairingAddressOptionView(
-              a.Address,
-              a.IsTailscale ? "tailscale" : "lan",
-              a.IsTailscale ? "Tailscale" : "Home network",
-              a.IsTailscale,
-              optGateway,
-              optPair,
-              QrCodeEncoder.RenderSvg(optPair, $"Pairing QR code for {EffectiveComputerNameLocked()}"));
-        }).ToList()
-        : null;
-
-    return new PairingSessionView(
-        session.Id,
-        session.Code,
-        FormatCode(session.Code),
-        pairingUrl,
-        gatewayUrl,
-        session.CreatedAt,
-        session.ExpiresAt,
-        remainingSeconds,
-        QrCodeEncoder.RenderSvg(pairingUrl, $"Pairing QR code for {EffectiveComputerNameLocked()}"),
-        QrCodeEncoder.RenderAscii(pairingUrl),
-        options);
+    return rawUrl;
   }
 
-  private static string ToPhotosViewerPairUrl(string rawUrl, string formattedCode)
+  private static string BuildHttpsFragmentPairUrl(string rawUrl, string? app, string? inviteId, string formattedCode)
   {
     if (Uri.TryCreate(rawUrl, UriKind.Absolute, out var uri)
         && (string.Equals(uri.Scheme, "https", StringComparison.OrdinalIgnoreCase)
@@ -3357,6 +3620,20 @@ public sealed class NetworkDevicesService
     {
       var authority = uri.IsDefaultPort ? uri.Host : $"{uri.Host}:{uri.Port}";
       var codeValue = !string.IsNullOrWhiteSpace(formattedCode) ? formattedCode : string.Empty;
+      if (string.IsNullOrEmpty(codeValue))
+      {
+        var frag = uri.Fragment.TrimStart('#');
+        foreach (var pair in frag.Split('&', StringSplitOptions.RemoveEmptyEntries))
+        {
+          var idx = pair.IndexOf('=');
+          if (idx > 0 && string.Equals(pair[..idx], "code", StringComparison.OrdinalIgnoreCase))
+          {
+            codeValue = Uri.UnescapeDataString(pair[(idx + 1)..]);
+            break;
+          }
+        }
+      }
+
       if (string.IsNullOrEmpty(codeValue))
       {
         var query = uri.Query.TrimStart('?');
@@ -3371,22 +3648,24 @@ public sealed class NetworkDevicesService
         }
       }
 
-      return string.IsNullOrEmpty(codeValue)
-          ? $"{uri.Scheme}://{authority}/pair?app=photos"
-          : $"{uri.Scheme}://{authority}/pair?app=photos&code={Uri.EscapeDataString(codeValue)}";
+      return ZeroTrustPolicy.BuildBrowserPairUrl($"https://{authority}", app, inviteId, codeValue);
     }
 
     return rawUrl;
   }
 
-  private static PairingSessionView WithPhotosViewerUrls(PairingSessionView session, string computerName)
+  private static PairingSessionView WithPhotosViewerUrls(PairingSessionView session, string computerName) =>
+      WithHttpsFragmentUrls(session, computerName, app: "photos");
+
+  private static PairingSessionView WithHttpsFragmentUrls(PairingSessionView session, string computerName, string? app)
   {
     var formatted = !string.IsNullOrWhiteSpace(session.FormattedCode) ? session.FormattedCode : FormatCode(session.Code);
+    var inviteId = string.IsNullOrWhiteSpace(session.Id) ? null : session.Id;
     var updatedOptions = session.Addresses?.Select(a =>
     {
-      var sourcePairUrl = !string.IsNullOrWhiteSpace(a.ViewerPairUrl) ? a.ViewerPairUrl : a.PairUrl;
-      var updatedUrl = ToPhotosViewerPairUrl(sourcePairUrl, formatted);
-      var updatedGatewayUrl = !string.IsNullOrWhiteSpace(a.ViewerUrl) ? a.ViewerUrl : a.GatewayUrl;
+      var sourceGatewayUrl = !string.IsNullOrWhiteSpace(a.GatewayUrl) ? a.GatewayUrl : a.PairUrl;
+      var updatedUrl = BuildHttpsFragmentPairUrl(sourceGatewayUrl, app, inviteId, formatted);
+      var updatedGatewayUrl = ToHttpsBaseUrl(sourceGatewayUrl);
       return a with
       {
         GatewayUrl = updatedGatewayUrl,
@@ -3395,8 +3674,9 @@ public sealed class NetworkDevicesService
       };
     }).ToList();
     var primaryOption = updatedOptions?.FirstOrDefault();
-    var primaryUrl = primaryOption?.PairUrl ?? ToPhotosViewerPairUrl(session.PairingUrl, formatted);
-    var primaryGatewayUrl = primaryOption?.GatewayUrl ?? session.GatewayUrl;
+    var primarySource = !string.IsNullOrWhiteSpace(session.GatewayUrl) ? session.GatewayUrl : session.PairingUrl;
+    var primaryUrl = primaryOption?.PairUrl ?? BuildHttpsFragmentPairUrl(primarySource, app, inviteId, formatted);
+    var primaryGatewayUrl = primaryOption?.GatewayUrl ?? ToHttpsBaseUrl(primarySource);
     var primaryQrSvg = primaryOption?.QrSvg
         ?? QrCodeEncoder.RenderSvg(primaryUrl, $"Pairing QR code for {computerName}");
     return session with
@@ -3408,6 +3688,10 @@ public sealed class NetworkDevicesService
       Addresses = updatedOptions,
     };
   }
+
+  private bool IsLibraryAiPausedLocked(DateTimeOffset now) =>
+      state.ComputePausedIndefinitely
+      || (DateTimeOffset.TryParse(state.ComputePausedUntil, out var until) && until > now);
 
   private string EffectiveComputerNameLocked() =>
       string.IsNullOrWhiteSpace(state.ComputerName)
@@ -3426,6 +3710,12 @@ public sealed class NetworkDevicesService
         if (parsed is not null)
         {
           parsed.PairedDevices ??= new List<PersistedPairedDevice>();
+          parsed.RequireHttps = true;
+          if (!parsed.HasCustomGatewayOverride && string.Equals(parsed.BindAddress, "0.0.0.0", StringComparison.Ordinal))
+          {
+            parsed.BindAddress = null;
+          }
+
           return parsed;
         }
       }
@@ -3452,6 +3742,9 @@ public sealed class NetworkDevicesService
     {
       AllowNetworkAccess = false,
       GatewayPort = AllocateDefaultPort(stateDirectory),
+      BindAddress = null,
+      RequireHttps = true,
+      AllowEdits = false,
     };
   }
 
@@ -3482,7 +3775,17 @@ public sealed class NetworkDevicesService
     var temp = stateFilePath + $".{Guid.NewGuid():N}.tmp";
     var json = JsonSerializer.Serialize(state, JsonOptions);
     File.WriteAllText(temp, json, new UTF8Encoding(false));
+    if (!OperatingSystem.IsWindows())
+    {
+      File.SetUnixFileMode(temp, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+    }
+
     File.Move(temp, stateFilePath, overwrite: true);
+    if (!OperatingSystem.IsWindows())
+    {
+      File.SetUnixFileMode(stateFilePath, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+    }
+
     lastFileWriteUtc = File.GetLastWriteTimeUtc(stateFilePath);
   }
 
@@ -3533,19 +3836,6 @@ public sealed class NetworkDevicesService
   private static bool IsValidBindAddress(string value) =>
       value is "0.0.0.0" or "::" or "[::]" || IPAddress.TryParse(value, out _);
 
-  private static string GeneratePairingCode()
-  {
-    Span<byte> random = stackalloc byte[8];
-    RandomNumberGenerator.Fill(random);
-    Span<char> chars = stackalloc char[8];
-    for (var i = 0; i < 8; i++)
-    {
-      chars[i] = CodeAlphabet[random[i] % CodeAlphabet.Length];
-    }
-
-    return new string(chars);
-  }
-
   private static string NormalizeCode(string? raw)
   {
     if (string.IsNullOrWhiteSpace(raw))
@@ -3573,6 +3863,7 @@ public sealed class NetworkDevicesService
         formattedCode = session.FormattedCode,
         pairingUrl = session.PairingUrl,
         gatewayUrl = session.GatewayUrl,
+        usageMode = session.UsageMode,
         createdAt = session.CreatedAt,
         expiresAt = session.ExpiresAt,
         remainingSeconds = session.RemainingSeconds,
@@ -3594,9 +3885,6 @@ public sealed class NetworkDevicesService
 
   private static string HashToken(string token) =>
       Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token))).ToLowerInvariant();
-
-  private static string Base64Url(byte[] bytes) =>
-      Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
 
   private static string DeterministicUuid(string seed)
   {

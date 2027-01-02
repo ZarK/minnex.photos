@@ -257,16 +257,24 @@ public sealed class PipelineResourceGovernor : IPipelineResourceGovernor
   private readonly object gate = new();
   private readonly PipelineResourceGovernorOptions options;
   private readonly IPipelineResourceProbe probe;
+  private readonly IAiExecutionPolicy? aiExecutionPolicy;
+  private readonly Func<bool>? hasActiveRemotePool;
   private readonly Dictionary<string, ProviderBackoffState> providerBackoffs = new(StringComparer.Ordinal);
   private readonly Dictionary<string, string> providerIdsByStage = new(StringComparer.Ordinal);
   private readonly Dictionary<string, PipelineAdaptiveIoThrottle> adaptiveIoByKey = new(StringComparer.Ordinal);
   private readonly HashSet<string> diskConstrainedStageIds;
   private readonly SemaphoreSlim externalToolSlots;
 
-  public PipelineResourceGovernor(PipelineResourceGovernorOptions? options = null, IPipelineResourceProbe? probe = null)
+  public PipelineResourceGovernor(
+      PipelineResourceGovernorOptions? options = null,
+      IPipelineResourceProbe? probe = null,
+      IAiExecutionPolicy? aiExecutionPolicy = null,
+      Func<bool>? hasActiveRemotePool = null)
   {
     this.options = NormalizeOptions(options ?? PipelineResourceGovernorOptions.CreateDefault());
     this.probe = probe ?? new DefaultPipelineResourceProbe();
+    this.aiExecutionPolicy = aiExecutionPolicy;
+    this.hasActiveRemotePool = hasActiveRemotePool;
     diskConstrainedStageIds = new HashSet<string>((this.options.DiskConstrainedStageIds ?? Enumerable.Empty<StageId>()).Select(stageId => stageId.Value), StringComparer.Ordinal);
     var toolSlots = this.options.ExternalToolConcurrencyLimit ?? PipelineResourceGovernorOptions.DefaultExternalToolConcurrencyLimit;
     externalToolSlots = new SemaphoreSlim(toolSlots, toolSlots);
@@ -279,9 +287,55 @@ public sealed class PipelineResourceGovernor : IPipelineResourceGovernor
     }
   }
 
+  private static bool IsAiStage(PipelineResourceContext context) =>
+      context.ExecutionClass == PipelineExecutionClass.ModelBoundBatch
+      || context.StageId == AiStages.RecognizeMealStageId
+      || context.StageId == AiStages.ReadImageStageId
+      || context.StageId == AiStages.UpdateStatisticsStageId;
+
+  private bool TryGetAiPolicyHold(PipelineResourceContext context, out PipelineResourceWarning warning)
+  {
+    if (!IsAiStage(context) || aiExecutionPolicy is null)
+    {
+      warning = null!;
+      return false;
+    }
+
+    if (aiExecutionPolicy.IsLibraryAiPaused)
+    {
+      warning = new PipelineResourceWarning(
+          "ai_library_paused",
+          aiExecutionPolicy.LibraryAiPauseReason ?? "AI jobs are paused for this library.",
+          EventPriority.High,
+          new { resource = "ai_policy", scope = "library_pause", stageId = context.StageId.Value });
+      return true;
+    }
+
+    if (context.StageId != AiStages.RecognizeMealStageId
+        && !aiExecutionPolicy.IsLocalWorkerEnabled
+        && hasActiveRemotePool?.Invoke() != true)
+    {
+      warning = new PipelineResourceWarning(
+          "local_ai_worker_disabled",
+          "This computer is turned off for AI jobs.",
+          EventPriority.High,
+          new { resource = "ai_policy", scope = "local_worker_disabled", stageId = context.StageId.Value });
+      return true;
+    }
+
+    warning = null!;
+    return false;
+  }
+
   public PipelineResourceDecision EvaluateSubtask(PipelineResourceContext context)
   {
     var warnings = new List<PipelineResourceWarning>();
+    if (TryGetAiPolicyHold(context, out var aiHold))
+    {
+      warnings.Add(aiHold);
+      return new PipelineResourceDecision(false, null, warnings);
+    }
+
     var snapshot = probe.Capture(DiskMonitorPath());
     if (IsMemoryExhausted(snapshot))
     {
@@ -313,6 +367,12 @@ public sealed class PipelineResourceGovernor : IPipelineResourceGovernor
   public PipelineResourceDecision EvaluateItem(PipelineResourceContext context, int configuredItemWorkerCap)
   {
     var warnings = new List<PipelineResourceWarning>();
+    if (TryGetAiPolicyHold(context, out var aiHold))
+    {
+      warnings.Add(aiHold);
+      return new PipelineResourceDecision(false, 0, warnings);
+    }
+
     var effectiveCap = Math.Max(1, configuredItemWorkerCap);
     var canProceed = true;
     var snapshot = probe.Capture(DiskMonitorPath());

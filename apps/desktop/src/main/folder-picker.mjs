@@ -13,9 +13,11 @@ export const THEME_CHANNEL = "minnex-desktop:set-theme";
 /** IPC event channel sent from the desktop shell when the user changes Appearance from the View menu. */
 export const THEME_CHANGE_EVENT = "minnex-desktop:theme-changed";
 
-/** Narrow IPC channels for desktop update status, signed checks, preferences, and .prev rollback. */
+/** Narrow IPC channels for desktop update status, signed checks, download, install, preferences, and .prev rollback. */
 export const UPDATES_STATUS_CHANNEL = "minnex-desktop:updates-status";
 export const UPDATES_CHECK_CHANNEL = "minnex-desktop:updates-check";
+export const UPDATES_DOWNLOAD_CHANNEL = "minnex-desktop:updates-download";
+export const UPDATES_INSTALL_CHANNEL = "minnex-desktop:updates-install";
 export const UPDATES_SET_PREFS_CHANNEL = "minnex-desktop:updates-set-prefs";
 export const UPDATES_RESTORE_PREVIOUS_CHANNEL = "minnex-desktop:updates-restore-previous";
 
@@ -145,7 +147,7 @@ function assertLocalMainFrameRequest(context, request, label) {
 	}
 }
 
-/** Handles local-loopback desktop update IPC actions (status, check, set-prefs, restore-previous). */
+/** Handles local-loopback desktop update IPC actions (status, check, download, install, set-prefs, restore-previous). */
 export async function handleDesktopUpdatesRequest(context, request, action) {
 	assertLocalMainFrameRequest(context, request, "Desktop updates bridge");
 	if (typeof context.runAction !== "function") {

@@ -5,7 +5,9 @@ export function createNetwork(client) {
 		status: () => client.get("/network/status", { surface: "network-status" }),
 		renameComputer: (name) => client.post("/network/computer-name", { name }),
 		setAccess: (payload) => client.post("/network/access", payload),
-		startPairing: () => client.post("/network/pair", {}),
+		startPairing: (options = {}) => client.post("/network/pair", options),
+		closePairing: (inviteId) =>
+			client.post(`/network/pair/${encodeURIComponent(inviteId)}/close`, {}),
 		redeemPairing: (payload) => client.post("/network/pair/redeem", payload),
 		removeDevice: (deviceId) =>
 			client.request(`/network/devices/${encodeURIComponent(deviceId)}`, { method: "DELETE" }),
@@ -14,7 +16,7 @@ export function createNetwork(client) {
 		discover: () => client.get("/network/discover", { surface: "network-discover" }),
 		toggleNode: (nodeId, enabled) =>
 			client.post(`/network/nodes/${encodeURIComponent(nodeId)}/toggle`, { enabled }),
-		openNodePairing: () => client.post("/network/nodes/pair-code", {}),
+		openNodePairing: (options = {}) => client.post("/network/nodes/pair-code", options),
 		pairNode: (payload) => client.post("/network/nodes/pair", payload),
 		removeNode: (nodeId) =>
 			client.request(`/network/nodes/${encodeURIComponent(nodeId)}`, { method: "DELETE" }),

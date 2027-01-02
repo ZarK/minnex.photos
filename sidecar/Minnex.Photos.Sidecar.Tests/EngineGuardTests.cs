@@ -313,31 +313,67 @@ internal static class EngineGuardTests
           Bearer(token));
       Require(restoredPost.Status == HttpStatusCode.OK, $"Re-enabling people on API allows POST /api/v1/photos.people.link; got {restoredPost.Status} {restoredPost.Body?.ToJsonString()}.");
 
-      // Paired remote viewer device cannot mutate host surface permission settings (403 device_scope_forbidden).
-      await SendAsync(plain, HttpMethod.Post, "/api/app/network/access", Json("""{"enabled":true}"""), Cookie(token), Origin(ownOrigin));
-      var pairSession = await SendAsync(plain, HttpMethod.Post, "/api/app/network/pair", Json("{}"), Cookie(token), Origin(ownOrigin));
-      var pairCode = pairSession.Body!["pairing"]!["code"]!.GetValue<string>();
-      var redeemed = await SendAsync(plain, HttpMethod.Post, "/api/app/network/pair/redeem", Json(new JsonObject { ["code"] = pairCode, ["deviceName"] = "Phone Viewer", ["deviceKind"] = "mobile-browser" }.ToJsonString()), Origin(ownOrigin));
-      var deviceToken = redeemed.Body!["token"]!.GetValue<string>();
+      // Single Node invite authority: when Minnex Node is offline, enabling sharing or opening an invite fails closed
+      // (503 node_unavailable), and the retired local /api/app/network/pair/redeem route requires host auth (401)
+      // and returns 410 Gone when authenticated.
+      var offlineAccess = await SendAsync(plain, HttpMethod.Post, "/api/app/network/access", Json("""{"enabled":true}"""), Cookie(token), Origin(ownOrigin));
+      Require(offlineAccess.Status == HttpStatusCode.ServiceUnavailable && offlineAccess.Code == "node_unavailable",
+          $"Enabling sharing without Minnex Node must return 503 node_unavailable; got {offlineAccess.Status} {offlineAccess.Body?.ToJsonString()}.");
+      var offlinePair = await SendAsync(plain, HttpMethod.Post, "/api/app/network/pair", Json("{}"), Cookie(token), Origin(ownOrigin));
+      Require(offlinePair.Status == HttpStatusCode.ServiceUnavailable && offlinePair.Code == "node_unavailable",
+          $"Opening pairing invite without Minnex Node must return 503 node_unavailable; got {offlinePair.Status} {offlinePair.Body?.ToJsonString()}.");
+      var unauthRedeem = await SendAsync(plain, HttpMethod.Post, "/api/app/network/pair/redeem", Json("""{"code":"ABCD-EFGH","deviceName":"Phone","deviceKind":"mobile-browser"}"""), Origin(ownOrigin));
+      Require(unauthRedeem.Status == HttpStatusCode.Unauthorized,
+          $"Unauthenticated POST /api/app/network/pair/redeem must return 401; got {unauthRedeem.Status}.");
+      var retiredRedeem = await SendAsync(plain, HttpMethod.Post, "/api/app/network/pair/redeem", Json("""{"code":"ABCD-EFGH","deviceName":"Phone","deviceKind":"mobile-browser"}"""), Cookie(token), Origin(ownOrigin));
+      Require(retiredRedeem.Status == HttpStatusCode.Gone,
+          $"Retired POST /api/app/network/pair/redeem must return 410 Gone; got {retiredRedeem.Status} {retiredRedeem.Body?.ToJsonString()}.");
+
+      // Gateway remote viewer is immediately blocked (403 library_sharing_disabled) while sharing is off.
+      Action<HttpRequestMessage> GatewayViewer(string grantMode = "edit") => request =>
+      {
+        Bearer(token)(request);
+        request.Headers.Add("X-Forwarded-Prefix", "/photos");
+        request.Headers.Add("X-Forwarded-Proto", "https");
+        request.Headers.Add("X-Forwarded-Host", engine.Authority);
+        request.Headers.Add("X-Minnex-Gateway-Device", "dev_0000000000000001");
+        request.Headers.Add("X-Minnex-Gateway-Grant-Mode", grantMode);
+        request.Headers.Add("Origin", $"https://{engine.Authority}");
+      };
+
+      var blockedWhileSharingOff = await SendAsync(
+          plain,
+          HttpMethod.Post,
+          "/photos/api/app/intent/settings.set",
+          Json("""{"targets":[],"payload":{"key":"surfaces.apiPermissions","value":["read","admin"]},"surface":"settings"}"""),
+          GatewayViewer("edit"));
+      Require(blockedWhileSharingOff.Status == HttpStatusCode.Forbidden && blockedWhileSharingOff.Code == "library_sharing_disabled",
+          $"Gateway remote viewer must receive 403 library_sharing_disabled while sharing is off; got {blockedWhileSharingOff.Status} {blockedWhileSharingOff.Body?.ToJsonString()}.");
+
+      // Even with library sharing + remote edits enabled, a gateway remote viewer cannot mutate host surface permission settings (403 device_scope_forbidden).
+      var networkStateDir = IntentSidecarProcess.StateFolderOf(library.DatabasePath);
+      Directory.CreateDirectory(networkStateDir);
+      var networkStateFile = Path.Combine(networkStateDir, "network-devices.json");
+      await File.WriteAllTextAsync(networkStateFile, """{"allowNetworkAccess":true,"allowEdits":true,"requireHttps":true}""");
+      File.SetLastWriteTimeUtc(networkStateFile, DateTime.UtcNow.AddSeconds(5));
+
       var pairedEscalate = await SendAsync(
           plain,
           HttpMethod.Post,
-          "/api/app/intent/settings.set",
+          "/photos/api/app/intent/settings.set",
           Json("""{"targets":[],"payload":{"key":"surfaces.apiPermissions","value":["read","admin"]},"surface":"settings"}"""),
-          Bearer(deviceToken),
-          Origin(ownOrigin));
+          GatewayViewer("edit"));
       Require(pairedEscalate.Status == HttpStatusCode.Forbidden && pairedEscalate.Body?["error"]?["code"]?.GetValue<string>() == "device_scope_forbidden",
-          $"Paired remote viewer cannot alter host surface permissions; got {pairedEscalate.Status} {pairedEscalate.Body?.ToJsonString()}.");
+          $"Gateway remote viewer cannot alter host surface permissions; got {pairedEscalate.Status} {pairedEscalate.Body?.ToJsonString()}.");
 
       var pairedPaddedEscalate = await SendAsync(
           plain,
           HttpMethod.Post,
-          "/api/app/intent/settings.set",
+          "/photos/api/app/intent/settings.set",
           Json("""{"targets":[],"payload":{"key":" surfaces.mcpPermissions ","value":["read","import","organize","people","export","admin"]},"surface":"settings"}"""),
-          Bearer(deviceToken),
-          Origin(ownOrigin));
+          GatewayViewer("edit"));
       Require(pairedPaddedEscalate.Status == HttpStatusCode.Forbidden && pairedPaddedEscalate.Body?["error"]?["code"]?.GetValue<string>() == "device_scope_forbidden",
-          $"Paired remote viewer cannot bypass surface permission guard with padded key; got {pairedPaddedEscalate.Status} {pairedPaddedEscalate.Body?.ToJsonString()}.");
+          $"Gateway remote viewer cannot bypass surface permission guard with padded key; got {pairedPaddedEscalate.Status} {pairedPaddedEscalate.Body?.ToJsonString()}.");
     }
     finally
     {

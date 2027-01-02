@@ -1,7 +1,9 @@
-// The request checks of the surfaces contract, in its order: Host, token, Origin, content type. They stop DNS
-// rebinding, and a page of another site or another local app from using the engine.
+// The request checks of the surfaces contract, in its order: Host, token, Origin, content type, plus
+// Zero-Trust dual-boundary enforcement for gateway-forwarded and paired remote viewers.
 
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Primitives;
+using Tjalve.Minnex.Storage.Security;
 
 namespace Minnex.Photos.Sidecar;
 
@@ -30,7 +32,7 @@ internal static class RequestGuard
   /// <param name="launch">The token of this launch.</param>
   /// <param name="serveNetwork">Whether other devices may reach the engine under other names; they come in with the access key or a paired device token.</param>
   public static IApplicationBuilder UseRequestGuard(this IApplicationBuilder app, EngineLaunch launch, bool serveNetwork) =>
-      app.UseRequestGuard(launch, () => serveNetwork, isPairedDeviceToken: null);
+      app.UseRequestGuard(launch, () => serveNetwork, isPairedDeviceToken: null, allowEdits: null, activeLibraryId: null);
 
   /// <param name="app">The engine.</param>
   /// <param name="launch">The token of this launch.</param>
@@ -40,7 +42,22 @@ internal static class RequestGuard
       this IApplicationBuilder app,
       EngineLaunch launch,
       Func<bool> serveNetwork,
-      Func<string?, bool>? isPairedDeviceToken) => app.Use(async (context, next) =>
+      Func<string?, bool>? isPairedDeviceToken) =>
+      app.UseRequestGuard(launch, serveNetwork, isPairedDeviceToken, allowEdits: null, activeLibraryId: null);
+
+  /// <param name="app">The engine.</param>
+  /// <param name="launch">The token of this launch.</param>
+  /// <param name="serveNetwork">Returns whether library sharing is enabled right now (enforced on remote viewers even over loopback gateway).</param>
+  /// <param name="isPairedDeviceToken">Validates a per-device credential token (returns false once revoked).</param>
+  /// <param name="allowEdits">Returns whether remote paired viewers are permitted to mutate this shared library.</param>
+  /// <param name="activeLibraryId">Returns the active library identifier enforced against <c>X-Minnex-Gateway-Library</c>.</param>
+  public static IApplicationBuilder UseRequestGuard(
+      this IApplicationBuilder app,
+      EngineLaunch launch,
+      Func<bool> serveNetwork,
+      Func<string?, bool>? isPairedDeviceToken,
+      Func<bool>? allowEdits,
+      Func<string?>? activeLibraryId) => app.Use(async (context, next) =>
   {
     var request = context.Request;
     var fromThisComputer = AppHosting.IsLoopback(context);
@@ -53,11 +70,8 @@ internal static class RequestGuard
     }
 
     var api = request.Path.StartsWithSegments(ApiPrefix, StringComparison.OrdinalIgnoreCase);
-    var isPairRedeem = HttpMethods.IsPost(request.Method)
-        && request.Path.Equals("/api/app/network/pair/redeem", StringComparison.OrdinalIgnoreCase);
     var open = request.Path.Equals("/health", StringComparison.OrdinalIgnoreCase)
         || request.Path.Equals("/auth", StringComparison.OrdinalIgnoreCase)
-        || isPairRedeem
         || ((HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method))
             && (request.Path.Equals("/manifest.webmanifest", StringComparison.OrdinalIgnoreCase)
                 || request.Path.Equals("/icon.svg", StringComparison.OrdinalIgnoreCase)
@@ -75,12 +89,20 @@ internal static class RequestGuard
     var pairedCookie = !pairedBearer && isPairedDeviceToken?.Invoke(request.Cookies[NetworkDevicesService.DeviceCookieName]) == true;
     var localSession = fromThisComputer && launch.IsToken(request.Cookies[EngineLaunch.TokenCookie]);
     var paired = pairedBearer || pairedCookie;
+    var hasGatewayHeaders = !StringValues.IsNullOrEmpty(request.Headers["X-Minnex-Gateway-Device"])
+        || !StringValues.IsNullOrEmpty(request.Headers[AppHosting.ForwardedPrefixHeader])
+        || !StringValues.IsNullOrEmpty(request.Headers["X-Forwarded-Host"])
+        || !StringValues.IsNullOrEmpty(request.Headers["X-Forwarded-Proto"]);
     var gatewayForwarded = fromThisComputer
         && context.Request.PathBase.Equals(AppHosting.PhotosPathBase, StringComparison.Ordinal)
         && bearerToken is not null
-        && launch.IsToken(bearerToken);
+        && launch.IsToken(bearerToken)
+        && hasGatewayHeaders;
     var gatewayViewer = gatewayForwarded
         && !StringValues.IsNullOrEmpty(request.Headers["X-Minnex-Gateway-Device"]);
+    var isRemoteViewer = (paired && !localSession && !keyed) || gatewayViewer;
+    var changes = !HttpMethods.IsGet(request.Method) && !HttpMethods.IsHead(request.Method) && !HttpMethods.IsOptions(request.Method);
+
     launch.Used(page: !api && !open && request.Headers.Accept.ToString().Contains("text/html", StringComparison.Ordinal));
     if (api)
     {
@@ -106,16 +128,69 @@ internal static class RequestGuard
 
     if (gatewayForwarded)
     {
+      // Mandatory end-to-end HTTPS on gateway-forwarded traffic (plain HTTP sharing is retired).
+      var rawProto = request.Headers["X-Forwarded-Proto"].ToString().Trim();
+      if (!string.Equals(rawProto, "https", StringComparison.OrdinalIgnoreCase))
+      {
+        await RefuseAsync(context, StatusCodes.Status403Forbidden, "https_required", "Gateway requests require HTTPS.");
+        return;
+      }
+
       context.Items[GatewayForwardedItem] = true;
     }
 
-    if ((paired && !localSession && !keyed) || gatewayViewer)
+    if (isRemoteViewer)
     {
       context.Items[PairedViewerOnlyItem] = true;
-      if (IsHostAdminPath(request.Method, request.Path))
+
+      // Dual-boundary enforcement: enforce live library sharing toggle even when Host is loopback 127.0.0.1:<port>.
+      if (!networkServing)
+      {
+        await RefuseAsync(context, StatusCodes.Status403Forbidden, "library_sharing_disabled", "Library sharing is disabled on this computer.");
+        return;
+      }
+
+      // Enforce library scoping when X-Minnex-Gateway-Library is provided by the gateway.
+      if (gatewayViewer)
+      {
+        var requestedLibrary = request.Headers["X-Minnex-Gateway-Library"].ToString().Trim();
+        if (requestedLibrary.Length > 0 && !string.Equals(requestedLibrary, "*", StringComparison.Ordinal))
+        {
+          var currentLibrary = activeLibraryId?.Invoke()?.Trim();
+          if (string.IsNullOrEmpty(currentLibrary)
+              || !string.Equals(requestedLibrary, currentLibrary, StringComparison.Ordinal))
+          {
+            await RefuseAsync(context, StatusCodes.Status403Forbidden, "grant_missing", "This device is not authorized for the active photo library.");
+            return;
+          }
+        }
+      }
+
+      // Strict 3-pass canonicalization + shared ZeroTrustPolicy host-admin check on both raw wire path and ASP.NET path.
+      if (IsForbiddenHostAdminPath(context, request.Method))
       {
         await RefuseAsync(context, StatusCodes.Status403Forbidden, "device_scope_forbidden", "Host management actions must be performed on the host computer.");
         return;
+      }
+
+      // Dual-boundary mutation gates: require BOTH host allowEdits AND per-device edit grant mode.
+      if (changes)
+      {
+        if (allowEdits?.Invoke() != true)
+        {
+          await RefuseAsync(context, StatusCodes.Status403Forbidden, "app_edit_disabled", "Remote edits are disabled for this shared library.");
+          return;
+        }
+
+        if (gatewayViewer)
+        {
+          var grantMode = request.Headers["X-Minnex-Gateway-Grant-Mode"].ToString().Trim();
+          if (!string.Equals(grantMode, "edit", StringComparison.OrdinalIgnoreCase))
+          {
+            await RefuseAsync(context, StatusCodes.Status403Forbidden, "edit_grant_required", "This device has view-only access and cannot make changes.");
+            return;
+          }
+        }
       }
     }
 
@@ -123,16 +198,12 @@ internal static class RequestGuard
     var forwardedOrigin = string.Empty;
     if (forwardedHost.Length > 0)
     {
-      var forwardedProto = string.Equals(request.Headers["X-Forwarded-Proto"].ToString().Trim(), "http", StringComparison.OrdinalIgnoreCase)
-          ? "http"
-          : "https";
-      forwardedOrigin = $"{forwardedProto}://{forwardedHost}";
+      forwardedOrigin = $"https://{forwardedHost}";
       context.Items[GatewayForwardedHostItem] = forwardedHost;
       context.Items[GatewayForwardedOriginItem] = forwardedOrigin;
     }
 
     var origin = request.Headers.Origin;
-    var changes = !HttpMethods.IsGet(request.Method) && !HttpMethods.IsHead(request.Method) && !HttpMethods.IsOptions(request.Method);
     // A bearer key comes from a program: a page of another site cannot send it.
     if (StringValues.IsNullOrEmpty(origin)
         ? !api && !open && changes && carried as string != "bearer" && !pairedBearer
@@ -157,26 +228,73 @@ internal static class RequestGuard
   private static bool IsOwnHost(string host, int port) =>
       host == $"127.0.0.1:{port}" || host.Equals($"localhost:{port}", StringComparison.OrdinalIgnoreCase);
 
-  private static bool IsHostAdminPath(string method, PathString path) =>
-      path.Equals("/api/app/runtime/shutdown", StringComparison.OrdinalIgnoreCase)
-      || path.StartsWithSegments("/api/app/host", StringComparison.OrdinalIgnoreCase)
-      || (path.StartsWithSegments("/api/app/apps", StringComparison.OrdinalIgnoreCase)
-          && ((!HttpMethods.IsGet(method) && !HttpMethods.IsHead(method))
-              || !path.Equals("/api/app/apps", StringComparison.OrdinalIgnoreCase)))
-      || (path.StartsWithSegments("/api/app/library-folders", StringComparison.OrdinalIgnoreCase)
-          && ((!HttpMethods.IsGet(method) && !HttpMethods.IsHead(method))
-              || !path.Equals("/api/app/library-folders", StringComparison.OrdinalIgnoreCase)))
-      || path.Equals("/api/app/setup/locations", StringComparison.OrdinalIgnoreCase)
-      || path.StartsWithSegments("/api/app/setup/backends", StringComparison.OrdinalIgnoreCase)
-      || path.StartsWithSegments("/api/app/setup/functions", StringComparison.OrdinalIgnoreCase)
-      || path.StartsWithSegments("/api/app/setup/routes", StringComparison.OrdinalIgnoreCase)
-      || path.Equals("/api/app/network/access", StringComparison.OrdinalIgnoreCase)
-      || path.Equals("/api/app/network/computer-name", StringComparison.OrdinalIgnoreCase)
-      || path.Equals("/api/app/network/pair", StringComparison.OrdinalIgnoreCase)
-      || path.StartsWithSegments("/api/app/network/devices", StringComparison.OrdinalIgnoreCase)
-      || path.StartsWithSegments("/api/app/network/nodes", StringComparison.OrdinalIgnoreCase)
-      || path.StartsWithSegments("/api/app/network/compute", StringComparison.OrdinalIgnoreCase)
-      || path.StartsWithSegments("/api/app/about/updates", StringComparison.OrdinalIgnoreCase);
+  private static bool IsForbiddenHostAdminPath(HttpContext context, string method)
+  {
+    var rawTarget = context.Features.Get<IHttpRequestFeature>()?.RawTarget;
+    if (!string.IsNullOrEmpty(rawTarget))
+    {
+      var rawSubPath = ExtractRawSubPath(rawTarget, context.Request.PathBase.Value);
+      if (CheckAdminPath("photos", method, rawSubPath))
+      {
+        return true;
+      }
+    }
+
+    // Use ToUriComponent() so benign decoded literal '%' characters in Path (e.g. "100%-done")
+    // are re-encoded as "%25" for Pass-0 wire validation while still catching rewritten Request.Path.
+    var encodedPath = context.Request.Path.HasValue ? context.Request.Path.ToUriComponent() : "/";
+    return CheckAdminPath("photos", method, encodedPath);
+  }
+
+  private static bool CheckAdminPath(string app, string method, string rawSubPath)
+  {
+    if (ZeroTrustPolicy.IsHostAdminPath(app, method, rawSubPath))
+    {
+      return true;
+    }
+
+    if (!ZeroTrustPolicy.TryNormalizeSubPath(rawSubPath, out var canonical))
+    {
+      return true;
+    }
+
+    var lower = canonical.ToLowerInvariant();
+    return lower == "/auth"
+        || lower.StartsWith("/auth/", StringComparison.Ordinal)
+        || lower == "/api/v1"
+        || lower.StartsWith("/api/v1/", StringComparison.Ordinal)
+        || lower.StartsWith("/api/app/network/pair/", StringComparison.Ordinal)
+        || lower == "/api/app/setup/check-location"
+        || lower == "/api/app/setup/complete"
+        || lower.StartsWith("/api/app/setup/features/", StringComparison.Ordinal)
+        || lower == "/api/app/folders/look"
+        || lower == "/api/app/discovery/scan"
+        || lower.StartsWith("/api/app/discovery/scan/", StringComparison.Ordinal)
+        || (lower.StartsWith("/api/app/imports/", StringComparison.Ordinal)
+            && lower.EndsWith("/show-in-folder", StringComparison.Ordinal));
+  }
+
+  private static string ExtractRawSubPath(string rawTarget, string? pathBase)
+  {
+    var trimmed = rawTarget;
+    var hash = trimmed.IndexOf('#');
+    if (hash >= 0)
+    {
+      trimmed = trimmed[..hash];
+    }
+
+    var query = trimmed.IndexOf('?');
+    var pathPart = query >= 0 ? trimmed[..query] : trimmed;
+    if (!string.IsNullOrEmpty(pathBase)
+        && pathPart.StartsWith(pathBase, StringComparison.OrdinalIgnoreCase)
+        && (pathPart.Length == pathBase.Length || pathPart[pathBase.Length] == '/'))
+    {
+      var remainder = pathPart[pathBase.Length..];
+      return remainder.Length == 0 ? "/" : remainder;
+    }
+
+    return pathPart;
+  }
 
   private static bool IsOwnOrigin(string origin, string host, bool fromThisComputer, bool isHttps) =>
       fromThisComputer

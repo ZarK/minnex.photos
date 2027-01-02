@@ -240,6 +240,36 @@ catch (ArgumentException ex)
 
 builder.Services.AddSingleton(modelRuntime);
 
+FirstRunSetupService? firstRunSetupRef = null;
+var nodeFolders = Minnex.Node.Client.MinnexFolders.For("node");
+var networkDevices = new NetworkDevicesService(
+    libraryFolders.Paths.State,
+    composition.NetworkDevicesBackend ?? new SystemNetworkDevicesBackend(
+        installedModels: () => modelRuntime.Registry.List().Where(m => m.State == Minnex.Node.Runtime.ModelInstallState.Ready).Select(m => m.DisplayName).ToArray(),
+        connectNode: composition.UseNode ? async ct => (await nodeLink.ConnectAsync(ct).ConfigureAwait(false))?.Endpoint : null,
+        enabledVisionPacks: async ct =>
+        {
+          // Read-only: lists packs from the Node that runs now and never starts Node (no sync-over-async).
+          string[]? nodePackIds = null;
+          if (composition.UseNode)
+          {
+            var listed = await nodeLink.ListPacksAsync(ct).ConfigureAwait(false);
+            nodePackIds = listed.Packs?.Where(p => p.Folder is not null).Select(p => p.Id).ToArray();
+          }
+
+          return NodeRemoteControl.ResolveEnabledVisionPacks(
+              firstRunSetupRef?.ReadState(),
+              modelRuntime.Registry,
+              databaseBootstrap.Ready ? databaseBootstrap.DatabasePath : null,
+              nodePackIds);
+        },
+        nodeStateDirectory: nodeFolders.State,
+        appsDirectory: nodeFolders.Apps,
+        servicesDirectory: nodeFolders.Services,
+        probeNode: composition.UseNode ? nodeLink.ProbeEndpointAsync : null));
+
+var computePool = composition.ComputePool ?? (composition.UseNode ? new NodeComputePool(nodeLink, executionPolicy: networkDevices) : null);
+
 var resourceGovernorDefaults = PipelineResourceGovernorOptions.FromEnvironment(Environment.GetEnvironmentVariable);
 var pipelineResourceGovernor = new PipelineResourceGovernor(
         resourceGovernorDefaults with
@@ -251,7 +281,9 @@ var pipelineResourceGovernor = new PipelineResourceGovernor(
           },
           DiskMonitorPath = resourceGovernorDefaults.DiskMonitorPath
                   ?? ThumbnailCacheRoot.Resolve(databaseBootstrap.DatabasePath),
-        });
+        },
+        aiExecutionPolicy: networkDevices,
+        hasActiveRemotePool: () => computePool?.IsRemotePoolActive() == true);
 
 // Every transient tool process (magick, ffmpeg, ffprobe, exiftool) holds one slot of
 // the governor's shared tool gate while it runs.
@@ -289,8 +321,7 @@ var missingPreviews = new MissingPreviews(databaseBootstrap.DatabasePath, engine
 var mapPoints = new MapPointIndex(databaseBootstrap.DatabasePath);
 IServiceProvider? libraryServices = null;
 var placeChanges = new PlaceChangeSink(mapPoints, () => libraryServices?.GetService<ILibraryChangeSink>() ?? applicationServices?.GetService<ILibraryChangeSink>());
-var computePool = composition.ComputePool ?? (composition.UseNode ? new NodeComputePool(nodeLink) : null);
-var aiFastPath = AiFastPath.Create(databaseBootstrap.DatabasePath, modelRuntime, () => placeChanges, new CopiesAiItemSignals(() => DetectFacesStageExecutor.IsInstalled(modelRuntime)), derivations: engineDerivations, computePool: computePool);
+var aiFastPath = AiFastPath.Create(databaseBootstrap.DatabasePath, modelRuntime, () => placeChanges, new CopiesAiItemSignals(() => DetectFacesStageExecutor.IsInstalled(modelRuntime)), derivations: engineDerivations, computePool: computePool, aiPolicy: networkDevices);
 builder.Services.AddSingleton(aiFastPath);
 builder.Services.AddSingleton<IFacetSource>(aiFastPath.FacetSource);
 builder.Services.AddSingleton<IMinnexItemDetailPart>(aiFastPath.DetailPart);
@@ -444,12 +475,12 @@ var stageExecutors = new List<IPipelineStageExecutor>
         new AnalyzeColorStageExecutor(databaseBootstrap.DatabasePath),
         new NamePlacesStageExecutor(databaseBootstrap.DatabasePath, geodata, placeSources, () => placeChanges),
         new PlaceInTimeStageExecutor(databaseBootstrap.DatabasePath, placeSources, () => placeChanges) { Derivations = engineDerivations },
-        new DetectFacesStageExecutor(databaseBootstrap.DatabasePath, modelRuntime) { Sensitivity = aiFastPath.Sensitivity, Changes = aiFastPath.Changes, ComputePool = computePool },
-        new ReadFacesStageExecutor(databaseBootstrap.DatabasePath, modelRuntime) { ItemReadings = itemReadings, LibraryChanges = libraryFeed, ComputePool = computePool },
+        new DetectFacesStageExecutor(databaseBootstrap.DatabasePath, modelRuntime) { Sensitivity = aiFastPath.Sensitivity, Changes = aiFastPath.Changes, ComputePool = computePool, AiPolicy = networkDevices },
+        new ReadFacesStageExecutor(databaseBootstrap.DatabasePath, modelRuntime) { ItemReadings = itemReadings, LibraryChanges = libraryFeed, ComputePool = computePool, AiPolicy = networkDevices },
         new MatchFacesStageExecutor(databaseBootstrap.DatabasePath, peopleService),
         new LearnPeopleStageExecutor(peopleService),
-        new DetectPetsStageExecutor(databaseBootstrap.DatabasePath, modelRuntime) { ComputePool = computePool },
-        new StoreCopyDescriptorsStageExecutor(databaseBootstrap.DatabasePath, new RuntimeCopyDescriptorEncoder(modelRuntime)) { LibraryChanges = libraryFeed, ComputePool = computePool },
+        new DetectPetsStageExecutor(databaseBootstrap.DatabasePath, modelRuntime) { ComputePool = computePool, AiPolicy = networkDevices },
+        new StoreCopyDescriptorsStageExecutor(databaseBootstrap.DatabasePath, new RuntimeCopyDescriptorEncoder(modelRuntime)) { LibraryChanges = libraryFeed, ComputePool = computePool, AiPolicy = networkDevices },
         new FindSimilarStageExecutor(databaseBootstrap.DatabasePath, new ImageEmbeddingsTable(modelRuntime.Options.ImageModelId), libraryFeed),
         new DetectDuplicatesStageExecutor(databaseBootstrap.DatabasePath, minnexItemService, copyCaptures, libraryFeed, derivations: engineDerivations),
         new FuseMetadataStageExecutor(databaseBootstrap.DatabasePath, minnexItemService, copyCaptures, libraryFeed, derivations: engineDerivations, timeZones: () => geodata.TimeZones),
@@ -477,7 +508,7 @@ var weatherClient = Environment.GetEnvironmentVariable("MINNEX_DISABLE_NETWORK")
 using var weatherRetry = weatherClient is null ? null : new Minnex.Photos.Sidecar.Stories.WeatherRetry(databaseBootstrap.DatabasePath, weatherClient, engineDerivations);
 // What the food work remembers of failed readings while the engine runs, shared by its step and the work that asks for steps.
 var mealRetries = new MealRetries();
-stageExecutors.Add(new RecognizeMealStageExecutor(databaseBootstrap.DatabasePath, composition.MealReader ?? new NodeMealReader(nodeLink), aiFastPath.Vocabularies, retries: mealRetries));
+stageExecutors.Add(new RecognizeMealStageExecutor(databaseBootstrap.DatabasePath, composition.MealReader ?? new NodeMealReader(nodeLink, aiPolicy: networkDevices), aiFastPath.Vocabularies, retries: mealRetries, aiPolicy: networkDevices));
 // The weather the service gave is kept in the state folder of this computer, apart from the library: a library made
 // again, or another library, looks up only the cell days it lacks.
 stageExecutors.AddRange(Minnex.Photos.Sidecar.Stories.StoryStages.Executors(
@@ -712,33 +743,7 @@ if (externalBindingEnabled)
   }
 }
 
-FirstRunSetupService? firstRunSetupRef = null;
-var nodeFolders = Minnex.Node.Client.MinnexFolders.For("node");
-var networkDevices = new NetworkDevicesService(
-    libraryFolders.Paths.State,
-    composition.NetworkDevicesBackend ?? new SystemNetworkDevicesBackend(
-        installedModels: () => modelRuntime.Registry.List().Where(m => m.State == Minnex.Node.Runtime.ModelInstallState.Ready).Select(m => m.DisplayName).ToArray(),
-        connectNode: composition.UseNode ? async ct => (await nodeLink.ConnectAsync(ct).ConfigureAwait(false))?.Endpoint : null,
-        enabledVisionPacks: async ct =>
-        {
-          // Read-only: lists packs from the Node that runs now and never starts Node (no sync-over-async).
-          string[]? nodePackIds = null;
-          if (composition.UseNode)
-          {
-            var listed = await nodeLink.ListPacksAsync(ct).ConfigureAwait(false);
-            nodePackIds = listed.Packs?.Where(p => p.Folder is not null).Select(p => p.Id).ToArray();
-          }
-
-          return NodeRemoteControl.ResolveEnabledVisionPacks(
-              firstRunSetupRef?.ReadState(),
-              modelRuntime.Registry,
-              databaseBootstrap.Ready ? databaseBootstrap.DatabasePath : null,
-              nodePackIds);
-        },
-        nodeStateDirectory: nodeFolders.State,
-        appsDirectory: nodeFolders.Apps,
-        servicesDirectory: nodeFolders.Services,
-        probeNode: composition.UseNode ? nodeLink.ProbeEndpointAsync : null));
+var activeLibraryId = "lib_" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetFullPath(libraryFolders.Data)))).ToLowerInvariant()[..16];
 
 app.UseGatewayPathBase();
 app.UseRouting();
@@ -749,7 +754,9 @@ if (composition.RequestGuard)
   app.UseRequestGuard(
       engineLaunch,
       () => externalBindingEnabled || networkDevices.AllowNetworkAccess,
-      networkDevices.ValidateDeviceToken);
+      networkDevices.ValidateDeviceToken,
+      allowEdits: () => networkDevices.AllowEdits,
+      activeLibraryId: () => activeLibraryId);
 }
 
 // The app itself, from the same origin as the API (AM20 Part 1).
@@ -1379,6 +1386,11 @@ app.MapFallback("/api/{**path}", async context =>
 });
 
 var scheduler = app.Services.GetRequiredService<PipelineSchedulerService>();
+networkDevices.Changed += () =>
+{
+  (computePool as NodeComputePool)?.InvalidateStatusCache();
+  scheduler.Wake();
+};
 UserFacts? userFacts = null;
 Minnex.Photos.Sidecar.Stories.HealthWorkoutImports? healthWorkouts = null;
 Task? startupPruneTask = null;
@@ -1650,7 +1662,7 @@ try
       using var _ = PipelineSqlite.BeginBackgroundScope();
       PipelineSqlite.Optimize(databaseBootstrap.DatabasePath);
     });
-    _ = new MealBackfill(databaseBootstrap.DatabasePath, engineDerivations, Console.WriteLine, mealRetries).RunAsync(app.Lifetime.ApplicationStopping);
+    _ = new MealBackfill(databaseBootstrap.DatabasePath, engineDerivations, Console.WriteLine, mealRetries, aiPolicy: networkDevices).RunAsync(app.Lifetime.ApplicationStopping);
   }
 
   if (args.Contains(EngineLaunch.StopWhenIdleOption, StringComparer.Ordinal))

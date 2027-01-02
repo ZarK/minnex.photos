@@ -3273,12 +3273,16 @@ test("macOS Dock reopen while carried-service drain is in flight never starts th
 		writeFileSync(
 			remoteFile,
 			JSON.stringify({
-				format: "minnex.remote-connection/1",
+				format: "minnex.remote-connection/2",
 				mode: "remote",
 				remote: {
 					url: "https://remote.example.test:8443/photos/",
-					friendlyName: "Home Mini",
-					certSha256: "b".repeat(64),
+					friendlyName: "Home Server",
+					certPinSha256: "b".repeat(64),
+					credential: {
+						scheme: "electron-safeStorage-v1",
+						ciphertextBase64: Buffer.from("sealed-remote-token", "utf8").toString("base64"),
+					},
 				},
 			}),
 			"utf8",

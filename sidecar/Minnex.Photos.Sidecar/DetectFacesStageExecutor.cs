@@ -64,6 +64,9 @@ public sealed class DetectFacesStageExecutor : IBatchStageExecutor
   /// <summary>Optional multi-Node compute pool; null or inactive keeps execution 100% local in-process.</summary>
   internal INodeComputePool? ComputePool { get; init; }
 
+  /// <summary>Optional live AI execution policy enforcing Scope 1 library pause and Scope 2 local worker toggle.</summary>
+  internal IAiExecutionPolicy? AiPolicy { get; init; }
+
   /// <summary>Whether the face models are installed, so face detection runs for the library; a damaged file counts as not installed.</summary>
   public static bool IsInstalled(ModelRuntime runtime)
   {
@@ -107,7 +110,7 @@ public sealed class DetectFacesStageExecutor : IBatchStageExecutor
         },
         ItemsInFlight);
 
-    if (ComputePool is null)
+    if (ComputePool is null && AiPolicy is null)
     {
       return localLane;
     }
@@ -121,9 +124,20 @@ public sealed class DetectFacesStageExecutor : IBatchStageExecutor
       LibraryChangeCause cause,
       CancellationToken cancellationToken)
   {
-    var pool = ComputePool!;
-    if (!pool.IsRemotePoolActive(cancellationToken))
+    if (AiPolicy?.IsLibraryAiPaused == true)
     {
+      var pausedReason = AiPolicy.LibraryAiPauseReason ?? "AI jobs are paused for this library.";
+      return StageBatch.Results(items.Select(item => new StageItemResult(item.ItemId, Blocked(pausedReason))).ToList());
+    }
+
+    var pool = ComputePool;
+    if (pool is null || !pool.IsRemotePoolActive(cancellationToken))
+    {
+      if (AiPolicy?.IsLocalWorkerEnabled == false)
+      {
+        return StageBatch.Results(items.Select(item => new StageItemResult(item.ItemId, Blocked("This computer is turned off for AI jobs."))).ToList());
+      }
+
       return localLane.ExecuteBatch(items, cancellationToken);
     }
 
@@ -220,8 +234,19 @@ public sealed class DetectFacesStageExecutor : IBatchStageExecutor
       return CommitPoolWrites(writes, results, cause);
     }
 
-    if (outcome.FallbackToLocal || outcome.Batch is null)
+    if (outcome.Paused || AiPolicy?.IsLibraryAiPaused == true)
     {
+      var pausedReason = outcome.FallbackReason ?? AiPolicy?.LibraryAiPauseReason ?? "AI jobs are paused for this library.";
+      return StageBatch.Results(items.Select(item => new StageItemResult(item.ItemId, Blocked(pausedReason))).ToList());
+    }
+
+    if (outcome.LocalWorkerDisabled || outcome.FallbackToLocal || outcome.Batch is null)
+    {
+      if (outcome.LocalWorkerDisabled || AiPolicy?.IsLocalWorkerEnabled == false)
+      {
+        return StageBatch.Results(items.Select(item => new StageItemResult(item.ItemId, Blocked("This computer is turned off for AI jobs."))).ToList());
+      }
+
       return localLane.ExecuteBatch(items, cancellationToken);
     }
 
@@ -232,6 +257,11 @@ public sealed class DetectFacesStageExecutor : IBatchStageExecutor
       if (!byId.TryGetValue(entry.Plan.MinnexItemId, out var res)
           || PoolOutputParser.ReadFaces(res.Outputs, entry.Picture, entry.Scale) is not { } faces)
       {
+        if (AiPolicy?.IsLocalWorkerEnabled == false)
+        {
+          return StageBatch.Results(items.Select(item => new StageItemResult(item.ItemId, Blocked("This computer is turned off for AI jobs."))).ToList());
+        }
+
         return localLane.ExecuteBatch(items, cancellationToken);
       }
 

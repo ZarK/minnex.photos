@@ -585,6 +585,9 @@ internal static class ComputePoolTests
     public PoolStageWorkspace()
     {
       database = ThumbnailTestSupport.CreateDatabase();
+      AiTestSupport.Execute(
+          database.Path,
+          "INSERT OR REPLACE INTO library_settings (key, value, change_id, updated_at) VALUES ('sensitive.enabled', 'true', 'test', '2026-01-01T00:00:00Z');");
       Directory.CreateDirectory(Path.Combine(Root, "tiers"));
       Directory.CreateDirectory(Path.Combine(Root, "photos"));
       Runtime = AiTestSupport.RuntimeWithoutModels(Root);

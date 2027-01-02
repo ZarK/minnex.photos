@@ -321,6 +321,8 @@ jobs:
               if (process.env.MINNEX_RELEASE_STAGE === "1" && !cfg.updates) {
                 throw new Error("Stage 1 build must enable updates configuration.");
               }
+              const bakedPolicy = m.writePhotosUpdatePolicyFile(process.env);
+              console.log("Baked desktop update policy:", JSON.stringify(bakedPolicy));
               console.log("Verified desktop update config:", JSON.stringify(cfg.updates));
               console.log("Verified carried services config:", JSON.stringify(cfg.services));
             });
